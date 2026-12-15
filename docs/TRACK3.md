@@ -2,6 +2,8 @@
 
 Baseline: `ccda855426b6b1f09df3e6eef0a23aa65e489ed3` on `main`.
 
+Implementation commit: `91360b2f6a985c48e90e9123833cc4275576acb2`. This note was updated in the following commit so the hash could be recorded. The track is not complete. See Blocked.
+
 This note says what was implemented, what was run on this machine, and what is still blocked. A valid mesh is not a print, and a ComfyUI success is not a manufacturing success.
 
 ## Implemented and exercised by local tests
