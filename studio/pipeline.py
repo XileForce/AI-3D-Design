@@ -106,6 +106,7 @@ def _write_project_manifest(
     source_fp: str,
     published_source_fp: str | None,
     geometry_fp: str,
+    manufacturing_fp: str | None = None,
 ) -> None:
     published_source = published_source_fp or ""
     existing = _read_json(project / "project.json") or {}
@@ -122,6 +123,7 @@ def _write_project_manifest(
         "latest_revision": revision,
         "current_source_fingerprint": source_fp,
         "published_source_fingerprint": published_source_fp,
+        "published_manufacturing_fingerprint": manufacturing_fp or existing.get("published_manufacturing_fingerprint"),
         "stale": bool(published_source_fp) and published_source != source_fp,
         "geometry_fingerprint": geometry_fp,
         "quality": quality,
@@ -130,6 +132,7 @@ def _write_project_manifest(
         "parameters": design.parameters,
         "backend": "build123d",
         "validation": "reports/validation.json",
+        "failed_revision": existing.get("failed_revision") if readiness == "VALIDATION_FAILED" else None,
     }
     artifact = project / "exports" / "3mf" / f"{design.name}.3mf"
     same_publication = published_revision and published_revision == existing.get("published_revision")
@@ -228,6 +231,28 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             )
             cached["preview_fingerprint"] = preview_fp
             cache_path.write_text(json.dumps({key: value for key, value in cached.items() if key != "report"}, indent=2), encoding="utf-8")
+        # Recover manifest & viewer if a previous failed build (e.g., B failed) left failure metadata.
+        existing_manifest = _read_json(project / "project.json") or {}
+        if (
+            existing_manifest.get("latest_readiness") != cached.get("readiness")
+            or existing_manifest.get("published_source_fingerprint") != source_fp
+            or existing_manifest.get("failed_revision")
+        ):
+            design, _warnings = load_design(project)
+            _write_project_manifest(
+                project,
+                design,
+                quality=quality,
+                readiness=cached["readiness"],
+                revision=str(cached.get("revision") or ""),
+                published_revision=cached.get("revision"),
+                published_readiness=cached["readiness"],
+                source_fp=source_fp,
+                published_source_fp=source_fp,
+                geometry_fp=geometry_fp,
+                manufacturing_fp=manufacturing_fp,
+            )
+            write_viewer_files(project, _manifest(design, str(cached.get("revision") or ""), cached["readiness"]), str(cached.get("revision") or ""))
         cached["cached"] = True
         cached["stale"] = False
         return cached
@@ -271,6 +296,7 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
                 source_fp=source_fp,
                 published_source_fp=source_fp,
                 geometry_fp=geometry_fp,
+                manufacturing_fp=manufacturing_fp,
             )
             cached["report"] = report
             return cached
@@ -392,6 +418,7 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             source_fp=source_fp,
             published_source_fp=source_fp,
             geometry_fp=geometry_fp,
+            manufacturing_fp=manufacturing_fp,
         )
         summary["report"] = report
         return summary

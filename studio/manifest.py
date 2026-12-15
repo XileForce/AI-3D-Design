@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
-from studio.fingerprint import file_sha256, source_fingerprint
+from studio.fingerprint import file_sha256, manufacturing_fingerprint, source_fingerprint
 from studio.readiness import OPENABLE, meaning
 
 
@@ -17,11 +18,17 @@ def read_manifest(project: Path) -> dict:
 
 
 def write_manifest(project: Path, body: dict) -> None:
-    (project / "project.json").write_text(json.dumps(body, indent=2), encoding="utf-8")
+    path = project / "project.json"
+    tmp = path.with_suffix(".json.tmp")
+    with tmp.open("w", encoding="utf-8") as handle:
+        handle.write(json.dumps(body, indent=2))
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
 
 
 def update_manifest(project: Path, updates: dict) -> dict:
-    """Merge updates. Publication fields already in `updates` replace the saved ones."""
+    """Merge updates atomically. Publication fields already in `updates` replace the saved ones."""
     body = read_manifest(project)
     body.update(updates)
     body["manifest_version"] = 1
@@ -41,19 +48,39 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
     if published_input:
         input_path = project / published_input
         input_stale = (not input_path.is_file()) or file_sha256(input_path) != recorded_input
+    mfg_fp = manifest.get("published_manufacturing_fingerprint") or ""
+    mfg_stale = bool(mfg_fp) and mfg_fp != manufacturing_fingerprint()
+
     artifact = manifest.get("manufacturing_artifact")
     checksum = manifest.get("manufacturing_checksum") or ""
     artifact_ok = True
     if artifact:
         path = project / artifact
         artifact_ok = path.is_file() and (not checksum or file_sha256(path) == checksum)
+
+    report_ok = True
+    validation_rel = manifest.get("validation")
+    if manifest.get("published_revision") and validation_rel:
+        report_path = project / validation_rel
+        if not report_path.is_file():
+            report_ok = False
+        else:
+            try:
+                rep_data = json.loads(report_path.read_text(encoding="utf-8"))
+                if not isinstance(rep_data, dict) or "readiness" not in rep_data:
+                    report_ok = False
+            except (OSError, json.JSONDecodeError):
+                report_ok = False
+
     return {
         "published_readiness": manifest.get("published_readiness"),
         "latest_readiness": manifest.get("latest_readiness"),
         "published_revision": manifest.get("published_revision"),
         "latest_revision": manifest.get("latest_revision"),
-        "stale": source_stale or input_stale or not artifact_ok,
+        "stale": source_stale or input_stale or mfg_stale or not artifact_ok or not report_ok,
         "artifact_ok": artifact_ok,
+        "report_ok": report_ok,
+        "manufacturing_stale": mfg_stale,
         "manufacturing_artifact": artifact,
     }
 

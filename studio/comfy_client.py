@@ -58,6 +58,7 @@ class ComfyClient:
         url = self.base_url + path
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(url, data=data, method=method)
+        request.add_header("Connection", "close")
         if data is not None:
             request.add_header("Content-Type", "application/json")
         try:
@@ -207,6 +208,33 @@ def output_files(history_entry: dict) -> list[dict]:
 
     walk(history_entry.get("outputs") or {})
     return found
+
+
+def execution_timings(history_entry: dict) -> dict:
+    """Extract ComfyUI server-side execution timing and cached nodes from history."""
+    status = history_entry.get("status") or {}
+    messages = status.get("messages") or []
+    ts_start = None
+    ts_end = None
+    cached_nodes: list[str] = []
+    for item in messages:
+        if not isinstance(item, list) or len(item) < 2 or not isinstance(item[1], dict):
+            continue
+        kind, payload = item[0], item[1]
+        if kind == "execution_start" and "timestamp" in payload:
+            ts_start = payload["timestamp"]
+        elif kind == "execution_cached" and "nodes" in payload:
+            cached_nodes = list(payload["nodes"])
+        elif kind == "execution_success" and "timestamp" in payload:
+            ts_end = payload["timestamp"]
+    server_ms = None
+    if isinstance(ts_start, (int, float)) and isinstance(ts_end, (int, float)) and ts_end >= ts_start:
+        server_ms = int(ts_end - ts_start)
+    return {
+        "server_execution_ms": server_ms,
+        "cached_nodes": cached_nodes,
+        "status_str": status.get("status_str"),
+    }
 
 
 def _format_execution_error(entry: dict) -> str:

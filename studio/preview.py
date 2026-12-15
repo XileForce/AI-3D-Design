@@ -189,6 +189,41 @@ def render_design(
     return written
 
 
+def render_mesh_contact_sheet(
+    stl_path: Path,
+    preview_dir: Path,
+    name: str,
+    *,
+    image_size: tuple[int, int] = (960, 720),
+    color: str = "#C8C2B8",
+) -> list[Path]:
+    """Render untextured front, side, rear, and isometric views plus a contact sheet."""
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    pv_mesh = _mesh_from_stl(stl_path)
+    bounds = pv_mesh.bounds
+    sx = bounds[1] - bounds[0]
+    sy = bounds[3] - bounds[2]
+    sz = bounds[5] - bounds[4]
+    summary = f"{sx:.1f} x {sy:.1f} x {sz:.1f} mm"
+    written: list[Path] = []
+    for view_name in ("front", "side", "rear", "isometric"):
+        direction, up, parallel = ORTHO[view_name]
+        path = preview_dir / f"{view_name}.png"
+        _render(
+            [(pv_mesh, color)],
+            path,
+            direction=direction,
+            up=up,
+            parallel=parallel,
+            size=image_size,
+            caption=f"{name}  {view_name}  {summary}",
+        )
+        written.append(path)
+    contact = _contact_sheet(written, preview_dir / "contact_sheet.png")
+    written.append(contact)
+    return written
+
+
 def _contact_sheet(paths: list[Path], destination: Path) -> Path:
     images = [Image.open(path).convert("RGB") for path in paths if path.name != "contact_sheet.png"]
     if not images:

@@ -183,7 +183,12 @@ def command_import_mesh(args: argparse.Namespace) -> int:
     from studio.meshops import import_and_prepare
 
     project = resolve_project(args.project) if (Path(args.project) / "project.json").is_file() or (resolve_safe(args.project)) else _ensure_mesh_project(args.project)
-    report = import_and_prepare(args.mesh, project, height_mm=args.height_mm, y_up_to_z_up=args.y_up)
+    report = import_and_prepare(
+        args.mesh,
+        project,
+        height_mm=args.height_mm,
+        y_up_to_z_up=True if args.y_up else None,
+    )
     print(json.dumps({"print_stl": report["print_stl"], "report": report["report"], "note": report["note"], "published": report["published"]}, indent=2))
     if args.height_mm is None:
         return 2
@@ -247,7 +252,12 @@ def command_repair(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
-    report = import_and_prepare(source, project, height_mm=args.height_mm, y_up_to_z_up=args.y_up)
+    report = import_and_prepare(
+        source,
+        project,
+        height_mm=args.height_mm,
+        y_up_to_z_up=True if args.y_up else None,
+    )
     print(report["report"])
     print(report["note"])
     return 0 if report["published"] or args.height_mm is None else 1
@@ -305,7 +315,7 @@ def command_compare(project_name: str) -> int:
     return 0
 
 
-def command_benchmark() -> int:
+def command_benchmark(args: argparse.Namespace) -> int:
     import subprocess
 
     completed = subprocess.run(
@@ -317,7 +327,14 @@ def command_benchmark() -> int:
     )
     print(completed.stdout.strip() or "nvidia-smi did not return a GPU.")
     print("Benchmark images, if present, are in benchmarks/references.")
-    print("A model comparison is not run by this command. It does not download weights or call a remote API.")
+    if not getattr(args, "run", False):
+        print("A model comparison is not run unless --run is passed. It does not download weights or call a remote API.")
+        return 0
+    from studio.benchmark import run_benchmark
+
+    stages = [args.stage] if getattr(args, "stage", None) else None
+    result = run_benchmark(stages=stages, seed=args.seed, resume=not args.no_resume)
+    print(json.dumps({"completed": len(result.get("runs", {}))}, indent=2))
     return 0
 
 
@@ -380,7 +397,11 @@ def main(argv: list[str] | None = None) -> int:
     restore.add_argument("project")
     restore.add_argument("revision")
 
-    sub.add_parser("benchmark", help="Show the local GPU and the benchmark images. Does not run a model.")
+    bench = sub.add_parser("benchmark", help="Show the local GPU, or pass --run for opt-in model comparison.")
+    bench.add_argument("--run", action="store_true", help="Run the opt-in local GPU benchmark.")
+    bench.add_argument("--stage", type=int, choices=(1, 2, 3), help="Run only one benchmark stage.")
+    bench.add_argument("--seed", type=int, default=1)
+    bench.add_argument("--no-resume", action="store_true")
     slice_cmd = sub.add_parser("slice", help="Explain how to slice. Does not invent slicer results.")
     slice_cmd.add_argument("project")
     compare = sub.add_parser("compare", help="List archived revisions")
@@ -449,7 +470,7 @@ def main(argv: list[str] | None = None) -> int:
             print("Then slice in Bambu Studio yourself. Nothing is sent to the printer.")
             return 2
         if args.command == "benchmark":
-            return command_benchmark()
+            return command_benchmark(args)
         if args.command == "doctor":
             return command_doctor()
         if args.command == "samples":

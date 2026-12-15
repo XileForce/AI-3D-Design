@@ -23,6 +23,7 @@ def archive_published(
     *,
     summary: str,
     parameters: dict | None = None,
+    manifest_snapshot: dict | None = None,
 ) -> Path:
     """Copy the current published source and artifacts. Does not delete them."""
     destination = project / "archive" / revision
@@ -33,14 +34,20 @@ def archive_published(
     design = project / "src" / "design.py"
     if design.is_file():
         shutil.copy2(design, source_dir / "design.py")
-    report = project / "reports" / "validation.json"
-    if report.is_file():
-        shutil.copy2(report, destination / "validation.json")
+    for rep_name in ("validation.json", "mesh_validation.json", "mesh_repair.json"):
+        report = project / "reports" / rep_name
+        if report.is_file():
+            shutil.copy2(report, destination / rep_name)
     if parameters is not None:
         (destination / "parameters.json").write_text(json.dumps(parameters, indent=2), encoding="utf-8")
+    if manifest_snapshot is not None:
+        (destination / "manifest_snapshot.json").write_text(json.dumps(manifest_snapshot, indent=2), encoding="utf-8")
     exports = project / "exports"
     if exports.is_dir():
         shutil.copytree(exports, destination / "exports")
+    previews = project / "previews"
+    if previews.is_dir():
+        shutil.copytree(previews, destination / "previews")
     (destination / "summary.txt").write_text(summary.strip() + "\n", encoding="utf-8")
     return destination
 
@@ -95,11 +102,26 @@ def restore_revision(project: Path, revision: str) -> Path:
         if destination.exists():
             shutil.rmtree(destination)
         shutil.copytree(archived_exports, destination)
-    archived_report = source / "validation.json"
-    if archived_report.is_file():
-        reports = project / "reports"
-        reports.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(archived_report, reports / "validation.json")
+    for rep_name in ("validation.json", "mesh_validation.json", "mesh_repair.json"):
+        archived_report = source / rep_name
+        if archived_report.is_file():
+            reports = project / "reports"
+            reports.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(archived_report, reports / rep_name)
+    archived_previews = source / "previews"
+    if archived_previews.is_dir():
+        dest_previews = project / "previews"
+        if dest_previews.exists():
+            shutil.rmtree(dest_previews)
+        shutil.copytree(archived_previews, dest_previews)
+    snapshot = source / "manifest_snapshot.json"
+    if snapshot.is_file():
+        from studio.manifest import update_manifest
+
+        snap_data = json.loads(snapshot.read_text(encoding="utf-8"))
+        update_manifest(project, snap_data)
+    build_cache = project / ".cache" / "build.json"
+    build_cache.unlink(missing_ok=True)
     return source
 
 
@@ -117,24 +139,32 @@ def _backup_root(project: Path) -> Path:
 def _write_journal(project: Path, events: list[dict]) -> None:
     path = _journal_path(project)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(events), encoding="utf-8")
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as handle:
+        handle.write(json.dumps(events))
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
 
 
 def _rollback(project: Path, events: list[dict]) -> None:
-    """Undo only the steps that were recorded.
+    """Undo only the steps that were actually completed or in-flight.
 
-    A directory that was never backed up and never replaced is left alone.
+    Write-ahead intent records (`intent_backup`, `intent_replace`) are harmless
+    if the move never happened, and trigger recovery if the move completed.
     """
     backup = _backup_root(project)
     for event in reversed(events):
         name = event["name"]
+        action = event["action"]
         current = project / name
         saved = backup / name
-        if event["action"] == "replaced" and current.exists():
+        if action in {"replaced", "intent_replace"} and current.exists() and saved.exists():
             shutil.rmtree(current)
-        if event["action"] == "backed_up" and saved.exists():
-            if current.exists():
-                shutil.rmtree(current)
+            shutil.move(str(saved), str(current))
+        elif action == "replaced" and current.exists() and not saved.exists():
+            shutil.rmtree(current)
+        elif action in {"backed_up", "intent_backup"} and saved.exists() and not current.exists():
             shutil.move(str(saved), str(current))
 
 
@@ -199,18 +229,29 @@ def _pid_alive(pid: int) -> bool:
 
 def _lock_is_stale(lock_path: Path) -> bool:
     try:
-        pid = int(lock_path.read_text(encoding="utf-8").strip() or "0")
-    except (OSError, ValueError):
+        raw = lock_path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return True
+    if not raw:
+        # Handle interrupted lock creation: give a short 0.5s grace window for PID write.
+        try:
+            age = time.time() - lock_path.stat().st_mtime
+            return age > 0.5
+        except OSError:
+            return True
+    try:
+        pid = int(raw)
+    except ValueError:
         return True
     return not _pid_alive(pid)
 
 
 def publish_staging(staging: Path, project: Path, *, fail_after: str | None = None) -> None:
-    """Replace published exports, reports, and previews.
+    """Replace published exports, reports, and previews using a write-ahead journal.
 
     `fail_after` is for tests. It names a completed step, such as
     `backed_up:exports` or `replaced:reports`, and raises after that step.
-    Rollback uses the journal, including a journal left by an earlier crash.
+    Rollback uses the write-ahead journal, including a journal left by an earlier crash.
     """
     with project_lock(project):
         recover_publication(project)
@@ -226,11 +267,15 @@ def publish_staging(staging: Path, project: Path, *, fail_after: str | None = No
                     continue
                 current = project / name
                 if current.exists():
+                    events.append({"action": "intent_backup", "name": name})
+                    _write_journal(project, events)
                     shutil.move(str(current), str(backup / name))
                     events.append({"action": "backed_up", "name": name})
                     _write_journal(project, events)
                     if fail_after == f"backed_up:{name}":
                         raise RuntimeError(f"Injected failure after backing up {name}.")
+                events.append({"action": "intent_replace", "name": name})
+                _write_journal(project, events)
                 shutil.move(str(incoming), str(current))
                 events.append({"action": "replaced", "name": name})
                 _write_journal(project, events)
