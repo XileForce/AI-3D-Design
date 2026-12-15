@@ -675,12 +675,18 @@ def rank_sliced_candidates(
     eligible: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     for item in sliced_results:
-        if "error" in item:
-            rejected.append({**item, "rejection_reason": item["error"]})
+        if item.get("error"):
+            rejected.append({**item, "rejection_reason": str(item["error"])})
+            continue
+        if not item.get("verified"):
+            rejected.append({**item, "rejection_reason": "Slice is not verified."})
+            continue
+        if item.get("prediction_seconds") is None or item.get("filament_grams") is None:
+            rejected.append({**item, "rejection_reason": "Verified slice is missing print time or filament statistics."})
             continue
         reasons: list[str] = []
-        pred_s = float(item.get("prediction_seconds") or 0)
-        grams = float(item.get("filament_grams") or 0)
+        pred_s = float(item["prediction_seconds"])
+        grams = float(item["filament_grams"])
         if max_s is not None and pred_s > max_s:
             reasons.append(f"Print time {pred_s/3600:.2f}h exceeds {hard['max_hours']}h limit.")
         if max_g is not None and grams > max_g:
@@ -708,12 +714,34 @@ def rank_sliced_candidates(
         return (sup, (t_score / 3600.0) + (g_score / 50.0))
 
     ranked = sorted(eligible, key=_score)
+    winner = ranked[0]
     return {
-        "selected": ranked[0],
+        "selected": winner,
+        "selected_candidate_id": winner.get("candidate_id"),
         "hard_constraints_satisfied": True,
         "eligible": ranked,
         "rejected": rejected,
         "reason": f"Selected configuration meeting hard constraints and preferences ({prefs or {'balanced'}}).",
+    }
+
+
+def normalize_sliced_candidate(candidate: dict[str, Any], slice_report: dict[str, Any] | None) -> dict[str, Any]:
+    """Flatten a slice report into the statistics contract used by rank_sliced_candidates."""
+    report = slice_report if isinstance(slice_report, dict) else {}
+    stats = report.get("stats") if isinstance(report.get("stats"), dict) else {}
+    prediction = stats.get("prediction_seconds", report.get("prediction_seconds"))
+    grams = stats.get("filament_grams", report.get("filament_grams"))
+    return {
+        "candidate_id": candidate.get("candidate_id"),
+        "geometry_sha256": candidate.get("stl_sha256"),
+        "verified": bool(report.get("verified")) and not report.get("error"),
+        "prediction_seconds": None if prediction is None else float(prediction),
+        "filament_grams": None if grams is None else float(grams),
+        "support_used": stats.get("support_used", report.get("support_used")),
+        "sliced_3mf": report.get("sliced_3mf"),
+        "sliced_3mf_sha256": report.get("sliced_3mf_sha256"),
+        "settings_fingerprint": report.get("settings_fingerprint"),
+        "error": report.get("error"),
     }
 
 

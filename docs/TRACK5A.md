@@ -1,10 +1,11 @@
 # Track 5A — Workstation Validation & Integration Corrections
 
-- **Baseline:** `adf6e592c4dc28ef25b0ec548ce7f8f7a8c95693`
+- **Phase 1 baseline:** `adf6e592c4dc28ef25b0ec548ce7f8f7a8c95693`
+- **Pre-workstation hotfix baseline:** `f6cb866b60a7941a112ca35c0cf83172071e6e73`
 - **Branch:** `main`
-- **Overall Status:** **Phase 1 Complete (Cloud-Compatible Corrections & Regression Tests); Phases 2–6 Pending Execution on RTX 5080 Workstation**
+- **Overall Status:** **Cloud integration hotfix complete. Phases 2–6 are not passed. They still require the Windows RTX 5080 workstation.**
 
-> Track 5A is **not** marked complete until Phases 2–6 are executed on the actual Windows 11 + RTX 5080 + Ollama + ComfyUI + Bambu Studio workstation using `.\.venv\Scripts\python.exe -m benchmarks.workstation_validation --resume`.
+> Track 5A is **not** marked complete until Phases 2–6 are executed on the actual Windows 11 + RTX 5080 + Ollama + ComfyUI + Bambu Studio workstation. The cloud environment has no NVIDIA GPU, Ollama, ComfyUI, or Bambu Studio, so those steps stay blocked or pending.
 
 ---
 
@@ -17,7 +18,7 @@ All 19 Phase 1 items were implemented and verified via automated tests:
    - Added `prepare_gpu_for_vision()` and `prepare_gpu_for_comfy()` (checking Ollama `/api/ps` and unloading via `keep_alive: 0`).
 2. **Model-Aware VRAM Requirements & GPU Placement Verification (`studio/vision.py`)**:
    - Replaced the arbitrary 2 GB floor with `MODEL_VRAM_REQUIREMENTS_MB` (`qwen3.5:9b`: 6800 MB, `qwen3-vl:8b-instruct`: 6200 MB, `qwen3.5:4b`: 3400 MB) and `required_vram_for_model()`.
-   - Added `verify_ollama_gpu_placement()` querying Ollama `/api/ps` to confirm `size_vram > 0` and `size_vram >= 0.7 * size`, refusing silent CPU offloading.
+   - Added `verify_ollama_gpu_placement()` querying Ollama `/api/ps`. The pre-workstation hotfix raised the production requirement from 70% to effectively full GPU residency (`size_vram / size >= 0.98`). Partial CPU offload is allowed only when `STUDIO_VISION_ALLOW_CPU_OFFLOAD=1`, and that mode is recorded as `partial_cpu_offload`. A placement error is a failure.
 3. **Bounded Multimodal Context & Image Budgets (`studio/vision.py`, `studio/critic.py`)**:
    - Added `bound_image_budget(image_paths, max_images=8, num_ctx=4096)` and recorded `images_submitted_count`, `images_dropped_count`, `references_submitted`, and `views_examined` in critic reports.
 4. **Graceful Vision Failure Handling (`studio/critic.py`)**:
@@ -53,20 +54,35 @@ All 19 Phase 1 items were implemented and verified via automated tests:
 
 ---
 
-## 2. Exact Automated Test Counts (Cloud Environment)
+## 2. Pre-Workstation Integration Hotfix
 
-Executed on Windows Cloud VM (`.venv`, Python 3.12.10, Mesa3D 26.3.1, Microsoft Edge + Playwright):
+These defects were present after `f6cb866` and are corrected in this commit. Hardware-dependent steps were not executed and are not marked passed.
 
-- **Full Suite (`.\.venv\Scripts\python.exe -m pytest -q`):** **91 passed, 1 skipped, 0 failed** in `102.98s`.
-  - `tests/test_track5a.py`: **9 passed** (mocked GPU/slicer/network unit & integration tests for Phase 1 items 1–19).
+1. **Workstation runner.** `--resume` and `--no-resume` are both accepted, and resume stays the default. Vision samples read `eval_views`, which is what dataset materialization writes. The environment step passes only when NVIDIA, the vision backend, ComfyUI, and Bambu Studio are all present. GPU handoff requires a verified inference before unload and another verified inference after ComfyUI is reachable again, and it records measured VRAM release. Results store peak VRAM, system RAM, timing, model identity, and placement. The results fingerprint includes the commit, GPU identity, Python and dependency versions, model digest, prompt and schema versions, and dataset ids. A fingerprint change marks earlier passes stale. Results are written through a temporary file and `os.replace`.
+2. **Acceptance coverage.** The runner registers Phase 4 Standard versus Exceptional, Phase 5 orientation publication, Phase 5 dual-material control, and Phase 6 live browser generation. Those steps return `pending_manual` or `blocked`. `all_passed` is true only when every mandatory step status is exactly `passed`. `--phase` and `--step` select individual checks.
+3. **Visual benchmark leakage.** Acceptance criteria are built from the shared intended description. The expected defect label is used only by scoring. Unavailable, incomplete, malformed, or failed assessments are abstentions. Construction failures stay in the denominator and force `failed`. The benchmark reports coverage, true and false positives and negatives, abstentions, major-defect recall, false-positive rate, localization accuracy, and sample counts. Passing requires at least 8 defective and 8 control samples, recall of at least 0.80, false-positive rate of at most 0.10, and zero abstentions. Completing the run is not a pass. The current 13-case set is below that sample-size bar, so a live run must report `insufficient_sample` until the set is large enough.
+4. **Slicer candidate contract.** Nested slice reports are normalized to top-level verified statistics. Missing print time or filament is rejected rather than treated as zero. The selected id is the candidate id. Unsuccessful slices and unmet manufacturing constraints return `constraints_unmet` and do not publish. The published geometry, slice evidence, selection, and manufacturing project must agree before the verified slice is promoted.
+5. **Standard publication.** Generation, visual review, and correction stay in staging. The selected result is published once. Cancellation during review returns `cancelled` before publication and leaves the previous revision in place. A committed job token is not reset.
+6. **GPU ownership.** Production mode requires at least 98% GPU residency. Studio-owned vision sessions are the only models unloaded. An already-resident, fully verified vision model is not rejected only because its own allocation lowered free VRAM.
+7. **Mandatory visual gate.** Confirmed mandatory failures are ineligible. Missing or incomplete review is `unverified`, not satisfied. Unobservable requirements stay `not_observable`. Automatic acceptance requires `satisfied`.
+8. **Report integrity.** A visual or correction report is stamped with the new revision only when its `geometry_sha256` equals the published geometry checksum. A mismatch keeps the original findings, sets `stale`, and does not copy the new revision onto the report. Candidate selection is updated to the slicer winner after visual comparison and ranking.
+
+## 3. Exact Automated Test Counts (Cloud Environment)
+
+Executed on the Windows cloud VM (`.venv`, Python 3.12.10, Mesa3D 26.3.1, Microsoft Edge + Playwright) after the hotfix:
+
+- **Full suite (`.\.venv\Scripts\python.exe -m pytest -q`):** **96 passed, 1 skipped, 0 failed** in `110.57s`.
+  - `tests/test_track5a.py`: **14 passed**. These cover the runner schema and flags, benchmark leakage and abstentions, Standard single publication and cancellation, Exceptional slicer ranking and publication, mismatched-report integrity, and fingerprint invalidation.
   - `tests/test_track5.py`: **14 passed**.
-  - `tests/test_track5_browser.py`: **1 passed** (live Edge/Playwright WebUI verification).
+  - `tests/test_track5_browser.py`: **1 passed** (Edge/Playwright WebUI verification of the existing interface, not a live generation).
   - `tests/test_webui_hotfix.py`: **7 passed**.
-  - Existing Track 1–4B tests: **60 passed, 1 skipped** (Bambu Studio CLI smoke test).
+  - Track 1–4B tests: **60 passed, 1 skipped**. The skip is `test_original_pixal3d_fixture_regression` because the local original Pixal3D GLB fixture is not on this machine.
+
+No hardware-dependent Track 5A step was marked passed by this run.
 
 ---
 
-## 3. Workstation-Dependent Phases (Phases 2–6) — Pending Execution
+## 4. Workstation-Dependent Phases (Phases 2–6) — Pending Execution
 
 | Phase | Scope | Current Status |
 | --- | --- | --- |
@@ -78,8 +94,27 @@ Executed on Windows Cloud VM (`.venv`, Python 3.12.10, Mesa3D 26.3.1, Microsoft 
 
 ### How to Execute on the RTX 5080 Workstation
 
+Run these commands on the Windows workstation with the RTX 5080, Ollama, ComfyUI, and Bambu Studio. This is the only platform these steps are meant to pass on. Resume is the default. `--resume` and `--no-resume` are both accepted. Pass `--phase` or `--step` to rerun one expensive check. A passing result is discarded when the commit, GPU, dependency versions, model digest, dataset, or prompt version changes. `all_passed` stays false while any mandatory step is blocked, pending, failed, insufficient, or unexecuted. Phase 4 stays `pending_manual` even with `--run-live`; start that comparison deliberately on the workstation rather than as an unattended cloud job.
+
 ```powershell
 git pull origin main
 ollama pull qwen3.5:9b
 .\.venv\Scripts\python.exe -m benchmarks.workstation_validation --resume
+.\.venv\Scripts\python.exe -m benchmarks.workstation_validation --phase 3
+.\.venv\Scripts\python.exe -m benchmarks.workstation_validation --step phase2_gpu_handoff
 ```
+
+Mandatory acceptance inventory:
+
+| Step | Phase | Cloud result |
+| --- | --- | --- |
+| `phase2_environment` | 2 | Blocked without NVIDIA, Ollama, ComfyUI, and Bambu Studio together |
+| `phase2_vision_inference` | 2 | Blocked without the local vision model |
+| `phase2_gpu_handoff` | 2 | Blocked until inference succeeds before and after handoff |
+| `phase3_vision_accuracy` | 3 | Not passed from execution alone; thresholds and sample size apply |
+| `phase4_standard_vs_exceptional` | 4 | Pending manual live generation |
+| `phase5_orientation_acceptance` | 5 | Blocked or pending until Bambu Studio orientation publication runs |
+| `phase5_dual_material_control` | 5 | Blocked or pending until a native two-filament project is tested |
+| `phase6_browser_acceptance` | 6 | Pending manual browser run |
+
+Do not mark these hardware-dependent steps passed in the cloud environment.

@@ -317,18 +317,50 @@ def target_faces_for_print(height_mm: float, nozzle_mm: float = 0.4) -> int:
     return int(min(350_000, max(25_000, scale * 450)))
 
 
-def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: bool = False) -> dict[str, Any]:
-    """Hierarchical multi-objective selection: hard gates -> mandatory features -> visual defects -> blinded A/B -> fidelity -> manufacturing."""
-    eligible = [
-        c
-        for c in candidates
-        if c.get("eligible")
-        and not c.get("rejected_by_correction_guard")
-        and (allow_review or c.get("design_fidelity_status") != "REVIEW_REQUIRED")
-    ]
-    rejected = [c for c in candidates if c not in eligible]
+def visual_requirement_state(candidate: dict[str, Any]) -> str:
+    """Classify mandatory visual requirements without treating a missing review as success."""
+    vr = candidate.get("visual_review") or {}
+    if not vr or not vr.get("available") or vr.get("review_status") in {"unavailable", "incomplete"}:
+        return "unverified"
+    failed = list(vr.get("mandatory_requirements_failed") or [])
+    if failed:
+        return "failed"
+    if vr.get("unobservable_requirements"):
+        return "not_observable"
+    return "satisfied"
+
+
+def select_best_candidate(
+    candidates: list[dict[str, Any]],
+    *,
+    allow_review: bool = False,
+    require_visual_clearance: bool = False,
+) -> dict[str, Any]:
+    """Hierarchical selection. Confirmed mandatory visual failures are never auto-accepted."""
+    rejected: list[dict[str, Any]] = []
+    eligible: list[dict[str, Any]] = []
+    for cand in candidates:
+        state = visual_requirement_state(cand)
+        cand["visual_requirement_state"] = state
+        blocked = (
+            not cand.get("eligible")
+            or cand.get("rejected_by_correction_guard")
+            or (not allow_review and cand.get("design_fidelity_status") == "REVIEW_REQUIRED")
+            or state == "failed"
+            or (require_visual_clearance and state != "satisfied")
+        )
+        if blocked:
+            rejected.append(cand)
+        else:
+            eligible.append(cand)
     if not eligible:
-        return {"selected": None, "ranked": [], "rejected": [c["candidate_id"] for c in rejected], "reason": "No candidate passed hard eligibility gates."}
+        return {
+            "selected": None,
+            "ranked": [],
+            "rejected": [c["candidate_id"] for c in rejected],
+            "automatic_acceptance": False,
+            "reason": "No candidate passed hard eligibility and mandatory visual gates.",
+        }
 
     fidelity_rank = {
         "NO_MEANINGFUL_DAMAGE": 0,
@@ -341,15 +373,13 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
     def _sort_key(c: dict[str, Any]) -> tuple:
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
         vr = c.get("visual_review") or {}
-        if vr.get("available"):
+        state = c.get("visual_requirement_state") or visual_requirement_state(c)
+        if state == "satisfied" and vr.get("available"):
             v_unreviewed = 0
-            v_mand_fail = len(vr.get("mandatory_requirements_failed") or [])
             v_sev = visual_sev_rank.get(str(vr.get("severity", "none")).lower(), 0)
             v_confirmed = len(vr.get("confirmed_findings") or [])
         else:
-            # Unavailable or incomplete visual evaluation must NOT be treated as zero defects.
             v_unreviewed = 1
-            v_mand_fail = 0
             v_sev = 1
             v_confirmed = 0
         blinded_pref = 0 if c.get("blinded_comparison_winner") else 1
@@ -362,7 +392,6 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
         return (
             f_tier,
-            v_mand_fail,
             v_sev,
             v_unreviewed,
             v_confirmed,
@@ -379,6 +408,8 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         "selected": winner["candidate_id"],
         "ranked": [c["candidate_id"] for c in ranked],
         "rejected": [c["candidate_id"] for c in rejected],
+        "automatic_acceptance": visual_requirement_state(winner) == "satisfied",
+        "visual_requirement_state": visual_requirement_state(winner),
         "reason": (
             f"Selected {winner['candidate_id']} ({winner['model']}, seed {winner['seed']}): "
             f"readiness={winner['readiness']}, fidelity={winner['design_fidelity_status']}."

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -46,6 +47,25 @@ MODEL_VRAM_REQUIREMENTS_MB: dict[str, int] = {
 MAX_IMAGES_PER_CALL = 8
 IMAGE_TOKEN_ESTIMATE = 280
 SUPPORTED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+FULL_GPU_RESIDENCY = 0.98
+PARTIAL_OFFLOAD_FLOOR = 0.70
+_OWNED_MODELS: set[str] = set()
+_OWNED_LOCK = threading.Lock()
+
+
+def register_studio_vision_model(model_id: str) -> None:
+    """Record a vision model this studio loaded so handoff does not unload unrelated models."""
+    with _OWNED_LOCK:
+        _OWNED_MODELS.add(model_id)
+
+
+def studio_owned_vision_models() -> list[str]:
+    with _OWNED_LOCK:
+        return sorted(_OWNED_MODELS)
+
+
+def _allow_partial_cpu_offload() -> bool:
+    return os.environ.get("STUDIO_VISION_ALLOW_CPU_OFFLOAD", "").strip() == "1"
 
 
 def required_vram_for_model(model_id: str | None) -> int:
@@ -145,7 +165,6 @@ def discover_vision_backend(
         )
     pref = _preferred_model(preferred_model)
     free_vram = _query_free_vram_mb()
-    req_vram = int(min_vram_mb) if min_vram_mb is not None else required_vram_for_model(pref)
 
     if require_gpu and free_vram is None:
         return VisionAvailability(
@@ -155,16 +174,8 @@ def discover_vision_backend(
             reason="No NVIDIA GPU detected (nvidia-smi unavailable); refusing silent CPU fallback for vision inference.",
             gpu_vram_free_mb=None,
         )
-    if require_gpu and free_vram is not None and free_vram < req_vram:
-        return VisionAvailability(
-            available=False,
-            backend="none",
-            base_url=url,
-            reason=f"Insufficient free GPU VRAM ({free_vram} MB < {req_vram} MB required for {pref or 'vision model'}); unload 3D/image models first.",
-            gpu_vram_free_mb=free_vram,
-        )
 
-    # 1. Try Ollama /api/tags
+    # 1. Try Ollama /api/tags. A model already resident on GPU is not rejected for low free VRAM.
     try:
         tags = _http_json(f"{url}/api/tags", timeout=2.5)
         models = tags.get("models") or []
@@ -183,14 +194,22 @@ def discover_vision_backend(
         if chosen:
             model_req = int(min_vram_mb) if min_vram_mb is not None else required_vram_for_model(chosen)
             if require_gpu and free_vram is not None and free_vram < model_req:
-                return VisionAvailability(
-                    available=False,
-                    backend="ollama",
-                    base_url=url,
-                    model_id=chosen,
-                    reason=f"Insufficient free GPU VRAM ({free_vram} MB < {model_req} MB required for {chosen}).",
-                    gpu_vram_free_mb=free_vram,
-                )
+                try:
+                    resident = verify_ollama_gpu_placement(base_url=url, model_id=chosen)
+                except Exception as exc:
+                    resident = {"verified": False, "reason": f"GPU placement check failed: {exc}"}
+                if not resident.get("verified"):
+                    return VisionAvailability(
+                        available=False,
+                        backend="ollama",
+                        base_url=url,
+                        model_id=chosen,
+                        reason=(
+                            f"Insufficient free GPU VRAM ({free_vram} MB < {model_req} MB required for {chosen}). "
+                            f"{resident.get('reason') or 'Model is not already fully resident on GPU.'}"
+                        ),
+                        gpu_vram_free_mb=free_vram,
+                    )
             meta = next((m for m in models if m.get("name") == chosen), {})
             return VisionAvailability(
                 available=True,
@@ -240,20 +259,15 @@ def discover_vision_backend(
 
 
 def unload_vision_model(*, base_url: str | None = None, model_id: str | None = None) -> bool:
-    """Explicitly offload a loaded Ollama vision model from GPU VRAM."""
+    """Offload only studio-owned Ollama vision models. Unrelated models stay loaded."""
     url = _vision_base_url(base_url)
     target = _preferred_model(model_id)
-    if target is None:
-        try:
-            ps = _http_json(f"{url}/api/ps", timeout=0.75)
-            running = [str(m.get("name") or "") for m in (ps.get("models") or []) if m.get("name")]
-            if not running:
-                return True
-            targets = running
-        except Exception:
-            return False
-    else:
+    if target is not None:
         targets = [target]
+    else:
+        targets = studio_owned_vision_models()
+        if not targets:
+            return True
 
     ok = True
     for t in targets:
@@ -265,29 +279,53 @@ def unload_vision_model(*, base_url: str | None = None, model_id: str | None = N
             )
         except Exception:
             ok = False
+        else:
+            with _OWNED_LOCK:
+                _OWNED_MODELS.discard(t)
     return ok
 
 
 def verify_ollama_gpu_placement(*, base_url: str | None = None, model_id: str) -> dict[str, Any]:
-    """Verify via Ollama /api/ps that the model is actually resident on GPU VRAM (not CPU-offloaded)."""
+    """Require effectively-full GPU residency. Partial CPU offload is a separate explicit mode."""
     url = _vision_base_url(base_url)
     ps = _http_json(f"{url}/api/ps", timeout=3.0)
     models = ps.get("models") or []
     entry = next((m for m in models if str(m.get("name") or "") == model_id), None)
     if entry is None:
-        return {"verified": False, "gpu_fraction": 0.0, "reason": f"Model {model_id} not found in Ollama /api/ps."}
+        return {"verified": False, "gpu_fraction": 0.0, "partial_cpu_offload": False, "reason": f"Model {model_id} not found in Ollama /api/ps."}
     total_size = int(entry.get("size") or 0)
     vram_size = int(entry.get("size_vram") or 0)
-    if vram_size <= 0:
-        return {"verified": False, "gpu_fraction": 0.0, "reason": f"Model {model_id} has size_vram=0 (CPU-only placement)."}
-    frac = (vram_size / total_size) if total_size > 0 else 1.0
-    if frac < 0.7:
+    if total_size <= 0 or vram_size <= 0:
+        return {"verified": False, "gpu_fraction": 0.0, "partial_cpu_offload": False, "reason": f"Model {model_id} has no measured GPU residency (size={total_size}, size_vram={vram_size})."}
+    frac = vram_size / total_size
+    if frac >= FULL_GPU_RESIDENCY:
         return {
-            "verified": False,
-            "gpu_fraction": round(frac, 3),
-            "reason": f"Model {model_id} only {frac * 100:.1f}% on GPU VRAM ({vram_size} / {total_size} bytes); refusing partial CPU offload.",
+            "verified": True,
+            "gpu_fraction": round(frac, 4),
+            "partial_cpu_offload": False,
+            "size_vram": vram_size,
+            "size_total": total_size,
         }
-    return {"verified": True, "gpu_fraction": round(frac, 3), "size_vram": vram_size, "size_total": total_size}
+    if _allow_partial_cpu_offload() and frac >= PARTIAL_OFFLOAD_FLOOR:
+        return {
+            "verified": True,
+            "gpu_fraction": round(frac, 4),
+            "partial_cpu_offload": True,
+            "size_vram": vram_size,
+            "size_total": total_size,
+            "reason": f"Advanced mode permits partial CPU offload ({frac * 100:.1f}% on GPU).",
+        }
+    return {
+        "verified": False,
+        "gpu_fraction": round(frac, 4),
+        "partial_cpu_offload": False,
+        "size_vram": vram_size,
+        "size_total": total_size,
+        "reason": (
+            f"Model {model_id} is only {frac * 100:.1f}% resident in GPU VRAM. "
+            f"Production mode requires at least {FULL_GPU_RESIDENCY * 100:.0f}%."
+        ),
+    }
 
 
 def prepare_gpu_for_vision(
@@ -309,9 +347,18 @@ def prepare_gpu_for_vision(
 
 
 def prepare_gpu_for_comfy(*, vision_url: str | None = None, model_id: str | None = None) -> dict[str, Any]:
-    """Explicitly offload local vision models before ComfyUI generation."""
+    """Offload studio-owned vision models and report measured VRAM released before the next workload."""
+    before = _query_free_vram_mb()
     unloaded = unload_vision_model(base_url=vision_url, model_id=model_id)
-    return {"vision_unloaded": unloaded, "free_vram_mb": _query_free_vram_mb()}
+    after = _query_free_vram_mb()
+    released = (after - before) if (before is not None and after is not None) else None
+    return {
+        "vision_unloaded": unloaded,
+        "free_vram_mb_before": before,
+        "free_vram_mb_after": after,
+        "vram_released_mb": released,
+        "free_vram_mb": after,
+    }
 
 
 def bound_image_budget(
@@ -470,10 +517,11 @@ def invoke_vision_json(
             if require_gpu and avail.backend == "ollama":
                 try:
                     gpu_placement = verify_ollama_gpu_placement(base_url=avail.base_url, model_id=avail.model_id)
-                except Exception:
-                    gpu_placement = None
-                if gpu_placement is not None and not gpu_placement.get("verified", True):
-                    raise RuntimeError(gpu_placement.get("reason") or "Ollama silently offloaded vision model to CPU.")
+                except Exception as exc:
+                    raise RuntimeError(f"GPU placement verification failed: {exc}") from exc
+                if not gpu_placement.get("verified"):
+                    raise RuntimeError(gpu_placement.get("reason") or "Ollama did not keep the vision model fully on GPU.")
+                register_studio_vision_model(avail.model_id)
             return {
                 "ok": True,
                 "model_identity": avail.model_id,

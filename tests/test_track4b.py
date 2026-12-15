@@ -187,7 +187,11 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
     with (
         patch("studio.paths.workspace_root", return_value=tmp_path),
         patch("studio.orchestrator.generate_reference_image") as mock_flux,
-        patch("studio.orchestrator.generate_from_image", return_value={"readiness": "GEOMETRY_VALIDATED", "mesh": {"published": True}}) as mock_gfi,
+        patch(
+            "studio.orchestrator.generate_from_image",
+            return_value={"readiness": "GEOMETRY_VALIDATED", "mesh": {"staged": True, "print_stl": str(ref_img), "manifest_fields": {"published_revision": "r", "manufacturing_checksum": "sha"}}},
+        ) as mock_gfi,
+        patch("studio.critic.evaluate_candidate_visually", return_value={"available": False, "review_status": "unavailable"}),
     ):
         res = orchestrator.execute_design_request(
             intent.DesignRequest(
@@ -199,9 +203,10 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
                 references=[str(ref_img)],
             )
         )
-        assert res["status"] == "completed"
+        assert res["status"] == "visual_review_incomplete"
         assert not mock_flux.called
         assert mock_gfi.called
+        assert mock_gfi.call_args.kwargs["defer_publish"] is True
 
     # 2. run_text_to_3d must raise if all generated references fail suitability.
     with (
@@ -212,10 +217,17 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
             orchestrator.run_text_to_3d("bad-ref", "dragon", max_ref_attempts=1)
 
     # 3. Exceptional mode runs balanced candidates + final refinement, keeping stronger balanced winner if refinement is inferior.
+    bal_stl = tmp_path / "bal.stl"
+    fin_stl = tmp_path / "fin.stl"
+    bal_stl.write_bytes(b"balanced")
+    fin_stl.write_bytes(b"final")
     bal_win = {
         "candidate_id": "bal_1",
         "model": "trellis2",
         "seed": 1,
+        "quality": "balanced",
+        "stl": str(bal_stl),
+        "stl_sha256": "bal-sha",
         "eligible": True,
         "readiness": "GEOMETRY_VALIDATED",
         "design_fidelity_status": "NO_MEANINGFUL_DAMAGE",
@@ -227,6 +239,9 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
         "candidate_id": "fin_1",
         "model": "trellis2",
         "seed": 1,
+        "quality": "final",
+        "stl": str(fin_stl),
+        "stl_sha256": "fin-sha",
         "eligible": True,
         "readiness": "VALIDATED_WITH_WARNINGS",
         "design_fidelity_status": "MINOR_ACCEPTABLE_CHANGES",
@@ -243,7 +258,13 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
                 {"candidates": [fin_worse], "selection": {"selected": "fin_1"}},
             ],
         ) as mock_gc,
-        patch("studio.candidates.publish_candidate", return_value={"published": True}) as mock_pub,
+        patch(
+            "studio.critic.evaluate_candidate_visually",
+            return_value={"available": True, "review_status": "consistent", "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "geometry_sha256": "bal-sha"},
+        ),
+        patch("studio.critic.compare_candidates_visually", return_value={"available": False}),
+        patch("studio.vision.unload_vision_model", return_value=True),
+        patch("studio.candidates.publish_candidate", return_value={"published": True, "revision": "r", "manufacturing_checksum": "bal-sha"}) as mock_pub,
     ):
         ex = orchestrator.execute_design_request(
             intent.DesignRequest(

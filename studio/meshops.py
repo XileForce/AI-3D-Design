@@ -264,6 +264,7 @@ def import_and_prepare(
     allow_review_publish: bool = False,
     dimension_axis: str = "height",
     cancel_event: Any = None,
+    defer_publish: bool = False,
 ) -> dict:
     """Copy the source into its own revision, scale to mm, repair, and publish only if it passes.
 
@@ -479,6 +480,27 @@ def import_and_prepare(
             generation_id=source_meta["generation_id"],
             mfg_fp=manufacturing_fingerprint(),
         )
+        if defer_publish:
+            return {
+                "original": str(stored),
+                "processed": None,
+                "print_stl": str(export_path),
+                "height_mm": height_mm,
+                "load": load_report,
+                "repair": repair_report,
+                "design_fidelity_status": design_fidelity_status,
+                "physical_units": True,
+                "published": False,
+                "staged": True,
+                "staging_dir": str(staging),
+                "staging_revision": revision,
+                "stl_sha256": stl_checksum,
+                "manifest_fields": manifest_fields,
+                "review_required": False,
+                "assessment": assessment,
+                "note": "Geometry is staged. Publication waits until visual review selects a result.",
+                "report": str(staging / "reports" / "mesh_repair.json"),
+            }
         publish_staging(staging, project, manifest_updates=manifest_fields, commit_gate=cancel_event)
         published = project / "exports" / "stl" / "mesh.stl"
         processed = project / "meshes" / "processed" / "repaired.stl"

@@ -215,6 +215,7 @@ def run_bounded_correction_loop(
         "iterations_run": len(history),
         "initial_candidate_id": initial_candidate.get("candidate_id"),
         "selected_candidate_id": best_cand.get("candidate_id"),
+        "geometry_sha256": best_cand.get("stl_sha256") or (best_eval or {}).get("geometry_sha256"),
         "improved": best_cand.get("candidate_id") != initial_candidate.get("candidate_id"),
         "history": history,
     }

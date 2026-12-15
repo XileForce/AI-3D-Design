@@ -389,6 +389,7 @@ def _finalize_generation(
     gpu_before: dict,
     dimension_axis: str = "height",
     cancel_event: Any = None,
+    defer_publish: bool = False,
 ) -> dict:
     if cancel_event is not None and cancel_event.is_set():
         raise RuntimeError("Generation cancelled before finalization.")
@@ -422,6 +423,7 @@ def _finalize_generation(
         generation_id=generation_id,
         dimension_axis=dimension_axis,
         cancel_event=cancel_event,
+        defer_publish=defer_publish,
     )
     prepare_s = round(time.perf_counter() - t_prep0, 3)
 
@@ -506,6 +508,7 @@ def generate_from_image(
     dimension_axis: str = "height",
     on_submitted: Any = None,
     cancel_event: Any = None,
+    defer_publish: bool = False,
 ) -> dict:
     quality = normalize_quality(quality)
     project = resolve_project(project_name) if _exists(project_name) else _create_generative_project(project_name)
@@ -577,6 +580,7 @@ def generate_from_image(
         gpu_before=gpu_before,
         dimension_axis=dimension_axis,
         cancel_event=cancel_event,
+        defer_publish=defer_publish,
     )
 
 

@@ -397,13 +397,16 @@ def test_multi_material_diagnostics_and_multicolor_3mf_and_outcomes(tmp_path: Pa
     objs = parse_manufacturing_objectives("Print in under 8 hours and use less than 200 grams, minimize supports")
     ranked = rank_sliced_candidates(
         [
-            {"name": "a", "prediction_seconds": 30000, "filament_grams": 150, "support_used": False},
-            {"name": "b", "prediction_seconds": 18000, "filament_grams": 120, "support_used": False},
+            {"name": "a", "candidate_id": "a", "verified": True, "prediction_seconds": 30000, "filament_grams": 150, "support_used": False},
+            {"name": "b", "candidate_id": "b", "verified": True, "prediction_seconds": 18000, "filament_grams": 120, "support_used": False},
+            {"name": "missing", "candidate_id": "missing", "verified": True, "prediction_seconds": None, "filament_grams": None},
         ],
         objs,
     )
     assert ranked["hard_constraints_satisfied"] is True
+    assert ranked["selected_candidate_id"] == "b"
     assert ranked["selected"]["name"] == "b"
+    assert any(item.get("candidate_id") == "missing" for item in ranked["rejected"])
 
     # 3. Multicolor 3MF assignment round-trip + vertex color segmentation PoC.
     b1 = trimesh.creation.box(extents=[20, 20, 10])

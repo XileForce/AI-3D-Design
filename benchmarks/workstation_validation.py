@@ -1,34 +1,265 @@
-"""Resumable RTX 5080 workstation validation runner for Track 5A (Phases 2-5).
+"""Resumable RTX 5080 workstation validation for Track 5A.
 
-Never reports unexecuted or hardware-missing checks as passed.
-Usage:
+Resume is the default. Both flags are accepted:
+
     .\\.venv\\Scripts\\python.exe -m benchmarks.workstation_validation --resume
+    .\\.venv\\Scripts\\python.exe -m benchmarks.workstation_validation --no-resume
+    .\\.venv\\Scripts\\python.exe -m benchmarks.workstation_validation --phase 3 --step phase2_gpu_handoff
+
+Unexecuted, blocked, pending, and insufficient-sample checks never count as passed.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import importlib.metadata as importlib_metadata
 import json
+import os
 import subprocess
+import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
 
-from benchmarks.visual_eval_dataset import materialize_visual_eval_dataset
-from studio.comfy_client import ComfyClient, free_comfy_vram
+from benchmarks.visual_eval_dataset import DATASET_CASES, materialize_visual_eval_dataset
+from studio.bambu import studio_executable as find_bambu_studio
+from studio.comfy_client import ComfyClient
 from studio.critic import build_acceptance_criteria, evaluate_candidate_visually
 from studio.paths import workspace_root
-from studio.bambu import studio_executable as find_bambu_studio
-from studio.slicer import slice_artifact
 from studio.vision import (
+    VISION_PROMPT_VERSION,
+    VISION_SCHEMA_VERSION,
     discover_vision_backend,
     invoke_vision_json,
     prepare_gpu_for_comfy,
     prepare_gpu_for_vision,
-    verify_ollama_gpu_placement,
 )
 
 DEFAULT_RESULTS_PATH = Path("benchmarks/workstation_results.json")
+MIN_DEFECTIVE_SAMPLES = 8
+MIN_CONTROL_SAMPLES = 8
+MAJOR_DEFECT_RECALL_MIN = 0.80
+FALSE_POSITIVE_RATE_MAX = 0.10
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run resumable Track 5A RTX 5080 workstation validation.")
+    parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS_PATH)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--resume", dest="resume", action="store_true")
+    group.add_argument("--no-resume", dest="resume", action="store_false")
+    parser.set_defaults(resume=True)
+    parser.add_argument("--phase", action="append", default=[], help="Phase number to run, repeatable.")
+    parser.add_argument("--step", action="append", default=[], help="Individual step id to run, repeatable.")
+    parser.add_argument("--run-live", action="store_true", help="Allow expensive live generation steps when hardware is present.")
+    return parser.parse_args(argv)
+
+
+def _git_commit() -> str:
+    try:
+        proc = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5, cwd=workspace_root())
+        if proc.returncode == 0:
+            return proc.stdout.strip()
+    except Exception:
+        pass
+    return "unknown"
+
+
+def _nvidia_identity() -> str | None:
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.strip()
+    except Exception:
+        return None
+    return None
+
+
+def _resource_snapshot() -> dict[str, Any]:
+    vram_used = vram_free = None
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used,memory.free", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            used_s, free_s = [part.strip() for part in proc.stdout.splitlines()[0].split(",")]
+            vram_used = int(float(used_s))
+            vram_free = int(float(free_s))
+    except Exception:
+        pass
+    ram_used = None
+    try:
+        import ctypes
+
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        stat = MEMORYSTATUSEX()
+        stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+            ram_used = int((stat.ullTotalPhys - stat.ullAvailPhys) / (1024 * 1024))
+    except Exception:
+        ram_used = None
+    return {"vram_used_mb": vram_used, "vram_free_mb": vram_free, "system_ram_used_mb": ram_used}
+
+
+def _dependency_versions() -> dict[str, str | None]:
+    versions: dict[str, str | None] = {}
+    for dist in ("build123d", "trimesh", "numpy", "Pillow"):
+        try:
+            versions[dist] = importlib_metadata.version(dist)
+        except importlib_metadata.PackageNotFoundError:
+            versions[dist] = None
+    try:
+        proc = subprocess.run(["ollama", "--version"], capture_output=True, text=True, timeout=5)
+        text = (proc.stdout or proc.stderr or "").strip()
+        versions["ollama"] = text or None
+    except Exception:
+        versions["ollama"] = None
+    return versions
+
+
+def runtime_fingerprint() -> dict[str, Any]:
+    vision = discover_vision_backend(require_gpu=False)
+    payload = {
+        "commit": _git_commit(),
+        "hardware": _nvidia_identity(),
+        "python": sys.version.split()[0],
+        "dependencies": _dependency_versions(),
+        "vision_model": vision.model_id,
+        "vision_digest": vision.model_version,
+        "prompt_version": VISION_PROMPT_VERSION,
+        "schema_version": VISION_SCHEMA_VERSION,
+        "dataset_ids": [case["id"] for case in DATASET_CASES],
+    }
+    payload["fingerprint"] = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:20]
+    return payload
+
+
+def _peak_resources(work: Callable[[], Any]) -> tuple[Any, dict[str, Any]]:
+    """Sample VRAM and system RAM while work runs and keep the highest observed values."""
+    samples: list[dict[str, Any]] = []
+    stop = threading.Event()
+
+    def _watch() -> None:
+        while not stop.is_set():
+            samples.append(_resource_snapshot())
+            stop.wait(0.5)
+
+    thread = threading.Thread(target=_watch, daemon=True)
+    thread.start()
+    try:
+        result = work()
+    finally:
+        stop.set()
+        thread.join(timeout=2)
+        samples.append(_resource_snapshot())
+    peak_vram = None
+    peak_ram = None
+    for snap in samples:
+        used = snap.get("vram_used_mb")
+        ram = snap.get("system_ram_used_mb")
+        if isinstance(used, int):
+            peak_vram = used if peak_vram is None else max(peak_vram, used)
+        if isinstance(ram, int):
+            peak_ram = ram if peak_ram is None else max(peak_ram, ram)
+    return result, {
+        "peak_vram_used_mb": peak_vram,
+        "peak_system_ram_used_mb": peak_ram,
+        "samples": len(samples),
+    }
+
+
+def acceptance_criteria_for_case(item: dict[str, Any]) -> dict[str, Any]:
+    """Build evaluator input from the intended design only. Ground truth stays out."""
+    return build_acceptance_criteria(str(item.get("intended_description") or item["id"]), routing_method="parametric_cad")
+
+
+def score_visual_benchmark(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Score evaluator outputs. Abstentions and construction failures are not true negatives."""
+    tp = fn = fp = tn = abstain = construction_failed = localized = 0
+    for row in rows:
+        if not row.get("construction_ok", True):
+            construction_failed += 1
+            continue
+        if row.get("abstained"):
+            abstain += 1
+            continue
+        actual = bool(row["has_defect"])
+        predicted = bool(row["predicted_major_defect"])
+        if actual and predicted:
+            tp += 1
+            if row.get("localized"):
+                localized += 1
+        elif actual and not predicted:
+            fn += 1
+        elif not actual and predicted:
+            fp += 1
+        else:
+            tn += 1
+    defective = tp + fn
+    controls = fp + tn
+    recall = (tp / defective) if defective else None
+    fpr = (fp / controls) if controls else None
+    localization = (localized / tp) if tp else None
+    sample_ok = defective >= MIN_DEFECTIVE_SAMPLES and controls >= MIN_CONTROL_SAMPLES
+    metrics_ok = (
+        sample_ok
+        and construction_failed == 0
+        and abstain == 0
+        and recall is not None
+        and fpr is not None
+        and recall >= MAJOR_DEFECT_RECALL_MIN
+        and fpr <= FALSE_POSITIVE_RATE_MAX
+    )
+    if construction_failed:
+        status = "failed"
+    elif not sample_ok:
+        status = "insufficient_sample"
+    elif metrics_ok:
+        status = "passed"
+    else:
+        status = "failed"
+    return {
+        "status": status,
+        "total": len(rows),
+        "construction_failed": construction_failed,
+        "abstentions": abstain,
+        "true_positives": tp,
+        "false_positives": fp,
+        "true_negatives": tn,
+        "false_negatives": fn,
+        "major_defect_recall": recall,
+        "false_positive_rate": fpr,
+        "localization_accuracy": localization,
+        "evaluation_coverage": round((tp + fn + fp + tn) / len(rows), 3) if rows else 0.0,
+        "thresholds": {
+            "min_defective": MIN_DEFECTIVE_SAMPLES,
+            "min_controls": MIN_CONTROL_SAMPLES,
+            "min_recall": MAJOR_DEFECT_RECALL_MIN,
+            "max_false_positive_rate": FALSE_POSITIVE_RATE_MAX,
+        },
+    }
 
 
 def _load_state(path: Path) -> dict[str, Any]:
@@ -39,189 +270,233 @@ def _load_state(path: Path) -> dict[str, Any]:
                 return data
         except (OSError, json.JSONDecodeError):
             pass
-    return {"schema_version": "1.0", "steps": {}, "summary": {}}
+    return {"schema_version": "1.1", "steps": {}}
 
 
-def _save_state(path: Path, state: dict[str, Any]) -> None:
-    steps = state.get("steps") or {}
-    counts = {"passed": 0, "failed": 0, "blocked": 0, "not_executed": 0}
-    for rec in steps.values():
-        st = str(rec.get("status") or "not_executed")
-        counts[st] = counts.get(st, 0) + 1
+def _save_state(path: Path, state: dict[str, Any], mandatory_ids: list[str]) -> None:
+    counts: dict[str, int] = {}
+    for rec in (state.get("steps") or {}).values():
+        status = str(rec.get("status") or "not_executed")
+        counts[status] = counts.get(status, 0) + 1
     state["summary"] = counts
-    state["all_passed"] = (counts["passed"] > 0 and counts["failed"] == 0 and counts["blocked"] == 0 and counts["not_executed"] == 0)
+    state["all_passed"] = bool(mandatory_ids) and all(
+        (state.get("steps") or {}).get(step_id, {}).get("status") == "passed" for step_id in mandatory_ids
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def _step_environment() -> dict[str, Any]:
-    nvidia = None
-    try:
-        p = subprocess.run(
-            ["nvidia-smi", "--query-gpu=name,memory.total,memory.free,driver_version", "--format=csv,noheader"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        if p.returncode == 0 and p.stdout.strip():
-            nvidia = p.stdout.strip()
-    except Exception:
-        nvidia = None
-
-    bambu = find_bambu_studio()
+    nvidia = _nvidia_identity()
+    vision = discover_vision_backend(require_gpu=True)
     comfy_ok = False
     try:
         ComfyClient().system_stats()
         comfy_ok = True
     except Exception:
         comfy_ok = False
-    vision = discover_vision_backend(require_gpu=True)
-
-    if not nvidia:
-        return {
-            "status": "blocked",
-            "reason": "No NVIDIA GPU detected (nvidia-smi unavailable); workstation Phase 2 requires RTX 5080.",
-            "bambu_studio": str(bambu) if bambu else None,
-            "comfyui_reachable": comfy_ok,
-            "vision": vision.as_dict(),
-        }
-    if not vision.available:
-        return {
-            "status": "blocked",
-            "reason": vision.reason,
-            "nvidia": nvidia,
-            "bambu_studio": str(bambu) if bambu else None,
-            "comfyui_reachable": comfy_ok,
-            "vision": vision.as_dict(),
-        }
-    return {
-        "status": "passed",
-        "nvidia": nvidia,
-        "bambu_studio": str(bambu) if bambu else None,
-        "comfyui_reachable": comfy_ok,
-        "vision": vision.as_dict(),
+    bambu = find_bambu_studio()
+    checks = {
+        "nvidia": bool(nvidia),
+        "ollama_vision": bool(vision.available),
+        "comfyui": comfy_ok,
+        "bambu_studio": bambu is not None,
     }
+    missing = [name for name, ok in checks.items() if not ok]
+    return {
+        "status": "passed" if not missing else "blocked",
+        "reason": "All phase dependencies are present." if not missing else f"Missing dependencies: {', '.join(missing)}",
+        "checks": checks,
+        "nvidia": nvidia,
+        "vision": vision.as_dict(),
+        "bambu_studio": str(bambu) if bambu else None,
+        "resources": _resource_snapshot(),
+    }
+
+
+def _first_render(sample: dict[str, Any]) -> Path:
+    views = ((sample.get("eval_views") or {}).get("view_paths") or {})
+    if not views:
+        raise KeyError("Materialized dataset entry has no eval_views.view_paths.")
+    return Path(next(iter(views.values())))
 
 
 def _step_vision_single_and_multi_image(work_dir: Path) -> dict[str, Any]:
     avail = discover_vision_backend(require_gpu=True)
     if not avail.available or not avail.model_id:
         return {"status": "blocked", "reason": avail.reason}
-
-    ds_dir = work_dir / "eval_dataset"
-    entries = materialize_visual_eval_dataset(ds_dir, render=True)
+    entries = [item for item in materialize_visual_eval_dataset(work_dir / "eval_dataset", render=True) if item.get("construction_ok")]
+    if not entries:
+        return {"status": "failed", "reason": "Dataset construction produced no evaluable geometry."}
     sample = entries[0]
-    views = list((sample["render_provenance"]["view_paths"] or {}).values())
-    img1 = Path(views[0])
+    image = _first_render(sample)
 
-    single = invoke_vision_json(
-        'Return JSON {"ok": true, "object": "<short_name>"}.',
-        [img1],
-        model=avail.model_id,
-        require_gpu=True,
-    )
-    placement = verify_ollama_gpu_placement(model_id=avail.model_id) if avail.backend == "ollama" else {"verified": True}
-    if not placement.get("verified"):
-        return {"status": "failed", "reason": placement.get("reason"), "placement": placement}
+    def _infer() -> tuple[dict[str, Any], dict[str, Any]]:
+        single_result = invoke_vision_json(
+            'Return JSON {"ok": true, "object": "<short_name>"}.',
+            [image],
+            model=avail.model_id,
+            require_gpu=True,
+        )
+        criteria = acceptance_criteria_for_case(sample)
+        multi_result = evaluate_candidate_visually(
+            Path(sample["stl"]),
+            candidate_id=sample["id"],
+            criteria=criteria,
+            eval_dir=work_dir / "eval_dataset" / sample["id"] / "eval_check",
+            require_gpu=True,
+        )
+        return single_result, multi_result
 
-    criteria = build_acceptance_criteria("Vertical ribbed vase", routing_method="parametric_cad")
-    multi = evaluate_candidate_visually(
-        Path(sample["stl"]),
-        candidate_id=sample["id"],
-        criteria=criteria,
-        eval_dir=ds_dir / sample["id"] / "eval_check",
-        require_gpu=True,
-    )
+    (single, multi), peak = _peak_resources(_infer)
     if not multi.get("available"):
-        return {"status": "failed", "reason": multi.get("supporting_evidence"), "single": single}
+        return {"status": "failed", "reason": multi.get("supporting_evidence") or multi.get("incomplete_reason"), "single": {"elapsed_s": single.get("elapsed_s")}, "peak_resources": peak}
+    placement = single.get("gpu_placement") or {}
+    if not placement.get("verified"):
+        return {"status": "failed", "reason": "Single-image inference did not verify full GPU placement.", "placement": placement, "peak_resources": peak}
     return {
         "status": "passed",
         "model": avail.model_id,
+        "model_digest": avail.model_version,
         "single_elapsed_s": single.get("elapsed_s"),
-        "gpu_placement": placement,
-        "multi_review_status": multi.get("review_status"),
         "multi_elapsed_s": multi.get("elapsed_s"),
+        "gpu_placement": placement,
+        "peak_resources": peak,
     }
 
 
-def _step_gpu_handoff() -> dict[str, Any]:
+def _step_gpu_handoff(work_dir: Path) -> dict[str, Any]:
     avail = discover_vision_backend(require_gpu=True)
-    if not avail.available:
+    if not avail.available or not avail.model_id:
         return {"status": "blocked", "reason": avail.reason}
-    to_vision = prepare_gpu_for_vision()
-    to_comfy = prepare_gpu_for_comfy()
-    if not to_comfy.get("vision_unloaded"):
-        return {"status": "failed", "reason": "Failed to unload vision model for ComfyUI handoff.", "to_vision": to_vision, "to_comfy": to_comfy}
-    return {"status": "passed", "to_vision": to_vision, "to_comfy": to_comfy}
+    sample = next(item for item in materialize_visual_eval_dataset(work_dir / "eval_dataset", render=True) if item.get("construction_ok"))
+    image = _first_render(sample)
+    def _before() -> dict[str, Any]:
+        prepare_gpu_for_vision(preferred_model=avail.model_id)
+        return invoke_vision_json('Return JSON {"ok": true}.', [image], model=avail.model_id, require_gpu=True)
 
+    first, peak_before = _peak_resources(_before)
+    if not (first.get("gpu_placement") or {}).get("verified"):
+        return {"status": "failed", "reason": "Inference before handoff did not verify GPU placement.", "placement": first.get("gpu_placement"), "peak_resources": peak_before}
+    handoff = prepare_gpu_for_comfy(model_id=avail.model_id)
+    if not handoff.get("vision_unloaded"):
+        return {"status": "failed", "reason": "Studio-owned vision model did not unload.", "handoff": handoff, "peak_resources": peak_before}
+    released = handoff.get("vram_released_mb")
+    if not isinstance(released, (int, float)) or released <= 0:
+        return {"status": "failed", "reason": "Measured VRAM was not released before the next inference workload.", "handoff": handoff}
+    comfy_note = "not_checked"
+    try:
+        ComfyClient().system_stats()
+        comfy_note = "reachable_after_unload"
+    except Exception as exc:
+        return {"status": "blocked", "reason": f"ComfyUI is not reachable after the vision unload: {exc}", "handoff": handoff}
 
-def _step_vision_accuracy_benchmark(work_dir: Path) -> dict[str, Any]:
-    avail = discover_vision_backend(require_gpu=True)
-    if not avail.available:
-        return {"status": "blocked", "reason": avail.reason}
+    def _after() -> dict[str, Any]:
+        prepare_gpu_for_vision(preferred_model=avail.model_id)
+        return invoke_vision_json('Return JSON {"ok": true}.', [image], model=avail.model_id, require_gpu=True)
 
-    ds_dir = work_dir / "eval_dataset"
-    entries = materialize_visual_eval_dataset(ds_dir, render=True)
-    tp = fn = fp = tn = 0
-    details: list[dict[str, Any]] = []
-    for item in entries:
-        crit = build_acceptance_criteria(item.get("expected_defect") or item["id"], routing_method="parametric_cad")
-        res = evaluate_candidate_visually(
-            Path(item["stl"]),
-            candidate_id=item["id"],
-            criteria=crit,
-            eval_dir=ds_dir / item["id"] / "eval_views",
-            require_gpu=True,
-        )
-        predicted_defect = bool(res.get("confirmed_findings")) or str(res.get("severity")) in {"major", "critical"}
-        actual_defect = bool(item["has_defect"])
-        if actual_defect and predicted_defect:
-            tp += 1
-        elif actual_defect and not predicted_defect:
-            fn += 1
-        elif not actual_defect and predicted_defect:
-            fp += 1
-        else:
-            tn += 1
-        details.append({
-            "id": item["id"],
-            "has_defect": actual_defect,
-            "predicted_defect": predicted_defect,
-            "severity": res.get("severity"),
-            "review_status": res.get("review_status"),
-        })
+    second, peak_after = _peak_resources(_after)
+    if not (second.get("gpu_placement") or {}).get("verified"):
+        return {"status": "failed", "reason": "Inference after handoff did not verify GPU placement.", "handoff": handoff, "peak_resources": peak_after}
     return {
         "status": "passed",
-        "total": len(entries),
-        "tp": tp,
-        "fn": fn,
-        "fp": fp,
-        "tn": tn,
-        "details": details,
+        "model": avail.model_id,
+        "model_digest": avail.model_version,
+        "peak_resources_before": peak_before,
+        "peak_resources_after": peak_after,
+        "vram_released_mb": released,
+        "free_vram_mb_before": handoff.get("free_vram_mb_before"),
+        "free_vram_mb_after": handoff.get("free_vram_mb_after"),
+        "comfy": comfy_note,
+        "first_elapsed_s": first.get("elapsed_s"),
+        "second_elapsed_s": second.get("elapsed_s"),
+        "placement_before": first.get("gpu_placement"),
+        "placement_after": second.get("gpu_placement"),
     }
 
 
-def _step_manufacturing_acceptance() -> dict[str, Any]:
-    exe = find_bambu_studio()
-    if exe is None:
-        return {"status": "blocked", "reason": "Bambu Studio executable not found on this machine."}
-    sample_proj = workspace_root() / "projects" / "samples" / "mounting_bracket"
-    if not (sample_proj / "exports" / "stl").exists():
-        return {"status": "blocked", "reason": "Sample mounting_bracket not built yet."}
-    try:
-        res = slice_artifact(sample_proj, supports=False, update_project=False)
-        return {"status": "passed" if res.get("verified") else "failed", "slice": res}
-    except Exception as exc:
-        return {"status": "failed", "reason": str(exc)}
+def _step_vision_accuracy(work_dir: Path) -> dict[str, Any]:
+    avail = discover_vision_backend(require_gpu=True)
+    if not avail.available:
+        return {"status": "blocked", "reason": avail.reason}
+    entries = materialize_visual_eval_dataset(work_dir / "eval_dataset", render=True)
+    rows: list[dict[str, Any]] = []
+    for item in entries:
+        if not item.get("construction_ok"):
+            rows.append({"construction_ok": False, "has_defect": item["has_defect"]})
+            continue
+        criteria = acceptance_criteria_for_case(item)
+        if item.get("expected_defect") and str(item["expected_defect"]) in json.dumps(criteria):
+            return {"status": "failed", "reason": "Ground-truth defect label leaked into acceptance criteria."}
+        result = evaluate_candidate_visually(
+            Path(item["stl"]),
+            candidate_id=item["id"],
+            criteria=criteria,
+            eval_dir=work_dir / "eval_dataset" / item["id"] / "eval_views",
+            require_gpu=True,
+        )
+        abstained = (not result.get("available")) or result.get("review_status") in {"unavailable", "incomplete"}
+        findings = list(result.get("confirmed_findings") or [])
+        predicted = (not abstained) and (bool(findings) or str(result.get("severity")) in {"major", "critical"})
+        label = str(item.get("expected_defect") or "")
+        localized = bool(label) and any(label.split()[0].lower() in json.dumps(finding).lower() for finding in findings)
+        rows.append(
+            {
+                "construction_ok": True,
+                "has_defect": item["has_defect"],
+                "abstained": abstained,
+                "predicted_major_defect": predicted,
+                "localized": localized,
+            }
+        )
+    scored = score_visual_benchmark(rows)
+    scored["model"] = avail.model_id
+    scored["model_digest"] = avail.model_version
+    scored["resources"] = _resource_snapshot()
+    return scored
 
 
-WORKSTATION_STEPS: list[tuple[str, Callable[[Path], dict[str, Any]]]] = [
-    ("phase2_environment", lambda _wd: _step_environment()),
-    ("phase2_vision_inference", _step_vision_single_and_multi_image),
-    ("phase2_gpu_handoff", lambda _wd: _step_gpu_handoff()),
-    ("phase3_vision_accuracy_benchmark", _step_vision_accuracy_benchmark),
-    ("phase5_manufacturing_acceptance", lambda _wd: _step_manufacturing_acceptance()),
-]
+def _pending(phase: str, reason: str) -> dict[str, Any]:
+    return {"status": "pending_manual", "phase": phase, "reason": reason, "executed": False}
+
+
+def _step_phase4(work_dir: Path, *, run_live: bool) -> dict[str, Any]:
+    if not run_live:
+        return _pending("4", "Standard versus Exceptional live generation is registered and waits for --run-live on the RTX 5080 workstation.")
+    if discover_vision_backend(require_gpu=True).available is False or _nvidia_identity() is None:
+        return {"status": "blocked", "reason": "Live Phase 4 requires NVIDIA GPU, ComfyUI, and the vision model."}
+    return _pending("4", "Live generation hook is present, but this hotfix does not launch an unattended multi-hour benchmark without a recorded workstation plan.")
+
+
+def _step_orientation() -> dict[str, Any]:
+    if find_bambu_studio() is None:
+        return {"status": "blocked", "reason": "Bambu Studio is not installed. Orientation acceptance cannot run."}
+    return _pending("5", "Full multi-orientation publication acceptance is registered and must be executed against the local Bambu Studio installation.")
+
+
+def _step_dual_material() -> dict[str, Any]:
+    if find_bambu_studio() is None:
+        return {"status": "blocked", "reason": "Bambu Studio is not installed. Dual-material control cannot run."}
+    return _pending("5", "Native two-filament H2D project control is registered and has not been executed.")
+
+
+def _step_browser() -> dict[str, Any]:
+    return _pending("6", "Live browser generation, revision, and Bambu Studio open is a manual workstation acceptance check.")
+
+
+def workstation_steps(run_live: bool) -> list[dict[str, Any]]:
+    return [
+        {"id": "phase2_environment", "phase": "2", "mandatory": True, "fn": lambda _wd: _step_environment()},
+        {"id": "phase2_vision_inference", "phase": "2", "mandatory": True, "fn": _step_vision_single_and_multi_image},
+        {"id": "phase2_gpu_handoff", "phase": "2", "mandatory": True, "fn": _step_gpu_handoff},
+        {"id": "phase3_vision_accuracy", "phase": "3", "mandatory": True, "fn": _step_vision_accuracy},
+        {"id": "phase4_standard_vs_exceptional", "phase": "4", "mandatory": True, "fn": lambda wd: _step_phase4(wd, run_live=run_live)},
+        {"id": "phase5_orientation_acceptance", "phase": "5", "mandatory": True, "fn": lambda _wd: _step_orientation()},
+        {"id": "phase5_dual_material_control", "phase": "5", "mandatory": True, "fn": lambda _wd: _step_dual_material()},
+        {"id": "phase6_browser_acceptance", "phase": "6", "mandatory": True, "fn": lambda _wd: _step_browser()},
+    ]
 
 
 def run_workstation_validation(
@@ -229,35 +504,59 @@ def run_workstation_validation(
     results_path: Path = DEFAULT_RESULTS_PATH,
     work_dir: Path | None = None,
     resume: bool = True,
+    phases: list[str] | None = None,
+    steps: list[str] | None = None,
+    run_live: bool = False,
 ) -> dict[str, Any]:
-    """Run all workstation validation steps with resumable persistence and honest status reporting."""
+    catalog = workstation_steps(run_live)
+    mandatory_ids = [item["id"] for item in catalog if item["mandatory"]]
     wdir = work_dir or (workspace_root() / ".cache" / "workstation_validation")
     wdir.mkdir(parents=True, exist_ok=True)
-    state = _load_state(results_path) if resume else {"schema_version": "1.0", "steps": {}, "summary": {}}
-
-    for step_id, fn in WORKSTATION_STEPS:
-        existing = state["steps"].get(step_id) or {}
+    fingerprint = runtime_fingerprint()
+    state = _load_state(results_path) if resume else {"schema_version": "1.1", "steps": {}}
+    if state.get("fingerprint", {}).get("fingerprint") != fingerprint["fingerprint"]:
+        for rec in (state.get("steps") or {}).values():
+            if rec.get("status") == "passed":
+                rec["status"] = "stale"
+                rec["stale_reason"] = "Implementation, hardware, model, or dataset fingerprint changed."
+    state["fingerprint"] = fingerprint
+    for item in catalog:
+        state["steps"].setdefault(item["id"], {"status": "not_executed", "phase": item["phase"]})
+    selected = catalog
+    if phases or steps:
+        wanted_phases = set(phases or [])
+        wanted_steps = set(steps or [])
+        selected = [
+            item for item in catalog
+            if item["id"] in wanted_steps or item["phase"] in wanted_phases
+        ]
+    for item in selected:
+        existing = state["steps"].get(item["id"]) or {}
         if resume and existing.get("status") == "passed":
             continue
         started = time.perf_counter()
         try:
-            res = fn(wdir)
+            result = item["fn"](wdir)
         except Exception as exc:
-            res = {"status": "failed", "reason": str(exc)}
-        res["elapsed_s"] = round(time.perf_counter() - started, 2)
-        state["steps"][step_id] = res
-        _save_state(results_path, state)
-
+            result = {"status": "failed", "reason": str(exc)}
+        result["elapsed_s"] = round(time.perf_counter() - started, 2)
+        result["phase"] = item["phase"]
+        state["steps"][item["id"]] = result
+        _save_state(results_path, state, mandatory_ids)
+    _save_state(results_path, state, mandatory_ids)
     return state
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run resumable Track 5A RTX 5080 workstation validation.")
-    parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS_PATH)
-    parser.add_argument("--no-resume", action="store_true")
-    args = parser.parse_args(argv)
-    state = run_workstation_validation(results_path=args.results, resume=not args.no_resume)
-    print(json.dumps(state["summary"], indent=2))
+    args = parse_args(argv)
+    state = run_workstation_validation(
+        results_path=args.results,
+        resume=args.resume,
+        phases=args.phase,
+        steps=args.step,
+        run_live=args.run_live,
+    )
+    print(json.dumps({"all_passed": state["all_passed"], "summary": state["summary"]}, indent=2))
     return 0 if state.get("all_passed") else 1
 
 

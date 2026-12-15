@@ -121,6 +121,23 @@ def _make_cad_defective_horizontal_vase(out_stl: Path) -> bool:
     return out_stl.is_file()
 
 
+_INTENDED_DESCRIPTIONS = {
+    "valid_vertical_vase": "A decorative vase with vertical ribs",
+    "defective_horizontal_vase": "A decorative vase with vertical ribs",
+    "cad_twisted_ribbed_vase_valid": "A decorative vase with vertical ribs",
+    "cad_defective_horizontal_vase": "A decorative vase with vertical ribs",
+    "cad_xbox_controller_stand_valid": "A functional controller stand with clear supports",
+    "cad_mounting_bracket_valid": "A functional mounting bracket with open mounting holes",
+    "valid_vehicle": "A four-wheeled passenger vehicle",
+    "defective_missing_wheel_vehicle": "A four-wheeled passenger vehicle",
+    "defective_squashed_vehicle": "A four-wheeled passenger vehicle",
+    "valid_creature": "A winged fantasy creature",
+    "defective_missing_wing_creature": "A winged fantasy creature",
+    "valid_bracket": "A functional mounting bracket with open mounting holes",
+    "defective_blocked_bracket": "A functional mounting bracket with open mounting holes",
+}
+
+
 DATASET_CASES: list[dict[str, Any]] = [
     {"id": "valid_vertical_vase", "domain": "decorative_vessel", "has_defect": False, "expected_defect": None, "builder": lambda: _make_ribbed_vase(horizontal_defect=False)},
     {"id": "defective_horizontal_vase", "domain": "decorative_vessel", "has_defect": True, "expected_defect": "horizontal misplaced ribs", "builder": lambda: _make_ribbed_vase(horizontal_defect=True)},
@@ -146,15 +163,36 @@ def materialize_visual_eval_dataset(output_root: Path, *, render: bool = True) -
         cdir = output_root / case["id"]
         cdir.mkdir(parents=True, exist_ok=True)
         stl_path = cdir / "model.stl"
-        if "cad_project" in case:
-            if not _export_repo_cad_design(case["cad_project"], stl_path):
-                continue
-        elif "cad_fn" in case:
-            if not case["cad_fn"](stl_path):
-                continue
-        else:
-            mesh = case["builder"]()
-            mesh.export(stl_path)
+        intended = case.get("intended_description") or _INTENDED_DESCRIPTIONS.get(case["id"], case["id"])
+        construction_error = None
+        try:
+            if "cad_project" in case:
+                if not _export_repo_cad_design(case["cad_project"], stl_path):
+                    raise RuntimeError(f"CAD export failed for {case['cad_project']}")
+            elif "cad_fn" in case:
+                if not case["cad_fn"](stl_path):
+                    raise RuntimeError(f"CAD defect builder failed for {case['id']}")
+            else:
+                mesh = case["builder"]()
+                mesh.export(stl_path)
+            if not stl_path.is_file():
+                raise RuntimeError(f"Dataset STL was not written for {case['id']}")
+        except Exception as exc:
+            construction_error = str(exc)
+            manifest.append(
+                {
+                    "id": case["id"],
+                    "domain": case["domain"],
+                    "has_defect": case["has_defect"],
+                    "expected_defect": case["expected_defect"],
+                    "intended_description": intended,
+                    "stl": str(stl_path),
+                    "eval_views": None,
+                    "construction_ok": False,
+                    "construction_error": construction_error,
+                }
+            )
+            continue
         prov = None
         if render:
             prov = render_evaluation_views(
@@ -171,8 +209,11 @@ def materialize_visual_eval_dataset(output_root: Path, *, render: bool = True) -
                 "domain": case["domain"],
                 "has_defect": case["has_defect"],
                 "expected_defect": case["expected_defect"],
+                "intended_description": intended,
                 "stl": str(stl_path),
                 "eval_views": prov,
+                "construction_ok": True,
+                "construction_error": None,
             }
         )
     return manifest
