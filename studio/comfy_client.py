@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Any
 
 
 class ComfyError(RuntimeError):
@@ -279,6 +280,37 @@ class ComfyClient:
                     continue
                 raise ComfyUnavailable(f"Could not download {filename}. {exc}") from exc
         return destination
+
+
+def handoff_smoke_prompt() -> dict[str, Any]:
+    """Minimal ComfyUI graph for the GPU handoff contract.
+
+    Live acceptance stays pending until this graph completes on the workstation.
+    A rejected or unfinished graph is not a successful handoff.
+    """
+    return {
+        "1": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {"width": 8, "height": 8, "batch_size": 1},
+        }
+    }
+
+
+def run_comfy_inference(
+    prompt: dict[str, Any] | None = None,
+    *,
+    base_url: str = "http://127.0.0.1:8188",
+    timeout: float = 180.0,
+) -> dict[str, Any]:
+    """Submit a ComfyUI prompt and return only after that prompt succeeds."""
+    client = ComfyClient(base_url)
+    client.system_stats()
+    prompt_id = client.submit(prompt or handoff_smoke_prompt())
+    entry = client.wait(prompt_id, timeout=timeout)
+    status = str((entry.get("status") or {}).get("status_str") or "")
+    if status != "success":
+        raise ComfyError(f"ComfyUI inference finished with status {status or 'unknown'}.")
+    return {"ok": True, "prompt_id": prompt_id, "status": status}
 
 
 def output_files(history_entry: dict) -> list[dict]:

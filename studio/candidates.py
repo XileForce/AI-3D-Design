@@ -330,24 +330,68 @@ def visual_requirement_state(candidate: dict[str, Any]) -> str:
     return "satisfied"
 
 
+def manual_visual_approval_matches(candidate: dict[str, Any]) -> bool:
+    approval = candidate.get("manual_visual_approval") or {}
+    sha = approval.get("geometry_sha256")
+    return bool(sha) and sha == candidate.get("stl_sha256")
+
+
+def publication_block_reason(candidate: dict[str, Any]) -> str | None:
+    """Why this candidate cannot be published. Exploration uses a separate gate."""
+    if not candidate.get("eligible"):
+        return "Geometry is not eligible for publication."
+    if candidate.get("rejected_by_correction_guard"):
+        return "Candidate was rejected by the correction guard."
+    state = visual_requirement_state(candidate)
+    candidate["visual_requirement_state"] = state
+    if state == "failed":
+        return "A confirmed mandatory visual requirement failed. Manual approval cannot publish it."
+    if state == "satisfied":
+        return None
+    if manual_visual_approval_matches(candidate):
+        return None
+    if state == "not_observable":
+        return "Visual requirements are not observable. Approve this exact geometry checksum to publish."
+    return "Visual inference is unavailable. Approve this exact geometry checksum to publish valid geometry."
+
+
+def write_candidate_record(project: Path, record: dict[str, Any]) -> None:
+    """Persist a candidate record inside its own candidate directory."""
+    cid = str(record.get("candidate_id") or "")
+    root = (project / "candidates").resolve()
+    cdir = (root / cid).resolve()
+    if not cid or cdir.parent != root:
+        raise ValueError(f"Invalid candidate path: {cid}")
+    cdir.mkdir(parents=True, exist_ok=True)
+    (cdir / "candidate.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+
+
 def select_best_candidate(
     candidates: list[dict[str, Any]],
     *,
     allow_review: bool = False,
     require_visual_clearance: bool = False,
+    purpose: str | None = None,
 ) -> dict[str, Any]:
-    """Hierarchical selection. Confirmed mandatory visual failures are never auto-accepted."""
+    """Select a candidate for exploration or for publication.
+
+    Exploration may keep geometry that has a correctable mandatory visual defect.
+    Publication never treats a confirmed failure, or a missing review, as accepted.
+    """
+    exploring = purpose == "exploration"
+    publishing = purpose == "publication" or (purpose is None and require_visual_clearance)
     rejected: list[dict[str, Any]] = []
     eligible: list[dict[str, Any]] = []
     for cand in candidates:
         state = visual_requirement_state(cand)
         cand["visual_requirement_state"] = state
+        visually_clear = state == "satisfied" or manual_visual_approval_matches(cand)
         blocked = (
             not cand.get("eligible")
             or cand.get("rejected_by_correction_guard")
             or (not allow_review and cand.get("design_fidelity_status") == "REVIEW_REQUIRED")
-            or state == "failed"
-            or (require_visual_clearance and state != "satisfied")
+            or (state == "failed" and not exploring)
+            or (publishing and not visually_clear)
         )
         if blocked:
             rejected.append(cand)
@@ -374,7 +418,7 @@ def select_best_candidate(
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
         vr = c.get("visual_review") or {}
         state = c.get("visual_requirement_state") or visual_requirement_state(c)
-        if state == "satisfied" and vr.get("available"):
+        if vr.get("available") and state != "unverified":
             v_unreviewed = 0
             v_sev = visual_sev_rank.get(str(vr.get("severity", "none")).lower(), 0)
             v_confirmed = len(vr.get("confirmed_findings") or [])
@@ -382,6 +426,7 @@ def select_best_candidate(
             v_unreviewed = 1
             v_sev = 1
             v_confirmed = 0
+        v_mandatory = len(vr.get("mandatory_requirements_failed") or [])
         blinded_pref = 0 if c.get("blinded_comparison_winner") else 1
         rf = c.get("reference_fidelity") or {}
         ref_iou = float(rf.get("observed_view_silhouette_iou", 0.5))
@@ -392,6 +437,7 @@ def select_best_candidate(
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
         return (
             f_tier,
+            v_mandatory,
             v_sev,
             v_unreviewed,
             v_confirmed,
@@ -410,6 +456,7 @@ def select_best_candidate(
         "rejected": [c["candidate_id"] for c in rejected],
         "automatic_acceptance": visual_requirement_state(winner) == "satisfied",
         "visual_requirement_state": visual_requirement_state(winner),
+        "purpose": purpose or ("publication" if publishing else "exploration" if exploring else "ranking"),
         "reason": (
             f"Selected {winner['candidate_id']} ({winner['model']}, seed {winner['seed']}): "
             f"readiness={winner['readiness']}, fidelity={winner['design_fidelity_status']}."
@@ -423,6 +470,7 @@ def publish_candidate(
     *,
     allow_review: bool = False,
     approved_sha256: str | None = None,
+    manual_visual_sha: str | None = None,
     cancel_event: Any = None,
 ) -> dict[str, Any]:
     """Promote an evaluated candidate to the active published design after live integrity & geometry checks."""
@@ -454,6 +502,17 @@ def publish_candidate(
             raise PermissionError(
                 f"Candidate {candidate_id} requires explicit approved_sha256 matching {live_stl_sha[:12]}."
             )
+    if manual_visual_sha:
+        if manual_visual_sha != live_stl_sha:
+            raise PermissionError("Manual visual approval checksum does not match this candidate.")
+        if visual_requirement_state(rec) == "failed":
+            raise PermissionError("A confirmed mandatory visual failure cannot be published by manual approval.")
+        if visual_requirement_state(rec) != "satisfied":
+            rec["manual_visual_approval"] = {"geometry_sha256": live_stl_sha, "source": "explicit"}
+            cjson.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    block = publication_block_reason(rec)
+    if block:
+        raise PermissionError(block)
 
     dim_axis = str(rec.get("dimension_axis") or "height")
     live_assessment = assess_print_mesh(stl_src, requested_height_mm=rec.get("height_mm"), dimension_axis=dim_axis)

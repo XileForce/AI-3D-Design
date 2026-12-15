@@ -61,7 +61,8 @@ def select_correction_action(
     tried = set(attempted_actions or [])
 
     severity = str(critic_report.get("severity") or "none").lower()
-    if severity in {"none", "minor"} and not critic_report.get("confirmed_findings"):
+    mandatory = list(critic_report.get("mandatory_requirements_failed") or [])
+    if severity in {"none", "minor"} and not critic_report.get("confirmed_findings") and not mandatory:
         return "none"
 
     if rec != "none" and rec not in tried:

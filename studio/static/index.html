@@ -53,6 +53,17 @@
             <option value="standard" selected>Standard</option>
             <option value="exceptional">Exceptional</option>
           </select>
+          <select id="newProjObjective">
+            <option value="automatic" selected>Manufacturing: automatic for this object</option>
+            <option value="strength">Maximum practical strength</option>
+            <option value="visual_quality">Maximum visual quality</option>
+            <option value="precision">Dimensional precision</option>
+            <option value="balanced">Balanced</option>
+            <option value="fastest">Fastest acceptable</option>
+            <option value="minimum_material">Minimum material</option>
+          </select>
+          <textarea id="newProjObjectives" rows="2" placeholder="Optional limits, such as under 8 hours or less than 200 grams"></textarea>
+          <label class="chk"><input id="newProjSlice" type="checkbox"> Prepare a sliced project after the design is accepted</label>
           <div class="row">
             <input id="refUploadInput" type="file" accept="image/png,image/jpeg,image/webp">
             <button id="clearRefBtn" class="btn" type="button" style="display:none">Clear</button>

@@ -378,13 +378,23 @@ async function refreshState() {
       };
       const b = document.createElement("button");
       b.className = "btn";
-      b.textContent = "Use";
+      const stateName = c.visual_requirement_state || "unverified";
+      const payload = { candidate_id: c.candidate_id, approved_sha256: c.stl_sha256 };
+      if (stateName === "failed") {
+        b.textContent = "Blocked";
+        b.disabled = true;
+      } else if (stateName === "satisfied") {
+        b.textContent = "Use";
+      } else {
+        b.textContent = "Approve";
+        payload.manual_visual_sha = c.stl_sha256;
+      }
       b.onclick = async () => {
         try {
           await apiFetch("/api/select-candidate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ candidate_id: c.candidate_id, approved_sha256: c.stl_sha256 }),
+            body: JSON.stringify(payload),
           });
           stamp = "";
           await refreshAll(true);
@@ -441,6 +451,8 @@ async function pollJobStatus() {
       jobStatus.textContent = `Cancelling: ${j.detail}`;
     } else if (j.state === "needs_cad_agent") {
       jobStatus.textContent = `CAD Agent Needed: ${j.detail}`;
+    } else if (j.state === "manual_review_required") {
+      jobStatus.textContent = `Manual review required: ${j.detail}`;
     } else if (j.state === "completed") {
       jobStatus.textContent = `${j.stage}: ${j.detail}`;
       if (j.project && j.project !== activePath) {
@@ -592,6 +604,9 @@ genBtn.addEventListener("click", async () => {
     size_mm: Number(document.getElementById("newProjSize").value),
     dimension_axis: document.getElementById("newProjAxis").value,
     quality_mode: document.getElementById("newProjMode").value,
+    manufacturing_objective: document.getElementById("newProjObjective").value,
+    manufacturing_objectives: document.getElementById("newProjObjectives").value,
+    slice_after: document.getElementById("newProjSlice").checked,
     references: uploadedRefPath ? [uploadedRefPath] : [],
   };
   try {

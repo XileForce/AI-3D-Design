@@ -231,9 +231,14 @@ def _project_state(project: Path) -> dict[str, Any]:
     if croot.is_dir():
         for cj in sorted(croot.glob("*/candidate.json")):
             try:
-                candidates.append(json.loads(cj.read_text(encoding="utf-8")))
+                rec = json.loads(cj.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
-                pass
+                continue
+            from studio.candidates import publication_block_reason, visual_requirement_state
+
+            rec["visual_requirement_state"] = visual_requirement_state(rec)
+            rec["publication_block_reason"] = publication_block_reason(rec)
+            candidates.append(rec)
     return {
         "active": True,
         "name": project.name,
@@ -506,6 +511,15 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 if size_mm < 5.0 or size_mm > 350.0:
                     self._send_json({"error": "Size must be between 5 and 350 mm."}, status=400)
                     return
+                from studio.intent import normalize_manufacturing_objective
+
+                try:
+                    objective = normalize_manufacturing_objective(body.get("manufacturing_objective"))
+                except ValueError as exc:
+                    self._send_json({"error": str(exc)}, status=400)
+                    return
+                slice_after = bool(body.get("slice_after"))
+                manufacturing_text = str(body.get("manufacturing_objectives") or "")
 
                 with _JOB_LOCK:
                     if _CURRENT_JOB["state"] in {"running", "cancelling", "committing", "publishing"}:
@@ -563,6 +577,9 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             dimension_axis=dim_axis,
                             quality=cfg["gen_quality"],
                             references=refs_in,
+                            slice_after=bool(body.get("slice_after")),
+                            manufacturing_objective=objective,
+                            manufacturing_objectives=str(body.get("manufacturing_objectives") or ""),
                         )
                         res = execute_design_request(
                             req,
@@ -573,6 +590,23 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                         if token.state in {"cancelling", "cancelled"}:
                             token.mark_cancelled()
                             _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
+                            return
+                        if res.get("status") == "manual_review_required":
+                            note = ((res.get("generation") or {}).get("mesh") or {}).get("note") or "Visual inference is unavailable. Approve the geometry checksum to publish it."
+                            _set_job(
+                                "manual_review_required",
+                                "Manual review required",
+                                note,
+                                name,
+                                None,
+                                None,
+                                job_id=job_id,
+                                extra={"manual_review": res.get("manual_review"), "manual_review_candidates": res.get("manual_review_candidates")},
+                            )
+                            return
+                        if res.get("status") in {"manufacturing_failed", "constraints_unmet"}:
+                            note = ((res.get("generation") or {}).get("mesh") or {}).get("note") or res.get("note") or "Manufacturing publication did not satisfy the requested constraints."
+                            _set_job("failed", "Manufacturing not published", note, name, None, note, job_id=job_id)
                             return
                         if res.get("status") == "needs_cad_agent":
                             _set_job(
@@ -705,6 +739,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     cid,
                     allow_review=bool(body.get("allow_review", False)),
                     approved_sha256=body.get("approved_sha256"),
+                    manual_visual_sha=body.get("manual_visual_sha"),
                 )
                 self._send_json(res)
                 return

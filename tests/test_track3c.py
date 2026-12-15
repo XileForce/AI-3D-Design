@@ -143,7 +143,8 @@ def test_candidate_storage_selection_and_publish(tmp_path: Path):
     sel = select_best_candidate([c1, c2])
     assert sel["selected"] in {c1["candidate_id"], c2["candidate_id"]}
 
-    pub = publish_candidate(proj, sel["selected"])
+    chosen = c1 if sel["selected"] == c1["candidate_id"] else c2
+    pub = publish_candidate(proj, sel["selected"], manual_visual_sha=chosen["stl_sha256"])
     assert pub["published"] is True
     assert (proj / "exports" / "stl" / "mesh.stl").is_file()
 

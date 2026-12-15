@@ -81,6 +81,7 @@ class DesignRequest:
     material: str = "pla"
     nozzle_mm: float = 0.4
     slice_after: bool = False
+    manufacturing_objective: str = "automatic"
     manufacturing_objectives: str = ""
 
     def as_dict(self) -> dict[str, Any]:
@@ -105,6 +106,47 @@ class DesignBrief:
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+MANUFACTURING_OBJECTIVES = (
+    "automatic",
+    "strength",
+    "visual_quality",
+    "precision",
+    "balanced",
+    "fastest",
+    "minimum_material",
+)
+
+_OBJECTIVE_ALIASES = {
+    "maximum_practical_strength": "strength",
+    "maximum_visual_quality": "visual_quality",
+    "dimensional_precision": "precision",
+    "fastest_acceptable": "fastest",
+    "minimum_material_consumption": "minimum_material",
+    "min_material": "minimum_material",
+}
+
+
+def normalize_manufacturing_objective(value: str | None) -> str:
+    key = (value or "automatic").strip().lower().replace("-", "_").replace(" ", "_")
+    key = _OBJECTIVE_ALIASES.get(key, key)
+    if key not in MANUFACTURING_OBJECTIVES:
+        allowed = ", ".join(MANUFACTURING_OBJECTIVES)
+        raise ValueError(f"Manufacturing objective must be one of: {allowed}.")
+    return key
+
+
+def manufacturing_objective_preferences(objective: str | None) -> list[str]:
+    """Soft slicer preferences for an independent manufacturing objective."""
+    key = normalize_manufacturing_objective(objective)
+    return {
+        "strength": ["strength"],
+        "visual_quality": ["preserve_visible_surfaces", "maximize_detail"],
+        "precision": ["preserve_visible_surfaces"],
+        "fastest": ["fastest"],
+        "minimum_material": ["min_supports"],
+    }.get(key, [])
 
 
 def quality_mode_config(mode: str) -> dict[str, Any]:

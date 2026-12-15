@@ -25,7 +25,7 @@ from typing import Any, Callable
 
 from benchmarks.visual_eval_dataset import DATASET_CASES, materialize_visual_eval_dataset
 from studio.bambu import studio_executable as find_bambu_studio
-from studio.comfy_client import ComfyClient
+from studio.comfy_client import ComfyClient, run_comfy_inference
 from studio.critic import build_acceptance_criteria, evaluate_candidate_visually
 from studio.paths import workspace_root
 from studio.vision import (
@@ -386,12 +386,17 @@ def _step_gpu_handoff(work_dir: Path) -> dict[str, Any]:
     released = handoff.get("vram_released_mb")
     if not isinstance(released, (int, float)) or released <= 0:
         return {"status": "failed", "reason": "Measured VRAM was not released before the next inference workload.", "handoff": handoff}
-    comfy_note = "not_checked"
     try:
-        ComfyClient().system_stats()
-        comfy_note = "reachable_after_unload"
+        comfy_result = run_comfy_inference()
     except Exception as exc:
-        return {"status": "blocked", "reason": f"ComfyUI is not reachable after the vision unload: {exc}", "handoff": handoff}
+        return {
+            "status": "blocked",
+            "reason": f"ComfyUI inference between vision stages did not complete: {exc}",
+            "handoff": handoff,
+            "executed": False,
+        }
+    if not comfy_result.get("ok") or not comfy_result.get("prompt_id"):
+        return {"status": "failed", "reason": "ComfyUI inference between vision stages did not return a completed prompt.", "comfy": comfy_result}
 
     def _after() -> dict[str, Any]:
         prepare_gpu_for_vision(preferred_model=avail.model_id)
@@ -409,7 +414,7 @@ def _step_gpu_handoff(work_dir: Path) -> dict[str, Any]:
         "vram_released_mb": released,
         "free_vram_mb_before": handoff.get("free_vram_mb_before"),
         "free_vram_mb_after": handoff.get("free_vram_mb_after"),
-        "comfy": comfy_note,
+        "comfy": comfy_result,
         "first_elapsed_s": first.get("elapsed_s"),
         "second_elapsed_s": second.get("elapsed_s"),
         "placement_before": first.get("gpu_placement"),

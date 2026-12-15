@@ -203,7 +203,7 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
                 references=[str(ref_img)],
             )
         )
-        assert res["status"] == "visual_review_incomplete"
+        assert res["status"] == "manual_review_required"
         assert not mock_flux.called
         assert mock_gfi.called
         assert mock_gfi.call_args.kwargs["defer_publish"] is True

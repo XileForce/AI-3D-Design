@@ -362,6 +362,116 @@ def _publish_staged_mesh(project: Path, mesh: dict[str, Any], cancel_event: Any)
     }
 
 
+def _snapshot_accepted(project: Path) -> str | None:
+    """Archive the current accepted project so a failed manufacturing commit can restore it."""
+    from studio.manifest import read_manifest
+    from studio.revisions import archive_published
+
+    try:
+        manifest = read_manifest(project)
+    except (OSError, json.JSONDecodeError, FileNotFoundError):
+        return None
+    revision = manifest.get("published_revision")
+    if not revision:
+        return None
+    revision = str(revision)
+    if not (project / "archive" / revision).exists():
+        archive_published(
+            project,
+            revision,
+            summary="Accepted project preserved before manufacturing publication.",
+            manifest_snapshot=manifest,
+        )
+    return revision
+
+
+def _restore_accepted(project: Path, revision: str | None) -> bool:
+    if not revision:
+        return False
+    from studio.revisions import restore_revision
+
+    restore_revision(project, revision)
+    return True
+
+
+def _prepare_manufacturing_slice(project: Path, request: DesignRequest, geometry_stl: Path) -> dict[str, Any]:
+    """Slice before publication. A failure leaves the accepted project untouched."""
+    if not (request.slice_after or (request.manufacturing_objectives or "").strip()):
+        return {"requested": False, "ok": True}
+    from studio.intent import manufacturing_objective_preferences
+    from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
+
+    try:
+        report = slice_artifact(
+            project,
+            artifact_path=geometry_stl,
+            nozzle_mm=request.nozzle_mm,
+            material=request.material,
+            supports=True,
+            update_project=False,
+        )
+    except Exception as exc:
+        return {
+            "requested": True,
+            "ok": False,
+            "status": "manufacturing_failed",
+            "note": f"Slicing failed before publication. The previous design was preserved. {exc}",
+        }
+    entry = normalize_sliced_candidate({"candidate_id": "selected", "stl_sha256": file_sha256(geometry_stl)}, report)
+    objectives = parse_manufacturing_objectives(request.manufacturing_objectives or "")
+    prefs = list(objectives.get("preferences") or [])
+    for pref in manufacturing_objective_preferences(request.manufacturing_objective):
+        if pref not in prefs:
+            prefs.append(pref)
+    objectives["preferences"] = prefs
+    ranked = rank_sliced_candidates([entry], objectives)
+    if not report.get("verified") or not ranked.get("hard_constraints_satisfied"):
+        status = "constraints_unmet" if report.get("verified") else "manufacturing_failed"
+        return {
+            "requested": True,
+            "ok": False,
+            "status": status,
+            "note": ranked.get("reason") or report.get("error") or "The slice is not verified.",
+            "ranking": ranked,
+        }
+    return {"requested": True, "ok": True, "report": report, "entry": entry}
+
+
+def _promote_slice_or_restore(project: Path, publication: dict[str, Any], prepared: dict[str, Any], previous_revision: str | None) -> dict[str, Any]:
+    if not prepared.get("requested"):
+        return {"published": True, "publication": publication}
+    entry = prepared.get("entry") or {}
+    report = prepared.get("report") or {}
+    from studio.slicer import _publish_slice_result
+
+    try:
+        _publish_slice_result(
+            project,
+            Path(report["sliced_3mf"]),
+            {
+                "verified": True,
+                "sliced_3mf_sha256": report.get("sliced_3mf_sha256"),
+                "settings_fingerprint": report.get("settings_fingerprint"),
+                "stats": {
+                    "prediction_seconds": entry.get("prediction_seconds"),
+                    "filament_grams": entry.get("filament_grams"),
+                },
+            },
+            artifact_sha=str(publication.get("manufacturing_checksum") or ""),
+            settings_fp=str(report.get("settings_fingerprint") or ""),
+            check_published_sha=True,
+        )
+    except Exception as exc:
+        restored = _restore_accepted(project, previous_revision)
+        return {
+            "published": False,
+            "status": "manufacturing_failed",
+            "restored_previous": restored,
+            "note": f"Manufacturing publication failed and the previous accepted project was preserved. {exc}",
+        }
+    return {"published": True, "publication": publication, "slice": report}
+
+
 def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dict[str, Any], *, ref_images: list[Path], base_url: str, cancel_event: Any, on_stage: Any, on_prompt_id: Any) -> dict[str, Any]:
     """Review staged Standard geometry, then publish the selected result once."""
     from studio.candidates import publish_candidate
@@ -383,18 +493,68 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
     )
     if cancel_event is not None and cancel_event.is_set():
         return {"status": "cancelled", "visual_review": decision.get("visual_review"), "generation": gen_meta, "published": False}
-    if decision.get("publish_candidate_id"):
-        pub = publish_candidate(project, str(decision["publish_candidate_id"]), cancel_event=cancel_event)
-    elif decision.get("accept_staged"):
-        pub = _publish_staged_mesh(project, mesh, cancel_event)
-    else:
+    state = decision.get("requirements_state")
+    if not decision.get("publish_candidate_id") and not decision.get("accept_staged"):
+        if state in {"unverified", "not_observable"}:
+            pending = {
+                "geometry_sha256": decision.get("geometry_sha256"),
+                "print_stl": mesh.get("print_stl"),
+                "staging_dir": mesh.get("staging_dir"),
+                "manifest_fields": mesh.get("manifest_fields"),
+                "requirements_state": state,
+                "note": "Visual inference did not verify this geometry. Approve this checksum to publish it.",
+            }
+            (project / "reports").mkdir(parents=True, exist_ok=True)
+            (project / "reports" / "manual_review_pending.json").write_text(json.dumps(pending, indent=2), encoding="utf-8")
+            return {
+                "status": "manual_review_required",
+                "visual_review": decision.get("visual_review"),
+                "generation": gen_meta,
+                "published": False,
+                "requirements_state": state,
+                "manual_review": pending,
+            }
         return {
             "status": "visual_review_incomplete",
             "visual_review": decision.get("visual_review"),
             "generation": gen_meta,
             "published": False,
-            "requirements_state": decision.get("requirements_state"),
+            "requirements_state": state,
         }
+    geometry_stl = Path(decision.get("geometry_path") or mesh.get("print_stl") or "")
+    if (request.slice_after or (request.manufacturing_objectives or "").strip()) and not geometry_stl.is_file():
+        return {
+            "status": "manufacturing_failed",
+            "visual_review": decision.get("visual_review"),
+            "generation": gen_meta,
+            "published": False,
+            "note": "Slicing was requested, but the selected geometry file is missing. Nothing was published.",
+        }
+    prepared = _prepare_manufacturing_slice(project, request, geometry_stl) if geometry_stl.is_file() else {"requested": False, "ok": True}
+    if prepared.get("requested") and not prepared.get("ok"):
+        return {
+            "status": prepared.get("status") or "manufacturing_failed",
+            "visual_review": decision.get("visual_review"),
+            "generation": gen_meta,
+            "published": False,
+            "note": prepared.get("note"),
+        }
+    previous_revision = _snapshot_accepted(project) if prepared.get("requested") else None
+    if decision.get("publish_candidate_id"):
+        pub = publish_candidate(project, str(decision["publish_candidate_id"]), cancel_event=cancel_event)
+    else:
+        pub = _publish_staged_mesh(project, mesh, cancel_event)
+    promoted = _promote_slice_or_restore(project, pub, prepared, previous_revision)
+    if not promoted.get("published"):
+        return {
+            "status": promoted.get("status") or "manufacturing_failed",
+            "visual_review": decision.get("visual_review"),
+            "generation": gen_meta,
+            "published": False,
+            "restored_previous": promoted.get("restored_previous"),
+            "note": promoted.get("note"),
+        }
+    pub = promoted.get("publication") or pub
     _bind_published_reports(project, decision.get("visual_review"), pub.get("revision"), pub.get("manufacturing_checksum"))
     gen_meta = dict(gen_meta)
     gen_meta["mesh"] = {**mesh, "published": True, **pub}
@@ -458,7 +618,14 @@ def _run_standard_visual_review_and_correction(
         cancel_event=cancel_event,
     )
     final_ev = ev
-    if ev.get("available") and str(ev.get("severity") or "none").lower() in {"major", "critical"} and ev.get("confirmed_findings"):
+    needs_correction = ev.get("available") and (
+        bool(ev.get("mandatory_requirements_failed"))
+        or (
+            str(ev.get("severity") or "none").lower() in {"major", "critical"}
+            and bool(ev.get("confirmed_findings"))
+        )
+    )
+    if needs_correction:
         ref_primary = ref_images[0] if ref_images else None
         if ref_primary is not None and ref_primary.is_file():
             def _apply_std_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
@@ -516,6 +683,7 @@ def _run_standard_visual_review_and_correction(
                     return {
                         "visual_review": final_ev,
                         "geometry_sha256": best_c.get("stl_sha256"),
+                        "geometry_path": best_c.get("stl"),
                         "publish_candidate_id": str(best_c["candidate_id"]),
                         "accept_staged": False,
                         "requirements_state": "satisfied" if final_ev.get("available") and not final_ev.get("mandatory_requirements_failed") else "unverified",
@@ -532,6 +700,7 @@ def _run_standard_visual_review_and_correction(
     return {
         "visual_review": final_ev,
         "geometry_sha256": file_sha256(stl_path),
+        "geometry_path": str(stl_path),
         "publish_candidate_id": None,
         "accept_staged": state == "satisfied",
         "requirements_state": state,
@@ -745,6 +914,12 @@ def execute_design_request(
                 cancel_event=cancel_event,
             )
             rec["visual_review"] = ev
+            from studio.candidates import write_candidate_record
+
+            try:
+                write_candidate_record(project, rec)
+            except ValueError:
+                pass
             return ev
 
         if on_stage is not None:
@@ -753,7 +928,7 @@ def execute_design_request(
             if rec.get("eligible") and rec.get("stl"):
                 _eval_cand(rec)
 
-        initial_selection = select_best_candidate(all_records, require_visual_clearance=True)
+        initial_selection = select_best_candidate(all_records, purpose="exploration")
         initial_winner_id = initial_selection.get("selected")
 
         if initial_winner_id and not (cancel_event is not None and cancel_event.is_set()):
@@ -798,7 +973,7 @@ def execute_design_request(
                                 rec["blinded_comparison_winner"] = True
 
                 # Bounded corrective iteration if confirmed defects remain.
-                best_now_id = select_best_candidate(all_records, require_visual_clearance=True).get("selected")
+                best_now_id = select_best_candidate(all_records, purpose="exploration").get("selected")
                 best_now = next((c for c in all_records if c.get("candidate_id") == best_now_id), None)
                 if best_now and (best_now.get("visual_review") or {}).get("available"):
                     def _apply_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
@@ -877,16 +1052,31 @@ def execute_design_request(
                         if best_corr.get("candidate_id"):
                             best_corr["correction_loop_winner"] = True
 
-        final_selection = select_best_candidate(all_records, require_visual_clearance=True)
+        final_selection = select_best_candidate(all_records, purpose="publication")
         winner_id = final_selection.get("selected")
         if not winner_id:
+            approvable = [
+                {"candidate_id": c.get("candidate_id"), "geometry_sha256": c.get("stl_sha256"), "visual_requirement_state": c.get("visual_requirement_state")}
+                for c in all_records
+                if c.get("eligible") and c.get("visual_requirement_state") in {"unverified", "not_observable"}
+            ]
+            pending_status = "manual_review_required" if approvable else (
+                "visual_review_incomplete" if any((c.get("visual_review") or {}).get("review_status") in {"unavailable", "incomplete"} for c in all_records) else "failed"
+            )
+            if approvable:
+                (project / "reports").mkdir(parents=True, exist_ok=True)
+                (project / "reports" / "manual_review_pending.json").write_text(
+                    json.dumps({"candidates": approvable}, indent=2),
+                    encoding="utf-8",
+                )
             return {
-                "status": "visual_review_incomplete" if any((c.get("visual_review") or {}).get("review_status") in {"unavailable", "incomplete"} for c in all_records) else "failed",
+                "status": pending_status,
                 "project": str(project),
                 "routing": routing,
                 "reference": ref_meta,
+                "manual_review_candidates": approvable,
                 "candidates": {"candidates": all_records, "selection": final_selection},
-                "generation": {"readiness": "VALIDATION_FAILED", "mesh": {"published": False, "note": final_selection.get("reason", "No candidate passed eligibility gates.")}},
+                "generation": {"readiness": "VALIDATION_FAILED", "mesh": {"published": False, "note": final_selection.get("reason", "No candidate passed publication gates.")}},
             }
 
         slicer_ranking: dict[str, Any] | None = None
@@ -894,7 +1084,14 @@ def execute_design_request(
         if request.slice_after or request.manufacturing_objectives:
             from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
 
+            from studio.intent import manufacturing_objective_preferences
+
             objectives = parse_manufacturing_objectives(request.manufacturing_objectives or "")
+            prefs = list(objectives.get("preferences") or [])
+            for pref in manufacturing_objective_preferences(request.manufacturing_objective):
+                if pref not in prefs:
+                    prefs.append(pref)
+            objectives["preferences"] = prefs
             shortlisted = [
                 c for c in all_records
                 if c.get("candidate_id") in (final_selection.get("ranked") or [])[:2] and c.get("stl")
@@ -941,36 +1138,52 @@ def execute_design_request(
                 "slicer_ranking": slicer_ranking,
                 "generation": {"mesh": {"published": False, "note": "Selected slice geometry does not match the selected candidate."}},
             }
+        previous_revision = _snapshot_accepted(project) if selected_slice is not None else None
         pub = publish_candidate(project, winner_id, cancel_event=cancel_event)
         pub_rev = pub.get("revision")
         pub_sha = pub.get("manufacturing_checksum")
         if selected_slice is not None:
-            if pub_sha != winner_final.get("stl_sha256") or not selected_slice.get("sliced_3mf"):
+            disagree = pub_sha != winner_final.get("stl_sha256") or not selected_slice.get("sliced_3mf")
+            if not disagree:
+                try:
+                    from studio.slicer import _publish_slice_result
+
+                    _publish_slice_result(
+                        project,
+                        Path(selected_slice["sliced_3mf"]),
+                        {
+                            "verified": True,
+                            "sliced_3mf_sha256": selected_slice.get("sliced_3mf_sha256"),
+                            "settings_fingerprint": selected_slice.get("settings_fingerprint"),
+                            "stats": {
+                                "prediction_seconds": selected_slice.get("prediction_seconds"),
+                                "filament_grams": selected_slice.get("filament_grams"),
+                            },
+                        },
+                        artifact_sha=pub_sha,
+                        settings_fp=str(selected_slice.get("settings_fingerprint") or ""),
+                        check_published_sha=True,
+                    )
+                except Exception as exc:
+                    restored = _restore_accepted(project, previous_revision)
+                    return {
+                        "status": "manufacturing_failed",
+                        "project": str(project),
+                        "routing": routing,
+                        "slicer_ranking": slicer_ranking,
+                        "restored_previous": restored,
+                        "generation": {"mesh": {"published": False, "note": f"Slice publication failed. Previous accepted project preserved. {exc}"}},
+                    }
+            else:
+                restored = _restore_accepted(project, previous_revision)
                 return {
-                    "status": "failed",
+                    "status": "manufacturing_failed",
                     "project": str(project),
                     "routing": routing,
                     "slicer_ranking": slicer_ranking,
-                    "generation": {"mesh": {"published": True, **pub, "note": "Published geometry does not agree with the verified slice."}},
+                    "restored_previous": restored,
+                    "generation": {"mesh": {"published": False, "note": "Published geometry does not agree with the verified slice. Previous accepted project preserved."}},
                 }
-            from studio.slicer import _publish_slice_result
-
-            _publish_slice_result(
-                project,
-                Path(selected_slice["sliced_3mf"]),
-                {
-                    "verified": True,
-                    "sliced_3mf_sha256": selected_slice.get("sliced_3mf_sha256"),
-                    "settings_fingerprint": selected_slice.get("settings_fingerprint"),
-                    "stats": {
-                        "prediction_seconds": selected_slice.get("prediction_seconds"),
-                        "filament_grams": selected_slice.get("filament_grams"),
-                    },
-                },
-                artifact_sha=pub_sha,
-                settings_fp=str(selected_slice.get("settings_fingerprint") or ""),
-                check_published_sha=True,
-            )
         _bind_published_reports(project, winner_final.get("visual_review"), pub_rev, pub_sha)
         return {
             "status": "completed",
@@ -1024,6 +1237,10 @@ def execute_design_request(
                 "routing": routing,
                 "reference": ref_meta,
                 "visual_review": committed.get("visual_review"),
+                "published": committed.get("published"),
+                "restored_previous": committed.get("restored_previous"),
+                "note": committed.get("note"),
+                "manual_review": committed.get("manual_review"),
                 "generation": committed.get("generation") or gen_meta,
             }
         return {
@@ -1070,6 +1287,10 @@ def execute_design_request(
         )
         gen_res["status"] = committed["status"]
         gen_res["visual_review"] = committed.get("visual_review")
+        gen_res["published"] = committed.get("published")
+        gen_res["restored_previous"] = committed.get("restored_previous")
+        gen_res["note"] = committed.get("note")
+        gen_res["manual_review"] = committed.get("manual_review")
         gen_res["generation"] = committed.get("generation") or gen_res.get("generation")
         return gen_res
     gen_res["status"] = "completed"
