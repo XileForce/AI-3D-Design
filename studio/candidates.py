@@ -271,11 +271,14 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
 
     def _sort_key(c: dict[str, Any]) -> tuple:
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
-        ref_iou = (c.get("reference_fidelity") or {}).get("observed_view_silhouette_iou", 0.5)
+        rf = c.get("reference_fidelity") or {}
+        ref_iou = float(rf.get("observed_view_silhouette_iou", 0.5))
+        ref_aspect = float(rf.get("aspect_agreement", 1.0))
+        ref_score = ref_iou * (0.5 + 0.5 * ref_aspect)
         comps = c.get("stats", {}).get("components", 99)
         clean_mfg = 0 if c.get("readiness") == "GEOMETRY_VALIDATED" else 1
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
-        return (f_tier, -round(ref_iou, 2), 0 if comps == 1 else 1, clean_mfg, warn_count)
+        return (f_tier, -round(ref_score, 3), 0 if comps == 1 else 1, clean_mfg, warn_count)
 
     ranked = sorted(eligible, key=_sort_key)
     winner = ranked[0]
@@ -296,8 +299,11 @@ def publish_candidate(
     *,
     allow_review: bool = False,
     approved_sha256: str | None = None,
+    cancel_event: Any = None,
 ) -> dict[str, Any]:
     """Promote an evaluated candidate to the active published design after live integrity & geometry checks."""
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Candidate publication cancelled before commit.")
     cands_root = (project / "candidates").resolve()
     cdir = (cands_root / candidate_id).resolve()
     if not candidate_id or cdir.parent != cands_root:
@@ -309,16 +315,21 @@ def publish_candidate(
     if not rec.get("eligible"):
         raise ValueError(f"Refusing to publish ineligible candidate {candidate_id}.")
     stl_src = (cdir / "candidate.stl").resolve()
-    if not stl_src.is_file():
-        raise FileNotFoundError(f"Candidate STL missing: {stl_src}")
+    if not stl_src.is_file() or stl_src.parent != cdir:
+        raise FileNotFoundError(f"Candidate STL missing or outside candidate directory: {stl_src}")
+    recorded_sha = rec.get("stl_sha256")
+    if not recorded_sha:
+        raise ValueError(f"Candidate {candidate_id} is missing required stl_sha256 integrity checksum.")
     live_stl_sha = file_sha256(stl_src)
-    if rec.get("stl_sha256") and live_stl_sha != rec["stl_sha256"]:
+    if live_stl_sha != recorded_sha:
         raise ValueError(f"Candidate STL checksum mismatch for {candidate_id}; refusing to publish tampered artifact.")
     if rec.get("design_fidelity_status") == "REVIEW_REQUIRED":
         if not allow_review:
             raise PermissionError(f"Candidate {candidate_id} requires fidelity review; pass allow_review=True to publish.")
-        if approved_sha256 and approved_sha256 != live_stl_sha:
-            raise PermissionError(f"Candidate {candidate_id} changed since review approval; re-approval required.")
+        if not approved_sha256 or approved_sha256 != live_stl_sha:
+            raise PermissionError(
+                f"Candidate {candidate_id} requires explicit approved_sha256 matching {live_stl_sha[:12]}."
+            )
 
     dim_axis = str(rec.get("dimension_axis") or "height")
     live_assessment = assess_print_mesh(stl_src, requested_height_mm=rec.get("height_mm"), dimension_axis=dim_axis)
@@ -393,6 +404,8 @@ def publish_candidate(
         "failed_revision": None,
         "slice_verified": False,
     }
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Candidate publication cancelled before commit.")
     publish_staging(staging, project, manifest_updates=manifest_updates)
     archive_published(project, revision, summary=f"Published candidate {candidate_id}.", manifest_snapshot=manifest_updates)
     return {"published": True, "revision": revision, "candidate_id": candidate_id, "artifact": str(project / "exports" / "stl" / "mesh.stl")}

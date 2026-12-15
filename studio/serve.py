@@ -113,6 +113,8 @@ def _set_job(
         target_id = job_id if job_id is not None else _CURRENT_JOB.get("job_id")
         if state == "idle":
             target_id = None
+        elif job_id is not None and _ACTIVE_JOB_ID is not None and job_id != _ACTIVE_JOB_ID:
+            return
         _CURRENT_JOB.update(
             {
                 "job_id": target_id,
@@ -261,7 +263,9 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
     def _read_json_body(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length") or "0")
-        if length <= 0 or length > 2_000_000:
+        if length <= 0 or length > 25_000_000:
+            if length > 25_000_000:
+                raise ValueError("Request body exceeds 25 MB limit.")
             return {}
         return json.loads(self.rfile.read(length).decode("utf-8"))
 
@@ -418,15 +422,55 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json(_project_state(target))
                 return
 
+            if path == "/api/upload-reference":
+                import base64
+                import io
+                from PIL import Image
+                from studio.fingerprint import file_sha256
+
+                raw_name = str(body.get("project") or "custom-design").strip()
+                name = _slugify_project(raw_name)
+                b64 = str(body.get("data_base64") or "")
+                if "," in b64:
+                    b64 = b64.split(",", 1)[1]
+                if not b64:
+                    self._send_json({"error": "No image data provided."}, status=400)
+                    return
+                raw_bytes = base64.b64decode(b64, validate=True)
+                if len(raw_bytes) > 15_000_000:
+                    self._send_json({"error": "Uploaded reference exceeds 15 MB limit."}, status=400)
+                    return
+                img = Image.open(io.BytesIO(raw_bytes))
+                img.verify()
+                img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+                if img.width < 32 or img.height < 32:
+                    self._send_json({"error": "Reference image must be at least 32x32 pixels."}, status=400)
+                    return
+
+                proj_dir = (projects_dir() / name).resolve()
+                if proj_dir.parent != projects_dir().resolve():
+                    self._send_json({"error": "Invalid project path."}, status=400)
+                    return
+                ref_dir = proj_dir / "references"
+                ref_dir.mkdir(parents=True, exist_ok=True)
+                uid = uuid.uuid4().hex[:8]
+                dest = ref_dir / f"uploaded_{uid}.png"
+                img.save(dest, format="PNG")
+                img.save(ref_dir / "latest_reference.png", format="PNG")
+                self._send_json(
+                    {
+                        "uploaded": True,
+                        "project": name,
+                        "path": str(dest),
+                        "relative": dest.relative_to(proj_dir).as_posix(),
+                        "sha256": file_sha256(dest),
+                        "width": img.width,
+                        "height": img.height,
+                    }
+                )
+                return
+
             if path == "/api/generate":
-                with _JOB_LOCK:
-                    if _CURRENT_JOB["state"] in {"running", "cancelling"}:
-                        self._send_json({"error": "A generation job is already running or cancelling."}, status=409)
-                        return
-                    job_id = uuid.uuid4().hex[:12]
-                    token = threading.Event()
-                    _JOB_TOKENS[job_id] = token
-                    _ACTIVE_JOB_ID = job_id
                 raw_name = str(body.get("project") or "custom-design").strip()
                 name = _slugify_project(raw_name)
                 desc = str(body.get("description") or "").strip()
@@ -435,34 +479,47 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 if dim_axis not in {"height", "length"}:
                     dim_axis = "height"
                 mode = str(body.get("quality_mode") or "standard").lower()
+                refs_in = [str(r) for r in (body.get("references") or []) if str(r).strip()]
                 if not desc:
-                    with _JOB_LOCK:
-                        _JOB_TOKENS.pop(job_id, None)
-                        _ACTIVE_JOB_ID = None
                     self._send_json({"error": "Please enter a design description."}, status=400)
                     return
+                if size_mm < 5.0 or size_mm > 350.0:
+                    self._send_json({"error": "Size must be between 5 and 350 mm."}, status=400)
+                    return
 
-                _CANCEL_EVENT.clear()
-                started_at = time.time()
-                _set_job(
-                    "running",
-                    "Preparing design",
-                    f"Starting {mode} workflow for {name}...",
-                    name,
-                    None,
-                    None,
-                    job_id=job_id,
-                    extra={"started_at": started_at, "needs_cad_agent": False, "routing": None},
-                )
+                with _JOB_LOCK:
+                    if _CURRENT_JOB["state"] in {"running", "cancelling", "publishing"}:
+                        self._send_json({"error": "A generation job is already running or cancelling."}, status=409)
+                        return
+                    job_id = uuid.uuid4().hex[:12]
+                    token = threading.Event()
+                    _JOB_TOKENS[job_id] = token
+                    _ACTIVE_JOB_ID = job_id
+                    _CANCEL_EVENT.clear()
+                    started_at = time.time()
+                    _CURRENT_JOB.update(
+                        {
+                            "job_id": job_id,
+                            "state": "running",
+                            "stage": "Preparing design",
+                            "detail": f"Starting {mode} workflow for {name}...",
+                            "project": name,
+                            "prompt_id": None,
+                            "started_at": started_at,
+                            "error": None,
+                            "needs_cad_agent": False,
+                            "routing": None,
+                        }
+                    )
+                    _JOBS[job_id] = dict(_CURRENT_JOB)
+                    _persist_job(_JOBS[job_id])
 
                 def _bg() -> None:
                     try:
-                        from studio.intent import DesignBrief, DesignRequest, quality_mode_config, route_design
+                        from studio.intent import DesignRequest, quality_mode_config
                         from studio.orchestrator import execute_design_request
 
                         cfg = quality_mode_config(mode)
-                        brief = DesignBrief(description=desc, quality_mode=mode)
-                        routing = route_design(brief)
 
                         def _on_stage(st: str, det: str) -> None:
                             if token.is_set():
@@ -472,7 +529,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
                         def _on_pid(pid: str) -> None:
                             with _JOB_LOCK:
-                                if _CURRENT_JOB.get("job_id") == job_id:
+                                if _ACTIVE_JOB_ID == job_id and _CURRENT_JOB.get("job_id") == job_id:
                                     _CURRENT_JOB["prompt_id"] = pid
                                 if job_id in _JOBS:
                                     _JOBS[job_id]["prompt_id"] = pid
@@ -484,6 +541,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             size_mm=size_mm,
                             dimension_axis=dim_axis,
                             quality=cfg["gen_quality"],
+                            references=refs_in,
                         )
                         res = execute_design_request(
                             req,
@@ -506,18 +564,27 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                                 extra={"needs_cad_agent": True, "routing": res.get("routing")},
                             )
                             return
-                        gen = res["generation"]
+                        if res.get("status") == "failed":
+                            gen = res.get("generation") or {}
+                            mesh_info = gen.get("mesh") or {}
+                            reason = mesh_info.get("note") or res.get("message") or "Validation or fidelity failed."
+                            _set_job("failed", "Validation failed", reason, name, gen.get("prompt_id"), reason, job_id=job_id)
+                            return
+                        gen = res.get("generation") or {}
                         mesh_info = gen.get("mesh") or {}
-                        if gen.get("readiness") == "VALIDATION_FAILED" or not mesh_info.get("published"):
+                        if gen.get("readiness") == "VALIDATION_FAILED" or (
+                            (res.get("routing") or {}).get("method") != "parametric_cad" and not mesh_info.get("published")
+                        ):
                             reason = mesh_info.get("note") or gen.get("readiness_meaning") or "Validation or fidelity failed."
                             _set_job("failed", "Validation failed", reason, name, gen.get("prompt_id"), reason, job_id=job_id)
                             return
                         _pointer().parent.mkdir(parents=True, exist_ok=True)
                         _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
+                        method_used = (res.get("routing") or {}).get("method", "design")
                         _set_job(
                             "completed",
                             "Design ready",
-                            f"Created {name} ({routing['method']}).",
+                            f"Created {name} ({method_used}).",
                             name,
                             gen.get("prompt_id"),
                             None,
@@ -605,6 +672,42 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     approved_sha256=body.get("approved_sha256"),
                 )
                 self._send_json(res)
+                return
+            if path == "/api/revise":
+                import re
+                from studio.intent import classify_revision
+                from studio.manifest import read_manifest
+                from studio.meshops import import_and_prepare
+
+                instruction = str(body.get("instruction") or "").strip()
+                if not instruction:
+                    self._send_json({"error": "Please enter a revision instruction."}, status=400)
+                    return
+                man = read_manifest(project)
+                ptype = str(man.get("project_type") or ("cad" if (project / "src" / "design.py").is_file() else "generative"))
+                cls = classify_revision(instruction, project_type=ptype)
+                if cls["kind"] == "deterministic_mesh_change":
+                    m = re.search(r"(\d+(?:\.\d+)?)\s*mm", instruction.lower())
+                    src_rel = man.get("published_input") or man.get("manufacturing_artifact")
+                    if m and src_rel:
+                        new_size = float(m.group(1))
+                        axis = "length" if ("length" in instruction.lower() or "long" in instruction.lower()) else str(man.get("dimension_axis") or "height")
+                        prep = import_and_prepare(
+                            (project / src_rel).resolve(),
+                            project,
+                            height_mm=new_size,
+                            dimension_axis=axis,
+                            allow_review_publish=False,
+                        )
+                        self._send_json({"status": "completed", "classification": cls, "result": prep})
+                        return
+                self._send_json(
+                    {
+                        "status": "needs_cad_agent",
+                        "classification": cls,
+                        "message": f"Revision classified as '{cls['kind']}' ({cls['reason']}). Ask the Cursor agent to apply this change while preserving unchanged features.",
+                    }
+                )
                 return
 
             self._send_json({"error": "Unknown endpoint"}, status=404)

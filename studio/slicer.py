@@ -308,6 +308,7 @@ def _publish_slice_result(
             {
                 "slice_verified": True,
                 "slice_report": "reports/slice_report.json",
+                "slice_report_checksum": file_sha256(rep_path),
                 "slice_artifact": sliced_export.relative_to(project).as_posix(),
                 "slice_artifact_checksum": file_sha256(sliced_export),
                 "slice_settings_fingerprint": settings_fp,
@@ -372,10 +373,14 @@ def slice_artifact(
     cached_3mf = cache_dir / "sliced.3mf"
 
     if not force and cached_json.is_file() and cached_3mf.is_file():
-        report = json.loads(cached_json.read_text(encoding="utf-8"))
+        try:
+            report = json.loads(cached_json.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report = {}
         cached_sha = file_sha256(cached_3mf)
         if (
-            report.get("artifact_sha256") == artifact_sha
+            isinstance(report, dict)
+            and report.get("artifact_sha256") == artifact_sha
             and report.get("settings_fingerprint") == settings_fp
             and report.get("sliced_3mf_sha256") == cached_sha
         ):
@@ -388,7 +393,7 @@ def slice_artifact(
                     report,
                     artifact_sha=artifact_sha,
                     settings_fp=settings_fp,
-                    check_published_sha=not explicit_artifact,
+                    check_published_sha=True,
                 )
             return report
 
@@ -459,7 +464,7 @@ def slice_artifact(
             report,
             artifact_sha=artifact_sha,
             settings_fp=settings_fp,
-            check_published_sha=not explicit_artifact,
+            check_published_sha=True,
         )
     return report
 

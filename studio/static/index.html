@@ -54,12 +54,24 @@
             <option value="exceptional">Exceptional</option>
           </select>
           <div class="row">
+            <input id="refUploadInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <button id="clearRefBtn" class="btn" type="button" style="display:none">Clear</button>
+          </div>
+          <img id="uploadPreview" alt="Uploaded reference preview" style="display:none;max-height:110px;object-fit:contain;border-radius:6px;border:1px solid #354150" />
+          <div class="row">
             <button id="genBtn" class="btn primary">Generate</button>
             <button id="cancelBtn" class="btn">Cancel</button>
           </div>
           <div id="jobStatus" class="meta"></div>
         </div>
       </details>
+    </section>
+
+    <section class="card">
+      <div class="lbl">Request a Revision</div>
+      <input id="revInput" type="text" placeholder="e.g. Resize to 160 mm or Make wings shorter">
+      <button id="revBtn" class="btn">Apply / Route Revision</button>
+      <div id="revStatus" class="meta"></div>
     </section>
 
     <section id="candidatesCard" class="card" style="display:none">

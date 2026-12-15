@@ -99,9 +99,33 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
         slice_path = _resolve_inside(project, slice_rel)
         slice_sha = manifest.get("slice_artifact_checksum") or ""
         slice_src_sha = manifest.get("slice_source_checksum") or ""
+        slice_rev = manifest.get("slice_revision")
+        pub_rev = manifest.get("published_revision")
+        rev_ok = (slice_rev is None) or (pub_rev is None) or (slice_rev == pub_rev)
+
+        srep_ok = True
+        srep_rel = manifest.get("slice_report") or ""
+        srep_sha = manifest.get("slice_report_checksum") or ""
+        if srep_rel:
+            srep_path = _resolve_inside(project, srep_rel)
+            if srep_path is None or not srep_path.is_file():
+                srep_ok = False
+            elif srep_sha and file_sha256(srep_path) != srep_sha:
+                srep_ok = False
+            else:
+                try:
+                    srep_data = json.loads(srep_path.read_text(encoding="utf-8"))
+                    sfp = manifest.get("slice_settings_fingerprint")
+                    if sfp and srep_data.get("settings_fingerprint") and srep_data.get("settings_fingerprint") != sfp:
+                        srep_ok = False
+                except (OSError, json.JSONDecodeError):
+                    srep_ok = False
+
         current_art_sha = checksum or (file_sha256(path) if (artifact and (path := _resolve_inside(project, artifact)) and path.is_file()) else "")
         slice_ok = (
-            slice_path is not None
+            rev_ok
+            and srep_ok
+            and slice_path is not None
             and slice_path.is_file()
             and (not slice_sha or file_sha256(slice_path) == slice_sha)
             and (not slice_src_sha or not current_art_sha or slice_src_sha == current_art_sha)

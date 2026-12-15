@@ -276,7 +276,7 @@ def test_publish_candidate_path_traversal_checksum_and_review_binding(tmp_path: 
         candidates.publish_candidate(project, "../outside")
 
     # Wrong approved_sha256 blocked.
-    with pytest.raises(PermissionError, match="re-approval required"):
+    with pytest.raises(PermissionError, match="approved_sha256"):
         candidates.publish_candidate(project, "c1", allow_review=True, approved_sha256="wrong_sha")
 
     # Tampered STL blocked.

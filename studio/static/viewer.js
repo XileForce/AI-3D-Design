@@ -24,6 +24,13 @@ const genBtn = document.getElementById("genBtn");
 const sliceBtn = document.getElementById("sliceBtn");
 const openBambuBtn = document.getElementById("openBambuBtn");
 const openGeomBtn = document.getElementById("openGeomBtn");
+const refUploadInput = document.getElementById("refUploadInput");
+const clearRefBtn = document.getElementById("clearRefBtn");
+const uploadPreview = document.getElementById("uploadPreview");
+const revInput = document.getElementById("revInput");
+const revBtn = document.getElementById("revBtn");
+const revStatus = document.getElementById("revStatus");
+let uploadedRefPath = "";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -463,6 +470,69 @@ openGeomBtn.addEventListener("click", async () => {
   }
 });
 
+refUploadInput.addEventListener("change", () => {
+  const file = refUploadInput.files && refUploadInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      clearError();
+      const proj = document.getElementById("newProjName").value || "custom-design";
+      const res = await apiFetch("/api/upload-reference", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: proj, filename: file.name, data_base64: reader.result }),
+      });
+      uploadedRefPath = res.path;
+      uploadPreview.src = reader.result;
+      uploadPreview.style.display = "block";
+      clearRefBtn.style.display = "inline-block";
+      jobStatus.textContent = `Reference uploaded (${res.width}×${res.height}). Ready to Generate.`;
+    } catch (err) {
+      uploadedRefPath = "";
+      showError(err.message);
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+clearRefBtn.addEventListener("click", () => {
+  uploadedRefPath = "";
+  refUploadInput.value = "";
+  uploadPreview.src = "";
+  uploadPreview.style.display = "none";
+  clearRefBtn.style.display = "none";
+});
+
+revBtn.addEventListener("click", async () => {
+  const instruction = (revInput.value || "").trim();
+  if (!instruction) {
+    revStatus.textContent = "Please enter a revision instruction.";
+    return;
+  }
+  try {
+    revBtn.disabled = true;
+    revStatus.textContent = "Applying / routing revision...";
+    const data = await apiFetch("/api/revise", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instruction }),
+    });
+    if (data.status === "completed") {
+      revStatus.textContent = `Revision applied (${data.classification.kind}).`;
+      stamp = "";
+      await refreshAll(true);
+    } else {
+      revStatus.textContent = data.message || `Routed to ${data.classification.kind}.`;
+    }
+  } catch (err) {
+    revStatus.textContent = err.message;
+    showError(err.message);
+  } finally {
+    revBtn.disabled = false;
+  }
+});
+
 genBtn.addEventListener("click", async () => {
   clearError();
   const payload = {
@@ -471,6 +541,7 @@ genBtn.addEventListener("click", async () => {
     size_mm: Number(document.getElementById("newProjSize").value),
     dimension_axis: document.getElementById("newProjAxis").value,
     quality_mode: document.getElementById("newProjMode").value,
+    references: uploadedRefPath ? [uploadedRefPath] : [],
   };
   try {
     genBtn.disabled = true;
