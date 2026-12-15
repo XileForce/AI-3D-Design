@@ -16,7 +16,7 @@ import uuid
 from pathlib import Path
 
 from studio.comfy_client import ComfyClient, ComfyError, output_files
-from studio.meshops import assess_print_mesh, import_and_prepare
+from studio.meshops import import_and_prepare
 from studio.paths import ensure_project_dirs, resolve_project
 from studio.prompts import reference_prompt
 from studio.readiness import meaning
@@ -211,6 +211,10 @@ def generate_from_image(
     (folder / "workflow.json").write_text(json.dumps(prompt, indent=2), encoding="utf-8")
     started = time.perf_counter()
     prompt_id = client.submit(prompt)
+    (folder / "prompt.json").write_text(
+        json.dumps({"prompt_id": prompt_id, "generation_id": generation_id, "model": model}),
+        encoding="utf-8",
+    )
     entry = client.wait(prompt_id, timeout=timeout)
     elapsed = time.perf_counter() - started
     files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
@@ -227,11 +231,10 @@ def generate_from_image(
         height_mm=height_mm,
         y_up_to_z_up=True,
     )
-    assessment = None
-    readiness = "GENERATED"
-    if height_mm is not None and prepared.get("print_stl"):
-        assessment = assess_print_mesh(Path(prepared["print_stl"]), height_mm)
-        readiness = assessment["readiness"]
+    assessment = prepared.get("assessment")
+    readiness = (assessment or {}).get("readiness") or ("GENERATED" if prepared.get("published") else "VALIDATION_FAILED")
+    if height_mm is None:
+        readiness = "DRAFT"
     metadata = {
         "generation_id": generation_id,
         "prompt_id": prompt_id,
@@ -250,22 +253,22 @@ def generate_from_image(
         "upsample": "not requested; 1536 upsample is not used on 16 GB",
     }
     (folder / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    manifest = {
-        "manifest_version": 1,
-        "project_type": "generative",
-        "name": project.name,
-        "design_intent": "",
-        "latest_readiness": readiness,
-        "published_readiness": readiness if readiness in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"} else None,
-        "latest_revision": generation_id,
-        "published_revision": generation_id if readiness in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"} else None,
-        "backend": model,
-        "quality": quality,
-        "physical_dimensions_mm": {"height": height_mm} if height_mm else None,
-        "stale": False,
-        "generation": str(folder),
-    }
-    (project / "project.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    from studio.manifest import update_manifest
+
+    update_manifest(
+        project,
+        {
+            "project_type": "generative",
+            "name": project.name,
+            "backend": model,
+            "quality": quality,
+            "physical_dimensions_mm": {"height": height_mm} if height_mm else None,
+            "generation": str(folder),
+            "prompt_id": prompt_id,
+            "latest_readiness": readiness,
+            "latest_revision": generation_id,
+        },
+    )
     return metadata
 
 

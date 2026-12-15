@@ -1,0 +1,13 @@
+{
+  "length": 140.0,
+  "width": 90.0,
+  "height": 32.0,
+  "wall": 2.4,
+  "floor": 2.0,
+  "corner_radius": 12.0,
+  "floor_fillet": 1.0,
+  "rim_chamfer": 0.4,
+  "bottom_chamfer": 0.4,
+  "notch_width": 36.0,
+  "notch_depth": 14.0
+}

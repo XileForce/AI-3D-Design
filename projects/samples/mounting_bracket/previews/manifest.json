@@ -1,6 +1,6 @@
 {
   "name": "mounting_bracket",
-  "stamp": "20261215T025448-68a798d8-7ae25414",
+  "stamp": "20261215T035739-02043fc2-41426cf4",
   "readiness": "GEOMETRY_VALIDATED",
   "readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
   "parts": [

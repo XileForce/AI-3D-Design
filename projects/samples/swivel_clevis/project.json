@@ -7,12 +7,12 @@
   "latest_readiness": "VALIDATED_WITH_WARNINGS",
   "latest_readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
   "published_readiness": "VALIDATED_WITH_WARNINGS",
-  "published_revision": "20261215T025510-3bc0f3e2-60b47d03",
-  "latest_revision": "20261215T025510-3bc0f3e2-60b47d03",
+  "published_revision": "20261215T035747-405435bf-d03af7c6",
+  "latest_revision": "20261215T035747-405435bf-d03af7c6",
   "current_source_fingerprint": "a65abc75c2b4c5feb53e4a8967f84ecbf5cf47795c058cf49cf299b45b41869c",
   "published_source_fingerprint": "a65abc75c2b4c5feb53e4a8967f84ecbf5cf47795c058cf49cf299b45b41869c",
   "stale": false,
-  "geometry_fingerprint": "3bc0f3e29a1b28738b9ba7d59f5a4302fd0106bfd5a9018f85242b432dbd4285",
+  "geometry_fingerprint": "405435bf4bcea3a7c0027d48f8fa00c5b6211088fffbc3270e3dae13437349f8",
   "quality": "final",
   "materials": [
     "pla"
@@ -39,5 +39,7 @@
     "corner_radius": 3.0
   },
   "backend": "build123d",
-  "validation": "reports/validation.json"
+  "validation": "reports/validation.json",
+  "manufacturing_artifact": "exports/3mf/swivel_clevis.3mf",
+  "manufacturing_checksum": "9b1b0380124c9066979fcbd52cb41f30166b6e2395d14c04e446412a6c8c9775"
 }

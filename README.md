@@ -85,7 +85,7 @@ The agent edits the design, builds again, and reads the new pictures and the val
 .\.venv\Scripts\python.exe -m studio.cli open wall-hook
 ```
 
-This opens the 3MF. It does not slice it, and it does not start a print.
+This opens the manufacturing file named in `project.json` (a 3MF for a CAD design, or an STL for a published mesh). It does not slice it, and it does not start a print. The studio recomputes whether that file still matches the source and its checksum. A saved "stale" flag is not trusted.
 
 Opening is refused when validation failed, or when the published files are older than the current design. To look at a failed shape anyway:
 
@@ -135,13 +135,15 @@ ComfyUI must already be running (the desktop app is enough). It stays on localho
 
 `--model trellis2` uses the local TRELLIS.2 weights. The workflow is geometry-only: background removal, a structure pass, and a shape pass. It does not run the texture stage or the 1536 upsample, because those are a poor fit for 16 GB when the goal is a printable mesh.
 
-The original GLB is stored under `generations/<id>/` and is not modified. A repaired, Z-up, scaled STL is written only after you give `--height-mm`. Without a height, there is no print file, because the generated mesh has no trustworthy unit.
+The original file is copied into `generations/<revision>/` and is not modified. A print STL is published only when the repaired mesh passes manufacturing checks at the height you asked for. A failed repair is kept under `archive/failed/` and does not replace the last good STL.
 
-Changing the height later scales that mesh. It does not run the neural model again.
+Without `--height-mm` there is no print file, because the generated mesh has no trustworthy unit. Changing the height later scales the stored mesh. It does not run the neural model again.
 
 ```powershell
-.\.venv\Scripts\python.exe -m studio.cli repair dragon --height-mm 200
+.\.venv\Scripts\python.exe -m studio.cli repair dragon --source generations/<revision>/input.glb --y-up --height-mm 200
 ```
+
+`--y-up` rotates a glTF once, from Y-up to Z-up. Leave it off for an STL or a mesh that was already converted. If the project has more than one stored mesh, pass `--source`. The command does not guess by picking the first file name.
 
 A text description is saved for you, and image generation is skipped when no local checkpoint is installed:
 
@@ -169,7 +171,7 @@ Keep the figurine as a mesh. Model the base, holes, and pins in `src/design.py` 
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-`test_foundation.py` is the fast set: cache, failed builds, mesh repair, and the rule that ComfyUI is not contacted off this machine. `test_samples.py` rebuilds the five CAD samples at draft quality. Nothing in the default tests starts a print or a GPU generation.
+`test_foundation.py` is the fast set: cache, failed builds, mesh repair, and the rule that ComfyUI is not contacted off this machine. `test_track3.py` checks that a failed mesh publish and a crashed publication leave the previous files in place. `test_samples.py` rebuilds the five CAD samples at draft quality. Nothing in the default tests starts a print or a GPU generation.
 
 `studio benchmark` prints the GPU name. It does not download weights or run a model. The pictures in `benchmarks/references/` are simple drawings made for this repo, with no third-party content.
 
@@ -192,6 +194,8 @@ These are not done. They are not described as working:
 - Automated Bambu Studio slicing, time, and filament estimates.
 - Turning a photograph's texture into filament assignments. Preview colors are not nozzle assignments.
 - Hunyuan3D as a local backend.
-- Text-to-image. No local checkpoint is installed, and remote image APIs are not used.
+- Text-to-image. `models/checkpoints` is empty. A multi-gigabyte download was not started. Remote image APIs are not used.
+- A manufacturing-ready file from the first Pixal3D run. That mesh was not watertight. See `docs/TRACK3.md`.
+- Live TRELLIS.2 inference. The weights are installed. A job had not been run at the time of the Track 3 note.
 - A full quality comparison of Pixal3D and TRELLIS.2 on the eight benchmark pictures. The pictures and the command exist. A scored run has to be started on purpose and was not part of the default tests.
 - Physical calibration. The printer's real shrinkage is not guessed. Record a measurement yourself before using it to change a fit.

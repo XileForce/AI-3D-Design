@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -100,30 +103,144 @@ def restore_revision(project: Path, revision: str) -> Path:
     return source
 
 
-def publish_staging(staging: Path, project: Path) -> None:
-    """Replace published exports, reports, and previews, and roll back on failure."""
-    names = ("exports", "reports", "previews")
-    backup = project / ".cache" / "publish_backup"
-    if backup.exists():
-        shutil.rmtree(backup)
-    backup.mkdir(parents=True)
-    moved: list[str] = []
-    try:
-        for name in names:
-            current = project / name
-            if current.exists():
-                shutil.move(str(current), str(backup / name))
-            incoming = staging / name
-            if incoming.exists():
-                shutil.move(str(incoming), str(current))
-                moved.append(name)
-    except Exception:
-        for name in names:
-            current = project / name
+PUBLICATION_DIRS = ("exports", "reports", "previews")
+
+
+def _journal_path(project: Path) -> Path:
+    return project / ".cache" / "publish_journal.json"
+
+
+def _backup_root(project: Path) -> Path:
+    return project / ".cache" / "publish_backup"
+
+
+def _write_journal(project: Path, events: list[dict]) -> None:
+    path = _journal_path(project)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(events), encoding="utf-8")
+
+
+def _rollback(project: Path, events: list[dict]) -> None:
+    """Undo only the steps that were recorded.
+
+    A directory that was never backed up and never replaced is left alone.
+    """
+    backup = _backup_root(project)
+    for event in reversed(events):
+        name = event["name"]
+        current = project / name
+        saved = backup / name
+        if event["action"] == "replaced" and current.exists():
+            shutil.rmtree(current)
+        if event["action"] == "backed_up" and saved.exists():
             if current.exists():
                 shutil.rmtree(current)
-            saved = backup / name
-            if saved.exists():
-                shutil.move(str(saved), str(current))
-        raise
-    shutil.rmtree(backup, ignore_errors=True)
+            shutil.move(str(saved), str(current))
+
+
+def recover_publication(project: Path) -> bool:
+    """Finish a publication that stopped between steps. Returns True if a journal was applied."""
+    path = _journal_path(project)
+    if not path.is_file():
+        return False
+    events = json.loads(path.read_text(encoding="utf-8"))
+    _rollback(project, events)
+    path.unlink(missing_ok=True)
+    backup = _backup_root(project)
+    if backup.exists():
+        shutil.rmtree(backup, ignore_errors=True)
+    return True
+
+
+@contextmanager
+def project_lock(project: Path):
+    """One publisher at a time. A lock left by a dead process is removed."""
+    cache = project / ".cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    lock_path = cache / "publish.lock"
+    fd = None
+    for _ in range(80):
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            break
+        except FileExistsError:
+            if _lock_is_stale(lock_path):
+                lock_path.unlink(missing_ok=True)
+                continue
+            time.sleep(0.05)
+    else:
+        raise TimeoutError(f"Another build holds {lock_path}.")
+    try:
+        yield
+    finally:
+        if fd is not None:
+            os.close(fd)
+        lock_path.unlink(missing_ok=True)
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return False
+        return True
+    import ctypes
+
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+    if handle:
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return True
+    return ctypes.windll.kernel32.GetLastError() == 5
+
+
+def _lock_is_stale(lock_path: Path) -> bool:
+    try:
+        pid = int(lock_path.read_text(encoding="utf-8").strip() or "0")
+    except (OSError, ValueError):
+        return True
+    return not _pid_alive(pid)
+
+
+def publish_staging(staging: Path, project: Path, *, fail_after: str | None = None) -> None:
+    """Replace published exports, reports, and previews.
+
+    `fail_after` is for tests. It names a completed step, such as
+    `backed_up:exports` or `replaced:reports`, and raises after that step.
+    Rollback uses the journal, including a journal left by an earlier crash.
+    """
+    with project_lock(project):
+        recover_publication(project)
+        backup = _backup_root(project)
+        if backup.exists():
+            shutil.rmtree(backup)
+        backup.mkdir(parents=True)
+        events: list[dict] = []
+        try:
+            for name in PUBLICATION_DIRS:
+                incoming = staging / name
+                if not incoming.exists():
+                    continue
+                current = project / name
+                if current.exists():
+                    shutil.move(str(current), str(backup / name))
+                    events.append({"action": "backed_up", "name": name})
+                    _write_journal(project, events)
+                    if fail_after == f"backed_up:{name}":
+                        raise RuntimeError(f"Injected failure after backing up {name}.")
+                shutil.move(str(incoming), str(current))
+                events.append({"action": "replaced", "name": name})
+                _write_journal(project, events)
+                if fail_after == f"replaced:{name}":
+                    raise RuntimeError(f"Injected failure after replacing {name}.")
+        except Exception:
+            _rollback(project, events)
+            _journal_path(project).unlink(missing_ok=True)
+            if backup.exists():
+                shutil.rmtree(backup, ignore_errors=True)
+            raise
+        _journal_path(project).unlink(missing_ok=True)
+        shutil.rmtree(backup, ignore_errors=True)

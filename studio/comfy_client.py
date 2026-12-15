@@ -35,6 +35,19 @@ def _loopback(base_url: str) -> str:
     return base_url.rstrip("/")
 
 
+class _LocalRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect to a public host is refused before the next request is sent."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _loopback(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(request: urllib.request.Request, timeout: float):
+    opener = urllib.request.build_opener(_LocalRedirect)
+    return opener.open(request, timeout=timeout)
+
+
 class ComfyClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8188", *, timeout: float = 30) -> None:
         self.base_url = _loopback(base_url)
@@ -48,7 +61,7 @@ class ComfyClient:
         if data is not None:
             request.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
+            with _open(request, timeout or self.timeout) as response:
                 body = response.read()
         except urllib.error.URLError as exc:
             raise ComfyUnavailable(f"ComfyUI is not reachable at {self.base_url}. {exc}") from exc
@@ -89,7 +102,7 @@ class ComfyClient:
         request = urllib.request.Request(self.base_url + "/upload/image", data=body, method="POST")
         request.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with _open(request, self.timeout) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.URLError as exc:
             raise ComfyUnavailable(f"Image upload failed. {exc}") from exc
@@ -157,20 +170,21 @@ class ComfyClient:
         raise ComfyError(f"ComfyUI did not finish prompt {prompt_id} within {timeout:.0f} seconds.")
 
     def download_output(self, item: dict, destination: Path) -> Path:
-        filename = item.get("filename")
-        if not filename:
-            raise ComfyError(f"History item has no filename: {item}")
+        filename = item.get("filename") or ""
+        subfolder = item.get("subfolder") or ""
+        if not filename or Path(filename).name != filename or ".." in subfolder or Path(subfolder).is_absolute():
+            raise ComfyError(f"Refusing an output path that is not a local file name: {item}")
         query = urllib.parse.urlencode(
             {
                 "filename": filename,
-                "subfolder": item.get("subfolder") or "",
+                "subfolder": subfolder,
                 "type": item.get("type") or "output",
             }
         )
         url = self.base_url + "/view?" + query
         destination.parent.mkdir(parents=True, exist_ok=True)
         try:
-            with urllib.request.urlopen(url, timeout=self.timeout) as response:
+            with _open(urllib.request.Request(url), self.timeout) as response:
                 destination.write_bytes(response.read())
         except urllib.error.URLError as exc:
             raise ComfyUnavailable(f"Could not download {filename}. {exc}") from exc

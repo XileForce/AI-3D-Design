@@ -47,8 +47,10 @@ def _ensure_ocp_viewer() -> str:
 
 
 def _show(project_name: str) -> str:
-    url = _ensure_ocp_viewer()
     project = resolve_project(project_name)
+    if not (project / "src" / "design.py").is_file():
+        return "This project has no parametric solid. Use the browser viewer for the mesh."
+    url = _ensure_ocp_viewer()
     design, _warnings = load_design(project)
     from ocp_viewer import show
 
@@ -182,8 +184,10 @@ def command_import_mesh(args: argparse.Namespace) -> int:
 
     project = resolve_project(args.project) if (Path(args.project) / "project.json").is_file() or (resolve_safe(args.project)) else _ensure_mesh_project(args.project)
     report = import_and_prepare(args.mesh, project, height_mm=args.height_mm, y_up_to_z_up=args.y_up)
-    print(json.dumps({"print_stl": report["print_stl"], "report": report["report"], "note": report["note"]}, indent=2))
-    return 0 if args.height_mm else 2
+    print(json.dumps({"print_stl": report["print_stl"], "report": report["report"], "note": report["note"], "published": report["published"]}, indent=2))
+    if args.height_mm is None:
+        return 2
+    return 0 if report["published"] else 1
 
 
 def resolve_safe(name: str) -> bool:
@@ -200,17 +204,72 @@ def _ensure_mesh_project(name: str) -> Path:
     return _create_generative_project(name)
 
 
+def command_validate_mesh(project: Path) -> int:
+    from studio.manifest import open_decision
+    from studio.meshops import assess_print_mesh
+
+    decision = open_decision(project)
+    path = decision["path"]
+    if path is None or not path.is_file():
+        print("No published manufacturing file to validate.", file=sys.stderr)
+        return 1
+    height = None
+    manifest_path = project / "project.json"
+    if manifest_path.is_file():
+        body = json.loads(manifest_path.read_text(encoding="utf-8"))
+        dims = body.get("physical_dimensions_mm") or {}
+        height = dims.get("height")
+    if path.suffix.lower() != ".stl":
+        print(f"Published file is {decision['relative']}. CAD validation uses build.")
+        return 0 if decision["allowed"] else 1
+    report = assess_print_mesh(path, float(height) if height else float(trimesh_height(path)))
+    print(report["readiness"])
+    print(report["readiness_meaning"])
+    return 0 if report["readiness"] != "VALIDATION_FAILED" else 1
+
+
+def trimesh_height(path: Path) -> float:
+    import trimesh
+
+    mesh = trimesh.load(path, force="mesh", process=False)
+    return float(mesh.extents[2])
+
+
 def command_repair(args: argparse.Namespace) -> int:
     from studio.meshops import import_and_prepare
 
     project = resolve_project(args.project)
-    originals = sorted((project / "meshes" / "original").glob("*"))
-    if not originals:
-        print("No original mesh is stored in this project.", file=sys.stderr)
+    source = _repair_source(project, args.source)
+    if source is None:
+        print(
+            "Pass --source with the generation or mesh to repair. "
+            "This command does not pick the first file in a folder.",
+            file=sys.stderr,
+        )
         return 1
-    report = import_and_prepare(originals[0], project, height_mm=args.height_mm, y_up_to_z_up=True)
+    report = import_and_prepare(source, project, height_mm=args.height_mm, y_up_to_z_up=args.y_up)
     print(report["report"])
-    return 0
+    print(report["note"])
+    return 0 if report["published"] or args.height_mm is None else 1
+
+
+def _repair_source(project: Path, requested: str) -> Path | None:
+    if requested:
+        path = Path(requested)
+        if not path.is_file():
+            path = project / requested
+        return path if path.is_file() else None
+    from studio.manifest import read_manifest
+
+    relative = read_manifest(project).get("published_input") or ""
+    if relative and (project / relative).is_file():
+        return project / relative
+    originals = [path for path in (project / "meshes" / "original").glob("*") if path.is_file()]
+    generations = [path for path in (project / "generations").glob("*/input.*") if path.is_file()]
+    choices = originals or generations
+    if len(choices) == 1:
+        return choices[0]
+    return None
 
 
 def command_orient(args: argparse.Namespace) -> int:
@@ -307,9 +366,11 @@ def main(argv: list[str] | None = None) -> int:
     imported.add_argument("--height-mm", type=float)
     imported.add_argument("--y-up", action="store_true")
 
-    repair = sub.add_parser("repair", help="Repair the original mesh already stored in a project")
+    repair = sub.add_parser("repair", help="Repair one stored mesh. Pass --source when more than one exists.")
     repair.add_argument("project")
+    repair.add_argument("--source", default="")
     repair.add_argument("--height-mm", type=float)
+    repair.add_argument("--y-up", action="store_true", help="Rotate a Y-up source such as an unconverted glTF once.")
 
     orient = sub.add_parser("orient", help="Compare a few print orientations for an STL")
     orient.add_argument("project")
@@ -332,6 +393,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "build":
             return command_build(args.project, args.quality, args.force, args.json)
         if args.command == "validate":
+            project = resolve_project(args.project)
+            if not (project / "src" / "design.py").is_file():
+                return command_validate_mesh(project)
             return command_build(args.project, args.quality, False, False)
         if args.command == "new":
             project = command_new(args.name)

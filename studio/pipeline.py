@@ -108,6 +108,7 @@ def _write_project_manifest(
     geometry_fp: str,
 ) -> None:
     published_source = published_source_fp or ""
+    existing = _read_json(project / "project.json") or {}
     body = {
         "manifest_version": 1,
         "project_type": design.project_type,
@@ -130,6 +131,16 @@ def _write_project_manifest(
         "backend": "build123d",
         "validation": "reports/validation.json",
     }
+    artifact = project / "exports" / "3mf" / f"{design.name}.3mf"
+    same_publication = published_revision and published_revision == existing.get("published_revision")
+    if same_publication and existing.get("manufacturing_artifact"):
+        body["manufacturing_artifact"] = existing.get("manufacturing_artifact")
+        body["manufacturing_checksum"] = existing.get("manufacturing_checksum")
+    elif artifact.is_file() and published_revision == revision:
+        from studio.fingerprint import file_sha256
+
+        body["manufacturing_artifact"] = artifact.relative_to(project).as_posix()
+        body["manufacturing_checksum"] = file_sha256(artifact)
     (project / "project.json").write_text(json.dumps(body, indent=2), encoding="utf-8")
 
 
@@ -264,16 +275,17 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             cached["report"] = report
             return cached
         (project / "reports" / "last_failure.json").write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+        kept = cached.get("result") == "pass"
         _write_project_manifest(
             project,
             design,
             quality=quality,
             readiness="VALIDATION_FAILED",
             revision=cached.get("revision") or "",
-            published_revision=cached.get("revision"),
-            published_readiness="VALIDATION_FAILED",
+            published_revision=cached.get("revision") if kept else None,
+            published_readiness=cached.get("readiness") if kept else None,
             source_fp=source_fp,
-            published_source_fp=source_fp,
+            published_source_fp=cached.get("source_fingerprint") if kept else None,
             geometry_fp=geometry_fp,
         )
         cached["result"] = "fail"

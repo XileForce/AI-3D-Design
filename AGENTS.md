@@ -53,6 +53,10 @@ Use local image-to-3D (`studio.cli generate --image`) for figurines, creatures, 
 
 Use both when an artistic mesh needs a precise base, hole, or connector. Keep the mesh as a mesh and the functional part as CAD. Do not convert the mesh into a STEP solid and describe that STEP as editable parametric geometry.
 
+A generated or imported mesh is published with the same rules as CAD. The mesh is repaired and checked in a staging folder. `exports/` changes only when the checks pass. A later failure keeps the last published revision in `project.json` and stores the failed attempt under `archive/failed/`. Repair outcomes (`REPAIR_NOT_REQUIRED`, `CONSERVATIVE_REPAIR_SUCCESS`, `TOPOLOGICAL_REPAIR_SUCCESS`, `RECONSTRUCTION_SUCCESS`, `REPAIR_SUCCESS_WITH_DETAIL_LOSS`, `REPAIR_FAILED`) map onto the existing readiness states. They are not a second vocabulary.
+
+`repair` needs `--source` when more than one mesh is stored. Pass `--y-up` only for a glTF that has not already been rotated. Opening Bambu Studio uses the manufacturing file named in the manifest, after recomputing staleness and the checksum. There is still no local text-to-image checkpoint, so a text description does not generate an image.
+
 Ask for a missing size that changes fit or function. Do not ask the user to pick a modeling engine unless the choice changes the result in a way they would care about.
 
 ## How to answer a design request

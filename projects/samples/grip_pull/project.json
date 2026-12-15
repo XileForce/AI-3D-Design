@@ -7,12 +7,12 @@
   "latest_readiness": "VALIDATED_WITH_WARNINGS",
   "latest_readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
   "published_readiness": "VALIDATED_WITH_WARNINGS",
-  "published_revision": "20261215T025502-b12b2c5b-dbf81bb1",
-  "latest_revision": "20261215T025502-b12b2c5b-dbf81bb1",
+  "published_revision": "20261215T035744-73c2669a-974e3a4a",
+  "latest_revision": "20261215T035744-73c2669a-974e3a4a",
   "current_source_fingerprint": "4867504f36ed57c86c1b343710f7a3dc1d003b3809bc13a7d8f3f48d4edb6f5d",
   "published_source_fingerprint": "4867504f36ed57c86c1b343710f7a3dc1d003b3809bc13a7d8f3f48d4edb6f5d",
   "stale": false,
-  "geometry_fingerprint": "b12b2c5b2d8647bc25283ef3001d17a2d5b7c858f277a5c57dfa93e8708f48ef",
+  "geometry_fingerprint": "73c2669a4004ce093e784040991ad8402ace60337d099c95a4a7ee4b4828d44b",
   "quality": "final",
   "materials": [
     "petg",
@@ -35,5 +35,7 @@
     "bottom_chamfer": 0.4
   },
   "backend": "build123d",
-  "validation": "reports/validation.json"
+  "validation": "reports/validation.json",
+  "manufacturing_artifact": "exports/3mf/grip_pull.3mf",
+  "manufacturing_checksum": "c2b461f02f10426e8bb2be0b1223e4de93aad0de756448a8b2edce59cb358b1e"
 }

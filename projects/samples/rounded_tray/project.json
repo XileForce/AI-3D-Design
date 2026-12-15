@@ -7,12 +7,12 @@
   "latest_readiness": "GEOMETRY_VALIDATED",
   "latest_readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
   "published_readiness": "GEOMETRY_VALIDATED",
-  "published_revision": "20261215T025440-5c5de3df-2c930a05",
-  "latest_revision": "20261215T025440-5c5de3df-2c930a05",
+  "published_revision": "20261215T035736-3b9ad075-290b7888",
+  "latest_revision": "20261215T035736-3b9ad075-290b7888",
   "current_source_fingerprint": "42ff4d0cd552c6e50e82f9ca6ece79169b6c08186b827edcb673026e5da82ca3",
   "published_source_fingerprint": "42ff4d0cd552c6e50e82f9ca6ece79169b6c08186b827edcb673026e5da82ca3",
   "stale": false,
-  "geometry_fingerprint": "5c5de3df0209b33ba0a952ce2432a724d42db2bba6b8670eb13f131e173b8e89",
+  "geometry_fingerprint": "3b9ad07528114cf5d011ec7c6194980744760de691298d835d9b8b4c35b411b2",
   "quality": "final",
   "materials": [
     "pla"
@@ -32,5 +32,7 @@
     "notch_depth": 14.0
   },
   "backend": "build123d",
-  "validation": "reports/validation.json"
+  "validation": "reports/validation.json",
+  "manufacturing_artifact": "exports/3mf/rounded_tray.3mf",
+  "manufacturing_checksum": "23aea7bb953c687e65412bcc09be9841c0126714da8d0198fb0f8d62cd4b005c"
 }

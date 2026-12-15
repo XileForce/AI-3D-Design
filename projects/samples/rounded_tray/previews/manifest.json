@@ -1,6 +1,6 @@
 {
   "name": "rounded_tray",
-  "stamp": "20261215T025440-5c5de3df-2c930a05",
+  "stamp": "20261215T035736-3b9ad075-290b7888",
   "readiness": "GEOMETRY_VALIDATED",
   "readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
   "parts": [

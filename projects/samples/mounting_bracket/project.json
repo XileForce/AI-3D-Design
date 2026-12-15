@@ -7,12 +7,12 @@
   "latest_readiness": "GEOMETRY_VALIDATED",
   "latest_readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
   "published_readiness": "GEOMETRY_VALIDATED",
-  "published_revision": "20261215T025448-68a798d8-7ae25414",
-  "latest_revision": "20261215T025448-68a798d8-7ae25414",
+  "published_revision": "20261215T035739-02043fc2-41426cf4",
+  "latest_revision": "20261215T035739-02043fc2-41426cf4",
   "current_source_fingerprint": "28eb9bb0947034d173e7b2f90015ed066fc395963b51bda9f5466c0319712931",
   "published_source_fingerprint": "28eb9bb0947034d173e7b2f90015ed066fc395963b51bda9f5466c0319712931",
   "stale": false,
-  "geometry_fingerprint": "68a798d8f5ab8274b9711fb1e71c51947d4320d5dcfe801df14e2ac676d3fc18",
+  "geometry_fingerprint": "02043fc2a64adcfeb81ea2f36459cbcd0ad8b891a77580a8c13088cf0ed63466",
   "quality": "final",
   "materials": [
     "petg"
@@ -32,5 +32,7 @@
     "hole_chamfer": 0.3
   },
   "backend": "build123d",
-  "validation": "reports/validation.json"
+  "validation": "reports/validation.json",
+  "manufacturing_artifact": "exports/3mf/mounting_bracket.3mf",
+  "manufacturing_checksum": "5588b3d921a8cfe6f733196e5475a70c60ef8d2bcbe19ea4a69a1315d7b460d3"
 }

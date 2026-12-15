@@ -1,0 +1,15 @@
+{
+  "length": 96.0,
+  "width": 22.0,
+  "height": 12.0,
+  "corner_radius": 4.0,
+  "pocket_length": 64.0,
+  "pocket_width": 12.0,
+  "pocket_depth": 1.6,
+  "grip_length": 63.7,
+  "grip_width": 11.7,
+  "grip_height": 2.0,
+  "hole_diameter": 4.8,
+  "hole_x": 40.0,
+  "bottom_chamfer": 0.4
+}

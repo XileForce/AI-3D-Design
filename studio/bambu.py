@@ -168,26 +168,30 @@ def open_model(path: Path) -> Path:
 
 
 def open_project(project: Path, *, diagnostic: bool = False) -> Path:
-    """Open the published 3MF when its readiness allows it.
+    """Open the manufacturing file named by the current manifest.
 
-    A diagnostic open is explicit. It prints the warning and still does not print.
+    Readiness and staleness are recomputed. A saved stale flag is not trusted.
+    A diagnostic open names the exact file and still does not print.
     """
-    state, stale = _published_state(project)
-    models = sorted((project / "exports" / "3mf").glob("*.3mf"))
-    if not models:
-        raise FileNotFoundError("No 3MF has been published. Build the design first.")
-    allowed = state in OPENABLE and not stale
-    if not allowed and not diagnostic:
-        detail = meaning(state) if state else "No validation report has been published."
-        stale_note = " The published file does not match the current source." if stale else ""
-        raise PermissionError(
-            f"Not opening Bambu Studio. Published state is {state or 'missing'}. {detail}{stale_note} "
-            "Rebuild, or pass --diagnostic to inspect a failed or stale file. Nothing is sent to the printer."
+    from studio.manifest import open_decision
+
+    decision = open_decision(project)
+    path = decision["path"]
+    if path is None or not path.is_file():
+        raise FileNotFoundError(
+            "No manufacturing file is recorded for this project. Build or import one first."
         )
-    if diagnostic and not allowed:
+    if not decision["allowed"] and not diagnostic:
+        raise PermissionError(
+            f"Not opening Bambu Studio. File {decision['relative']} is {decision['published_readiness'] or 'unpublished'}. "
+            f"{decision['detail']} Rebuild, or pass --diagnostic to inspect this file. Nothing is sent to the printer."
+        )
+    if diagnostic and not decision["allowed"]:
         print(
-            "DIAGNOSTIC OPEN. This file failed validation or is older than the current source. "
-            "Bambu Studio will show it for inspection. No print will be started."
+            f"DIAGNOSTIC OPEN of {decision['relative']}. "
+            f"Latest attempt {decision['latest_revision'] or 'unknown'} is {decision['latest_readiness'] or 'unknown'}. "
+            f"Published revision {decision['published_revision'] or 'none'}. {decision['detail']} "
+            "Bambu Studio will show this file for inspection. No print will be started."
         )
         print(HOST_NOTE)
-    return open_model(models[0])
+    return open_model(path)

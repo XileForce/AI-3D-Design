@@ -7,12 +7,12 @@
   "latest_readiness": "VALIDATED_WITH_WARNINGS",
   "latest_readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
   "published_readiness": "VALIDATED_WITH_WARNINGS",
-  "published_revision": "20261215T025455-7d34c08d-d587e94c",
-  "latest_revision": "20261215T025455-7d34c08d-d587e94c",
+  "published_revision": "20261215T035742-b8b4aed1-cafe8a68",
+  "latest_revision": "20261215T035742-b8b4aed1-cafe8a68",
   "current_source_fingerprint": "b5790edc56d93e0ba2c329fc956b643a82eb0e4e0361f2deec7c448fd0b42ede",
   "published_source_fingerprint": "b5790edc56d93e0ba2c329fc956b643a82eb0e4e0361f2deec7c448fd0b42ede",
   "stale": false,
-  "geometry_fingerprint": "7d34c08de8f3e870276195d78ec23f98f399bcbcd7f3213ebeaee56583ae9406",
+  "geometry_fingerprint": "b8b4aed1a7c5f5f2795227c4ad44fe6b5a4fd122343f633ef85f575ad5c7b5c2",
   "quality": "final",
   "materials": [
     "pla"
@@ -39,5 +39,7 @@
     "hook_thickness": 1.8
   },
   "backend": "build123d",
-  "validation": "reports/validation.json"
+  "validation": "reports/validation.json",
+  "manufacturing_artifact": "exports/3mf/lidded_enclosure.3mf",
+  "manufacturing_checksum": "3e837b3d53baaf84a4330e974b4d45a582ab8f9a21cdd6f10624f2d8f03ad02a"
 }
