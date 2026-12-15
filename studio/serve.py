@@ -1,18 +1,41 @@
-"""Browser viewer for the latest STL exports. It never starts a print.
-
-One background process serves whichever project `.cache/active_project.txt` names,
-so a rebuild can switch models without starting a second server.
-"""
+"""Browser design-review workspace and STL viewer. Runs on 127.0.0.1 only and never starts a print."""
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 
-from studio.paths import resolve_project, static_dir, workspace_root
+from studio.paths import projects_dir, resolve_project, static_dir, workspace_root
+
+_JOB_LOCK = threading.Lock()
+_CURRENT_JOB: dict[str, Any] = {"state": "idle", "stage": "", "detail": "", "project": None, "error": None}
+
+
+def _set_job(state: str, stage: str = "", detail: str = "", project: str | None = None, error: str | None = None) -> None:
+    with _JOB_LOCK:
+        _CURRENT_JOB.update({"state": state, "stage": stage, "detail": detail, "project": project, "error": error})
+
+
+def _plain_status(manifest: dict[str, Any]) -> tuple[str, str]:
+    readiness = manifest.get("published_readiness") or manifest.get("latest_readiness") or "DRAFT"
+    fid = manifest.get("design_fidelity_status") or manifest.get("latest_design_fidelity_status")
+    if fid == "REVIEW_REQUIRED":
+        return "Some details changed during repair — review recommended", "warn"
+    if fid == "UNACCEPTABLE_RECONSTRUCTION" or readiness == "VALIDATION_FAILED":
+        return "Needs repair or attention before printing", "fail"
+    if readiness == "SLICE_VERIFIED":
+        return "Sliced & verified for Bambu H2D", "ok"
+    if readiness == "GEOMETRY_VALIDATED":
+        return "Ready for slicing", "ok"
+    if readiness == "VALIDATED_WITH_WARNINGS":
+        return "Ready for slicing (supports or warnings may apply)", "warn"
+    return "Draft — not yet validated for printing", "muted"
 
 
 def _pointer() -> Path:
@@ -29,8 +52,6 @@ def active_project() -> Path:
 def write_viewer_files(project: Path, manifest: dict, stamp: str) -> None:
     preview = project / "previews"
     preview.mkdir(parents=True, exist_ok=True)
-    import json
-
     (preview / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     (preview / "stamp.txt").write_text(stamp, encoding="utf-8")
 
@@ -43,19 +64,98 @@ def _port_open(port: int) -> bool:
         return sock.connect_ex(("127.0.0.1", port)) == 0
 
 
+def _list_projects() -> list[dict[str, Any]]:
+    root = projects_dir()
+    found: list[dict[str, Any]] = []
+    for pjson in sorted(root.rglob("project.json")):
+        pdir = pjson.parent
+        if "archive" in pdir.parts or ".cache" in pdir.parts:
+            continue
+        try:
+            data = json.loads(pjson.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        label, tone = _plain_status(data)
+        found.append(
+            {
+                "name": pdir.relative_to(root).as_posix(),
+                "display_name": data.get("name") or pdir.name,
+                "project_type": data.get("project_type") or "cad",
+                "readiness": data.get("published_readiness") or data.get("latest_readiness") or "DRAFT",
+                "plain_status": label,
+                "tone": tone,
+            }
+        )
+    return found
+
+
+def _project_state(project: Path) -> dict[str, Any]:
+    pjson = project / "project.json"
+    manifest = json.loads(pjson.read_text(encoding="utf-8")) if pjson.is_file() else {}
+    label, tone = _plain_status(manifest)
+    slice_path = project / "reports" / "slice_report.json"
+    slice_report = json.loads(slice_path.read_text(encoding="utf-8")) if slice_path.is_file() else None
+    candidates: list[dict[str, Any]] = []
+    croot = project / "candidates"
+    if croot.is_dir():
+        for cj in sorted(croot.glob("*/candidate.json")):
+            try:
+                candidates.append(json.loads(cj.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                pass
+    return {
+        "name": project.name,
+        "path": project.relative_to(projects_dir()).as_posix() if _is_inside(project, projects_dir()) else project.name,
+        "plain_status": label,
+        "tone": tone,
+        "manifest": manifest,
+        "slice": slice_report,
+        "candidates": candidates,
+        "has_contact_sheet": (project / "previews" / "contact_sheet.png").is_file(),
+        "has_reference": (project / "references" / "latest_reference.png").is_file(),
+    }
+
+
 class _ViewerHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:  # noqa: A002
         return
 
+    def _send_json(self, payload: Any, status: int = 200) -> None:
+        data = json.dumps(payload, indent=2).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _read_json_body(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length") or "0")
+        if length <= 0 or length > 2_000_000:
+            return {}
+        return json.loads(self.rfile.read(length).decode("utf-8"))
+
     def do_GET(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        if path == "/api/projects":
+            self._send_json({"projects": _list_projects()})
+            return
+        if path == "/api/job-status":
+            with _JOB_LOCK:
+                self._send_json(dict(_CURRENT_JOB))
+            return
         try:
             project = active_project()
         except FileNotFoundError:
             self.send_error(404, "No active design")
             return
+        if path == "/api/state":
+            self._send_json(_project_state(project))
+            return
+
         static = static_dir()
         preview = project / "previews"
+        refs = project / "references"
         stl_root = project / "exports" / "stl"
         if path in ("/", "/index.html"):
             target = static / "index.html"
@@ -67,10 +167,14 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             target = preview / "stamp.txt"
         elif path.startswith("/models/"):
             target = (stl_root / path[len("/models/") :]).resolve()
+        elif path.startswith("/previews/"):
+            target = (preview / path[len("/previews/") :]).resolve()
+        elif path.startswith("/references/"):
+            target = (refs / path[len("/references/") :]).resolve()
         else:
             self.send_error(404)
             return
-        if not target.is_file() or not _is_inside(target, static, preview, stl_root):
+        if not target.is_file() or not _is_inside(target, static, preview, refs, stl_root):
             self.send_error(404)
             return
         data = target.read_bytes()
@@ -80,6 +184,8 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             ".css": "text/css; charset=utf-8",
             ".json": "application/json; charset=utf-8",
             ".txt": "text/plain; charset=utf-8",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
             ".stl": "model/stl",
         }.get(target.suffix.lower(), "application/octet-stream")
         self.send_response(200)
@@ -88,6 +194,74 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
+
+    def do_POST(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        try:
+            body = self._read_json_body()
+            if path == "/api/select-project":
+                target = resolve_project(str(body.get("name", "")))
+                _pointer().write_text(str(target.resolve()), encoding="utf-8")
+                self._send_json(_project_state(target))
+                return
+            project = active_project()
+            if path == "/api/open-bambu":
+                from studio.bambu import open_project
+
+                opened = open_project(project)
+                self._send_json({"opened": str(opened), "note": "Bambu Studio opened. No print job was started."})
+                return
+            if path == "/api/slice":
+                from studio.slicer import slice_artifact
+
+                rep = slice_artifact(
+                    project,
+                    nozzle_mm=float(body.get("nozzle_mm", 0.4)),
+                    layer_height=float(body.get("layer_height", 0.20)),
+                    material=str(body.get("material", "pla")),
+                    supports=bool(body.get("supports", True)),
+                )
+                self._send_json(rep)
+                return
+            if path == "/api/select-candidate":
+                from studio.candidates import publish_candidate
+
+                cid = str(body.get("candidate_id", ""))
+                res = publish_candidate(project, cid, allow_review=bool(body.get("allow_review", False)))
+                self._send_json(res)
+                return
+            if path == "/api/generate":
+                name = str(body.get("project") or "custom-design").strip()
+                desc = str(body.get("description") or "").strip()
+                height = float(body.get("height_mm") or 180.0)
+                mode = str(body.get("quality_mode") or "standard")
+                if not desc:
+                    self._send_json({"error": "Please enter a design description."}, status=400)
+                    return
+
+                def _bg() -> None:
+                    try:
+                        from studio.intent import quality_mode_config
+                        from studio.orchestrator import run_text_to_3d
+
+                        cfg = quality_mode_config(mode)
+                        _set_job("running", "Generating reference artwork", "Running FLUX.2 Klein 4B locally...", name, None)
+                        res = run_text_to_3d(name, desc, quality=cfg["gen_quality"], height_mm=height)
+                        _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
+                        _set_job("completed", "Design ready", "Validation complete.", name, None)
+                    except Exception as exc:
+                        _set_job("failed", "Generation failed", str(exc), name, str(exc))
+
+                threading.Thread(target=_bg, daemon=True).start()
+                self._send_json({"started": True, "project": name})
+                return
+            if path == "/api/cancel":
+                _set_job("cancelled", "Cancelled", "Cancellation requested.", None, None)
+                self._send_json({"cancelled": True})
+                return
+            self._send_json({"error": "Unknown endpoint"}, status=404)
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, status=400)
 
 
 def _is_inside(path: Path, *roots: Path) -> bool:

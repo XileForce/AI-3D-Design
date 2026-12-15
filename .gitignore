@@ -14,4 +14,10 @@ tools/*.vsix
 projects/bench-*/
 projects/pixal3d-*/
 projects/trellis2-*/
+projects/best-of-n-*/
 projects/samples/*/archive/
+projects/demos/*/archive/
+projects/demos/*/exports/
+projects/demos/*/previews/
+projects/demos/*/reports/
+projects/demos/*/project.json

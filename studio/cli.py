@@ -162,6 +162,24 @@ def command_generate(args: argparse.Namespace) -> int:
     from studio.generate import generate_from_image, prepare_text_prompt
 
     if args.prompt and args.image is None:
+        if args.height_mm is not None:
+            try:
+                from studio.orchestrator import run_text_to_3d
+
+                res = run_text_to_3d(
+                    args.project,
+                    args.prompt,
+                    model=args.model,
+                    quality=args.quality,
+                    height_mm=args.height_mm,
+                    seed=args.seed,
+                )
+                gen = res["generation"]
+                print(json.dumps({key: gen[key] for key in ("generation_id", "prompt_id", "readiness", "glb", "seconds")}, indent=2))
+                return 0 if gen["readiness"] != "VALIDATION_FAILED" else 1
+            except Exception as exc:
+                print(json.dumps({"text_to_3d_error": str(exc), **prepare_text_prompt(args.project, args.prompt)}, indent=2))
+                return 2
         print(json.dumps(prepare_text_prompt(args.project, args.prompt), indent=2))
         return 2
     if args.image is None:
@@ -338,6 +356,33 @@ def command_benchmark(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_slice(args: argparse.Namespace) -> int:
+    from studio.slicer import slice_artifact
+
+    project = resolve_project(args.project)
+    report = slice_artifact(
+        project,
+        nozzle_mm=args.nozzle,
+        layer_height=args.layer_height,
+        material=args.material,
+        supports=args.supports,
+        infill_pct=args.infill,
+        wall_loops=args.walls,
+        force=args.force,
+    )
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        st = report["stats"]
+        print(f"Project: {report['project']}")
+        print(f"Slicer:  Bambu Studio {report['slicer_version']} ({'cached' if report.get('cached') else str(report['elapsed_s']) + 's'})")
+        print(f"3MF:     {report['sliced_3mf']}")
+        print(f"Layers:  {st['layer_count']}  |  Time: {st.get('prediction_human')}  |  Filament: {st.get('filament_grams')} g ({st.get('filament_meters')} m)")
+        print(f"Supports used: {st.get('support_used')}  |  Nozzles: {st.get('nozzle_diameters')}")
+        print("Readiness: SLICE_VERIFIED (no print job was sent).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Parametric design workspace for the Bambu Lab H2D.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -402,8 +447,16 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--stage", type=int, choices=(1, 2, 3), help="Run only one benchmark stage.")
     bench.add_argument("--seed", type=int, default=1)
     bench.add_argument("--no-resume", action="store_true")
-    slice_cmd = sub.add_parser("slice", help="Explain how to slice. Does not invent slicer results.")
+    slice_cmd = sub.add_parser("slice", help="Slice a validated model headlessly with Bambu Studio for the H2D.")
     slice_cmd.add_argument("project")
+    slice_cmd.add_argument("--nozzle", type=float, default=0.4)
+    slice_cmd.add_argument("--layer-height", type=float, default=0.20)
+    slice_cmd.add_argument("--material", default="pla")
+    slice_cmd.add_argument("--supports", action="store_true")
+    slice_cmd.add_argument("--infill", type=int, default=None)
+    slice_cmd.add_argument("--walls", type=int, default=None)
+    slice_cmd.add_argument("--force", action="store_true")
+    slice_cmd.add_argument("--json", action="store_true")
     compare = sub.add_parser("compare", help="List archived revisions")
     compare.add_argument("project")
     export_cmd = sub.add_parser("export", help="Print the published export paths")
@@ -453,7 +506,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "compare":
             return command_compare(args.project)
         if args.command == "export":
+            from studio.manifest import open_decision
+
             project = resolve_project(args.project)
+            decision = open_decision(project)
+            if not decision["allowed"]:
+                print(f"Warning: {decision['detail']}", file=sys.stderr)
             for folder in ("step", "stl", "3mf", "obj", "glb"):
                 root = project / "exports" / folder
                 if root.is_dir():
@@ -462,13 +520,7 @@ def main(argv: list[str] | None = None) -> int:
                             print(path)
             return 0
         if args.command == "slice":
-            print(
-                "Automated slicing is not available. Running bambu-studio.exe --help produced no "
-                "documented slice flag, so this command will not invent a print time or a filament estimate."
-            )
-            print("Use: python -m studio.cli open " + args.project)
-            print("Then slice in Bambu Studio yourself. Nothing is sent to the printer.")
-            return 2
+            return command_slice(args)
         if args.command == "benchmark":
             return command_benchmark(args)
         if args.command == "doctor":

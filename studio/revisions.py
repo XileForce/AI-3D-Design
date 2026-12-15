@@ -62,6 +62,17 @@ def keep_failed_staging(staging: Path, project: Path, revision: str, summary: st
     return destination
 
 
+def keep_review_staging(staging: Path, project: Path, revision: str, summary: str) -> Path:
+    """Preserve a repaired candidate that requires user fidelity review without publishing it."""
+    destination = project / "archive" / "review" / revision
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        shutil.rmtree(destination)
+    shutil.move(str(staging), str(destination))
+    (destination / "summary.txt").write_text(summary.strip() + "\n", encoding="utf-8")
+    return destination
+
+
 def find_revision(project: Path, revision: str) -> Path:
     published = project / "archive" / revision
     failed = project / "archive" / "failed" / revision
@@ -157,6 +168,14 @@ def _rollback(project: Path, events: list[dict]) -> None:
     for event in reversed(events):
         name = event["name"]
         action = event["action"]
+        if name == "project.json":
+            saved_file = backup / "project.json"
+            curr_file = project / "project.json"
+            if action in {"replaced_file", "intent_replace_file"} and saved_file.is_file():
+                shutil.copy2(saved_file, curr_file)
+            elif action in {"backed_up_file", "intent_backup_file"} and saved_file.is_file() and not curr_file.is_file():
+                shutil.copy2(saved_file, curr_file)
+            continue
         current = project / name
         saved = backup / name
         if action in {"replaced", "intent_replace"} and current.exists() and saved.exists():
@@ -246,11 +265,18 @@ def _lock_is_stale(lock_path: Path) -> bool:
     return not _pid_alive(pid)
 
 
-def publish_staging(staging: Path, project: Path, *, fail_after: str | None = None) -> None:
-    """Replace published exports, reports, and previews using a write-ahead journal.
+def publish_staging(
+    staging: Path,
+    project: Path,
+    *,
+    fail_after: str | None = None,
+    manifest_updates: dict | None = None,
+    cache_update: tuple[Path, dict] | None = None,
+) -> None:
+    """Replace published exports, reports, previews, and metadata using one write-ahead journal.
 
     `fail_after` is for tests. It names a completed step, such as
-    `backed_up:exports` or `replaced:reports`, and raises after that step.
+    `backed_up:exports`, `replaced:reports`, or `replaced:metadata`, and raises after that step.
     Rollback uses the write-ahead journal, including a journal left by an earlier crash.
     """
     with project_lock(project):
@@ -281,6 +307,34 @@ def publish_staging(staging: Path, project: Path, *, fail_after: str | None = No
                 _write_journal(project, events)
                 if fail_after == f"replaced:{name}":
                     raise RuntimeError(f"Injected failure after replacing {name}.")
+
+            if manifest_updates is not None:
+                from studio.manifest import update_manifest
+
+                manifest_file = project / "project.json"
+                if manifest_file.is_file():
+                    events.append({"action": "intent_backup_file", "name": "project.json"})
+                    _write_journal(project, events)
+                    shutil.copy2(manifest_file, backup / "project.json")
+                    events.append({"action": "backed_up_file", "name": "project.json"})
+                    _write_journal(project, events)
+                events.append({"action": "intent_replace_file", "name": "project.json"})
+                _write_journal(project, events)
+                update_manifest(project, manifest_updates)
+                events.append({"action": "replaced_file", "name": "project.json"})
+                _write_journal(project, events)
+                if fail_after == "replaced:metadata":
+                    raise RuntimeError("Injected failure after replacing metadata.")
+
+            if cache_update is not None:
+                cache_path, cache_body = cache_update
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp_cache = cache_path.with_suffix(".json.tmp")
+                with tmp_cache.open("w", encoding="utf-8") as handle:
+                    handle.write(json.dumps(cache_body, indent=2))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(tmp_cache, cache_path)
         except Exception:
             _rollback(project, events)
             _journal_path(project).unlink(missing_ok=True)

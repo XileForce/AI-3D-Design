@@ -3,15 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design viewer</title>
+  <title>AI 3D Design Studio</title>
   <link rel="stylesheet" href="/static/viewer.css">
 </head>
 <body>
-  <div id="bar">
-    <div id="status">Loading model</div>
-    <label>Explode <input id="explode" type="range" min="0" max="100" value="0"></label>
-    <label>Section <input id="clip" type="range" min="-80" max="80" value="80" step="0.5"></label>
-  </div>
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>AI 3D Design Studio</h1>
+      <span class="sub">Bambu Lab H2D · Local</span>
+    </div>
+
+    <section class="card">
+      <label class="lbl" for="projectSelect">Project</label>
+      <select id="projectSelect"></select>
+      <div id="statusBadge" class="badge muted">Loading...</div>
+      <div id="dimsText" class="meta"></div>
+    </section>
+
+    <section class="card actions">
+      <button id="sliceBtn" class="btn primary">Estimate Print (Slice)</button>
+      <button id="openBambuBtn" class="btn">Open in Bambu Studio</button>
+      <div id="sliceSummary" class="meta"></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Create New Design</summary>
+        <div class="form-stack">
+          <input id="newProjName" type="text" placeholder="Project name (e.g. dragon-statue)">
+          <textarea id="newProjDesc" rows="3" placeholder="Describe what you want to make..."></textarea>
+          <div class="row">
+            <input id="newProjHeight" type="number" value="180" min="10" max="320">
+            <select id="newProjMode">
+              <option value="quick">Quick</option>
+              <option value="standard" selected>Standard</option>
+              <option value="exceptional">Exceptional</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="genBtn" class="btn primary">Generate</button>
+            <button id="cancelBtn" class="btn">Cancel</button>
+          </div>
+          <div id="jobStatus" class="meta"></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="candidatesCard" class="card" style="display:none">
+      <div class="lbl">Candidates</div>
+      <div id="candidatesList" class="cand-list"></div>
+    </section>
+
+    <section id="previewCard" class="card" style="display:none">
+      <div class="lbl">Reference &amp; Contact Sheet</div>
+      <img id="contactImg" alt="Contact sheet preview" />
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Technical Diagnostics</summary>
+        <pre id="diagJson" class="diag"></pre>
+      </details>
+    </section>
+  </aside>
+
+  <main id="viewport">
+    <div id="toolbar">
+      <div class="grp">
+        <button class="vbtn" data-view="front">Front</button>
+        <button class="vbtn" data-view="rear">Rear</button>
+        <button class="vbtn" data-view="left">Left</button>
+        <button class="vbtn" data-view="right">Right</button>
+        <button class="vbtn" data-view="top">Top</button>
+        <button class="vbtn" data-view="iso">Iso</button>
+      </div>
+      <div class="grp">
+        <button id="projToggle" class="vbtn">Persp</button>
+        <button id="shadeToggle" class="vbtn">Color</button>
+        <button id="plateToggle" class="vbtn active">H2D Plate</button>
+        <button id="bboxToggle" class="vbtn">BBox</button>
+      </div>
+      <div class="grp sliders">
+        <label>Explode <input id="explode" type="range" min="0" max="100" value="0"></label>
+        <label>Section <input id="clip" type="range" min="-80" max="80" value="80" step="0.5"></label>
+      </div>
+    </div>
+    <div id="status">Loading model...</div>
+  </main>
+
   <script src="/static/three.min.js"></script>
   <script src="/static/viewer.js"></script>
 </body>

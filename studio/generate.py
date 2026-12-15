@@ -12,7 +12,7 @@ import time
 import uuid
 from pathlib import Path
 
-from studio.comfy_client import ComfyClient, ComfyError, execution_timings, output_files
+from studio.comfy_client import ComfyClient, ComfyError, ensure_comfy_running, execution_timings, output_files
 from studio.fingerprint import file_sha256
 from studio.meshops import import_and_prepare
 from studio.paths import ensure_project_dirs, resolve_project
@@ -509,7 +509,7 @@ def generate_from_image(
     image_sha = file_sha256(image.resolve())
 
     client = ComfyClient(base_url)
-    gpu_before = _gpu_snapshot(client.system_stats())
+    gpu_before = _gpu_snapshot(ensure_comfy_running(base_url))
     uploaded = client.upload_image(image)
     prompt = build_geometry_prompt(
         model=model,
@@ -579,7 +579,7 @@ def recover_generation(
     rec = json.loads(prompt_file.read_text(encoding="utf-8"))
     prompt_id = rec["prompt_id"]
     client = ComfyClient(base_url)
-    gpu_before = _gpu_snapshot(client.system_stats())
+    gpu_before = _gpu_snapshot(ensure_comfy_running(base_url))
     started = time.perf_counter()
     entry = client.wait(prompt_id, timeout=timeout)
     elapsed_wait = time.perf_counter() - started

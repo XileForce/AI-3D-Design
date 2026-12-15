@@ -21,6 +21,14 @@ OUTCOMES = {
     "REPAIR_FAILED": "VALIDATION_FAILED",
 }
 
+FIDELITY_STATES = {
+    "NO_MEANINGFUL_DAMAGE",
+    "MINOR_ACCEPTABLE_CHANGES",
+    "REVIEW_REQUIRED",
+    "UNACCEPTABLE_RECONSTRUCTION",
+    "FIDELITY_NOT_ASSESSED",
+}
+
 
 def _finite(mesh: trimesh.Trimesh) -> bool:
     return (
@@ -296,27 +304,68 @@ def _voxel_reconstruct(mesh: trimesh.Trimesh, *, nozzle_mm: float = 0.4) -> tupl
     return rebuilt, info
 
 
-def _silhouette_iou(a: trimesh.Trimesh, b: trimesh.Trimesh, samples: int = 4000) -> float:
-    """Compute average 2D bounding-grid IoU across XY, XZ, and YZ projections."""
-    rng = np.random.default_rng(42)
-    pts_a, _ = trimesh.sample.sample_surface(a, samples, seed=rng)
-    pts_b, _ = trimesh.sample.sample_surface(b, samples, seed=rng)
+def _rasterize_triangle_mask(pts: np.ndarray, faces: np.ndarray, lo: np.ndarray, span: np.ndarray, ax0: int, ax1: int, res: int = 128) -> np.ndarray:
+    """Rasterize 2D projected triangles onto a shared res x res silhouette mask using PIL."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("L", (res, res), 0)
+    if len(pts) == 0 or len(faces) == 0:
+        return np.zeros((res, res), dtype=bool)
+    uv = np.clip(((pts[:, [ax0, ax1]] - lo[[ax0, ax1]]) / span[[ax0, ax1]] * (res - 1)), 0.0, float(res - 1))
+    draw = ImageDraw.Draw(img)
+    tri = uv[faces]
+    for t in tri:
+        draw.polygon([(float(t[0, 0]), float(t[0, 1])), (float(t[1, 0]), float(t[1, 1])), (float(t[2, 0]), float(t[2, 1]))], fill=255)
+    return np.asarray(img) > 0
+
+
+def _silhouette_iou(a: trimesh.Trimesh, b: trimesh.Trimesh, samples: int = 4000) -> dict:
+    """Compute 128x128 shared-framing orthogonal silhouette IoU across XY, XZ, and YZ."""
     lo = np.minimum(a.bounds[0], b.bounds[0])
     hi = np.maximum(a.bounds[1], b.bounds[1])
     span = np.maximum(hi - lo, 1e-6)
-    res = 24
-    ious: list[float] = []
-    for ax0, ax1 in ((0, 1), (0, 2), (1, 2)):
-        grid_a = np.zeros((res, res), dtype=bool)
-        grid_b = np.zeros((res, res), dtype=bool)
-        ia = np.clip(((pts_a[:, [ax0, ax1]] - lo[[ax0, ax1]]) / span[[ax0, ax1]] * (res - 1)).astype(int), 0, res - 1)
-        ib = np.clip(((pts_b[:, [ax0, ax1]] - lo[[ax0, ax1]]) / span[[ax0, ax1]] * (res - 1)).astype(int), 0, res - 1)
-        grid_a[ia[:, 0], ia[:, 1]] = True
-        grid_b[ib[:, 0], ib[:, 1]] = True
-        inter = int(np.sum(grid_a & grid_b))
-        union = int(np.sum(grid_a | grid_b))
-        ious.append(inter / union if union else 1.0)
-    return float(np.mean(ious))
+    res = 128
+    # Supplement triangle rasterization with dense surface samples for coarse-triangle meshes.
+    rng = np.random.default_rng(42)
+    pts_a_surf, _ = trimesh.sample.sample_surface(a, samples, seed=rng)
+    pts_b_surf, _ = trimesh.sample.sample_surface(b, samples, seed=rng)
+    per_view: dict[str, float] = {}
+    for label, (ax0, ax1) in (("xy", (0, 1)), ("xz", (0, 2)), ("yz", (1, 2))):
+        ga = _rasterize_triangle_mask(np.asarray(a.vertices), np.asarray(a.faces), lo, span, ax0, ax1, res)
+        gb = _rasterize_triangle_mask(np.asarray(b.vertices), np.asarray(b.faces), lo, span, ax0, ax1, res)
+        ia = np.clip(np.round((pts_a_surf[:, [ax0, ax1]] - lo[[ax0, ax1]]) / span[[ax0, ax1]] * (res - 1)).astype(int), 0, res - 1)
+        ib = np.clip(np.round((pts_b_surf[:, [ax0, ax1]] - lo[[ax0, ax1]]) / span[[ax0, ax1]] * (res - 1)).astype(int), 0, res - 1)
+        ga[ia[:, 0], ia[:, 1]] = True
+        gb[ib[:, 0], ib[:, 1]] = True
+        inter = int(np.sum(ga & gb))
+        union = int(np.sum(ga | gb))
+        per_view[label] = round(inter / union if union else 1.0, 4)
+    return {
+        "mean": round(float(np.mean(list(per_view.values()))), 4),
+        "min": round(float(np.min(list(per_view.values()))), 4),
+        "views": per_view,
+        "resolution": res,
+    }
+
+
+def _feature_sensitive_sample(mesh: trimesh.Trimesh, total_samples: int, rng: np.random.Generator) -> np.ndarray:
+    """Mix uniform area sampling with small-triangle (fine detail) sampling."""
+    n_uniform = int(total_samples * 0.7)
+    n_detail = total_samples - n_uniform
+    pts_u, _ = trimesh.sample.sample_surface(mesh, n_uniform, seed=rng)
+    if n_detail <= 0 or len(mesh.faces) == 0:
+        return pts_u
+    areas = np.asarray(mesh.area_faces, dtype=float)
+    # Weight slightly toward smaller-than-median triangles (horns, fingers, creases) while capping extreme slivers.
+    med = float(np.median(areas)) or 1e-6
+    weights = np.clip(med / np.maximum(areas, med * 0.05), 0.2, 5.0)
+    weights /= weights.sum()
+    face_ids = rng.choice(len(mesh.faces), size=n_detail, replace=True, p=weights)
+    tris = mesh.vertices[mesh.faces[face_ids]]
+    r1 = np.sqrt(rng.random((n_detail, 1)))
+    r2 = rng.random((n_detail, 1))
+    pts_d = (1 - r1) * tris[:, 0] + r1 * (1 - r2) * tris[:, 1] + r1 * r2 * tris[:, 2]
+    return np.vstack([pts_u, pts_d])
 
 
 def evaluate_fidelity(
@@ -324,14 +373,13 @@ def evaluate_fidelity(
     repaired: trimesh.Trimesh,
     *,
     nozzle_mm: float = 0.4,
-    samples: int = 1000,
+    samples: int = 1200,
+    purpose: str = "general",
 ) -> dict:
-    """Bidirectional multi-metric geometry preservation report."""
+    """Directional, feature-sensitive multi-metric geometry preservation report."""
     rng = np.random.default_rng(42)
-    n_orig = samples
-    n_rep = samples
-    pts_orig, _ = trimesh.sample.sample_surface(original, n_orig, seed=rng)
-    pts_rep, _ = trimesh.sample.sample_surface(repaired, n_rep, seed=rng)
+    pts_orig = _feature_sensitive_sample(original, samples, rng)
+    pts_rep = _feature_sensitive_sample(repaired, samples, rng)
 
     _, d_o2r, _ = trimesh.proximity.closest_point(repaired, pts_orig)
     _, d_r2o, _ = trimesh.proximity.closest_point(original, pts_rep)
@@ -346,21 +394,101 @@ def evaluate_fidelity(
     bbox_delta_pct = float(np.max(np.abs(rep_ext - orig_ext) / orig_ext) * 100.0)
     centroid_shift = float(np.linalg.norm(repaired.centroid - original.centroid))
     diag = float(np.linalg.norm(orig_ext)) or 1.0
-    sil_iou = _silhouette_iou(original, repaired)
+    sil = _silhouette_iou(original, repaired)
+
+    comp_before = _components(original)
+    comp_after = _components(repaired)
+    lost_component = comp_before > 1 and comp_after < comp_before
 
     return {
         "samples": int(len(d_o2r)),
         "median_mm": round(float(np.median(bidir)), 4),
         "p95_mm": round(float(np.percentile(bidir, 95)), 4),
         "hausdorff_p99_mm": round(float(np.percentile(bidir, 99)), 4),
+        "orig_to_rep_median_mm": round(float(np.median(d_o2r)), 4),
+        "orig_to_rep_p95_mm": round(float(np.percentile(d_o2r, 95)), 4),
+        "orig_to_rep_p99_mm": round(float(np.percentile(d_o2r, 99)), 4),
+        "rep_to_orig_median_mm": round(float(np.median(d_r2o)), 4),
+        "rep_to_orig_p95_mm": round(float(np.percentile(d_r2o, 95)), 4),
+        "rep_to_orig_p99_mm": round(float(np.percentile(d_r2o, 99)), 4),
         "area_ratio": round(area_ratio, 4),
         "bbox_max_delta_pct": round(bbox_delta_pct, 2),
         "centroid_shift_mm": round(centroid_shift, 4),
         "centroid_shift_pct": round(100.0 * centroid_shift / diag, 2),
-        "silhouette_iou": round(sil_iou, 4),
+        "silhouette_iou": sil["mean"],
+        "silhouette_min_view_iou": sil["min"],
+        "silhouette_views": sil["views"],
+        "silhouette_resolution": sil["resolution"],
+        "components_before": comp_before,
+        "components_after": comp_after,
+        "lost_component": lost_component,
         "nozzle_mm": nozzle_mm,
+        "purpose": purpose,
         "kind": "estimated",
     }
+
+
+def classify_fidelity(
+    fidelity: dict | None,
+    *,
+    diag_mm: float = 100.0,
+    nozzle_mm: float = 0.4,
+    physical_mm: bool = True,
+    outcome: str = "",
+) -> tuple[str, str]:
+    """Classify design fidelity using physical-size-aware and purpose-aware limits."""
+    if outcome == "REPAIR_NOT_REQUIRED":
+        return "NO_MEANINGFUL_DAMAGE", "Geometry was already a valid manifold solid; no repair changes were made."
+    if fidelity is None:
+        return "FIDELITY_NOT_ASSESSED", "Design fidelity could not be assessed."
+
+    # Tighter surface-deviation tolerances for small miniatures (<=50mm) vs large sculptures.
+    if physical_mm:
+        clean_p95 = max(nozzle_mm * 1.5, min(diag_mm * 0.012, 1.5))
+        review_p95 = max(nozzle_mm * 3.5, min(diag_mm * 0.028, 4.0))
+    else:
+        clean_p95 = diag_mm * 0.012
+        review_p95 = diag_mm * 0.028
+
+    p95 = float(fidelity["p95_mm"])
+    o2r_p95 = float(fidelity.get("orig_to_rep_p95_mm", p95))
+    r2o_p95 = float(fidelity.get("rep_to_orig_p95_mm", p95))
+    worst_dir_p95 = max(o2r_p95, r2o_p95)
+    area_ratio = float(fidelity["area_ratio"])
+    bbox_delta = float(fidelity["bbox_max_delta_pct"])
+    sil_iou = float(fidelity["silhouette_iou"])
+
+    if (
+        area_ratio < 0.65
+        or area_ratio > 1.65
+        or bbox_delta > 12.0
+        or sil_iou < 0.62
+        or worst_dir_p95 > review_p95
+    ):
+        return (
+            "UNACCEPTABLE_RECONSTRUCTION",
+            f"Design fidelity fell below acceptable limits (area={area_ratio:.0%}, bbox_delta={bbox_delta:.1f}%, "
+            f"sil_iou={sil_iou:.2f}, dir_p95={worst_dir_p95:.2f} > {review_p95:.2f}).",
+        )
+
+    if (
+        outcome == "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
+        or area_ratio < 0.80
+        or area_ratio > 1.30
+        or bbox_delta > 8.0
+        or sil_iou < 0.78
+        or worst_dir_p95 > clean_p95
+    ):
+        return (
+            "REVIEW_REQUIRED",
+            f"Noticeable geometry changes during repair require review (area={area_ratio:.0%}, "
+            f"sil_iou={sil_iou:.2f}, dir_p95={worst_dir_p95:.2f}).",
+        )
+
+    return (
+        "MINOR_ACCEPTABLE_CHANGES",
+        f"Minor acceptable repair changes (area={area_ratio:.0%}, sil_iou={sil_iou:.2f}, p95={p95:.3f}).",
+    )
 
 
 def _acceptable(
@@ -369,29 +497,18 @@ def _acceptable(
     *,
     nozzle_mm: float = 0.4,
     physical_mm: bool = True,
-) -> tuple[bool, str, dict]:
-    if not repaired.is_watertight or abs(float(repaired.volume)) <= 0:
-        return False, "Result is not a positive-volume watertight solid.", {}
+) -> tuple[bool, str, dict, str]:
+    if not repaired.is_watertight or float(repaired.volume) <= 0:
+        return False, "Result is not a positive-volume watertight solid.", {}, "UNACCEPTABLE_RECONSTRUCTION"
     counts = _edge_counts(repaired)
     if len(counts) and int(np.sum(counts > 2)) > 0:
-        return False, "Result still contains non-manifold edges.", {}
+        return False, "Result still contains non-manifold edges.", {}, "UNACCEPTABLE_RECONSTRUCTION"
     fidelity = evaluate_fidelity(original, repaired, nozzle_mm=nozzle_mm)
     diag = float(np.linalg.norm(original.extents)) or 1.0
-    max_p95 = max(nozzle_mm * 4.0, diag * 0.03) if physical_mm else diag * 0.03
-
-    if fidelity["area_ratio"] < 0.55:
-        return False, f"Surface area fell to {fidelity['area_ratio']:.0%} of the original.", fidelity
-    if fidelity["bbox_max_delta_pct"] > 15.0:
-        return False, f"Bounding dimensions shifted by {fidelity['bbox_max_delta_pct']:.1f}%.", fidelity
-    if fidelity["p95_mm"] > max_p95:
-        return False, f"Surface deviation p95 ({fidelity['p95_mm']:.2f}) exceeded tolerance ({max_p95:.2f}).", fidelity
-    if fidelity["silhouette_iou"] < 0.50:
-        return False, f"Silhouette agreement fell to {fidelity['silhouette_iou']:.2f}.", fidelity
-
-    return True, (
-        f"Area ratio {fidelity['area_ratio']:.0%}, p95 deviation {fidelity['p95_mm']:.3f}, "
-        f"silhouette IoU {fidelity['silhouette_iou']:.2f}."
-    ), fidelity
+    fid_status, why = classify_fidelity(fidelity, diag_mm=diag, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
+    if fid_status == "UNACCEPTABLE_RECONSTRUCTION":
+        return False, why, fidelity, fid_status
+    return True, why, fidelity, fid_status
 
 
 def repair_progressive(
@@ -413,6 +530,8 @@ def repair_progressive(
         return mesh.copy(), {
             "outcome": "REPAIR_NOT_REQUIRED",
             "readiness": OUTCOMES["REPAIR_NOT_REQUIRED"],
+            "design_fidelity_status": "NO_MEANINGFUL_DAMAGE",
+            "fidelity_summary": "Geometry was already a valid manifold solid; no repair changes were made.",
             "actions": ["The mesh was already a valid manifold solid. It was not changed."],
             "before": original_stats,
             "after": original_stats,
@@ -423,30 +542,29 @@ def repair_progressive(
     working, actions = _cleanup(mesh, physical_mm=physical_mm)
     w_counts = _edge_counts(working)
     w_nonman = int(np.sum(w_counts > 2)) if len(w_counts) else 0
-    if working.is_watertight and w_nonman == 0 and abs(float(working.volume)) > 0:
+    if working.is_watertight and w_nonman == 0 and float(working.volume) > 0:
         return _finish(mesh, working, "CONSERVATIVE_REPAIR_SUCCESS", actions, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
 
     filled, note = _fill_if_justified(working)
     actions.append(note)
     f_counts = _edge_counts(filled)
     f_nonman = int(np.sum(f_counts > 2)) if len(f_counts) else 0
-    if filled.is_watertight and f_nonman == 0 and abs(float(filled.volume)) > 0:
-        ok, why, fidelity = _acceptable(mesh, filled, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
+    if filled.is_watertight and f_nonman == 0 and float(filled.volume) > 0:
+        ok, why, fidelity, fid_status = _acceptable(mesh, filled, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
         actions.append(why)
         if ok:
-            return _finish(mesh, filled, "TOPOLOGICAL_REPAIR_SUCCESS", actions, fidelity=fidelity)
+            outcome = "TOPOLOGICAL_REPAIR_SUCCESS" if fid_status != "REVIEW_REQUIRED" else "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
+            return _finish(mesh, filled, outcome, actions, fidelity=fidelity, fid_status=fid_status, fid_summary=why)
 
     rebuilt = _from_manifold(filled if filled is not working else working)
     if rebuilt is None:
         actions.append("The manifold kernel did not return a watertight solid.")
     else:
-        ok, why, fidelity = _acceptable(mesh, rebuilt, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
+        ok, why, fidelity, fid_status = _acceptable(mesh, rebuilt, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
         actions.append("Rebuilt a solid with the manifold kernel. " + why)
         if ok:
-            outcome = "RECONSTRUCTION_SUCCESS"
-            if fidelity.get("area_ratio", 1.0) < 0.70 or fidelity.get("silhouette_iou", 1.0) < 0.75:
-                outcome = "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
-            return _finish(mesh, rebuilt, outcome, actions, fidelity=fidelity)
+            outcome = "RECONSTRUCTION_SUCCESS" if fid_status != "REVIEW_REQUIRED" else "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
+            return _finish(mesh, rebuilt, outcome, actions, fidelity=fidelity, fid_status=fid_status, fid_summary=why)
         actions.append("The manifold solid was rejected. " + why)
 
     if allow_voxel_fallback:
@@ -454,19 +572,19 @@ def repair_progressive(
         if voxel_mesh is None:
             actions.append(f"Volumetric reconstruction did not produce a solid ({voxel_info.get('error')}).")
         else:
-            ok, why, fidelity = _acceptable(mesh, voxel_mesh, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
+            ok, why, fidelity, fid_status = _acceptable(mesh, voxel_mesh, nozzle_mm=nozzle_mm, physical_mm=physical_mm)
             actions.append(f"Volumetric reconstruction (pitch={voxel_info.get('pitch_mm')} mm): {why}")
             if ok:
-                outcome = "RECONSTRUCTION_SUCCESS"
-                if fidelity.get("area_ratio", 1.0) < 0.70 or fidelity.get("silhouette_iou", 1.0) < 0.75:
-                    outcome = "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
-                return _finish(mesh, voxel_mesh, outcome, actions, fidelity=fidelity)
+                outcome = "RECONSTRUCTION_SUCCESS" if fid_status != "REVIEW_REQUIRED" else "REPAIR_SUCCESS_WITH_DETAIL_LOSS"
+                return _finish(mesh, voxel_mesh, outcome, actions, fidelity=fidelity, fid_status=fid_status, fid_summary=why)
             actions.append("Volumetric candidate was rejected due to fidelity limits. " + why)
 
     actions.append("No stage produced a valid solid that preserved enough detail.")
     return working, {
         "outcome": "REPAIR_FAILED",
         "readiness": OUTCOMES["REPAIR_FAILED"],
+        "design_fidelity_status": "UNACCEPTABLE_RECONSTRUCTION",
+        "fidelity_summary": "No repair stage produced a valid solid within acceptable fidelity limits.",
         "actions": actions,
         "before": original_stats,
         "after": _brief(working),
@@ -482,14 +600,23 @@ def _finish(
     actions: list[str],
     *,
     fidelity: dict | None = None,
+    fid_status: str | None = None,
+    fid_summary: str | None = None,
     nozzle_mm: float = 0.4,
     physical_mm: bool = True,
 ):
     if fidelity is None:
         fidelity = evaluate_fidelity(original, repaired, nozzle_mm=nozzle_mm)
+    if fid_status is None:
+        diag = float(np.linalg.norm(original.extents)) or 1.0
+        fid_status, fid_summary = classify_fidelity(
+            fidelity, diag_mm=diag, nozzle_mm=nozzle_mm, physical_mm=physical_mm, outcome=outcome
+        )
     return repaired, {
         "outcome": outcome,
         "readiness": OUTCOMES[outcome],
+        "design_fidelity_status": fid_status,
+        "fidelity_summary": fid_summary,
         "actions": actions,
         "before": _brief(original),
         "after": _brief(repaired),

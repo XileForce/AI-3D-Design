@@ -43,6 +43,56 @@ class _LocalRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def ensure_comfy_running(base_url: str = "http://127.0.0.1:8188", *, wait_s: float = 45.0) -> dict:
+    """Reuse a running local ComfyUI instance, or start the installed ComfyUI backend if stopped."""
+    import os
+    import subprocess
+    import sys
+
+    client = ComfyClient(base_url)
+    try:
+        return client.system_stats()
+    except ComfyUnavailable:
+        pass
+
+    local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    roaming = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    comfy_dir = local_app / "Comfy-Desktop" / "ComfyUI-Installs" / "ComfyUI" / "ComfyUI"
+    py_exe = comfy_dir / ".venv" / "Scripts" / "python.exe"
+    main_py = comfy_dir / "main.py"
+    if not py_exe.is_file() or not main_py.is_file():
+        raise ComfyUnavailable("ComfyUI is not running and the local ComfyUI Desktop installation was not found.")
+
+    cmd = [
+        str(py_exe),
+        str(main_py),
+        "--listen",
+        "127.0.0.1",
+        "--port",
+        "8188",
+        "--input-directory",
+        str(local_app / "Comfy-Desktop" / "ComfyUI-Shared" / "input"),
+        "--output-directory",
+        str(local_app / "Comfy-Desktop" / "ComfyUI-Shared" / "output"),
+    ]
+    yaml_dir = roaming / "Comfy Desktop" / "instance-model-paths"
+    if yaml_dir.is_dir():
+        yamls = sorted(yaml_dir.glob("*.yaml"))
+        if yamls:
+            cmd.extend(["--extra-model-paths-config", str(yamls[0])])
+
+    flags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS | subprocess.CREATE_NO_WINDOW) if sys.platform == "win32" else 0
+    subprocess.Popen(cmd, cwd=str(comfy_dir), creationflags=flags, close_fds=True)
+
+    deadline = time.monotonic() + wait_s
+    while time.monotonic() < deadline:
+        try:
+            return client.system_stats()
+        except ComfyUnavailable:
+            time.sleep(1.0)
+    raise ComfyUnavailable(f"Started local ComfyUI, but {base_url} did not answer within {wait_s:.0f}s.")
+
+
 def _open(request: urllib.request.Request, timeout: float):
     opener = urllib.request.build_opener(_LocalRedirect)
     return opener.open(request, timeout=timeout)
@@ -57,18 +107,25 @@ class ComfyClient:
     def _request(self, method: str, path: str, payload: dict | None = None, timeout: float | None = None) -> dict:
         url = self.base_url + path
         data = None if payload is None else json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(url, data=data, method=method)
-        request.add_header("Connection", "close")
-        if data is not None:
-            request.add_header("Content-Type", "application/json")
-        try:
-            with _open(request, timeout or self.timeout) as response:
-                body = response.read()
-        except urllib.error.URLError as exc:
-            raise ComfyUnavailable(f"ComfyUI is not reachable at {self.base_url}. {exc}") from exc
-        if not body:
-            return {}
-        return json.loads(body.decode("utf-8"))
+        last_exc: Exception | None = None
+        for attempt in range(4):
+            request = urllib.request.Request(url, data=data, method=method)
+            request.add_header("Connection", "close")
+            if data is not None:
+                request.add_header("Content-Type", "application/json")
+            try:
+                with _open(request, timeout or self.timeout) as response:
+                    body = response.read()
+                if not body:
+                    return {}
+                return json.loads(body.decode("utf-8"))
+            except (urllib.error.URLError, OSError) as exc:
+                last_exc = exc
+                if ("10055" in str(exc) or "10048" in str(exc)) and attempt < 3:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise ComfyUnavailable(f"ComfyUI is not reachable at {self.base_url}. {exc}") from exc
+        raise ComfyUnavailable(f"ComfyUI is not reachable at {self.base_url}. {last_exc}")
 
     def system_stats(self) -> dict:
         return self._request("GET", "/system_stats")
@@ -142,7 +199,7 @@ class ComfyClient:
         self._request("POST", "/interrupt", {})
         return True
 
-    def wait(self, prompt_id: str, *, timeout: float, poll: float = 2.0) -> dict:
+    def wait(self, prompt_id: str, *, timeout: float, poll: float = 3.0) -> dict:
         """Poll history until this prompt id finishes or the timeout expires.
 
         Progress also listens on the local WebSocket when the optional
@@ -184,11 +241,18 @@ class ComfyClient:
         )
         url = self.base_url + "/view?" + query
         destination.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with _open(urllib.request.Request(url), self.timeout) as response:
-                destination.write_bytes(response.read())
-        except urllib.error.URLError as exc:
-            raise ComfyUnavailable(f"Could not download {filename}. {exc}") from exc
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(url)
+                req.add_header("Connection", "close")
+                with _open(req, self.timeout) as response:
+                    destination.write_bytes(response.read())
+                return destination
+            except (urllib.error.URLError, OSError) as exc:
+                if ("10055" in str(exc) or "10048" in str(exc)) and attempt < 3:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise ComfyUnavailable(f"Could not download {filename}. {exc}") from exc
         return destination
 
 

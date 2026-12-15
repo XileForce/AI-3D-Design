@@ -243,15 +243,16 @@ def import_and_prepare(
     height_mm: float | None,
     y_up_to_z_up: bool | None = None,
     generation_id: str | None = None,
+    allow_review_publish: bool = False,
 ) -> dict:
     """Copy the source into its own revision, scale to mm, repair, and publish only if it passes.
 
-    A failed repair leaves the last published STL, report, and preview in place.
+    A failed or review-required repair leaves the last published STL, report, and preview in place.
     """
     from studio.fingerprint import file_sha256, manufacturing_fingerprint
     from studio.manifest import read_manifest, update_manifest
     from studio.repair import repair_progressive
-    from studio.revisions import archive_published, keep_failed_staging, new_revision_id, publish_staging
+    from studio.revisions import archive_published, keep_failed_staging, keep_review_staging, new_revision_id, publish_staging
     from studio.serve import write_viewer_files
 
     if (project / "src" / "design.py").is_file():
@@ -372,6 +373,9 @@ def import_and_prepare(
 
     # Validate the actual serialized STL artifact, not merely the in-memory mesh.
     assessment = assess_print_mesh(export_path, requested_height_mm=height_mm)
+    assessment["revision"] = revision
+    design_fidelity_status = repair_report.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED")
+    assessment["design_fidelity_status"] = design_fidelity_status
     candidate_dims = {
         "x": round(float(assessment["stats"]["extents_mm"][0]), 2),
         "y": round(float(assessment["stats"]["extents_mm"][1]), 2),
@@ -388,9 +392,9 @@ def import_and_prepare(
         "assessment": assessment,
     }
     (staging / "reports" / "mesh_repair.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
-    (staging / "reports" / "mesh_validation.json").write_text(
-        json.dumps(assessment, indent=2), encoding="utf-8"
-    )
+    val_report_path = staging / "reports" / "mesh_validation.json"
+    val_report_path.write_text(json.dumps(assessment, indent=2), encoding="utf-8")
+    val_checksum = file_sha256(val_report_path)
     from studio.preview import render_mesh_contact_sheet
 
     render_mesh_contact_sheet(export_path, staging / "previews", project.name)
@@ -401,6 +405,7 @@ def import_and_prepare(
             "stamp": revision,
             "readiness": assessment["readiness"],
             "readiness_meaning": assessment["readiness_meaning"],
+            "design_fidelity_status": design_fidelity_status,
             "parts": [
                 {
                     "name": "mesh",
@@ -413,14 +418,13 @@ def import_and_prepare(
         },
         revision,
     )
-    publishable = assessment["readiness"] in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}
+    mfg_ok = assessment["readiness"] in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}
+    fidelity_ok = design_fidelity_status not in {"UNACCEPTABLE_RECONSTRUCTION", "FIDELITY_NOT_ASSESSED"}
+    needs_review = design_fidelity_status == "REVIEW_REQUIRED" and not allow_review_publish
+    publishable = mfg_ok and fidelity_ok and not needs_review
+
     if publishable:
-        publish_staging(staging, project)
-        published = project / "exports" / "stl" / "mesh.stl"
-        processed = project / "meshes" / "processed" / "repaired.stl"
-        processed.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(published, processed)
-        checksum = file_sha256(published)
+        stl_checksum = file_sha256(export_path)
         manifest_fields = _mesh_manifest_fields(
             project,
             previous,
@@ -429,8 +433,10 @@ def import_and_prepare(
             meaning_text=assessment["readiness_meaning"],
             published=True,
             repair_outcome=repair_report.get("outcome"),
+            design_fidelity_status=design_fidelity_status,
             artifact="exports/stl/mesh.stl",
-            checksum=checksum,
+            checksum=stl_checksum,
+            validation_checksum=val_checksum,
             input_relative=stored.relative_to(project).as_posix(),
             input_hash=source_hash,
             requested_height_mm=height_mm,
@@ -438,11 +444,15 @@ def import_and_prepare(
             generation_id=source_meta["generation_id"],
             mfg_fp=manufacturing_fingerprint(),
         )
-        update_manifest(project, manifest_fields)
+        publish_staging(staging, project, manifest_updates=manifest_fields)
+        published = project / "exports" / "stl" / "mesh.stl"
+        processed = project / "meshes" / "processed" / "repaired.stl"
+        processed.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(published, processed)
         archive_published(
             project,
             revision,
-            summary=f"Published generative mesh at {height_mm} mm. Readiness {assessment['readiness']}.",
+            summary=f"Published generative mesh at {height_mm} mm. Readiness {assessment['readiness']} ({design_fidelity_status}).",
             manifest_snapshot=manifest_fields,
         )
         return {
@@ -452,18 +462,62 @@ def import_and_prepare(
             "height_mm": height_mm,
             "load": load_report,
             "repair": repair_report,
+            "design_fidelity_status": design_fidelity_status,
             "physical_units": True,
             "published": True,
+            "review_required": False,
             "assessment": assessment,
             "note": "The print file uses the requested height. The original file was not modified.",
             "report": str(project / "reports" / "mesh_repair.json"),
+        }
+
+    if mfg_ok and needs_review:
+        review_dir = keep_review_staging(
+            staging,
+            project,
+            revision,
+            f"Candidate requires fidelity review ({repair_report.get('outcome')}, {design_fidelity_status}).",
+        )
+        update_manifest(
+            project,
+            _mesh_manifest_fields(
+                project,
+                previous,
+                revision=revision,
+                readiness="GENERATED",
+                meaning_text="Candidate is watertight but requires fidelity review before publishing.",
+                published=False,
+                repair_outcome=repair_report.get("outcome"),
+                design_fidelity_status=design_fidelity_status,
+                requested_height_mm=height_mm,
+                candidate_dims=candidate_dims,
+                generation_id=source_meta["generation_id"],
+                review_revision=revision,
+            ),
+        )
+        return {
+            "original": str(stored),
+            "processed": None,
+            "print_stl": None,
+            "review_stl": str(review_dir / "exports" / "stl" / "mesh.stl"),
+            "review_preview": str(review_dir / "previews" / "contact_sheet.png"),
+            "height_mm": height_mm,
+            "load": load_report,
+            "repair": repair_report,
+            "design_fidelity_status": design_fidelity_status,
+            "physical_units": True,
+            "published": False,
+            "review_required": True,
+            "assessment": assessment,
+            "note": "Repair caused noticeable detail loss. Preserved under archive/review for explicit review; last published file unchanged.",
+            "report": str(review_dir / "reports" / "mesh_repair.json"),
         }
 
     keep_failed_staging(
         staging,
         project,
         revision,
-        f"Mesh was not published ({repair_report.get('outcome')}, {assessment['readiness']}).",
+        f"Mesh was not published ({repair_report.get('outcome')}, {assessment['readiness']}, {design_fidelity_status}).",
     )
     update_manifest(
         project,
@@ -475,6 +529,7 @@ def import_and_prepare(
             meaning_text=assessment["readiness_meaning"],
             published=False,
             repair_outcome=repair_report.get("outcome"),
+            design_fidelity_status=design_fidelity_status,
             requested_height_mm=height_mm,
             candidate_dims=candidate_dims,
             generation_id=source_meta["generation_id"],
@@ -487,10 +542,12 @@ def import_and_prepare(
         "height_mm": height_mm,
         "load": load_report,
         "repair": repair_report,
+        "design_fidelity_status": design_fidelity_status,
         "physical_units": True,
         "published": False,
+        "review_required": False,
         "assessment": assessment,
-        "note": "Validation did not pass. The last published print file was left unchanged.",
+        "note": "Validation or fidelity did not pass. The last published print file was left unchanged.",
         "report": str(project / "archive" / "failed" / revision / "reports" / "mesh_repair.json"),
     }
 
@@ -504,14 +561,17 @@ def _mesh_manifest_fields(
     meaning_text: str,
     published: bool,
     repair_outcome: str | None,
+    design_fidelity_status: str = "FIDELITY_NOT_ASSESSED",
     artifact: str | None = None,
     checksum: str | None = None,
+    validation_checksum: str | None = None,
     input_relative: str | None = None,
     input_hash: str | None = None,
     requested_height_mm: float | None = None,
     candidate_dims: dict | None = None,
     generation_id: str | None = None,
     mfg_fp: str | None = None,
+    review_revision: str | None = None,
 ) -> dict:
     fields = {
         "project_type": previous.get("project_type") or "mesh",
@@ -521,9 +581,11 @@ def _mesh_manifest_fields(
         "latest_revision": revision,
         "latest_generation_id": generation_id or previous.get("latest_generation_id"),
         "repair_outcome": repair_outcome,
+        "latest_design_fidelity_status": design_fidelity_status,
         "backend": previous.get("backend") or "mesh",
         "requested_dimensions_mm": {"height": requested_height_mm} if requested_height_mm else None,
         "candidate_dimensions_mm": candidate_dims,
+        "review_revision": review_revision,
     }
     if published:
         fields.update(
@@ -533,13 +595,16 @@ def _mesh_manifest_fields(
                 "published_generation_id": generation_id or previous.get("published_generation_id"),
                 "published_dimensions_mm": candidate_dims,
                 "physical_dimensions_mm": candidate_dims,
+                "design_fidelity_status": design_fidelity_status,
                 "manufacturing_artifact": artifact,
                 "manufacturing_checksum": checksum,
+                "validation_checksum": validation_checksum,
                 "published_input": input_relative,
                 "published_input_fingerprint": input_hash,
                 "published_manufacturing_fingerprint": mfg_fp,
                 "validation": "reports/mesh_validation.json",
                 "failed_revision": None,
+                "review_revision": None,
             }
         )
     else:
@@ -550,11 +615,14 @@ def _mesh_manifest_fields(
                 "published_generation_id": previous.get("published_generation_id"),
                 "published_dimensions_mm": previous.get("published_dimensions_mm"),
                 "physical_dimensions_mm": previous.get("published_dimensions_mm") or previous.get("physical_dimensions_mm"),
+                "design_fidelity_status": previous.get("design_fidelity_status"),
                 "manufacturing_artifact": previous.get("manufacturing_artifact"),
                 "manufacturing_checksum": previous.get("manufacturing_checksum"),
+                "validation_checksum": previous.get("validation_checksum"),
                 "published_input": previous.get("published_input"),
                 "published_input_fingerprint": previous.get("published_input_fingerprint"),
-                "failed_revision": revision,
+                "published_manufacturing_fingerprint": previous.get("published_manufacturing_fingerprint"),
+                "failed_revision": None if review_revision else revision,
             }
         )
     return fields

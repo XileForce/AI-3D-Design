@@ -12,8 +12,12 @@ import subprocess
 import time
 from pathlib import Path
 
+from studio.fingerprint import file_sha256, manufacturing_fingerprint
 from studio.generate import generate_from_image, normalize_quality
 from studio.paths import workspace_root
+from studio.resources import ResourceMonitor
+
+EVAL_VERSION = "3c.1"
 
 STAGE_SPECS = {
     1: {
@@ -108,36 +112,48 @@ def run_benchmark(*, stages: list[int] | None = None, seed: int = 1, resume: boo
                 continue
             for model in spec["models"]:
                 key = f"s{stage}_{model}_{quality}_{ref_path.stem}_seed{seed}"
-                if resume and key in data["runs"] and data["runs"][key].get("status") == "completed":
+                ref_sha = file_sha256(ref_path)
+                mfg_fp = manufacturing_fingerprint()
+                config_sig = f"{EVAL_VERSION}:{ref_sha}:{model}:{quality}:{spec['height_mm']}:{seed}:{mfg_fp}"
+                if (
+                    resume
+                    and key in data["runs"]
+                    and data["runs"][key].get("status") == "completed"
+                    and data["runs"][key].get("config_sig") == config_sig
+                ):
                     continue
                 project_name = f"bench-{key.replace('_', '-')}"
                 mem_before = _memory_snapshot()
                 t0 = time.perf_counter()
                 try:
-                    res = generate_from_image(
-                        project_name,
-                        ref_path,
-                        model=model,
-                        quality=quality,
-                        seed=seed,
-                        height_mm=spec["height_mm"],
-                        workflow_mode="native",
-                        save_intermediates=False,
-                    )
+                    with ResourceMonitor() as mon:
+                        res = generate_from_image(
+                            project_name,
+                            ref_path,
+                            model=model,
+                            quality=quality,
+                            seed=seed,
+                            height_mm=spec["height_mm"],
+                            workflow_mode="native",
+                            save_intermediates=False,
+                        )
                     mem_after = _memory_snapshot()
                     rep = res["mesh"]["repair"]
                     val = res["assessment"] or {}
                     entry = {
                         "key": key,
+                        "config_sig": config_sig,
                         "stage": stage,
                         "model": model,
                         "quality": quality,
                         "reference": ref_name,
+                        "reference_sha256": ref_sha,
                         "seed": seed,
                         "status": "completed",
                         "total_s": round(time.perf_counter() - t0, 2),
                         "timings": res["timings"],
                         "readiness": res["readiness"],
+                        "design_fidelity_status": rep.get("design_fidelity_status"),
                         "repair_outcome": rep.get("outcome"),
                         "before_stats": rep.get("before"),
                         "after_stats": rep.get("after"),
@@ -145,18 +161,28 @@ def run_benchmark(*, stages: list[int] | None = None, seed: int = 1, resume: boo
                         "warnings": [c["name"] for c in val.get("checks", []) if c["status"] == "warn"],
                         "mem_before": mem_before,
                         "mem_after": mem_after,
+                        "resource_peaks": mon.summary(),
                         "print_stl": res["mesh"].get("print_stl"),
                         "contact_sheet": str(root / "projects" / project_name / "previews" / "contact_sheet.png"),
                     }
                 except Exception as exc:
+                    msg = str(exc).lower()
+                    if "not reachable" in msg or "10061" in msg or "10055" in msg:
+                        fail_kind = "service_interruption"
+                    elif "memory" in msg or "oom" in msg:
+                        fail_kind = "inference_failure"
+                    else:
+                        fail_kind = "pipeline_failure"
                     entry = {
                         "key": key,
+                        "config_sig": config_sig,
                         "stage": stage,
                         "model": model,
                         "quality": quality,
                         "reference": ref_name,
                         "seed": seed,
                         "status": "failed",
+                        "failure_kind": fail_kind,
                         "total_s": round(time.perf_counter() - t0, 2),
                         "error": str(exc),
                         "mem_before": mem_before,

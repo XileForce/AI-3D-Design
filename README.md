@@ -79,21 +79,14 @@ Say what to change, and the size if the change has one. "Make the tray 20 mm tal
 
 The agent edits the design, builds again, and reads the new pictures and the validation report. The previous published files are copied under `projects/<name>/archive/<revision>/` before the new ones replace them.
 
-## Open a model in Bambu Studio
+## Open or slice a model in Bambu Studio
 
 ```powershell
+.\.venv\Scripts\python.exe -m studio.cli slice wall-hook
 .\.venv\Scripts\python.exe -m studio.cli open wall-hook
 ```
 
-This opens the manufacturing file named in `project.json` (a 3MF for a CAD design, or an STL for a published mesh). It does not slice it, and it does not start a print. The studio recomputes whether that file still matches the source and its checksum. A saved "stale" flag is not trusted.
-
-Opening is refused when validation failed, or when the published files are older than the current design. To look at a failed shape anyway:
-
-```powershell
-.\.venv\Scripts\python.exe -m studio.cli open wall-hook --diagnostic
-```
-
-The window will still not start a print. `studio slice` does not invent a print time. Slice in Bambu Studio yourself. `bambu-studio.exe --help` did not document a slice flag here, so the studio does not pretend it sliced the file.
+`slice` runs Bambu Studio headlessly with resolved inherited H2D presets, verifies generated G-code and layer counts, extracts print time and filament estimates, and marks the project `SLICE_VERIFIED`. `open` launches Bambu Studio on the published manufacturing file (`3mf` or `stl`) only when live checksum, validation, and fidelity checks pass. Neither command starts a print.
 
 ## What the validation states mean
 
@@ -125,15 +118,16 @@ Failed builds are kept in `archive/failed/<revision>/` so they can be inspected.
 
 Use the folder name `compare` prints. Then build again. The copy taken just before the restore is also under `archive/`.
 
-## A figurine from a picture
+## A figurine from a picture or description
 
 ComfyUI must already be running (the desktop app is enough). It stays on localhost.
 
 ```powershell
-.\.venv\Scripts\python.exe -m studio.cli generate dragon --model pixal3d --quality balanced --image C:\path\to\reference.png --height-mm 180 --seed 1
+.\.venv\Scripts\python.exe -m studio.cli generate dragon --model trellis2 --quality balanced --image C:\path\to\reference.png --height-mm 180 --seed 1
+.\.venv\Scripts\python.exe -m studio.cli generate dragon --prompt "a detailed medieval dragon statue" --height-mm 180
 ```
 
-`--model trellis2` uses the local TRELLIS.2 weights. The workflow is geometry-only: background removal, a structure pass, and a shape pass. It does not run the texture stage or the 1536 upsample, because those are a poor fit for 16 GB when the goal is a printable mesh.
+`--model trellis2` is the provisional everyday generative default (`--model pixal3d` is equally supported). Workflows run geometry-only inference with ComfyUI's native solid remeshing (`RemeshMesh`), decimation, and normal smoothing (`final`/`maximum` also supports `1536` geometry upsampling on the RTX 5080). Local text-to-image uses `FLUX.2 Klein 4B FP8`.
 
 The original file is copied into `generations/<revision>/` and is not modified. A print STL is published only when the repaired mesh passes manufacturing checks at the height you asked for. A failed repair is kept under `archive/failed/` and does not replace the last good STL.
 
