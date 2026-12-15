@@ -36,12 +36,12 @@ QUALITY = {
 QUALITY_ALIASES = {"fast": "draft", "maximum": "final"}
 
 
-def load_design(project: Path) -> tuple[Design, list[str]]:
+def _load_design_module(project: Path) -> Any:
     root = str(workspace_root())
     if root not in sys.path:
         sys.path.insert(0, root)
     source = project / "src" / "design.py"
-    spec = importlib.util.spec_from_file_location(f"design_{project.name}", source)
+    spec = importlib.util.spec_from_file_location(f"design_{project.name}_{id(project)}", source)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Could not load {source}")
     module = importlib.util.module_from_spec(spec)
@@ -53,16 +53,56 @@ def load_design(project: Path) -> tuple[Design, list[str]]:
         ) from exc
     if not hasattr(module, "params") or not hasattr(module, "build"):
         raise RuntimeError(f"{source} must define params and build(params).")
+    return module
+
+
+def load_parameters(project: Path) -> Any:
+    """Return the design's Parameters object without building a solid."""
+    from studio.parameters import Parameters
+
+    module = _load_design_module(project)
+    if not isinstance(module.params, Parameters):
+        raise RuntimeError(f"{project / 'src' / 'design.py'} must set params to a studio.design.Parameters object.")
+    return module.params
+
+
+def load_design(project: Path, *, overrides: dict[str, Any] | None = None) -> tuple[Design, list[str]]:
+    """Build the design. Stored overrides apply unless ``overrides`` replaces that map."""
+    from studio.fingerprint import file_sha256
+    from studio.parameters import ParameterError, read_override_document
+
+    module = _load_design_module(project)
+    source = project / "src" / "design.py"
+    params = module.params
+    warnings = list(getattr(module, "WARNINGS", []))
+    document = None if overrides is not None else read_override_document(project)
+    chosen = overrides if overrides is not None else ((document or {}).get("overrides") or {})
+    if chosen:
+        params = params.with_overrides(dict(chosen))
+        errors = params.validation_errors()
+        if errors:
+            raise ParameterError(errors)
+    elif overrides is not None:
+        errors = params.with_overrides({}).validation_errors()
+        if errors:
+            raise ParameterError(errors)
+    if document and document.get("source_sha256") and source.is_file():
+        if document["source_sha256"] != file_sha256(source):
+            warnings.append(
+                "Parameter overrides were saved for a different design.py checksum. "
+                "They still apply because the parameter names validate."
+            )
     try:
-        design = module.build(module.params)
+        design = module.build(params)
     except Exception as exc:
         raise RuntimeError(
             f"build() failed for {source}.\n{exc}\n{traceback.format_exc()}"
         ) from exc
     if not isinstance(design, Design):
         raise RuntimeError(f"build() in {source} must return a studio.design.Design.")
-    design.parameters = module.params.as_dict()
-    warnings = list(getattr(module, "WARNINGS", []))
+    design.parameters = params.as_dict()
+    design.parameter_schema = params.schema()
+    design.parameter_overrides = params.override_map()
     return design, warnings
 
 

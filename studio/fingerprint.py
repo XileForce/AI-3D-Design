@@ -8,6 +8,7 @@ the checksums recorded at publish time.
 from __future__ import annotations
 
 import hashlib
+import json
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -79,11 +80,29 @@ def source_fingerprint(project: Path) -> str:
     return digest.hexdigest()
 
 
+def _hash_parameter_overrides(digest: hashlib._Hash, project: Path) -> None:
+    """Hash the override values only, so stamping a revision id does not rebuild."""
+    path = project / "parameter_overrides.json"
+    digest.update(b"parameter_overrides\0")
+    if not path.is_file():
+        digest.update(b"\0")
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        payload = data.get("overrides", {}) if isinstance(data, dict) else data
+        encoded = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+    except (OSError, json.JSONDecodeError, TypeError):
+        encoded = path.read_bytes()
+    digest.update(encoded)
+    digest.update(b"\0")
+
+
 def geometry_fingerprint(project: Path, quality: str, settings: dict) -> str:
     """Everything that changes the exported mesh, including mesh quality."""
     digest = hashlib.sha256()
     digest.update(b"geometry\0")
     digest.update(source_fingerprint(project).encode())
+    _hash_parameter_overrides(digest, project)
     digest.update(quality.encode())
     digest.update(repr(sorted(settings.items())).encode())
     studio = workspace_root() / "studio"

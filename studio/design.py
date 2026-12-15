@@ -8,41 +8,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from studio.parameters import Constraint, Parameter, Parameters
 
-class Parameters:
-    """Named, JSON-friendly design inputs.
-
-    Numeric sizes are stored as floats. Missing names raise AttributeError
-    so a typo cannot silently become zero.
-    """
-
-    def __init__(self, **values: Any) -> None:
-        self._values: dict[str, Any] = {}
-        for key, value in values.items():
-            if isinstance(value, bool):
-                self._values[key] = value
-            elif isinstance(value, (int, float)):
-                self._values[key] = float(value)
-            else:
-                self._values[key] = value
-
-    def __getattr__(self, name: str) -> Any:
-        try:
-            return self._values[name]
-        except KeyError as exc:
-            raise AttributeError(
-                f"Parameter '{name}' is not defined. Defined parameters: "
-                + ", ".join(sorted(self._values))
-            ) from exc
-
-    def __getitem__(self, name: str) -> Any:
-        return getattr(self, name)
-
-    def as_dict(self) -> dict[str, Any]:
-        return dict(self._values)
-
-    def keys(self) -> list[str]:
-        return sorted(self._values)
+__all__ = ["Component", "Constraint", "Design", "Parameter", "Parameters", "sanitize_name"]
 
 
 @dataclass
@@ -89,6 +57,8 @@ class Design:
     assumptions: list[str] = field(default_factory=list)
     usage: str = ""
     project_type: str = "parametric"
+    parameter_schema: dict[str, Any] | None = None
+    parameter_overrides: dict[str, Any] = field(default_factory=dict)
     # Pairs that are allowed to touch or overlap up to contact_overlap_mm3.
     intentional_contacts: list[tuple[str, str]] = field(default_factory=list)
     contact_overlap_mm3: float = 5.0

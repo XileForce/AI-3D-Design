@@ -209,10 +209,12 @@ def test_cad_parameter_revision_actually_changes_geometry(tmp_path: Path) -> Non
     proj = proj_root / "test-bracket"
     _write_param_box_project(proj, length_mm=80.0, width_mm=40.0, height_mm=20.0)
 
+    source_before = (proj / "src" / "design.py").read_text(encoding="utf-8")
     with (
         patch("studio.paths.projects_dir", return_value=proj_root),
         patch("studio.orchestrator.resolve_project", return_value=proj),
         patch("studio.orchestrator._exists", return_value=True),
+        patch("studio.orchestrator.generate_reference_image") as flux,
     ):
         build_project(proj, quality="draft", force=True)
         res = execute_design_request(
@@ -221,6 +223,12 @@ def test_cad_parameter_revision_actually_changes_geometry(tmp_path: Path) -> Non
         assert res["status"] == "completed"
         assert res["parameter_updated"]["length_mm"]["to"] == 100.0
         assert res["published_dimensions_mm"]["length_mm"] == 100.0
+        assert res["inference"] == "not_used"
+        assert flux.call_count == 0
+    assert (proj / "src" / "design.py").read_text(encoding="utf-8") == source_before
+    overrides = json.loads((proj / "parameter_overrides.json").read_text(encoding="utf-8"))
+    assert overrides["overrides"]["length_mm"] == 100.0
+    assert overrides["inference"] == "not_used"
 
 
 def test_unsupported_mesh_mod_and_hybrid_do_not_fall_through_to_flux(tmp_path: Path) -> None:

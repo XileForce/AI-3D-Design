@@ -167,18 +167,22 @@ def apply_cad_parameter_revision(
     quality: str = "final",
     cancel_event: Any = None,
 ) -> dict[str, Any]:
-    """Apply a supported dimensional revision to src/design.py, rebuild, and verify change."""
-    import re
+    """Apply a supported dimensional revision without editing src/design.py.
+
+    The new value is validated and stored as a parameter override, then the
+    design is rebuilt. This path does not call a generative model.
+    """
     from studio.manifest import read_manifest
-    from studio.pipeline import build_project, load_design
+    from studio.parameters import commit_parameter_overrides, read_override_values
+    from studio.pipeline import load_design, load_parameters
 
     design_file = proj_dir / "src" / "design.py"
     if not design_file.is_file():
         return {"status": "needs_cad_agent", "message": "No src/design.py found for CAD revision."}
 
     man = read_manifest(proj_dir)
-    design, _warnings = load_design(proj_dir)
-    params = dict(design.parameters)
+    parameter_set = load_parameters(proj_dir)
+    params = parameter_set.with_overrides(read_override_values(proj_dir)).as_dict()
     current_dims = dict(man.get("published_dimensions_mm") or {})
     if not current_dims:
         for k_axis, cands in (
@@ -225,7 +229,14 @@ def apply_cad_parameter_revision(
         "height": ("height_mm", "height", "z_mm", "size_mm"),
     }.get(axis, ("height_mm", "height", "size_mm"))
 
-    matched_key = next((k for k in axis_candidates if k in params and isinstance(params[k], (int, float))), None)
+    matched_key = next(
+        (
+            key
+            for key in axis_candidates
+            if key in params and isinstance(params[key], (int, float)) and not isinstance(params[key], bool)
+        ),
+        None,
+    )
     if matched_key is None:
         return {
             "status": "needs_cad_agent",
@@ -251,44 +262,55 @@ def apply_cad_parameter_revision(
             "message": f"Parameter '{matched_key}' is already {old_val} mm; no change applied.",
         }
 
-    src_text = design_file.read_text(encoding="utf-8")
-    kw_pattern = re.compile(rf'(\b{re.escape(matched_key)}\s*=\s*)([-+]?\d+(?:\.\d+)?)')
-    dict_pattern = re.compile(rf'(["\']{re.escape(matched_key)}["\']\s*:\s*)([-+]?\d+(?:\.\d+)?)')
-    updated_text, count = kw_pattern.subn(rf"\g<1>{new_val}", src_text, count=1)
-    if count == 0:
-        updated_text, count = dict_pattern.subn(rf"\g<1>{new_val}", src_text, count=1)
-    if count == 0:
+    spec = parameter_set.spec(matched_key)
+    if spec is not None and (spec.computed or not spec.editable):
         return {
             "status": "needs_cad_agent",
             "parsed": parsed,
             "message": (
-                f"Parameter '{matched_key}' is computed dynamically in src/design.py. "
+                f"Parameter '{matched_key}' is computed in src/design.py and cannot be overridden. "
                 "Ask the Cursor agent to update the CAD design."
             ),
         }
 
-    from studio.revisions import restore_revision
-    prev_revision = man.get("published_revision")
-    design_file.write_text(updated_text, encoding="utf-8")
-    try:
-        build_res = build_project(proj_dir, quality=quality, force=True, cancel_event=cancel_event)
-    except Exception:
-        design_file.write_text(src_text, encoding="utf-8")
-        raise
-
-    if build_res.get("result") != "pass":
-        design_file.write_text(src_text, encoding="utf-8")
+    source_before = design_file.read_bytes()
+    prior_overrides = read_override_values(proj_dir)
+    committed = commit_parameter_overrides(
+        proj_dir,
+        {matched_key: new_val},
+        quality=quality,
+        cancel_event=cancel_event,
+    )
+    if design_file.read_bytes() != source_before:
+        raise RuntimeError(f"Parameter revision edited {design_file}. Overrides must leave the design source unchanged.")
+    if committed.get("status") == "invalid":
+        return {
+            "status": "invalid",
+            "parsed": parsed,
+            "errors": committed.get("errors"),
+            "message": committed.get("message"),
+        }
+    if committed.get("status") != "completed":
         return {
             "status": "failed",
             "parsed": parsed,
-            "message": f"Rebuilding with {matched_key}={new_val} mm failed validation ({build_res.get('readiness')}). Previous source restored.",
+            "message": committed.get("message") or f"Rebuilding with {matched_key}={new_val:g} mm failed.",
         }
 
+    from studio.revisions import restore_revision
+
+    prev_revision = man.get("published_revision")
     new_man = read_manifest(proj_dir)
     new_design, _ = load_design(proj_dir)
     new_dims = new_man.get("published_dimensions_mm") or dict(new_design.parameters)
     if new_dims == current_dims and current_dims:
-        design_file.write_text(src_text, encoding="utf-8")
+        commit_parameter_overrides(
+            proj_dir,
+            prior_overrides,
+            quality=quality,
+            cancel_event=cancel_event,
+            replace=True,
+        )
         if prev_revision:
             try:
                 restore_revision(proj_dir, str(prev_revision))
@@ -299,7 +321,7 @@ def apply_cad_parameter_revision(
             "parsed": parsed,
             "message": (
                 f"Updated {matched_key} -> {new_val}, but published dimensions did not change; "
-                "restored previous source and published artifacts. Ask Cursor agent to inspect."
+                "restored previous overrides and published artifacts. Ask Cursor agent to inspect."
             ),
         }
 
@@ -309,8 +331,11 @@ def apply_cad_parameter_revision(
         "parsed": parsed,
         "parameter_updated": {matched_key: {"from": old_val, "to": new_val}},
         "published_dimensions_mm": new_dims,
+        "parameter_revision": committed.get("revision"),
+        "source_unchanged": True,
+        "inference": "not_used",
         "generation": {
-            "readiness": build_res.get("readiness"),
+            "readiness": committed.get("readiness"),
             "mesh": {"published": True},
             "prompt_id": None,
         },

@@ -41,6 +41,9 @@ def archive_published(
             shutil.copy2(report, destination / rep_name)
     if parameters is not None:
         (destination / "parameters.json").write_text(json.dumps(parameters, indent=2), encoding="utf-8")
+    overrides = project / "parameter_overrides.json"
+    if overrides.is_file():
+        shutil.copy2(overrides, destination / "parameter_overrides.json")
     if manifest_snapshot is not None:
         (destination / "manifest_snapshot.json").write_text(json.dumps(manifest_snapshot, indent=2), encoding="utf-8")
     exports = project / "exports"
@@ -101,6 +104,9 @@ def restore_revision(project: Path, revision: str) -> Path:
         backup = project / "archive" / backup_id / "source"
         backup.mkdir(parents=True)
         shutil.copy2(current, backup / "design.py")
+        live_overrides = project / "parameter_overrides.json"
+        if live_overrides.is_file():
+            shutil.copy2(live_overrides, project / "archive" / backup_id / "parameter_overrides.json")
         (project / "archive" / backup_id / "summary.txt").write_text(
             f"Automatic copy made before restoring {revision}.\n",
             encoding="utf-8",
@@ -108,6 +114,12 @@ def restore_revision(project: Path, revision: str) -> Path:
     if archived_design.is_file():
         current.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(archived_design, current)
+    archived_overrides = source / "parameter_overrides.json"
+    live_overrides = project / "parameter_overrides.json"
+    if archived_overrides.is_file():
+        shutil.copy2(archived_overrides, live_overrides)
+    elif live_overrides.is_file():
+        live_overrides.unlink()
     archived_exports = source / "exports"
     if archived_exports.is_dir():
         destination = project / "exports"
