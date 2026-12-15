@@ -11,3 +11,7 @@ __pycache__/
 tools/*.vsix
 *.log
 .ocpvscode_standalone
+projects/bench-*/
+projects/pixal3d-*/
+projects/trellis2-*/
+projects/samples/*/archive/
