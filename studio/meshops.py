@@ -479,7 +479,7 @@ def import_and_prepare(
             generation_id=source_meta["generation_id"],
             mfg_fp=manufacturing_fingerprint(),
         )
-        publish_staging(staging, project, manifest_updates=manifest_fields)
+        publish_staging(staging, project, manifest_updates=manifest_fields, commit_gate=cancel_event)
         published = project / "exports" / "stl" / "mesh.stl"
         processed = project / "meshes" / "processed" / "repaired.stl"
         processed.parent.mkdir(parents=True, exist_ok=True)

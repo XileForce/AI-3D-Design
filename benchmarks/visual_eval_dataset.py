@@ -1,0 +1,129 @@
+"""Deterministic visual evaluation dataset for testing and benchmarking the 3D design critic (Sections 10 & 52)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import trimesh
+
+from studio.preview import render_evaluation_views
+
+
+def _make_ribbed_vase(*, horizontal_defect: bool = False) -> trimesh.Trimesh:
+    base = trimesh.creation.cylinder(radius=28.0, height=110.0, sections=48)
+    base.apply_translation([0.0, 0.0, 55.0])
+    parts = [base]
+    if horizontal_defect:
+        for z in np.linspace(20.0, 95.0, 6):
+            ring = trimesh.creation.torus(major_radius=29.0, minor_radius=3.5, major_sections=36, minor_sections=12)
+            ring.apply_translation([0.0, 0.0, float(z)])
+            parts.append(ring)
+    else:
+        for angle in np.linspace(0.0, 2.0 * np.pi, 10, endpoint=False):
+            rib = trimesh.creation.cylinder(radius=3.0, height=102.0, sections=16)
+            rib.apply_translation([float(28.5 * np.cos(angle)), float(28.5 * np.sin(angle)), 55.0])
+            parts.append(rib)
+    return trimesh.util.concatenate(parts)
+
+
+def _make_vehicle(*, missing_wheel: bool = False, squashed: bool = False) -> trimesh.Trimesh:
+    sx = 48.0 if not squashed else 22.0
+    sy = 120.0
+    sz = 22.0 if not squashed else 46.0
+    body = trimesh.creation.box(extents=[sx, sy, sz])
+    body.apply_translation([0.0, 0.0, 12.0 + sz / 2.0])
+    cabin = trimesh.creation.box(extents=[sx * 0.82, sy * 0.45, sz * 0.75])
+    cabin.apply_translation([0.0, -5.0, 12.0 + sz + (sz * 0.75) / 2.0 - 1.0])
+    parts = [body, cabin]
+    wheel_coords = [
+        (-sx / 2.0 - 2.0, sy * 0.30),
+        (sx / 2.0 + 2.0, sy * 0.30),
+        (-sx / 2.0 - 2.0, -sy * 0.30),
+        (sx / 2.0 + 2.0, -sy * 0.30),
+    ]
+    if missing_wheel:
+        wheel_coords.pop(0)
+    for wx, wy in wheel_coords:
+        w = trimesh.creation.cylinder(radius=11.0, height=7.0, sections=24)
+        w.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2.0, [0, 1, 0]))
+        w.apply_translation([wx, wy, 11.0])
+        parts.append(w)
+    return trimesh.util.concatenate(parts)
+
+
+def _make_winged_creature(*, missing_wing: bool = False) -> trimesh.Trimesh:
+    torso = trimesh.creation.capsule(height=40.0, radius=12.0)
+    torso.apply_translation([0.0, 0.0, 35.0])
+    head = trimesh.creation.icosphere(radius=10.0)
+    head.apply_translation([0.0, -10.0, 62.0])
+    tail = trimesh.creation.cone(radius=7.0, height=35.0)
+    tail.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2.0, [1, 0, 0]))
+    tail.apply_translation([0.0, 22.0, 22.0])
+    parts = [torso, head, tail]
+    sides = [1.0] if missing_wing else [-1.0, 1.0]
+    for s in sides:
+        wing = trimesh.creation.box(extents=[38.0, 4.0, 22.0])
+        wing.apply_translation([s * 28.0, 4.0, 46.0])
+        parts.append(wing)
+    return trimesh.util.concatenate(parts)
+
+
+def _make_functional_bracket(*, blocked_hole: bool = False) -> trimesh.Trimesh:
+    base = trimesh.creation.box(extents=[60.0, 40.0, 6.0])
+    base.apply_translation([0.0, 0.0, 3.0])
+    upright = trimesh.creation.box(extents=[60.0, 6.0, 40.0])
+    upright.apply_translation([0.0, 17.0, 23.0])
+    parts = [base, upright]
+    if blocked_hole:
+        plug = trimesh.creation.box(extents=[22.0, 22.0, 22.0])
+        plug.apply_translation([0.0, 0.0, 15.0])
+        parts.append(plug)
+    return trimesh.util.concatenate(parts)
+
+
+DATASET_CASES: list[dict[str, Any]] = [
+    {"id": "valid_vertical_vase", "domain": "decorative_vessel", "has_defect": False, "expected_defect": None, "builder": lambda: _make_ribbed_vase(horizontal_defect=False)},
+    {"id": "defective_horizontal_vase", "domain": "decorative_vessel", "has_defect": True, "expected_defect": "horizontal misplaced ribs", "builder": lambda: _make_ribbed_vase(horizontal_defect=True)},
+    {"id": "valid_vehicle", "domain": "vehicle", "has_defect": False, "expected_defect": None, "builder": lambda: _make_vehicle(missing_wheel=False, squashed=False)},
+    {"id": "defective_missing_wheel_vehicle", "domain": "vehicle", "has_defect": True, "expected_defect": "missing wheel", "builder": lambda: _make_vehicle(missing_wheel=True)},
+    {"id": "defective_squashed_vehicle", "domain": "vehicle", "has_defect": True, "expected_defect": "distorted proportions", "builder": lambda: _make_vehicle(squashed=True)},
+    {"id": "valid_creature", "domain": "creature", "has_defect": False, "expected_defect": None, "builder": lambda: _make_winged_creature(missing_wing=False)},
+    {"id": "defective_missing_wing_creature", "domain": "creature", "has_defect": True, "expected_defect": "missing wing appendage", "builder": lambda: _make_winged_creature(missing_wing=True)},
+    {"id": "valid_bracket", "domain": "functional_cad", "has_defect": False, "expected_defect": None, "builder": lambda: _make_functional_bracket(blocked_hole=False)},
+    {"id": "defective_blocked_bracket", "domain": "functional_cad", "has_defect": True, "expected_defect": "obstructed mounting geometry", "builder": lambda: _make_functional_bracket(blocked_hole=True)},
+]
+
+
+def materialize_visual_eval_dataset(output_root: Path, *, render: bool = True) -> list[dict[str, Any]]:
+    """Export STL meshes and optional neutral-clay evaluation views for every benchmark case."""
+    output_root.mkdir(parents=True, exist_ok=True)
+    manifest: list[dict[str, Any]] = []
+    for case in DATASET_CASES:
+        cdir = output_root / case["id"]
+        cdir.mkdir(parents=True, exist_ok=True)
+        stl_path = cdir / "model.stl"
+        mesh = case["builder"]()
+        mesh.export(stl_path)
+        prov = None
+        if render:
+            prov = render_evaluation_views(
+                stl_path,
+                cdir / "eval_views",
+                revision_id=case["id"],
+                image_size=(512, 512),
+                detail_crops=False,
+                views=("front", "side", "top", "front_three_quarter", "isometric"),
+            )
+        manifest.append(
+            {
+                "id": case["id"],
+                "domain": case["domain"],
+                "has_defect": case["has_defect"],
+                "expected_defect": case["expected_defect"],
+                "stl": str(stl_path),
+                "eval_views": prov,
+            }
+        )
+    return manifest

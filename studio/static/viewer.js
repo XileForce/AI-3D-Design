@@ -30,6 +30,16 @@ const uploadPreview = document.getElementById("uploadPreview");
 const revInput = document.getElementById("revInput");
 const revBtn = document.getElementById("revBtn");
 const revStatus = document.getElementById("revStatus");
+const visualReviewCard = document.getElementById("visualReviewCard");
+const visualReviewBadge = document.getElementById("visualReviewBadge");
+const visualReviewFindings = document.getElementById("visualReviewFindings");
+const visualReviewEvidence = document.getElementById("visualReviewEvidence");
+const compareCard = document.getElementById("compareCard");
+const compareSummary = document.getElementById("compareSummary");
+const previewOrigBtn = document.getElementById("previewOrigBtn");
+const previewRevBtn = document.getElementById("previewRevBtn");
+const recordOutcomeBtn = document.getElementById("recordOutcomeBtn");
+const outcomeStatus = document.getElementById("outcomeStatus");
 let uploadedRefPath = "";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -284,8 +294,46 @@ async function refreshState() {
   const live = state.live_status || {};
   const geomLabel = live.published_readiness || state.manifest.published_readiness || "DRAFT";
   const fidLabel = live.design_fidelity_status || state.manifest.design_fidelity_status || "N/A";
-  const sliceLabel = live.slice_verified_live ? "SLICE_VERIFIED" : "Not sliced";
-  mfgFlags.textContent = `Geometry: ${geomLabel} · Fidelity: ${fidLabel} · Slice: ${sliceLabel}`;
+  const mfgLabel = (state.manufacturing_status && state.manufacturing_status.label) || (live.slice_verified_live ? "SLICE_VERIFIED" : "Not sliced");
+  mfgFlags.textContent = `Geometry: ${geomLabel} · Fidelity: ${fidLabel} · Manufacturing: ${mfgLabel}`;
+
+  const vr = state.visual_review;
+  if (vr) {
+    visualReviewCard.style.display = "flex";
+    const statusMap = {
+      consistent: ["Important features look consistent", "ok"],
+      improvement_recommended: ["Design improvement recommended", "warn"],
+      unverifiable_features: ["Some features could not be verified", "warn"],
+      review_required: ["Review requires your input", "warn"],
+      unavailable: ["Local visual review unavailable", "muted"],
+    };
+    const [vrLabel, vrTone] = statusMap[vr.review_status] || ["Visual review recorded", "muted"];
+    visualReviewBadge.className = `badge ${vrTone}`;
+    visualReviewBadge.textContent = vrLabel;
+    const confirmed = (vr.confirmed_findings || []).map((f) => f.description || f.feature || JSON.stringify(f));
+    const unobs = vr.unobservable_requirements || [];
+    if (confirmed.length) {
+      visualReviewFindings.textContent = `Findings: ${confirmed.join("; ")}`;
+    } else if (vr.review_status === "unavailable") {
+      visualReviewFindings.textContent = vr.supporting_evidence || "Local vision model is not running.";
+    } else {
+      visualReviewFindings.textContent = "No confirmed visual defects found.";
+    }
+    visualReviewEvidence.textContent = unobs.length ? `Unobservable from current views: ${unobs.slice(0, 3).join(", ")}` : "";
+  } else {
+    visualReviewCard.style.display = "none";
+  }
+
+  const ch = state.correction_history;
+  if (ch && ch.history && ch.history.length) {
+    compareCard.style.display = "flex";
+    const last = ch.history[ch.history.length - 1];
+    compareSummary.textContent = `Action: ${last.action} · ${last.accepted ? "Improved design available" : "Kept original"} (${last.reason || ""})`;
+    previewOrigBtn.onclick = () => ch.initial_candidate_id && loadCandidatePreview(ch.initial_candidate_id);
+    previewRevBtn.onclick = () => ch.selected_candidate_id && loadCandidatePreview(ch.selected_candidate_id);
+  } else {
+    compareCard.style.display = "none";
+  }
   if (state.slice && state.slice.stats) {
     const st = state.slice.stats;
     sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers`;
@@ -387,7 +435,8 @@ async function pollJobStatus() {
     const busy = j.state === "running" || j.state === "cancelling";
     genBtn.disabled = busy;
     if (j.state === "running") {
-      jobStatus.textContent = `${j.stage}: ${j.detail}`;
+      const el = typeof j.elapsed_s === "number" ? ` (${j.elapsed_s.toFixed(1)}s)` : "";
+      jobStatus.textContent = `${j.stage}: ${j.detail}${el}`;
     } else if (j.state === "cancelling") {
       jobStatus.textContent = `Cancelling: ${j.detail}`;
     } else if (j.state === "needs_cad_agent") {
@@ -519,11 +568,13 @@ revBtn.addEventListener("click", async () => {
       body: JSON.stringify({ instruction }),
     });
     if (data.status === "completed") {
-      revStatus.textContent = `Revision applied (${data.classification.kind}).`;
+      const interp = data.interpretation ? ` — ${data.interpretation}` : "";
+      revStatus.textContent = `Revision applied (${data.classification.kind})${interp}`;
       stamp = "";
       await refreshAll(true);
     } else {
-      revStatus.textContent = data.message || `Routed to ${data.classification.kind}.`;
+      const interp = data.interpretation ? `${data.interpretation} — ` : "";
+      revStatus.textContent = `${interp}${data.message || `Routed to ${data.classification.kind}.`}`;
     }
   } catch (err) {
     revStatus.textContent = err.message;
@@ -570,6 +621,27 @@ document.getElementById("cancelBtn").addEventListener("click", async () => {
     showError(err.message);
   }
 });
+
+if (recordOutcomeBtn) {
+  recordOutcomeBtn.addEventListener("click", async () => {
+    try {
+      const res = await apiFetch("/api/print-outcome", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          surface_quality: document.getElementById("outSurface").value,
+          fit_accuracy: document.getElementById("outFit").value,
+          notes: document.getElementById("outNotes").value,
+        }),
+      });
+      outcomeStatus.textContent = `Saved outcome ${res.outcome.outcome_id} for revision ${res.outcome.geometry_revision || "draft"}.`;
+      await refreshAll(false);
+    } catch (err) {
+      outcomeStatus.textContent = err.message;
+      showError(err.message);
+    }
+  });
+}
 
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {

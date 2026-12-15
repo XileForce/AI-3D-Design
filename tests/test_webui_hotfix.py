@@ -108,7 +108,7 @@ def test_concurrent_generate_guard_and_genuine_cancel(tmp_path: Path) -> None:
         patch("studio.comfy_client.ComfyClient.interrupt_if_current", return_value=True) as mock_interrupt,
     ):
         serve._set_job("idle", "", "", None, None, None)
-        serve._CANCEL_EVENT.clear()
+        serve._JOB_TOKENS.clear()
 
         srv, port = _start_test_server(tmp_path)
         try:
@@ -141,7 +141,7 @@ def test_concurrent_generate_guard_and_genuine_cancel(tmp_path: Path) -> None:
             ccode, cbody = _http_json(f"http://127.0.0.1:{port}/api/cancel", method="POST", body={})
             assert ccode == 200
             assert cbody["cancelled"] is True
-            assert serve._CANCEL_EVENT.is_set()
+            assert serve._JOB_TOKENS[body["job_id"]].is_set()
             assert mock_interrupt.called
 
             # Wait for background thread to finish; state must never be "completed" / "Design ready".

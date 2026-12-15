@@ -241,3 +241,171 @@ def _contact_sheet(paths: list[Path], destination: Path) -> Path:
         sheet.paste(image, ((index % columns) * thumb_w, (index // columns) * thumb_h))
     sheet.save(destination, quality=95)
     return destination
+
+
+EVAL_VIEWS: dict[str, tuple[tuple[float, float, float], tuple[float, float, float], bool]] = {
+    "front": ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0), True),
+    "rear": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), True),
+    "left": ((-1.0, 0.0, 0.0), (0.0, 0.0, 1.0), True),
+    "right": ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), True),
+    "top": ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0), True),
+    "bottom": ((0.0, 0.0, -1.0), (0.0, -1.0, 0.0), True),
+    "front_three_quarter": ((0.75, -1.0, 0.45), (0.0, 0.0, 1.0), False),
+    "rear_three_quarter": ((-0.75, 1.0, 0.45), (0.0, 0.0, 1.0), False),
+    "isometric": ((1.0, -1.0, 0.85), (0.0, 0.0, 1.0), False),
+}
+
+
+def render_clay_view(
+    stl_path: Path,
+    output_path: Path,
+    *,
+    direction: tuple[float, float, float],
+    up: tuple[float, float, float] = (0.0, 0.0, 1.0),
+    parallel: bool = False,
+    image_size: tuple[int, int] = (768, 768),
+    zoom: float = 1.15,
+    focal_offset_frac: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    clay_color: str = "#C8C2B8",
+) -> Path:
+    """Render a clean neutral-clay evaluation view without text/axes clutter."""
+    _configure_pyvista()
+    pv_mesh = _mesh_from_stl(stl_path)
+    plotter = pv.Plotter(off_screen=True, window_size=image_size)
+    plotter.set_background("#f4f1ea")
+    plotter.add_mesh(
+        pv_mesh,
+        color=clay_color,
+        smooth_shading=False,
+        specular=0.30,
+        diffuse=0.85,
+        ambient=0.20,
+    )
+    if parallel:
+        plotter.enable_parallel_projection()
+    bounds = pv_mesh.bounds
+    center = np.array(
+        [
+            0.5 * (bounds[0] + bounds[1]) + focal_offset_frac[0] * (bounds[1] - bounds[0]),
+            0.5 * (bounds[2] + bounds[3]) + focal_offset_frac[1] * (bounds[3] - bounds[2]),
+            0.5 * (bounds[4] + bounds[5]) + focal_offset_frac[2] * (bounds[5] - bounds[4]),
+        ],
+        dtype=float,
+    )
+    direction_v = np.array(direction, dtype=float)
+    direction_v = direction_v / np.linalg.norm(direction_v)
+    span = float(max(bounds[1] - bounds[0], bounds[3] - bounds[2], bounds[5] - bounds[4], 1.0))
+    distance = max(span * 2.4, 20.0)
+    plotter.camera.up = up
+    plotter.camera.focal_point = center
+    plotter.camera.position = center + direction_v * distance
+    plotter.reset_camera()
+    plotter.camera.focal_point = center
+    plotter.camera.position = center + direction_v * distance
+    plotter.camera.zoom(zoom)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    plotter.screenshot(output_path)
+    plotter.close()
+    return output_path
+
+
+def render_evaluation_views(
+    stl_path: Path,
+    output_dir: Path,
+    *,
+    geometry_sha256: str | None = None,
+    revision_id: str | None = None,
+    image_size: tuple[int, int] = (768, 768),
+    detail_crops: bool = True,
+    views: tuple[str, ...] | None = None,
+) -> dict[str, Any]:
+    """Render standardized neutral-clay evaluation views + detail crops + provenance."""
+    import hashlib
+    import json
+    from studio.fingerprint import file_sha256
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    geom_sha = geometry_sha256 or file_sha256(stl_path)
+    selected_views = views or tuple(EVAL_VIEWS.keys())
+
+    render_settings = {
+        "image_size": list(image_size),
+        "clay_color": "#C8C2B8",
+        "background": "#f4f1ea",
+        "smooth_shading": False,
+        "detail_crops": bool(detail_crops),
+        "views": list(selected_views),
+    }
+    config_sha = hashlib.sha256(json.dumps(render_settings, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    prov_path = output_dir / "render_provenance.json"
+
+    # Reuse matching provenance if geometry_sha256 & render_config_sha256 match and all files exist.
+    if prov_path.is_file():
+        try:
+            existing = json.loads(prov_path.read_text(encoding="utf-8"))
+            if (
+                existing.get("geometry_sha256") == geom_sha
+                and existing.get("render_config_sha256") == config_sha
+                and all(Path(p).is_file() for p in (existing.get("view_paths") or {}).values())
+            ):
+                return existing
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    view_paths: dict[str, str] = {}
+    camera_configs: dict[str, Any] = {}
+    for vname in selected_views:
+        if vname not in EVAL_VIEWS:
+            continue
+        direction, up, parallel = EVAL_VIEWS[vname]
+        vpath = output_dir / f"{vname}.png"
+        render_clay_view(
+            stl_path,
+            vpath,
+            direction=direction,
+            up=up,
+            parallel=parallel,
+            image_size=image_size,
+        )
+        view_paths[vname] = str(vpath)
+        camera_configs[vname] = {"direction": list(direction), "up": list(up), "parallel": parallel, "zoom": 1.15}
+
+    if detail_crops:
+        crop_specs = {
+            "crop_lower_front": ((0.65, -1.0, 0.20), (0.0, 0.0, 1.0), 2.1, (0.0, -0.15, -0.25)),
+            "crop_upper_detail": ((0.55, -1.0, 0.45), (0.0, 0.0, 1.0), 2.1, (0.0, 0.0, 0.25)),
+        }
+        for cname, (direction, up, zoom, offset) in crop_specs.items():
+            cpath = output_dir / f"{cname}.png"
+            render_clay_view(
+                stl_path,
+                cpath,
+                direction=direction,
+                up=up,
+                parallel=False,
+                image_size=image_size,
+                zoom=zoom,
+                focal_offset_frac=offset,
+            )
+            view_paths[cname] = str(cpath)
+            camera_configs[cname] = {
+                "direction": list(direction),
+                "up": list(up),
+                "parallel": False,
+                "zoom": zoom,
+                "focal_offset_frac": list(offset),
+            }
+
+    sheet_inputs = [Path(p) for p in view_paths.values()]
+    sheet_path = _contact_sheet(sheet_inputs, output_dir / "eval_contact_sheet.png")
+    provenance = {
+        "geometry_sha256": geom_sha,
+        "revision_id": revision_id,
+        "render_config_sha256": config_sha,
+        "render_settings": render_settings,
+        "camera_configs": camera_configs,
+        "view_paths": view_paths,
+        "contact_sheet": str(sheet_path),
+    }
+    prov_path.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+    return provenance

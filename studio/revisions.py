@@ -10,6 +10,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 
 def new_revision_id(fingerprint: str) -> str:
@@ -272,6 +273,7 @@ def publish_staging(
     fail_after: str | None = None,
     manifest_updates: dict | None = None,
     cache_update: tuple[Path, dict] | None = None,
+    commit_gate: Any = None,
 ) -> None:
     """Replace published exports, reports, previews, and metadata using one write-ahead journal.
 
@@ -279,7 +281,14 @@ def publish_staging(
     `backed_up:exports`, `replaced:reports`, or `replaced:metadata`, and raises after that step.
     Rollback uses the write-ahead journal, including a journal left by an earlier crash.
     """
+    from studio.jobs import JobCancelledError
+
     with project_lock(project):
+        if commit_gate is not None:
+            if hasattr(commit_gate, "enter_commit_boundary"):
+                commit_gate.enter_commit_boundary()
+            elif hasattr(commit_gate, "is_set") and commit_gate.is_set():
+                raise JobCancelledError("Publication cancelled before commit boundary.")
         recover_publication(project)
         backup = _backup_root(project)
         if backup.exists():
@@ -340,6 +349,148 @@ def publish_staging(
             _journal_path(project).unlink(missing_ok=True)
             if backup.exists():
                 shutil.rmtree(backup, ignore_errors=True)
+            if commit_gate is not None and hasattr(commit_gate, "mark_failed"):
+                commit_gate.mark_failed()
             raise
         _journal_path(project).unlink(missing_ok=True)
         shutil.rmtree(backup, ignore_errors=True)
+        if commit_gate is not None and hasattr(commit_gate, "mark_committed"):
+            commit_gate.mark_committed()
+
+
+def _slice_journal_path(project: Path) -> Path:
+    return project / ".cache" / "slice_publish_journal.json"
+
+
+def _slice_backup_root(project: Path) -> Path:
+    return project / ".cache" / "slice_publish_backup"
+
+
+def _write_slice_journal(project: Path, events: list[dict[str, str]]) -> None:
+    path = _slice_journal_path(project)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as handle:
+        handle.write(json.dumps(events))
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+
+
+def _rollback_slice(project: Path, events: list[dict[str, str]]) -> None:
+    backup = _slice_backup_root(project)
+    for event in reversed(events):
+        rel = event["rel"]
+        action = event["action"]
+        current = project / rel
+        saved = backup / event["backup_name"]
+        if action in {"replaced", "intent_replace"}:
+            if saved.is_file():
+                current.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(saved, current)
+            elif current.is_file():
+                current.unlink(missing_ok=True)
+        elif action in {"backed_up", "intent_backup"} and saved.is_file() and not current.is_file():
+            current.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(saved, current)
+
+
+def recover_slice_publication(project: Path) -> bool:
+    """Recover an interrupted slice publication from its write-ahead journal."""
+    path = _slice_journal_path(project)
+    if not path.is_file():
+        return False
+    events = json.loads(path.read_text(encoding="utf-8"))
+    _rollback_slice(project, events)
+    path.unlink(missing_ok=True)
+    backup = _slice_backup_root(project)
+    if backup.exists():
+        shutil.rmtree(backup, ignore_errors=True)
+    return True
+
+
+def publish_slice_transaction(
+    project: Path,
+    *,
+    sliced_3mf_src: Path,
+    sliced_3mf_rel: str,
+    report_body: dict[str, Any],
+    report_rel: str,
+    manifest_updates: dict[str, Any],
+    fail_after: str | None = None,
+) -> None:
+    """Atomically publish sliced 3MF, slice report, and project.json via write-ahead journal.
+
+    `fail_after` supports deterministic interruption tests:
+    `backed_up:sliced_3mf`, `replaced:sliced_3mf`,
+    `backed_up:slice_report`, `replaced:slice_report`,
+    `backed_up:metadata`, `replaced:metadata`.
+    """
+    from studio.manifest import update_manifest
+
+    recover_slice_publication(project)
+    backup = _slice_backup_root(project)
+    if backup.exists():
+        shutil.rmtree(backup)
+    backup.mkdir(parents=True, exist_ok=True)
+    events: list[dict[str, str]] = []
+
+    def _backup_target(step_name: str, rel: str, backup_name: str) -> None:
+        curr = project / rel
+        if curr.is_file():
+            events.append({"action": "intent_backup", "name": step_name, "rel": rel, "backup_name": backup_name})
+            _write_slice_journal(project, events)
+            shutil.copy2(curr, backup / backup_name)
+            events.append({"action": "backed_up", "name": step_name, "rel": rel, "backup_name": backup_name})
+            _write_slice_journal(project, events)
+            if fail_after == f"backed_up:{step_name}":
+                raise RuntimeError(f"Injected failure after backing up {step_name}.")
+
+    def _replace_file(step_name: str, rel: str, backup_name: str, src_bytes: bytes | None = None, src_path: Path | None = None) -> None:
+        curr = project / rel
+        curr.parent.mkdir(parents=True, exist_ok=True)
+        tmp = curr.with_suffix(curr.suffix + ".tmp")
+        events.append({"action": "intent_replace", "name": step_name, "rel": rel, "backup_name": backup_name})
+        _write_slice_journal(project, events)
+        if src_path is not None:
+            shutil.copy2(src_path, tmp)
+        else:
+            with tmp.open("wb") as handle:
+                handle.write(src_bytes or b"")
+                handle.flush()
+                os.fsync(handle.fileno())
+        os.replace(tmp, curr)
+        events.append({"action": "replaced", "name": step_name, "rel": rel, "backup_name": backup_name})
+        _write_slice_journal(project, events)
+        if fail_after == f"replaced:{step_name}":
+            raise RuntimeError(f"Injected failure after replacing {step_name}.")
+
+    try:
+        _backup_target("sliced_3mf", sliced_3mf_rel, "sliced.3mf")
+        _replace_file("sliced_3mf", sliced_3mf_rel, "sliced.3mf", src_path=sliced_3mf_src)
+
+        _backup_target("slice_report", report_rel, "slice_report.json")
+        _replace_file(
+            "slice_report",
+            report_rel,
+            "slice_report.json",
+            src_bytes=json.dumps(report_body, indent=2).encode("utf-8"),
+        )
+
+        _backup_target("metadata", "project.json", "project.json")
+        events.append({"action": "intent_replace", "name": "metadata", "rel": "project.json", "backup_name": "project.json"})
+        _write_slice_journal(project, events)
+        update_manifest(project, manifest_updates)
+        events.append({"action": "replaced", "name": "metadata", "rel": "project.json", "backup_name": "project.json"})
+        _write_slice_journal(project, events)
+        if fail_after == "replaced:metadata":
+            raise RuntimeError("Injected failure after replacing metadata.")
+    except Exception:
+        _rollback_slice(project, events)
+        _slice_journal_path(project).unlink(missing_ok=True)
+        if backup.exists():
+            shutil.rmtree(backup, ignore_errors=True)
+        raise
+
+    _slice_journal_path(project).unlink(missing_ok=True)
+    shutil.rmtree(backup, ignore_errors=True)

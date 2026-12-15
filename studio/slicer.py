@@ -13,8 +13,10 @@ import shutil
 import subprocess
 import tempfile
 import time
+import uuid
 import xml.etree.ElementTree as ET
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -146,9 +148,16 @@ def resolve_h2d_profiles(
         mat_list = ["pla"]
     filaments: list[dict[str, Any]] = []
     filament_chains: list[list[str]] = []
+    missing_presets: list[str] = []
     for mat_key in mat_list:
         fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
         if not (sdir / "filament" / fil_file).is_file():
+            missing_presets.append(f"{mat_key}:{fil_file}")
+            if len(mat_list) > 1:
+                raise FileNotFoundError(
+                    f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}'. "
+                    "Refusing to silently substitute PLA for multi-material slicing."
+                )
             fil_file = "Bambu PLA Basic @BBL H2D.json"
         fil_data, fil_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
         filaments.append(fil_data)
@@ -170,6 +179,7 @@ def resolve_h2d_profiles(
             "layer_height_mm": best_lh,
             "material": mat_list[0],
             "materials": mat_list,
+            "missing_presets": missing_presets,
             "supports": bool(supports),
         },
         "settings_fingerprint": fp,
@@ -277,9 +287,11 @@ def _publish_slice_result(
     artifact_sha: str,
     settings_fp: str,
     check_published_sha: bool,
+    transform_sha: str | None = None,
+    fail_after: str | None = None,
 ) -> dict[str, Any]:
-    from studio.manifest import read_manifest, update_manifest
-    from studio.revisions import project_lock
+    from studio.manifest import read_manifest
+    from studio.revisions import project_lock, publish_slice_transaction
 
     with project_lock(project):
         manifest = read_manifest(project)
@@ -288,34 +300,45 @@ def _publish_slice_result(
             raise RuntimeError(
                 "Published geometry changed while slicing was running; refusing to publish stale slice results."
             )
-        sliced_export = project / "exports" / "3mf" / f"{project.name}_sliced.3mf"
-        sliced_export.parent.mkdir(parents=True, exist_ok=True)
-        tmp_3mf = sliced_export.with_suffix(".3mf.tmp")
-        shutil.copy2(cached_3mf, tmp_3mf)
-        os.replace(tmp_3mf, sliced_export)
+        sliced_rel = f"exports/3mf/{project.name}_sliced.3mf"
+        report_rel = "reports/slice_report.json"
+        sliced_export = project / sliced_rel
+        rep_path = project / report_rel
 
         pub_report = dict(report)
         pub_report["published_sliced_3mf"] = str(sliced_export)
-        reports_dir = project / "reports"
-        reports_dir.mkdir(parents=True, exist_ok=True)
-        rep_path = reports_dir / "slice_report.json"
-        tmp_rep = rep_path.with_suffix(".json.tmp")
-        tmp_rep.write_text(json.dumps(pub_report, indent=2), encoding="utf-8")
-        os.replace(tmp_rep, rep_path)
+        pub_report["geometry_revision"] = manifest.get("published_revision")
+        pub_report["geometry_checksum"] = artifact_sha
+        pub_report["transform_checksum"] = transform_sha or manifest.get("manufacturing_transform_checksum") or "identity"
 
-        update_manifest(
+        sliced_sha = file_sha256(cached_3mf)
+        rep_bytes = json.dumps(pub_report, indent=2).encode("utf-8")
+        rep_sha = hashlib.sha256(rep_bytes).hexdigest()
+
+        prov = pub_report.get("provenance") or {}
+        manifest_updates = {
+            "slice_verified": True,
+            "slice_report": report_rel,
+            "slice_report_checksum": rep_sha,
+            "slice_artifact": sliced_rel,
+            "slice_artifact_checksum": sliced_sha,
+            "slice_settings_fingerprint": settings_fp,
+            "slice_source_checksum": artifact_sha,
+            "slice_revision": manifest.get("published_revision"),
+            "slice_transform_checksum": pub_report["transform_checksum"],
+            "slice_printer_config": prov.get("machine_chain"),
+            "slice_process_config": prov.get("process_chain"),
+            "slice_filament_assignments": prov.get("materials"),
+            "slicer_version": pub_report.get("slicer_version"),
+        }
+        publish_slice_transaction(
             project,
-            {
-                "slice_verified": True,
-                "slice_report": "reports/slice_report.json",
-                "slice_report_checksum": file_sha256(rep_path),
-                "slice_artifact": sliced_export.relative_to(project).as_posix(),
-                "slice_artifact_checksum": file_sha256(sliced_export),
-                "slice_settings_fingerprint": settings_fp,
-                "slice_source_checksum": artifact_sha,
-                "slice_revision": manifest.get("published_revision"),
-                "slicer_version": pub_report.get("slicer_version"),
-            },
+            sliced_3mf_src=cached_3mf,
+            sliced_3mf_rel=sliced_rel,
+            report_body=pub_report,
+            report_rel=report_rel,
+            manifest_updates=manifest_updates,
+            fail_after=fail_after,
         )
         return pub_report
 
@@ -369,21 +392,71 @@ def slice_artifact(
     slicer_ver = studio_info.get("version") or "unknown"
     cache_key = hashlib.sha256(f"{artifact_sha}:{settings_fp}:{arrange}:{slicer_ver}".encode()).hexdigest()[:16]
     cache_dir = project / ".cache" / "slice" / cache_key
-    cached_json = cache_dir / "slice_report.json"
-    cached_3mf = cache_dir / "sliced.3mf"
+    latest_ptr = cache_dir / "latest.json"
 
-    if not force and cached_json.is_file() and cached_3mf.is_file():
+    @contextmanager
+    def _cache_lock():
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        lock_file = cache_dir / "cache.lock"
+        fd = None
+        for _ in range(100):
+            try:
+                fd = os.open(lock_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                break
+            except FileExistsError:
+                try:
+                    if time.time() - lock_file.stat().st_mtime > 30.0:
+                        lock_file.unlink(missing_ok=True)
+                        continue
+                except OSError:
+                    pass
+                time.sleep(0.05)
+        else:
+            raise TimeoutError(f"Timeout waiting for slice cache lock: {lock_file}")
         try:
-            report = json.loads(cached_json.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            report = {}
-        cached_sha = file_sha256(cached_3mf)
-        if (
-            isinstance(report, dict)
-            and report.get("artifact_sha256") == artifact_sha
-            and report.get("settings_fingerprint") == settings_fp
-            and report.get("sliced_3mf_sha256") == cached_sha
-        ):
+            yield
+        finally:
+            if fd is not None:
+                os.close(fd)
+            lock_file.unlink(missing_ok=True)
+
+    def _load_valid_cached() -> tuple[dict[str, Any], Path] | None:
+        # Support both immutable attempt layout (latest.json -> attempts/<id>/) and legacy flat layout.
+        cand_dirs: list[Path] = []
+        if latest_ptr.is_file():
+            try:
+                ptr = json.loads(latest_ptr.read_text(encoding="utf-8"))
+                attempt_id = str(ptr.get("attempt_id") or "")
+                if attempt_id:
+                    cand_dirs.append(cache_dir / "attempts" / attempt_id)
+            except (OSError, json.JSONDecodeError):
+                pass
+        cand_dirs.append(cache_dir)
+        for cdir in cand_dirs:
+            cjson = cdir / "slice_report.json"
+            c3mf = cdir / "sliced.3mf"
+            if not (cjson.is_file() and c3mf.is_file()):
+                continue
+            try:
+                rep = json.loads(cjson.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            csha = file_sha256(c3mf)
+            if (
+                isinstance(rep, dict)
+                and rep.get("artifact_sha256") == artifact_sha
+                and rep.get("settings_fingerprint") == settings_fp
+                and rep.get("sliced_3mf_sha256") == csha
+                and (not rep.get("slicer_version") or slicer_ver == "unknown" or rep.get("slicer_version") == slicer_ver)
+            ):
+                return rep, c3mf
+        return None
+
+    if not force:
+        hit = _load_valid_cached()
+        if hit is not None:
+            report, cached_3mf = hit
             report["cached"] = True
             report["sliced_3mf"] = str(cached_3mf)
             if update_project:
@@ -398,6 +471,11 @@ def slice_artifact(
             return report
 
     started = time.perf_counter()
+    attempt_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
+    attempt_dir = cache_dir / "attempts" / attempt_id
+    cached_3mf = attempt_dir / "sliced.3mf"
+    cached_json = attempt_dir / "slice_report.json"
+
     with tempfile.TemporaryDirectory() as tmp:
         tdir = Path(tmp)
         m_json = tdir / "machine.json"
@@ -435,27 +513,37 @@ def slice_artifact(
             raise RuntimeError(f"Bambu Studio slicing failed: {rc_msg} (stderr: {(stderr or '')[:300]})")
         parsed = parse_sliced_3mf(out_3mf)
 
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(out_3mf, cached_3mf)
+        with _cache_lock():
+            attempt_dir.mkdir(parents=True, exist_ok=True)
+            tmp_3mf = cached_3mf.with_suffix(".3mf.tmp")
+            shutil.copy2(out_3mf, tmp_3mf)
+            os.replace(tmp_3mf, cached_3mf)
 
-    elapsed = round(time.perf_counter() - started, 2)
-    sliced_sha = file_sha256(cached_3mf)
-    report = {
-        "verified": True,
-        "cached": False,
-        "isolated": not update_project,
-        "project": project.name,
-        "artifact": str(artifact_path),
-        "artifact_sha256": artifact_sha,
-        "sliced_3mf": str(cached_3mf),
-        "sliced_3mf_sha256": sliced_sha,
-        "settings_fingerprint": settings_fp,
-        "provenance": profiles["provenance"],
-        "slicer_version": parsed.get("slicer_version") or slicer_ver,
-        "elapsed_s": elapsed,
-        "stats": parsed,
-    }
-    cached_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+            elapsed = round(time.perf_counter() - started, 2)
+            sliced_sha = file_sha256(cached_3mf)
+            report = {
+                "verified": True,
+                "cached": False,
+                "attempt_id": attempt_id,
+                "isolated": not update_project,
+                "project": project.name,
+                "artifact": str(artifact_path),
+                "artifact_sha256": artifact_sha,
+                "sliced_3mf": str(cached_3mf),
+                "sliced_3mf_sha256": sliced_sha,
+                "settings_fingerprint": settings_fp,
+                "provenance": profiles["provenance"],
+                "slicer_version": parsed.get("slicer_version") or slicer_ver,
+                "elapsed_s": elapsed,
+                "stats": parsed,
+            }
+            tmp_json = cached_json.with_suffix(".json.tmp")
+            tmp_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+            os.replace(tmp_json, cached_json)
+
+            tmp_ptr = latest_ptr.with_suffix(".json.tmp")
+            tmp_ptr.write_text(json.dumps({"attempt_id": attempt_id, "sliced_3mf_sha256": sliced_sha}, indent=2), encoding="utf-8")
+            os.replace(tmp_ptr, latest_ptr)
 
     if update_project:
         return _publish_slice_result(
@@ -543,3 +631,327 @@ def optimize_orientation_with_slicer(
         else:
             valid.sort(key=lambda r: (r["prediction_seconds"] / 3600.0) + (r["filament_grams"] / 50.0))
     return {"priority": priority, "recommended": valid[0] if valid else None, "candidates": results}
+
+
+def parse_manufacturing_objectives(text: str) -> dict[str, Any]:
+    """Parse natural-language manufacturing constraints and preferences (Section 32)."""
+    low = text.lower()
+    hard: dict[str, Any] = {}
+    prefs: list[str] = []
+
+    m_hrs = re.search(r"under\s+(\d+(?:\.\d+)?|eight|four|six|ten|twelve)\s+hours?", low)
+    if m_hrs:
+        word_map = {"four": 4.0, "six": 6.0, "eight": 8.0, "ten": 10.0, "twelve": 12.0}
+        raw_h = m_hrs.group(1)
+        hard["max_hours"] = word_map.get(raw_h) or float(raw_h)
+    m_g = re.search(r"(?:under|less\s+than)\s+(\d+(?:\.\d+)?)\s*(?:g|grams?)\b", low)
+    if m_g:
+        hard["max_grams"] = float(m_g.group(1))
+
+    if re.search(r"\b(minimi[sz]e\s+supports?|fewer\s+supports?|no\s+supports?)\b", low):
+        prefs.append("min_supports")
+    if re.search(r"\b(visible\s+surfaces?|appearance|cosmetic)\b", low):
+        prefs.append("preserve_visible_surfaces")
+    if re.search(r"\b(detail|fine\s+detail|crisp)\b", low):
+        prefs.append("maximize_detail")
+    if re.search(r"\b(stronger|strength|durable|load)\b", low):
+        prefs.append("strength")
+    if re.search(r"\b(fast|faster|quick|speed)\b", low):
+        prefs.append("fastest")
+
+    return {"hard_constraints": hard, "preferences": prefs}
+
+
+def rank_sliced_candidates(
+    sliced_results: list[dict[str, Any]],
+    objectives: dict[str, Any],
+) -> dict[str, Any]:
+    """Rank sliced candidates separating hard requirements from soft preferences."""
+    hard = objectives.get("hard_constraints") or {}
+    prefs = set(objectives.get("preferences") or [])
+    max_s = float(hard["max_hours"]) * 3600.0 if "max_hours" in hard else None
+    max_g = float(hard["max_grams"]) if "max_grams" in hard else None
+
+    eligible: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    for item in sliced_results:
+        if "error" in item:
+            rejected.append({**item, "rejection_reason": item["error"]})
+            continue
+        reasons: list[str] = []
+        pred_s = float(item.get("prediction_seconds") or 0)
+        grams = float(item.get("filament_grams") or 0)
+        if max_s is not None and pred_s > max_s:
+            reasons.append(f"Print time {pred_s/3600:.2f}h exceeds {hard['max_hours']}h limit.")
+        if max_g is not None and grams > max_g:
+            reasons.append(f"Filament {grams:.1f}g exceeds {max_g:.1f}g limit.")
+        if reasons:
+            rejected.append({**item, "rejection_reason": " ".join(reasons)})
+        else:
+            eligible.append(item)
+
+    if not eligible:
+        return {
+            "selected": None,
+            "hard_constraints_satisfied": False,
+            "eligible": [],
+            "rejected": rejected,
+            "reason": "No eligible candidate satisfied all hard manufacturing constraints.",
+        }
+
+    def _score(r: dict[str, Any]) -> tuple:
+        sup = 1 if ("min_supports" in prefs and r.get("support_used")) else 0
+        t_score = float(r.get("prediction_seconds") or 999999)
+        g_score = float(r.get("filament_grams") or 999999)
+        if "fastest" in prefs:
+            return (sup, t_score, g_score)
+        return (sup, (t_score / 3600.0) + (g_score / 50.0))
+
+    ranked = sorted(eligible, key=_score)
+    return {
+        "selected": ranked[0],
+        "hard_constraints_satisfied": True,
+        "eligible": ranked,
+        "rejected": rejected,
+        "reason": f"Selected configuration meeting hard constraints and preferences ({prefs or {'balanced'}}).",
+    }
+
+
+def publish_selected_orientation(
+    project: Path,
+    source_stl: Path,
+    *,
+    rotation_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    nozzle_mm: float = 0.4,
+    layer_height: float = 0.20,
+    material: str = "pla",
+    supports: bool = True,
+    slice_after: bool = True,
+) -> dict[str, Any]:
+    """Apply, validate, and atomically publish a selected manufacturing orientation (Section 33)."""
+    import numpy as np
+    import trimesh
+    from studio.manifest import read_manifest
+    from studio.meshops import assess_print_mesh, center_on_bed
+    from studio.preview import render_mesh_contact_sheet
+    from studio.revisions import archive_published, new_revision_id, publish_staging
+    from studio.serve import write_viewer_files
+
+    src = source_stl.resolve()
+    if not src.is_file():
+        raise FileNotFoundError(f"Source STL not found: {source_stl}")
+
+    mesh = trimesh.load(src, force="mesh", process=False)
+    if isinstance(mesh, trimesh.Scene):
+        mesh = mesh.to_geometry()
+    transformed = mesh.copy()
+    rx, ry, rz = (float(rotation_deg[0]), float(rotation_deg[1]), float(rotation_deg[2]))
+    if rx:
+        transformed.apply_transform(trimesh.transformations.rotation_matrix(np.radians(rx), [1, 0, 0]))
+    if ry:
+        transformed.apply_transform(trimesh.transformations.rotation_matrix(np.radians(ry), [0, 1, 0]))
+    if rz:
+        transformed.apply_transform(trimesh.transformations.rotation_matrix(np.radians(rz), [0, 0, 1]))
+    transformed = center_on_bed(transformed)
+
+    transform_meta = {"rotation_deg": [rx, ry, rz], "seated_z_zero": True, "source_sha256": file_sha256(src)}
+    transform_sha = hashlib.sha256(json.dumps(transform_meta, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    revision = new_revision_id(f"orient-{transform_sha[:8]}")
+    staging = project / ".cache" / "staging" / revision
+    if staging.exists():
+        shutil.rmtree(staging)
+    (staging / "exports" / "stl").mkdir(parents=True, exist_ok=True)
+    (staging / "reports").mkdir(parents=True, exist_ok=True)
+    (staging / "previews").mkdir(parents=True, exist_ok=True)
+
+    orig_keep = staging / "exports" / "stl" / "original_untransformed.stl"
+    shutil.copy2(src, orig_keep)
+    out_stl = staging / "exports" / "stl" / "mesh.stl"
+    transformed.export(out_stl)
+
+    assessment = assess_print_mesh(out_stl)
+    if assessment["readiness"] not in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}:
+        raise ValueError(f"Transformed orientation failed validation: {assessment['readiness']}")
+
+    val_path = staging / "reports" / "mesh_validation.json"
+    assessment["revision"] = revision
+    val_path.write_text(json.dumps(assessment, indent=2), encoding="utf-8")
+    render_mesh_contact_sheet(out_stl, staging / "previews", project.name)
+    write_viewer_files(
+        staging,
+        {
+            "name": project.name,
+            "stamp": revision,
+            "readiness": assessment["readiness"],
+            "parts": [{"name": "mesh", "stl": "/models/mesh.stl", "color": "#C8C2B8", "material": material, "explode": [0, 0, 0]}],
+        },
+        revision,
+    )
+
+    prev = read_manifest(project)
+    ext = assessment["stats"]["extents_mm"]
+    dims = {"x": round(float(ext[0]), 2), "y": round(float(ext[1]), 2), "z": round(float(ext[2]), 2)}
+    manifest_updates = {
+        "project_type": prev.get("project_type") or "generative",
+        "name": project.name,
+        "latest_readiness": assessment["readiness"],
+        "published_readiness": assessment["readiness"],
+        "latest_revision": revision,
+        "published_revision": revision,
+        "manufacturing_artifact": "exports/stl/mesh.stl",
+        "manufacturing_checksum": file_sha256(out_stl),
+        "manufacturing_transform": transform_meta,
+        "manufacturing_transform_checksum": transform_sha,
+        "validation": "reports/mesh_validation.json",
+        "validation_checksum": file_sha256(val_path),
+        "published_dimensions_mm": dims,
+        "slice_verified": False,
+    }
+    publish_staging(staging, project, manifest_updates=manifest_updates)
+    archive_published(project, revision, summary=f"Published orientation {rotation_deg}.", manifest_snapshot=manifest_updates)
+
+    slice_rep = None
+    if slice_after:
+        try:
+            slice_rep = slice_artifact(
+                project,
+                nozzle_mm=nozzle_mm,
+                layer_height=layer_height,
+                material=material,
+                supports=supports,
+                update_project=True,
+            )
+        except FileNotFoundError:
+            slice_rep = None
+    return {
+        "published": True,
+        "revision": revision,
+        "transform": transform_meta,
+        "transform_checksum": transform_sha,
+        "assessment": assessment,
+        "slice": slice_rep,
+    }
+
+
+def analyze_sliced_toolpaths(
+    threemf_path: Path,
+    *,
+    nozzle_mm: float = 0.4,
+    layer_height: float = 0.20,
+) -> dict[str, Any]:
+    """Inspect sliced G-code toolpaths for thin features, tiny islands, and support contact (Section 34)."""
+    if not threemf_path.is_file():
+        raise FileNotFoundError(f"Sliced 3MF not found: {threemf_path}")
+    short_extrusions = 0
+    total_extrusions = 0
+    support_lines = 0
+    min_line_width = float(nozzle_mm)
+    with zipfile.ZipFile(threemf_path) as zf:
+        gcodes = [n for n in zf.namelist() if n.lower().startswith("metadata/plate_") and n.lower().endswith(".gcode")]
+        for gf in gcodes:
+            text = zf.read(gf).decode("utf-8", errors="replace")
+            prev_xy: tuple[float, float] | None = None
+            for line in text.splitlines():
+                if "; TYPE:Support" in line:
+                    support_lines += 1
+                if line.startswith("G1 ") and " E" in line:
+                    total_extrusions += 1
+                    mx = re.search(r"X([0-9.-]+)", line)
+                    my = re.search(r"Y([0-9.-]+)", line)
+                    if mx and my:
+                        xy = (float(mx.group(1)), float(my.group(1)))
+                        if prev_xy is not None:
+                            dist = ((xy[0] - prev_xy[0]) ** 2 + (xy[1] - prev_xy[1]) ** 2) ** 0.5
+                            if 0.01 < dist < nozzle_mm * 1.2:
+                                short_extrusions += 1
+                        prev_xy = xy
+
+    island_ratio = round(short_extrusions / max(total_extrusions, 1), 4)
+    warnings: list[str] = []
+    if island_ratio > 0.15:
+        warnings.append(f"High ratio of very short extrusion segments ({island_ratio:.1%}); fine features may under-extrude with {nozzle_mm} mm nozzle.")
+    if support_lines > 0:
+        warnings.append("Supports are present on downward-facing surfaces; expect minor support contact marks.")
+    return {
+        "nozzle_mm": nozzle_mm,
+        "layer_height_mm": layer_height,
+        "min_reliable_line_width_mm": round(min_line_width, 2),
+        "total_extrusion_moves": total_extrusions,
+        "short_extrusion_moves": short_extrusions,
+        "tiny_island_ratio": island_ratio,
+        "support_regions_detected": support_lines,
+        "warnings": warnings,
+        "note": "Slicer toolpath estimate only; physical print feedback is required to confirm fine-detail fidelity.",
+    }
+
+
+def diagnose_multi_material_profiles(
+    materials: list[str],
+    *,
+    system_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Diagnose H2D multi-material preset availability, nozzle mapping, and compatibility (Phase I)."""
+    sdir = system_dir or bbl_system_dir()
+    mats = [m.lower().strip() for m in materials if str(m).strip()]
+    missing: list[str] = []
+    present: list[dict[str, str]] = []
+    warnings: list[str] = []
+
+    for idx, mat in enumerate(mats):
+        fname = MATERIAL_FILAMENT_MAP.get(mat, f"Bambu {mat.upper()} @BBL H2D.json")
+        fpath = sdir / "filament" / fname
+        if fpath.is_file():
+            present.append({"slot": str(idx + 1), "material": mat, "preset": fname})
+        else:
+            missing.append(f"Slot {idx + 1} ({mat}): missing '{fname}' in {sdir / 'filament'}")
+
+    if "tpu_95a" in mats and any(m != "tpu_95a" for m in mats):
+        warnings.append(
+            "Mixed TPU + rigid material: assign TPU to the 2nd extruder (Direct Drive TPU High Flow), "
+            "cap volumetric speed to TPU limits, and treat inter-material bond strength as unproven without a physical test."
+        )
+    if any(m.endswith("_cf") for m in mats):
+        warnings.append("Fiber-filled filament requires >= 40 HRC hardened steel nozzle (included on H2D).")
+
+    return {
+        "requested_materials": mats,
+        "slot_count": len(mats),
+        "present_presets": present,
+        "missing_presets": missing,
+        "compatible": len(missing) == 0,
+        "warnings": warnings,
+    }
+
+
+def manufacturing_status_summary(
+    manifest: dict[str, Any],
+    live: dict[str, Any] | None = None,
+    *,
+    requested_materials: list[str] | None = None,
+) -> dict[str, Any]:
+    """Compute honest manufacturing status preventing single-material slices from masquerading as multi-material verified."""
+    readiness = manifest.get("published_readiness") or manifest.get("latest_readiness") or "DRAFT"
+    mats = [m.lower().strip() for m in (requested_materials or manifest.get("requested_materials") or ["pla"]) if str(m).strip()]
+    sliced_mats = [m.lower().strip() for m in (manifest.get("slice_filament_assignments") or []) if str(m).strip()]
+    slice_ok = bool(live and live.get("slice_verified_live"))
+
+    if len(mats) > 1:
+        if slice_ok and sliced_mats == mats:
+            return {"status": "multi_material_slicing_verified", "label": f"Multi-material slicing verified ({' + '.join(mats)})", "tone": "ok"}
+        if slice_ok:
+            return {
+                "status": "requested_material_assignment_unverified",
+                "label": f"Single-material slice only ({sliced_mats or ['pla']}); requested {' + '.join(mats)} assignment is unverified — manual Bambu Studio preparation required",
+                "tone": "warn",
+            }
+        return {
+            "status": "manual_bambu_studio_preparation_required",
+            "label": f"Geometry ready; multi-material ({' + '.join(mats)}) requires manual Bambu Studio preparation",
+            "tone": "warn",
+        }
+
+    if slice_ok:
+        return {"status": "single_material_slicing_verified", "label": "Single-material slicing verified for Bambu H2D", "tone": "ok"}
+    if readiness in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}:
+        return {"status": "geometry_ready", "label": "Geometry ready (not yet sliced)", "tone": "ok" if readiness == "GEOMETRY_VALIDATED" else "warn"}
+    return {"status": "draft", "label": "Draft / validation required", "tone": "muted"}

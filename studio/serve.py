@@ -36,9 +36,8 @@ CAPABILITIES = [
 ]
 
 _JOB_LOCK = threading.Lock()
-_CANCEL_EVENT = threading.Event()
 _JOBS: dict[str, dict[str, Any]] = {}
-_JOB_TOKENS: dict[str, threading.Event] = {}
+_JOB_TOKENS: dict[str, Any] = {}
 _ACTIVE_JOB_ID: str | None = None
 _ACTIVE_SLICES = 0
 _CURRENT_JOB: dict[str, Any] = {
@@ -109,10 +108,12 @@ def _set_job(
     job_id: str | None = None,
     extra: dict[str, Any] | None = None,
 ) -> None:
+    global _ACTIVE_JOB_ID
     with _JOB_LOCK:
         target_id = job_id if job_id is not None else _CURRENT_JOB.get("job_id")
         if state == "idle":
             target_id = None
+            _ACTIVE_JOB_ID = None
         elif job_id is not None and _ACTIVE_JOB_ID is not None and job_id != _ACTIVE_JOB_ID:
             return
         _CURRENT_JOB.update(
@@ -211,13 +212,20 @@ def _list_projects() -> list[dict[str, Any]]:
 
 def _project_state(project: Path) -> dict[str, Any]:
     from studio.manifest import live_status
+    from studio.outcomes import list_print_outcomes
+    from studio.slicer import manufacturing_status_summary
 
     pjson = project / "project.json"
     manifest = json.loads(pjson.read_text(encoding="utf-8")) if pjson.is_file() else {}
     live = live_status(project, manifest) if manifest else {}
     label, tone = _plain_status(manifest, live)
+    mfg_status = manufacturing_status_summary(manifest, live) if manifest else {"status": "draft", "label": "Draft", "tone": "muted"}
     slice_path = project / "reports" / "slice_report.json"
     slice_report = json.loads(slice_path.read_text(encoding="utf-8")) if slice_path.is_file() else None
+    vis_path = project / "reports" / "visual_review.json"
+    visual_review = json.loads(vis_path.read_text(encoding="utf-8")) if vis_path.is_file() else None
+    corr_path = project / "reports" / "correction_history.json"
+    correction_history = json.loads(corr_path.read_text(encoding="utf-8")) if corr_path.is_file() else None
     candidates: list[dict[str, Any]] = []
     croot = project / "candidates"
     if croot.is_dir():
@@ -233,8 +241,12 @@ def _project_state(project: Path) -> dict[str, Any]:
         "plain_status": label,
         "tone": tone,
         "live_status": live,
+        "manufacturing_status": mfg_status,
         "manifest": manifest,
         "slice": slice_report,
+        "visual_review": visual_review,
+        "correction_history": correction_history,
+        "print_outcomes": list_print_outcomes(project),
         "candidates": candidates,
         "has_contact_sheet": (project / "previews" / "contact_sheet.png").is_file(),
         "has_reference": (project / "references" / "latest_reference.png").is_file(),
@@ -295,7 +307,10 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/job-status":
             with _JOB_LOCK:
-                self._send_json(dict(_CURRENT_JOB))
+                snap = dict(_CURRENT_JOB)
+            if snap.get("started_at") and snap.get("state") in {"running", "cancelling", "committing"}:
+                snap["elapsed_s"] = round(time.time() - float(snap["started_at"]), 1)
+            self._send_json(snap)
             return
 
         static = static_dir()
@@ -332,6 +347,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
         if path == "/api/state":
             self._send_json(_project_state(project))
+            return
+        if path == "/api/print-outcomes":
+            from studio.outcomes import list_print_outcomes
+
+            self._send_json({"outcomes": list_print_outcomes(project)})
             return
 
         preview = project / "previews"
@@ -488,14 +508,15 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     return
 
                 with _JOB_LOCK:
-                    if _CURRENT_JOB["state"] in {"running", "cancelling", "publishing"}:
+                    if _CURRENT_JOB["state"] in {"running", "cancelling", "committing", "publishing"}:
                         self._send_json({"error": "A generation job is already running or cancelling."}, status=409)
                         return
+                    from studio.jobs import JobToken
+
                     job_id = uuid.uuid4().hex[:12]
-                    token = threading.Event()
+                    token = JobToken(job_id)
                     _JOB_TOKENS[job_id] = token
                     _ACTIVE_JOB_ID = job_id
-                    _CANCEL_EVENT.clear()
                     started_at = time.time()
                     _CURRENT_JOB.update(
                         {
@@ -549,7 +570,8 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             on_stage=_on_stage,
                             on_prompt_id=_on_pid,
                         )
-                        if token.is_set() or _CANCEL_EVENT.is_set():
+                        if token.state in {"cancelling", "cancelled"}:
+                            token.mark_cancelled()
                             _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
                             return
                         if res.get("status") == "needs_cad_agent":
@@ -564,7 +586,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                                 extra={"needs_cad_agent": True, "routing": res.get("routing")},
                             )
                             return
-                        if res.get("status") == "failed":
+                        if res.get("status") in {"failed", "unsupported", "invalid", "needs_clarification"}:
                             gen = res.get("generation") or {}
                             mesh_info = gen.get("mesh") or {}
                             reason = mesh_info.get("note") or res.get("message") or "Validation or fidelity failed."
@@ -592,9 +614,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             extra={"routing": res.get("routing")},
                         )
                     except Exception as exc:
-                        if token.is_set() or _CANCEL_EVENT.is_set():
+                        if token.state in {"cancelling", "cancelled"} or token.is_set():
+                            token.mark_cancelled()
                             _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
                         else:
+                            token.mark_failed()
                             _set_job("failed", "Generation failed", str(exc), name, None, str(exc), job_id=job_id)
 
                 threading.Thread(target=_bg, daemon=True).start()
@@ -604,14 +628,25 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/cancel":
-                _CANCEL_EVENT.set()
                 with _JOB_LOCK:
                     jid = _CURRENT_JOB.get("job_id")
-                    if jid and jid in _JOB_TOKENS:
-                        _JOB_TOKENS[jid].set()
+                    tok = _JOB_TOKENS.get(jid) if jid else None
                     pid = _CURRENT_JOB.get("prompt_id")
                     proj = _CURRENT_JOB.get("project")
                     was_running = _CURRENT_JOB.get("state") in {"running", "cancelling"}
+                    cancel_res = tok.cancel() if tok is not None else {"accepted": True, "state": "idle"}
+                if not cancel_res.get("accepted", True):
+                    self._send_json(
+                        {
+                            "cancelled": False,
+                            "cancelling": False,
+                            "interrupted_comfy": False,
+                            "job_id": jid,
+                            "state": cancel_res.get("state"),
+                            "reason": cancel_res.get("reason"),
+                        }
+                    )
+                    return
                 interrupted = False
                 if pid:
                     try:
@@ -674,10 +709,15 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json(res)
                 return
             if path == "/api/revise":
-                import re
-                from studio.intent import classify_revision
+                from studio.intent import parse_revision_instruction
                 from studio.manifest import read_manifest
                 from studio.meshops import import_and_prepare
+                from studio.orchestrator import apply_cad_parameter_revision
+
+                with _JOB_LOCK:
+                    if _CURRENT_JOB["state"] in {"running", "cancelling", "committing", "publishing"}:
+                        self._send_json({"error": "Cannot apply a revision while a generation or publication job is active."}, status=409)
+                        return
 
                 instruction = str(body.get("instruction") or "").strip()
                 if not instruction:
@@ -685,29 +725,86 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     return
                 man = read_manifest(project)
                 ptype = str(man.get("project_type") or ("cad" if (project / "src" / "design.py").is_file() else "generative"))
-                cls = classify_revision(instruction, project_type=ptype)
-                if cls["kind"] == "deterministic_mesh_change":
-                    m = re.search(r"(\d+(?:\.\d+)?)\s*mm", instruction.lower())
+                current_dims = man.get("published_dimensions_mm") or {}
+                default_axis = str(man.get("dimension_axis") or "height")
+                parsed = parse_revision_instruction(
+                    instruction,
+                    current_dims=current_dims,
+                    default_axis=default_axis,
+                    project_type=ptype,
+                )
+                cls = parsed["classification"]
+                if parsed.get("needs_clarification"):
+                    self._send_json(
+                        {
+                            "status": "needs_clarification",
+                            "classification": cls,
+                            "parsed": parsed,
+                            "interpretation": parsed.get("interpretation"),
+                            "message": parsed.get("clarification_question"),
+                        }
+                    )
+                    return
+                if not parsed.get("valid", True):
+                    self._send_json({"error": parsed.get("validation_error") or "Invalid revision dimension."}, status=400)
+                    return
+
+                if ptype in {"generative", "mesh"} and parsed.get("is_whole_object_scale") and parsed.get("target_mm") is not None:
                     src_rel = man.get("published_input") or man.get("manufacturing_artifact")
-                    if m and src_rel:
-                        new_size = float(m.group(1))
-                        axis = "length" if ("length" in instruction.lower() or "long" in instruction.lower()) else str(man.get("dimension_axis") or "height")
+                    if src_rel and (project / src_rel).is_file():
+                        axis = "length" if parsed.get("axis") == "length" else str(man.get("dimension_axis") or "height")
                         prep = import_and_prepare(
                             (project / src_rel).resolve(),
                             project,
-                            height_mm=new_size,
+                            height_mm=float(parsed["target_mm"]),
                             dimension_axis=axis,
                             allow_review_publish=False,
                         )
-                        self._send_json({"status": "completed", "classification": cls, "result": prep})
+                        self._send_json(
+                            {
+                                "status": "completed",
+                                "classification": cls,
+                                "parsed": parsed,
+                                "interpretation": parsed.get("interpretation"),
+                                "result": prep,
+                            }
+                        )
                         return
+
+                if ptype == "cad" and parsed.get("is_whole_object_scale") and parsed.get("target_mm") is not None:
+                    cad_res = apply_cad_parameter_revision(project, instruction)
+                    cad_res["classification"] = cls
+                    cad_res["interpretation"] = parsed.get("interpretation")
+                    self._send_json(cad_res)
+                    return
+
                 self._send_json(
                     {
                         "status": "needs_cad_agent",
                         "classification": cls,
+                        "parsed": parsed,
+                        "interpretation": parsed.get("interpretation"),
                         "message": f"Revision classified as '{cls['kind']}' ({cls['reason']}). Ask the Cursor agent to apply this change while preserving unchanged features.",
                     }
                 )
+                return
+
+            if path == "/api/print-outcome":
+                from studio.outcomes import record_print_outcome
+
+                rec = record_print_outcome(
+                    project,
+                    actual_duration_min=float(body["actual_duration_min"]) if body.get("actual_duration_min") is not None else None,
+                    surface_quality=str(body.get("surface_quality") or "good"),
+                    fragile_features=str(body.get("fragile_features") or ""),
+                    support_removal=str(body.get("support_removal") or "clean"),
+                    fit_accuracy=str(body.get("fit_accuracy") or "good"),
+                    assembly_difficulty=str(body.get("assembly_difficulty") or "easy"),
+                    material_behavior=str(body.get("material_behavior") or ""),
+                    unexpected_failures=str(body.get("unexpected_failures") or ""),
+                    notes=str(body.get("notes") or ""),
+                )
+                self._send_json({"recorded": True, "outcome": rec})
                 return
 
             self._send_json({"error": "Unknown endpoint"}, status=404)

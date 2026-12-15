@@ -4,6 +4,8 @@ This folder is an intelligent parametric CAD, generative 3D, and hybrid design s
 
 Units are millimeters. `build123d` 0.14 is the parametric CAD kernel. `TRELLIS.2` Balanced is the provisional everyday generative default, with `Pixal3D` equally supported. `FLUX.2 Klein 4B FP8` handles local text-to-image and reference editing.
 
+The studio now supports **Track 5 Visual Intelligence & Real-World Design Quality** (`studio/vision.py`, `studio/preview.py`, `studio/critic.py`, `studio/corrector.py`, `studio/multicolor.py`, `studio/outcomes.py`, and `studio/jobs.py`).
+
 ## Layout
 
 | Path | Role |
@@ -56,10 +58,12 @@ Translate user-facing modes (`quick`, `standard`, `exceptional`) into backend se
 - Never invent fit-critical dimensions for functional parts; ask only for missing critical sizes. Choose ordinary defaults (2.4 mm walls, 0.4 mm bed chamfer, 0.25 mm sliding clearance) and state them.
 - For conversational revisions, classify scope (`parametric_change`, `deterministic_mesh_change`, `artistic_change`, `manufacturing_change`) so unchanged features are preserved.
 
-## Validation, Fidelity & Slicing
+## Validation, Fidelity, Visual Review & Slicing
 
-- **Manufacturing eligibility** (`readiness`) and **Design fidelity** (`design_fidelity_status`) are independent gates. `UNACCEPTABLE_RECONSTRUCTION` blocks publication; `REVIEW_REQUIRED` preserves the candidate under `archive/review/` without silently overwriting `exports/`.
-- `studio/slicer.py` resolves inherited H2D machine/process/filament presets and verifies generated G-code before setting `SLICE_VERIFIED`.
+- **Manufacturing eligibility** (`readiness`), **Design fidelity** (`design_fidelity_status`), and **Visual Review** (`studio/critic.py`) are independent gates. `UNACCEPTABLE_RECONSTRUCTION` blocks publication; `REVIEW_REQUIRED` preserves the candidate under `archive/review/` without silently overwriting `exports/`.
+- Never claim visual inspection unless neutral clay renders (`studio/preview.py::render_evaluation_views`) were actually inspected by the local vision critic (`studio/vision.py`) or Cursor vision.
+- Use bounded closed-loop correction (`studio/corrector.py`) with allowlisted actions and preserve superior previous candidates when a correction regresses.
+- `studio/slicer.py` resolves inherited H2D machine/process/filament presets, uses recoverable slice transactions (`publish_slice_transaction`), and verifies generated G-code before setting `SLICE_VERIFIED`. Multi-material requests without verified multi-material slicing must report `MANUAL_BAMBU_STUDIO_PREPARATION_REQUIRED` or `REQUESTED_MATERIAL_ASSIGNMENT_UNVERIFIED`—never silently substitute PLA.
 - Never send a print job to the printer, and never call remote/paid generation APIs (`Meshy`, `Tripo`, `Hunyuan` cloud).
 
 ## Presentation

@@ -74,6 +74,22 @@
       <div id="revStatus" class="meta"></div>
     </section>
 
+    <section id="visualReviewCard" class="card" style="display:none">
+      <div class="lbl">Design Review</div>
+      <div id="visualReviewBadge" class="badge muted">No visual review yet</div>
+      <div id="visualReviewFindings" class="meta"></div>
+      <div id="visualReviewEvidence" class="meta"></div>
+    </section>
+
+    <section id="compareCard" class="card" style="display:none">
+      <div class="lbl">Before &amp; After Comparison</div>
+      <div id="compareSummary" class="meta"></div>
+      <div class="row">
+        <button id="previewOrigBtn" class="btn" type="button">Preview Original</button>
+        <button id="previewRevBtn" class="btn" type="button">Preview Revised</button>
+      </div>
+    </section>
+
     <section id="candidatesCard" class="card" style="display:none">
       <div class="lbl">Candidates</div>
       <div id="candidatesList" class="cand-list"></div>
@@ -87,6 +103,29 @@
     <section id="previewCard" class="card" style="display:none">
       <div class="lbl">Contact Sheet</div>
       <img id="contactImg" alt="Contact sheet preview" />
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Record Print Outcome</summary>
+        <div class="form-stack">
+          <div class="row">
+            <select id="outSurface">
+              <option value="good">Surface: Good</option>
+              <option value="rough">Surface: Rough</option>
+              <option value="stringing">Surface: Stringing</option>
+            </select>
+            <select id="outFit">
+              <option value="good">Fit: Good</option>
+              <option value="tight">Fit: Tight</option>
+              <option value="loose">Fit: Loose</option>
+            </select>
+          </div>
+          <input id="outNotes" type="text" placeholder="Notes (support removal, fragile parts, etc.)">
+          <button id="recordOutcomeBtn" class="btn" type="button">Save Print Outcome</button>
+          <div id="outcomeStatus" class="meta"></div>
+        </div>
+      </details>
     </section>
 
     <section class="card">

@@ -194,7 +194,11 @@ def _summary(
     }
 
 
-def build_project(name_or_path: str, *, quality: str = "final", force: bool = False) -> dict[str, Any]:
+def build_project(name_or_path: str, *, quality: str = "final", force: bool = False, cancel_event: Any = None) -> dict[str, Any]:
+    from studio.jobs import JobCancelledError
+
+    if cancel_event is not None and cancel_event.is_set():
+        raise JobCancelledError("CAD build cancelled before start.")
     quality = QUALITY_ALIASES.get(quality, quality)
     if quality not in QUALITY:
         raise ValueError(f"Quality must be one of: {', '.join(QUALITY)}.")
@@ -377,7 +381,7 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
         raise
 
     if report.publishable:
-        publish_staging(staging, project)
+        publish_staging(staging, project, commit_gate=cancel_event)
         archive_published(
             project,
             revision,
@@ -460,3 +464,39 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
     summary["report"] = report
     summary["failed_revision"] = str(project / "archive" / "failed" / revision)
     return summary
+
+
+def review_cad_project(
+    name_or_path: str,
+    *,
+    description: str | None = None,
+    base_url: str | None = None,
+    model: str | None = None,
+    require_gpu: bool = True,
+) -> dict[str, Any]:
+    """Run visual critic review on an existing CAD project's published STL geometry."""
+    from studio.critic import build_acceptance_criteria, evaluate_candidate_visually
+    from studio.manifest import read_manifest
+
+    project = resolve_project(name_or_path)
+    man = read_manifest(project)
+    stl_files = sorted((project / "exports" / "stl").glob("*.stl"))
+    if not stl_files:
+        raise FileNotFoundError(f"No exported STL files found in {project / 'exports' / 'stl'}.")
+    primary_stl = stl_files[0]
+    desc = description or str(man.get("description") or man.get("name") or project.name)
+    criteria = build_acceptance_criteria(desc, routing_method="parametric_cad")
+    review = evaluate_candidate_visually(
+        primary_stl,
+        candidate_id=str(man.get("published_revision") or project.name),
+        criteria=criteria,
+        eval_dir=project / "previews" / "eval_views",
+        cache_dir=project / ".cache" / "vision",
+        revision_id=man.get("published_revision"),
+        base_url=base_url,
+        model=model,
+        require_gpu=require_gpu,
+    )
+    (project / "reports").mkdir(parents=True, exist_ok=True)
+    (project / "reports" / "visual_review.json").write_text(json.dumps(review, indent=2), encoding="utf-8")
+    return review

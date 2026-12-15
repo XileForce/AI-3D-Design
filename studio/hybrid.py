@@ -235,6 +235,7 @@ def build_hybrid_assembly(
     write_viewer_files(staging, {"name": name, "stamp": revision, "readiness": readiness, "parts": viewer_parts}, revision)
 
     if readiness != "VALIDATION_FAILED":
+        artistic_stl_sha = file_sha256(art_stl)
         manifest_updates = {
             "project_type": "hybrid",
             "name": name,
@@ -246,6 +247,8 @@ def build_hybrid_assembly(
             "published_revision": revision,
             "manufacturing_artifact": f"exports/3mf/{name}.3mf",
             "manufacturing_checksum": file_sha256(threemf_path),
+            "artistic_mesh_sha256": artistic_stl_sha,
+            "artistic_source_sha256": file_sha256(artistic_mesh_path),
             "validation": "reports/validation.json",
             "validation_checksum": file_sha256(val_path),
             "published_manufacturing_fingerprint": manufacturing_fingerprint(),
@@ -254,4 +257,22 @@ def build_hybrid_assembly(
         }
         publish_staging(staging, project, manifest_updates=manifest_updates)
         archive_published(project, revision, summary=f"Published hybrid {name} ({readiness}).", parameters=parameters, manifest_snapshot=manifest_updates)
-    return {"revision": revision, "readiness": readiness, "threemf": str(project / "exports" / "3mf" / f"{name}.3mf"), "step": str(project / "exports" / "step" / f"{name}.step"), "checks": checks}
+    return {"revision": revision, "readiness": readiness, "threemf": str(project / "exports" / "3mf" / f"{name}.3mf"), "step": str(project / "exports" / "step" / f"{name}.step"), "checks": checks, "artistic_source_sha256": file_sha256(artistic_mesh_path)}
+
+
+def verify_hybrid_component_unchanged(
+    project: Path,
+    *,
+    expected_artistic_source_sha256: str,
+) -> dict[str, Any]:
+    """Verify that a hybrid CAD revision preserved the artistic mesh unchanged."""
+    from studio.manifest import read_manifest
+
+    man = read_manifest(project)
+    actual = man.get("artistic_source_sha256")
+    unchanged = bool(actual) and actual == expected_artistic_source_sha256
+    return {
+        "unchanged": unchanged,
+        "expected_sha256": expected_artistic_source_sha256,
+        "actual_sha256": actual,
+    }

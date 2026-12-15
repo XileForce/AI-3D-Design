@@ -12,7 +12,7 @@ from studio.comfy_client import ComfyError
 from studio.fingerprint import file_sha256
 from studio.generate import _create_generative_project, _exists, generate_from_image
 from studio.image_gen import generate_reference_image
-from studio.intent import DesignBrief, DesignRequest, quality_mode_config, route_design
+from studio.intent import DesignBrief, DesignRequest, parse_revision_instruction, quality_mode_config, route_design
 from studio.paths import ensure_project_dirs, resolve_project
 
 
@@ -125,6 +125,185 @@ def _stage_supplied_reference(project: Path, ref_src: Path) -> Path:
     return dest
 
 
+def _stage_supplied_references(project: Path, refs: list[str]) -> dict[str, Any]:
+    """Preserve all supplied reference images with immutable identities and provenance."""
+    staged: list[dict[str, Any]] = []
+    for idx, raw_ref in enumerate(refs):
+        src = Path(raw_ref).resolve()
+        if not src.is_file():
+            raise FileNotFoundError(f"Supplied reference image not found: {raw_ref}")
+        ref_dir = project / "references"
+        ref_dir.mkdir(parents=True, exist_ok=True)
+        sha = file_sha256(src)
+        dest = ref_dir / f"supplied_{sha[:8]}{src.suffix.lower() or '.png'}"
+        if src != dest.resolve():
+            shutil.copy2(src, dest)
+        if idx == 0:
+            latest = ref_dir / "latest_reference.png"
+            if src != latest.resolve():
+                shutil.copy2(src, latest)
+        staged.append({"path": str(dest), "sha256": sha, "primary": idx == 0})
+    mode = "single_view_reconstruction_multi_view_eval" if len(staged) > 1 else "single_view_reconstruction"
+    (project / "references" / "provenance.json").write_text(
+        json.dumps({"mode": mode, "references": staged}, indent=2),
+        encoding="utf-8",
+    )
+    return {
+        "image": staged[0]["path"],
+        "images": [s["path"] for s in staged],
+        "sha256": staged[0]["sha256"],
+        "source": "user_supplied",
+        "reconstruction_mode": mode,
+        "provenance": staged,
+    }
+
+
+def apply_cad_parameter_revision(
+    proj_dir: Path,
+    instruction: str,
+    *,
+    quality: str = "final",
+    cancel_event: Any = None,
+) -> dict[str, Any]:
+    """Apply a supported dimensional revision to src/design.py, rebuild, and verify change."""
+    import re
+    from studio.manifest import read_manifest
+    from studio.pipeline import build_project, load_design
+
+    design_file = proj_dir / "src" / "design.py"
+    if not design_file.is_file():
+        return {"status": "needs_cad_agent", "message": "No src/design.py found for CAD revision."}
+
+    man = read_manifest(proj_dir)
+    design, _warnings = load_design(proj_dir)
+    params = dict(design.parameters)
+    current_dims = dict(man.get("published_dimensions_mm") or {})
+    if not current_dims:
+        for k_axis, cands in (
+            ("length", ("length_mm", "length", "len_mm", "x_mm", "size_mm")),
+            ("width", ("width_mm", "width", "y_mm")),
+            ("height", ("height_mm", "height", "z_mm")),
+        ):
+            v = next((params[c] for c in cands if c in params and isinstance(params[c], (int, float))), None)
+            if v is not None:
+                current_dims[k_axis] = float(v)
+    default_axis = str(man.get("dimension_axis") or "height")
+    parsed = parse_revision_instruction(
+        instruction,
+        current_dims=current_dims,
+        default_axis=default_axis,
+        project_type="cad",
+    )
+    if parsed.get("needs_clarification"):
+        return {
+            "status": "needs_clarification",
+            "parsed": parsed,
+            "message": parsed.get("clarification_question") or "Please clarify the requested CAD dimension.",
+        }
+    if not parsed.get("valid", True):
+        return {
+            "status": "invalid",
+            "parsed": parsed,
+            "message": parsed.get("validation_error") or "Requested dimension is outside printable bounds.",
+        }
+    if not parsed.get("is_whole_object_scale") or parsed.get("target_mm") is None:
+        return {
+            "status": "needs_cad_agent",
+            "parsed": parsed,
+            "message": (
+                f"Revision '{instruction}' ({parsed.get('interpretation', '')}) requires structural CAD edits. "
+                "Ask the Cursor agent to update src/design.py while preserving existing interfaces."
+            ),
+        }
+    axis = str(parsed.get("axis") or default_axis)
+    target_mm = float(parsed["target_mm"])
+    axis_candidates = {
+        "length": ("length_mm", "length", "len_mm", "x_mm", "size_mm"),
+        "width": ("width_mm", "width", "y_mm", "size_mm"),
+        "height": ("height_mm", "height", "z_mm", "size_mm"),
+    }.get(axis, ("height_mm", "height", "size_mm"))
+
+    matched_key = next((k for k in axis_candidates if k in params and isinstance(params[k], (int, float))), None)
+    if matched_key is None:
+        return {
+            "status": "needs_cad_agent",
+            "parsed": parsed,
+            "message": (
+                f"No direct '{axis}' parameter found in {proj_dir.name}/src/design.py params ({list(params.keys())}). "
+                "Ask the Cursor agent to update the CAD geometry cleanly."
+            ),
+        }
+
+    old_val = float(params[matched_key])
+    if parsed.get("mode") == "scale_factor":
+        new_val = round(old_val * float(parsed["factor"]), 3)
+    elif parsed.get("mode") == "relative_delta":
+        new_val = round(old_val + float(parsed["delta_mm"]), 3)
+    else:
+        new_val = round(target_mm, 3)
+
+    if abs(new_val - old_val) < 1e-4:
+        return {
+            "status": "needs_cad_agent",
+            "parsed": parsed,
+            "message": f"Parameter '{matched_key}' is already {old_val} mm; no change applied.",
+        }
+
+    src_text = design_file.read_text(encoding="utf-8")
+    kw_pattern = re.compile(rf'(\b{re.escape(matched_key)}\s*=\s*)([-+]?\d+(?:\.\d+)?)')
+    dict_pattern = re.compile(rf'(["\']{re.escape(matched_key)}["\']\s*:\s*)([-+]?\d+(?:\.\d+)?)')
+    updated_text, count = kw_pattern.subn(rf"\g<1>{new_val}", src_text, count=1)
+    if count == 0:
+        updated_text, count = dict_pattern.subn(rf"\g<1>{new_val}", src_text, count=1)
+    if count == 0:
+        return {
+            "status": "needs_cad_agent",
+            "parsed": parsed,
+            "message": (
+                f"Parameter '{matched_key}' is computed dynamically in src/design.py. "
+                "Ask the Cursor agent to update the CAD design."
+            ),
+        }
+
+    design_file.write_text(updated_text, encoding="utf-8")
+    try:
+        build_res = build_project(proj_dir, quality=quality, force=True, cancel_event=cancel_event)
+    except Exception:
+        design_file.write_text(src_text, encoding="utf-8")
+        raise
+
+    if build_res.get("result") != "pass":
+        design_file.write_text(src_text, encoding="utf-8")
+        return {
+            "status": "failed",
+            "parsed": parsed,
+            "message": f"Rebuilding with {matched_key}={new_val} mm failed validation ({build_res.get('readiness')}). Previous source restored.",
+        }
+
+    new_man = read_manifest(proj_dir)
+    new_design, _ = load_design(proj_dir)
+    new_dims = new_man.get("published_dimensions_mm") or dict(new_design.parameters)
+    if new_dims == current_dims and current_dims:
+        return {
+            "status": "needs_cad_agent",
+            "parsed": parsed,
+            "message": f"Updated {matched_key} -> {new_val}, but published dimensions did not change. Ask Cursor agent to inspect.",
+        }
+
+    return {
+        "status": "completed",
+        "project": str(proj_dir),
+        "parsed": parsed,
+        "parameter_updated": {matched_key: {"from": old_val, "to": new_val}},
+        "published_dimensions_mm": new_dims,
+        "generation": {
+            "readiness": build_res.get("readiness"),
+            "mesh": {"published": True},
+            "prompt_id": None,
+        },
+    }
+
+
 def execute_design_request(
     request: DesignRequest,
     *,
@@ -149,9 +328,23 @@ def execute_design_request(
         if proj_dir is not None and (proj_dir / "src" / "design.py").is_file():
             from studio.pipeline import build_project
 
+            # If the request looks like a revision to an existing CAD project, apply & verify parameter change
+            # rather than silently rebuilding unchanged source.
+            parsed = parse_revision_instruction(request.description, project_type="cad")
+            if parsed.get("mode") not in {"unparsed"} and parsed.get("is_whole_object_scale"):
+                if on_stage is not None:
+                    on_stage("Updating CAD parameters", f"Applying revision and rebuilding ({cfg['cad_quality']})...")
+                rev_res = apply_cad_parameter_revision(
+                    proj_dir,
+                    request.description,
+                    quality=cfg["cad_quality"],
+                    cancel_event=cancel_event,
+                )
+                rev_res["routing"] = routing
+                return rev_res
             if on_stage is not None:
                 on_stage("Building CAD model", f"Running build123d ({cfg['cad_quality']})...")
-            build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True)
+            build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True, cancel_event=cancel_event)
             return {
                 "status": "completed" if build_res.get("result") == "pass" else "failed",
                 "project": str(proj_dir),
@@ -173,7 +366,23 @@ def execute_design_request(
             ),
         }
 
-    if routing["method"] == "hybrid" and (proj_dir is None or not (proj_dir / "src" / "design.py").is_file()):
+    if routing["method"] == "hybrid":
+        if proj_dir is not None and (proj_dir / "src" / "design.py").is_file():
+            from studio.pipeline import build_project
+
+            if on_stage is not None:
+                on_stage("Building hybrid CAD model", f"Running build123d ({cfg['cad_quality']})...")
+            build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True, cancel_event=cancel_event)
+            return {
+                "status": "completed" if build_res.get("result") == "pass" else "failed",
+                "project": str(proj_dir),
+                "routing": routing,
+                "generation": {
+                    "readiness": build_res.get("readiness"),
+                    "mesh": {"published": build_res.get("result") == "pass"},
+                    "prompt_id": None,
+                },
+            }
         return {
             "status": "needs_cad_agent",
             "routing": routing,
@@ -184,38 +393,63 @@ def execute_design_request(
             ),
         }
 
-    if routing["method"] == "mesh_modification" and proj_dir is not None:
-        from studio.manifest import read_manifest
-        from studio.meshops import import_and_prepare
+    if routing["method"] == "mesh_modification":
+        if proj_dir is not None:
+            from studio.manifest import read_manifest
+            from studio.meshops import import_and_prepare
 
-        man = read_manifest(proj_dir)
-        src_rel = man.get("published_input") or man.get("manufacturing_artifact")
-        if src_rel and (proj_dir / src_rel).is_file():
-            if on_stage is not None:
-                on_stage("Modifying mesh", f"Scaling existing mesh to {request.size_mm:.1f} mm ({request.dimension_axis})...")
-            prep = import_and_prepare(
-                (proj_dir / src_rel).resolve(),
-                proj_dir,
-                height_mm=request.size_mm,
-                dimension_axis=request.dimension_axis,
-                cancel_event=cancel_event,
-            )
-            return {
-                "status": "completed" if prep.get("published") else "failed",
-                "project": str(proj_dir),
-                "routing": routing,
-                "generation": {"readiness": (prep.get("assessment") or {}).get("readiness"), "mesh": prep, "prompt_id": None},
-            }
+            man = read_manifest(proj_dir)
+            src_rel = man.get("published_input") or man.get("manufacturing_artifact")
+            if src_rel and (proj_dir / src_rel).is_file():
+                if on_stage is not None:
+                    on_stage("Modifying mesh", f"Scaling existing mesh to {request.size_mm:.1f} mm ({request.dimension_axis})...")
+                prep = import_and_prepare(
+                    (proj_dir / src_rel).resolve(),
+                    proj_dir,
+                    height_mm=request.size_mm,
+                    dimension_axis=request.dimension_axis,
+                    cancel_event=cancel_event,
+                )
+                return {
+                    "status": "completed" if prep.get("published") else "failed",
+                    "project": str(proj_dir),
+                    "routing": routing,
+                    "generation": {"readiness": (prep.get("assessment") or {}).get("readiness"), "mesh": prep, "prompt_id": None},
+                }
+        return {
+            "status": "unsupported",
+            "routing": routing,
+            "brief": brief.as_dict(),
+            "message": (
+                f"Mesh modification requested for '{request.project_name}', but no published mesh artifact exists to modify. "
+                "Generate or import a mesh first rather than falling back to text-to-3D."
+            ),
+        }
 
     if request.quality_mode == "exceptional":
+        from studio.candidates import generate_candidates, publish_candidate, select_best_candidate
+        from studio.corrector import derive_candidate_seeds, run_bounded_correction_loop
+        from studio.critic import build_acceptance_criteria, compare_candidates_visually, evaluate_candidate_visually
+        from studio.vision import unload_vision_model
+
         project = resolve_project(request.project_name) if _exists(request.project_name) else _create_generative_project(request.project_name)
         ensure_project_dirs(project)
+        if on_stage is not None:
+            on_stage("Understanding design requirements", "Defining mandatory features and acceptance criteria...")
+        criteria = build_acceptance_criteria(
+            request.description,
+            routing_method=routing["method"],
+            references=list(request.references),
+            required_dimensions_mm={request.dimension_axis: request.size_mm},
+        )
+        (project / "reports").mkdir(parents=True, exist_ok=True)
+        (project / "reports" / "acceptance_criteria.json").write_text(json.dumps(criteria, indent=2), encoding="utf-8")
+
         if request.references:
-            ref_path = _stage_supplied_reference(project, Path(request.references[0]))
-            ref_meta = {"image": str(ref_path), "source": "user_supplied", "sha256": file_sha256(ref_path)}
+            ref_meta = _stage_supplied_references(project, list(request.references))
         else:
             if on_stage is not None:
-                on_stage("Generating reference artwork", "Running FLUX.2 Klein 4B locally for Exceptional Quality...")
+                on_stage("Preparing reference images", "Running FLUX.2 Klein 4B locally for Exceptional Quality...")
             ref_meta = generate_reference_image(
                 project,
                 request.description,
@@ -228,12 +462,12 @@ def execute_design_request(
             if not ref_meta.get("assessment", {}).get("suitable", True):
                 raise RuntimeError("Generated reference failed suitability checks; refine the prompt or supply a reference image.")
 
-        from studio.candidates import generate_candidates, publish_candidate, select_best_candidate
-
+        ref_images_list = [Path(p) for p in (ref_meta.get("images") or [ref_meta["image"]])]
+        seeds = derive_candidate_seeds(request.seed, 2)
         cand_res = generate_candidates(
             request.project_name,
             Path(ref_meta["image"]),
-            specs=[("trellis2", 1), ("pixal3d", 1)],
+            specs=[("trellis2", seeds[0]), ("pixal3d", seeds[1])],
             quality="balanced",
             height_mm=request.size_mm,
             dimension_axis=request.dimension_axis,
@@ -243,12 +477,57 @@ def execute_design_request(
             on_prompt_id=on_prompt_id,
         )
         all_records = list(cand_res.get("candidates") or [])
-        initial_winner_id = (cand_res.get("selection") or {}).get("selected")
+        initial_selection = select_best_candidate(all_records)
+        initial_winner_id = initial_selection.get("selected")
+
+        # Adaptive exploration fallback if initial candidates all failed.
+        if not initial_winner_id and not (cancel_event is not None and cancel_event.is_set()):
+            alt_seeds = derive_candidate_seeds(request.seed + 100, 2, salt="adaptive")
+            retry_res = generate_candidates(
+                request.project_name,
+                Path(ref_meta["image"]),
+                specs=[("trellis2", alt_seeds[0]), ("pixal3d", alt_seeds[1])],
+                quality="balanced",
+                height_mm=request.size_mm,
+                dimension_axis=request.dimension_axis,
+                base_url=base_url,
+                cancel_event=cancel_event,
+                on_stage=on_stage,
+                on_prompt_id=on_prompt_id,
+            )
+            all_records.extend(retry_res.get("candidates") or [])
+            initial_selection = select_best_candidate(all_records)
+            initial_winner_id = initial_selection.get("selected")
+
+        def _eval_cand(rec: dict[str, Any]) -> dict[str, Any]:
+            cid = str(rec["candidate_id"])
+            ev = evaluate_candidate_visually(
+                Path(rec["stl"]),
+                candidate_id=cid,
+                criteria=criteria,
+                eval_dir=project / "candidates" / cid / "eval_views",
+                reference_images=ref_images_list,
+                cache_dir=project / ".cache" / "vision",
+                cancel_event=cancel_event,
+            )
+            rec["visual_review"] = ev
+            return ev
+
+        if on_stage is not None:
+            on_stage("Inspecting actual design", "Running visual review on eligible candidates...")
+        for rec in all_records:
+            if rec.get("eligible") and rec.get("stl"):
+                _eval_cand(rec)
+
+        initial_selection = select_best_candidate(all_records)
+        initial_winner_id = initial_selection.get("selected")
+
         if initial_winner_id and not (cancel_event is not None and cancel_event.is_set()):
             winner_rec = next((c for c in all_records if c.get("candidate_id") == initial_winner_id), None)
             if winner_rec:
+                unload_vision_model()
                 if on_stage is not None:
-                    on_stage("Refining geometry", f"Running maximum-resolution refinement on {winner_rec['model'].upper()}...")
+                    on_stage("Refining important details", f"Running maximum-resolution refinement on {winner_rec['model'].upper()}...")
                 refined = generate_candidates(
                     request.project_name,
                     Path(ref_meta["image"]),
@@ -261,7 +540,73 @@ def execute_design_request(
                     on_stage=on_stage,
                     on_prompt_id=on_prompt_id,
                 )
-                all_records.extend(refined.get("candidates") or [])
+                ref_cands = list(refined.get("candidates") or [])
+                for rc in ref_cands:
+                    if rc.get("eligible") and rc.get("stl"):
+                        _eval_cand(rc)
+                all_records.extend(ref_cands)
+
+                # Blinded A/B comparison between balanced winner and final refined candidate.
+                refined_ok = next((rc for rc in ref_cands if rc.get("eligible")), None)
+                if refined_ok is not None:
+                    cmp_res = compare_candidates_visually(
+                        winner_rec,
+                        refined_ok,
+                        criteria=criteria,
+                        eval_root=project / ".cache" / "eval_compare",
+                        reference_images=ref_images_list,
+                    )
+                    if cmp_res.get("available") and cmp_res.get("winner_candidate_id"):
+                        preferred_id = cmp_res["winner_candidate_id"]
+                        # Boost preferred candidate slightly in selection record if consistent.
+                        for rec in all_records:
+                            if rec.get("candidate_id") == preferred_id:
+                                rec["blinded_comparison_winner"] = True
+
+                # Bounded corrective iteration if confirmed defects remain.
+                best_now_id = select_best_candidate(all_records).get("selected")
+                best_now = next((c for c in all_records if c.get("candidate_id") == best_now_id), None)
+                if best_now and (best_now.get("visual_review") or {}).get("available"):
+                    def _apply_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
+                        unload_vision_model()
+                        m = str(cand.get("model") or "trellis2")
+                        s = int(cand.get("seed") or 1)
+                        q = str(cand.get("quality") or "balanced")
+                        if action == "try_alternate_backend":
+                            m = "pixal3d" if m == "trellis2" else "trellis2"
+                        elif action == "try_alternate_seed":
+                            s = derive_candidate_seeds(s + it * 17, 2, salt="corr")[1]
+                        elif action == "run_max_resolution":
+                            q = "final"
+                        else:
+                            return None
+                        res_c = generate_candidates(
+                            request.project_name,
+                            Path(ref_meta["image"]),
+                            specs=[(m, s)],
+                            quality=q,
+                            height_mm=request.size_mm,
+                            dimension_axis=request.dimension_axis,
+                            base_url=base_url,
+                            cancel_event=cancel_event,
+                            on_stage=on_stage,
+                            on_prompt_id=on_prompt_id,
+                        )
+                        new_cands = res_c.get("candidates") or []
+                        if new_cands:
+                            all_records.extend(new_cands)
+                            return new_cands[0]
+                        return None
+
+                    run_bounded_correction_loop(
+                        project,
+                        best_now,
+                        best_now.get("visual_review") or {},
+                        quality_mode=request.quality_mode,
+                        apply_action_fn=_apply_corr,
+                        evaluate_fn=_eval_cand,
+                        cancel_event=cancel_event,
+                    )
 
         final_selection = select_best_candidate(all_records)
         winner_id = final_selection.get("selected")
@@ -274,12 +619,19 @@ def execute_design_request(
                 "candidates": {"candidates": all_records, "selection": final_selection},
                 "generation": {"readiness": "VALIDATION_FAILED", "mesh": {"published": False, "note": final_selection.get("reason", "No candidate passed eligibility gates.")}},
             }
+        winner_final = next((c for c in all_records if c.get("candidate_id") == winner_id), {})
+        if winner_final.get("visual_review"):
+            (project / "reports" / "visual_review.json").write_text(
+                json.dumps(winner_final["visual_review"], indent=2),
+                encoding="utf-8",
+            )
         pub = publish_candidate(project, winner_id, cancel_event=cancel_event)
         return {
             "status": "completed",
             "project": str(project),
             "routing": routing,
             "reference": ref_meta,
+            "visual_review": winner_final.get("visual_review"),
             "candidates": {"candidates": all_records, "selection": final_selection},
             "generation": {"readiness": "GEOMETRY_VALIDATED", "mesh": {"published": True, **pub}, "prompt_id": None},
         }
@@ -288,7 +640,8 @@ def execute_design_request(
     if request.references:
         project = resolve_project(request.project_name) if _exists(request.project_name) else _create_generative_project(request.project_name)
         ensure_project_dirs(project)
-        ref_path = _stage_supplied_reference(project, Path(request.references[0]))
+        ref_meta = _stage_supplied_references(project, list(request.references))
+        ref_path = Path(ref_meta["image"])
         if on_stage is not None:
             on_stage("Creating 3D geometry", f"Reconstructing directly from supplied reference via {request.model.upper()}...")
         gen_meta = generate_from_image(
@@ -307,7 +660,7 @@ def execute_design_request(
             "status": "completed",
             "project": str(project),
             "routing": routing,
-            "reference": {"image": str(ref_path), "source": "user_supplied", "sha256": file_sha256(ref_path)},
+            "reference": ref_meta,
             "generation": gen_meta,
         }
 

@@ -49,7 +49,13 @@ def _resolve_inside(project: Path, relative: str) -> Path | None:
     return candidate
 
 
-def live_status(project: Path, manifest: dict | None = None) -> dict:
+def live_status(
+    project: Path,
+    manifest: dict | None = None,
+    *,
+    expected_settings_fingerprint: str | None = None,
+    expected_slicer_version: str | None = None,
+) -> dict:
     manifest = dict(manifest if manifest is not None else read_manifest(project))
     published_fp = manifest.get("published_source_fingerprint") or ""
     current_fp = source_fingerprint(project) if (project / "src" / "design.py").is_file() else ""
@@ -94,6 +100,8 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
     overall_stale = source_stale or input_stale or mfg_stale or not artifact_ok or not report_ok or fidelity_blocked
 
     slice_ok = False
+    slice_stored_ok = False
+    slice_config_matches = True
     slice_rel = manifest.get("slice_artifact") or ""
     if manifest.get("slice_verified") and slice_rel and not overall_stale:
         slice_path = _resolve_inside(project, slice_rel)
@@ -101,35 +109,42 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
         slice_src_sha = manifest.get("slice_source_checksum") or ""
         slice_rev = manifest.get("slice_revision")
         pub_rev = manifest.get("published_revision")
-        rev_ok = (slice_rev is None) or (pub_rev is None) or (slice_rev == pub_rev)
-
-        srep_ok = True
+        sfp = manifest.get("slice_settings_fingerprint") or ""
         srep_rel = manifest.get("slice_report") or ""
         srep_sha = manifest.get("slice_report_checksum") or ""
+
+        mandatory_present = bool(slice_sha and slice_src_sha and slice_rev and sfp and srep_rel and srep_sha)
+        rev_ok = bool(slice_rev) and (pub_rev is None or slice_rev == pub_rev)
+
+        srep_ok = False
+        srep_data: dict = {}
         if srep_rel:
             srep_path = _resolve_inside(project, srep_rel)
-            if srep_path is None or not srep_path.is_file():
-                srep_ok = False
-            elif srep_sha and file_sha256(srep_path) != srep_sha:
-                srep_ok = False
-            else:
+            if srep_path is not None and srep_path.is_file() and srep_sha and file_sha256(srep_path) == srep_sha:
                 try:
                     srep_data = json.loads(srep_path.read_text(encoding="utf-8"))
-                    sfp = manifest.get("slice_settings_fingerprint")
-                    if sfp and srep_data.get("settings_fingerprint") and srep_data.get("settings_fingerprint") != sfp:
-                        srep_ok = False
+                    if isinstance(srep_data, dict):
+                        srep_sfp = srep_data.get("settings_fingerprint")
+                        srep_ok = not (sfp and srep_sfp and srep_sfp != sfp)
                 except (OSError, json.JSONDecodeError):
                     srep_ok = False
 
         current_art_sha = checksum or (file_sha256(path) if (artifact and (path := _resolve_inside(project, artifact)) and path.is_file()) else "")
-        slice_ok = (
-            rev_ok
+        slice_stored_ok = (
+            mandatory_present
+            and rev_ok
             and srep_ok
             and slice_path is not None
             and slice_path.is_file()
-            and (not slice_sha or file_sha256(slice_path) == slice_sha)
-            and (not slice_src_sha or not current_art_sha or slice_src_sha == current_art_sha)
+            and file_sha256(slice_path) == slice_sha
+            and (not current_art_sha or slice_src_sha == current_art_sha)
         )
+        if expected_settings_fingerprint and sfp != expected_settings_fingerprint:
+            slice_config_matches = False
+        recorded_slicer_ver = manifest.get("slicer_version") or srep_data.get("slicer_version")
+        if expected_slicer_version and recorded_slicer_ver and recorded_slicer_ver != expected_slicer_version:
+            slice_config_matches = False
+        slice_ok = slice_stored_ok and slice_config_matches
 
     return {
         "published_readiness": manifest.get("published_readiness"),
@@ -143,6 +158,8 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
         "manufacturing_stale": mfg_stale,
         "fidelity_blocked": fidelity_blocked,
         "manufacturing_artifact": artifact,
+        "slice_verified_stored": slice_stored_ok,
+        "slice_config_matches": slice_config_matches,
         "slice_verified_live": slice_ok,
         "slice_artifact": slice_rel if slice_ok else None,
     }

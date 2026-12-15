@@ -130,6 +130,15 @@ def route_design(brief: DesignBrief, *, project_dir: Path | None = None) -> dict
     is_mesh_mod = _has_kw(text, MESH_MOD_KEYWORDS) and (has_mesh or "existing" in text)
     default_axis = "length" if is_vehicle else "height"
 
+    if has_cad and not is_hybrid_cue and not is_artistic:
+        return {
+            "method": "parametric_cad",
+            "backend": "build123d",
+            "reason": "Existing parametric CAD project (src/design.py present); routing to build123d.",
+            "requires_neural_inference": False,
+            "default_dimension_axis": default_axis,
+        }
+
     if is_mesh_mod and not has_cad:
         return {
             "method": "mesh_modification",
@@ -226,4 +235,250 @@ def classify_revision(instruction: str, *, project_type: str = "cad") -> dict[st
         "scope": "local_parameters",
         "reruns_neural_inference": False,
         "reason": "Modifying local parameters while preserving unrelated features.",
+    }
+
+
+_COMPONENT_NOUNS = (
+    "base", "wings", "wing", "wheels", "wheel", "tail", "horn", "horns",
+    "head", "face", "arm", "arms", "leg", "legs", "handle", "bracket",
+    "flange", "tab", "slot", "hole", "holes", "rim", "grille", "spoiler",
+    "roof", "hood", "door", "doors", "fins", "fin", "ears", "ear",
+)
+
+
+def parse_revision_instruction(
+    instruction: str,
+    *,
+    current_dims: dict[str, float] | None = None,
+    default_axis: str = "height",
+    project_type: str = "cad",
+) -> dict[str, Any]:
+    """Parse a natural-language revision instruction into structured semantics.
+
+    Distinguishes absolute dimensions, relative deltas, percentage/ratio scaling,
+    component-specific CAD edits, localized artistic edits, and ambiguous requests.
+    """
+    text = instruction.strip()
+    low = text.lower()
+    cls = classify_revision(text, project_type=project_type)
+
+    # Detect component-specific or localized artistic cues first so we never
+    # treat "make the wings shorter" or "make only the base wider" as whole-object scaling.
+    mentioned_components = [c for c in _COMPONENT_NOUNS if re.search(r"\b" + re.escape(c) + r"\b", low)]
+    is_localized = bool(mentioned_components) or bool(re.search(r"\bonly\s+the\b", low))
+
+    if cls["kind"] == "manufacturing_change":
+        return {
+            "classification": cls,
+            "mode": "manufacturing",
+            "is_whole_object_scale": False,
+            "needs_clarification": False,
+            "valid": True,
+            "interpretation": f"Manufacturing-only revision: {text}",
+        }
+
+    if is_localized:
+        comp = mentioned_components[0] if mentioned_components else "component"
+        if project_type == "cad" or (project_type == "hybrid" and comp in {"base", "bracket", "flange", "tab", "slot", "hole", "holes", "handle"}):
+            return {
+                "classification": {
+                    "kind": "parametric_change",
+                    "scope": "component_only",
+                    "reruns_neural_inference": False,
+                    "reason": f"Component-level CAD revision targeting '{comp}'.",
+                },
+                "mode": "component_parametric",
+                "component": comp,
+                "is_whole_object_scale": False,
+                "needs_clarification": False,
+                "valid": True,
+                "interpretation": f"Modify only '{comp}' ({text}); preserve all other components.",
+            }
+        return {
+            "classification": {
+                "kind": "artistic_change",
+                "scope": "artistic_localized",
+                "reruns_neural_inference": True,
+                "reason": f"Localized artistic revision targeting '{comp}'.",
+            },
+            "mode": "artistic_localized",
+            "component": comp,
+            "is_whole_object_scale": False,
+            "needs_clarification": False,
+            "valid": True,
+            "interpretation": f"Localized artistic revision to '{comp}' ({text}); do not rescale whole model.",
+        }
+
+    # Determine physical axis
+    axis = default_axis
+    if re.search(r"\b(long|length|longer|shorter\s+front\s+to\s+back)\b", low):
+        axis = "length"
+    elif re.search(r"\b(wide|width|wider|narrower)\b", low):
+        axis = "width"
+    elif re.search(r"\b(tall|height|taller|shorter)\b", low):
+        axis = "height" if default_axis != "length" or "height" in low or "tall" in low else default_axis
+
+    dims = current_dims or {}
+    current_val: float | None = None
+    if axis == "length":
+        if "x" in dims and "y" in dims:
+            current_val = float(max(dims["x"], dims["y"]))
+        elif "length" in dims:
+            current_val = float(dims["length"])
+    elif axis == "width":
+        if "x" in dims and "y" in dims:
+            current_val = float(min(dims["x"], dims["y"]))
+        elif "width" in dims:
+            current_val = float(dims["width"])
+    else:
+        if "z" in dims:
+            current_val = float(dims["z"])
+        elif "actual_height_mm" in dims:
+            current_val = float(dims["actual_height_mm"])
+        elif "height" in dims:
+            current_val = float(dims["height"])
+
+    def _validate_target(target: float | None) -> tuple[bool, str | None]:
+        if target is None:
+            return True, None
+        if target < 5.0 or target > 350.0:
+            return False, f"Resulting {axis} ({target:.2f} mm) is outside the Bambu H2D printable range (5.0 - 350.0 mm)."
+        return True, None
+
+    # 1. Percentage scaling: "10% larger", "increase by 15%", "20% smaller"
+    m_pct = re.search(r"(\d+(?:\.\d+)?)\s*%", low)
+    if m_pct:
+        pct = float(m_pct.group(1))
+        if re.search(r"\b(smaller|reduce|decrease|shrink|less|shorter|narrower)\b", low):
+            factor = max(0.01, 1.0 - pct / 100.0)
+            verb = f"Scale down by {pct:.1f}% (x{factor:.3f})"
+        else:
+            factor = 1.0 + pct / 100.0
+            verb = f"Scale up by {pct:.1f}% (x{factor:.3f})"
+        target = round(current_val * factor, 2) if current_val is not None else None
+        ok, err = _validate_target(target)
+        return {
+            "classification": cls,
+            "mode": "scale_factor",
+            "axis": axis,
+            "factor": round(factor, 4),
+            "current_mm": current_val,
+            "target_mm": target,
+            "is_whole_object_scale": True,
+            "needs_clarification": False,
+            "valid": ok,
+            "validation_error": err,
+            "interpretation": f"{verb}; preserve proportions." + (f" ({axis}: {current_val:.1f} mm -> {target:.1f} mm)" if target else ""),
+        }
+
+    # 2. Ratio phrases: "half as large", "twice as large", "double the size"
+    if re.search(r"\b(half\s+as\s+(large|big)|half\s+the\s+size)\b", low):
+        factor = 0.5
+        target = round(current_val * factor, 2) if current_val is not None else None
+        ok, err = _validate_target(target)
+        return {
+            "classification": cls,
+            "mode": "scale_factor",
+            "axis": axis,
+            "factor": factor,
+            "current_mm": current_val,
+            "target_mm": target,
+            "is_whole_object_scale": True,
+            "needs_clarification": False,
+            "valid": ok,
+            "validation_error": err,
+            "interpretation": "Uniform scale x0.50 (half size); preserve proportions." + (f" ({axis}: {current_val:.1f} mm -> {target:.1f} mm)" if target else ""),
+        }
+    if re.search(r"\b(twice\s+as\s+(large|big)|double\s+the\s+size)\b", low):
+        factor = 2.0
+        target = round(current_val * factor, 2) if current_val is not None else None
+        ok, err = _validate_target(target)
+        return {
+            "classification": cls,
+            "mode": "scale_factor",
+            "axis": axis,
+            "factor": factor,
+            "current_mm": current_val,
+            "target_mm": target,
+            "is_whole_object_scale": True,
+            "needs_clarification": False,
+            "valid": ok,
+            "validation_error": err,
+            "interpretation": "Uniform scale x2.00 (double size); preserve proportions." + (f" ({axis}: {current_val:.1f} mm -> {target:.1f} mm)" if target else ""),
+        }
+
+    # 3. Relative delta in mm: "20 mm longer", "reduce its height by 10 mm", "add 15 mm to length"
+    m_mm = re.search(r"(\d+(?:\.\d+)?)\s*mm\b", low)
+    is_increase = bool(re.search(r"\b(longer|taller|wider|larger|bigger|increase|add|extend|grow|more)\b", low))
+    is_decrease = bool(re.search(r"\b(shorter|narrower|smaller|reduce|decrease|subtract|shrink|less)\b", low))
+    if m_mm and (is_increase or is_decrease):
+        delta = float(m_mm.group(1)) * (-1.0 if is_decrease else 1.0)
+        if current_val is None:
+            return {
+                "classification": cls,
+                "mode": "relative_delta",
+                "axis": axis,
+                "delta_mm": delta,
+                "current_mm": None,
+                "target_mm": None,
+                "is_whole_object_scale": True,
+                "needs_clarification": True,
+                "valid": False,
+                "clarification_question": f"Current {axis} is unknown; please specify the target {axis} in mm.",
+                "interpretation": f"Relative {axis} change ({delta:+.1f} mm), but current {axis} is unknown.",
+            }
+        target = round(current_val + delta, 2)
+        ok, err = _validate_target(target)
+        direction = "Increase" if delta >= 0 else "Decrease"
+        return {
+            "classification": cls,
+            "mode": "relative_delta",
+            "axis": axis,
+            "delta_mm": delta,
+            "current_mm": current_val,
+            "target_mm": target,
+            "is_whole_object_scale": True,
+            "needs_clarification": False,
+            "valid": ok,
+            "validation_error": err,
+            "interpretation": f"{direction} overall {axis} from {current_val:.1f} mm to {target:.1f} mm; preserve proportions.",
+        }
+
+    # 4. Absolute dimension in mm: "Make it 200 mm long", "Set height to 120 mm"
+    if m_mm:
+        target = float(m_mm.group(1))
+        ok, err = _validate_target(target)
+        return {
+            "classification": cls,
+            "mode": "absolute",
+            "axis": axis,
+            "current_mm": current_val,
+            "target_mm": target,
+            "is_whole_object_scale": True,
+            "needs_clarification": False,
+            "valid": ok,
+            "validation_error": err,
+            "interpretation": f"Set overall {axis} to {target:.1f} mm; preserve proportions.",
+        }
+
+    # 5. Ambiguous size request without number/unit
+    if re.search(r"\b(bigger|smaller|larger|longer|shorter|taller|wider|resize|rescale|scale)\b", low):
+        return {
+            "classification": cls,
+            "mode": "ambiguous",
+            "axis": axis,
+            "is_whole_object_scale": False,
+            "needs_clarification": True,
+            "valid": False,
+            "clarification_question": "By how many millimeters or what percentage should the size change?",
+            "interpretation": f"Ambiguous size revision ('{text}'); exact mm or % needed.",
+        }
+
+    return {
+        "classification": cls,
+        "mode": "unparsed",
+        "is_whole_object_scale": False,
+        "needs_clarification": False,
+        "valid": True,
+        "interpretation": f"Revision requires Cursor CAD/design agent ({cls['reason']}).",
     }

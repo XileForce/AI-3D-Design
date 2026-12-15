@@ -193,3 +193,10 @@ These are not done. They are not described as working:
 - Live TRELLIS.2 inference. The weights are installed. A job had not been run at the time of the Track 3 note.
 - A full quality comparison of Pixal3D and TRELLIS.2 on the eight benchmark pictures. The pictures and the command exist. A scored run has to be started on purpose and was not part of the default tests.
 - Physical calibration. The printer's real shrinkage is not guessed. Record a measurement yourself before using it to change a fit.
+
+## Visual intelligence and Track 5 (2026)
+
+- **Local Visual Critic (`studio/vision.py`, `studio/critic.py`):** Uses a local multimodal model (`qwen3.5:9b` via Ollama, sequential with FLUX/Pixal3D/TRELLIS.2) to inspect standardized neutral clay renders (`studio/preview.py::render_evaluation_views`) and compare candidates.
+- **Bounded Corrective Iteration (`studio/corrector.py`):** Runs allowlisted improvements (`quick`: 0, `standard`: 1, `exceptional`: up to 3) and preserves the superior previous candidate if a correction regresses.
+- **Reliability & Revisions:** Synchronized cancellation commit boundaries (`studio/jobs.py`), recoverable slice transactions (`publish_slice_transaction`), strict cache integrity, and structured natural-language dimension revisions (`"Make it 20 mm longer"`, `"Reduce its height by 10 mm"`, `"10% larger"`).
+- **WebUI:** Includes Visual Review, Before & After Comparison, Print Outcome recording, and real job stage/elapsed-time reporting. See `docs/TRACK5.md` for full verification details.

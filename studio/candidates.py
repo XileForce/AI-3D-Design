@@ -22,10 +22,26 @@ from studio.revisions import archive_published, new_revision_id, publish_staging
 from studio.serve import write_viewer_files
 
 
-def evaluate_reference_fidelity(ref_image: Path, candidate_stl: Path) -> dict[str, Any]:
-    """Compare observed-view front silhouette of a candidate STL against the reference image.
+CANONICAL_REF_CAMERAS: dict[str, tuple[tuple[float, float, float], float]] = {
+    "front": ((0.0, -1.0, 0.0), 0.0),
+    "front_right_3q": ((0.70, -1.0, 0.25), 35.0),
+    "front_left_3q": ((-0.70, -1.0, 0.25), -35.0),
+    "right_side": ((1.0, 0.0, 0.0), 90.0),
+    "left_side": ((-1.0, 0.0, 0.0), -90.0),
+    "elevated_3q": ((0.75, -1.0, 0.55), 35.0),
+}
 
-    Single-view comparison cannot establish unseen rear-surface ground truth.
+
+def evaluate_reference_fidelity(
+    ref_image: Path,
+    candidate_stl: Path,
+    *,
+    aligned_out: Path | None = None,
+) -> dict[str, Any]:
+    """Compare observed-view silhouette across bounded canonical cameras against the reference image.
+
+    Does not freely search arbitrary orientations; records alignment uncertainty and
+    distinguishes observed-view agreement from unseen rear-surface plausibility.
     """
     import pyvista as pv
 
@@ -34,23 +50,6 @@ def evaluate_reference_fidelity(ref_image: Path, candidate_stl: Path) -> dict[st
     border = np.concatenate([ref_arr[0, :], ref_arr[-1, :], ref_arr[:, 0], ref_arr[:, -1]], axis=0)
     bg = np.median(border, axis=0)
     ref_mask = np.linalg.norm(ref_arr - bg, axis=2) > 0.12
-
-    pv.OFF_SCREEN = True
-    mesh = pv.read(candidate_stl)
-    plotter = pv.Plotter(off_screen=True, window_size=(256, 256))
-    plotter.set_background("#ffffff")
-    plotter.add_mesh(mesh, color="#404040", smooth_shading=False)
-    plotter.enable_parallel_projection()
-    center = np.array(plotter.center)
-    span = float(np.max(plotter.bounds[1::2]) - np.min(plotter.bounds[0::2]))
-    plotter.camera.up = (0.0, 0.0, 1.0)
-    plotter.camera.focal_point = center
-    plotter.camera.position = center + np.array([0.0, -max(span * 2.4, 20.0), 0.0])
-    plotter.reset_camera()
-    img_arr = plotter.screenshot(return_img=True)
-    plotter.close()
-
-    rend_mask = np.mean(img_arr[:, :, :3], axis=2) < 245.0
 
     def _crop_resize(mask: np.ndarray, size: int = 128) -> tuple[np.ndarray, float]:
         ys, xs = np.where(mask)
@@ -69,16 +68,77 @@ def evaluate_reference_fidelity(ref_image: Path, candidate_stl: Path) -> dict[st
         return np.asarray(resized) > 127, aspect
 
     rm, r_aspect = _crop_resize(ref_mask)
-    cm, c_aspect = _crop_resize(rend_mask)
-    inter = int(np.sum(rm & cm))
-    union = int(np.sum(rm | cm))
-    iou = inter / union if union else 0.0
-    aspect_agreement = min(r_aspect, c_aspect) / max(r_aspect, c_aspect, 1e-6)
+
+    pv.OFF_SCREEN = True
+    mesh = pv.read(candidate_stl)
+
+    scores: list[dict[str, Any]] = []
+    best_img: np.ndarray | None = None
+    best_score = -1.0
+
+    for view_name, (direction, az_deg) in CANONICAL_REF_CAMERAS.items():
+        plotter = pv.Plotter(off_screen=True, window_size=(256, 256))
+        plotter.set_background("#ffffff")
+        plotter.add_mesh(mesh, color="#404040", smooth_shading=False)
+        plotter.enable_parallel_projection()
+        center = np.array(plotter.center)
+        dir_v = np.array(direction, dtype=float)
+        dir_v = dir_v / np.linalg.norm(dir_v)
+        span = float(np.max(plotter.bounds[1::2]) - np.min(plotter.bounds[0::2]))
+        plotter.camera.up = (0.0, 0.0, 1.0)
+        plotter.camera.focal_point = center
+        plotter.camera.position = center + dir_v * max(span * 2.4, 20.0)
+        plotter.reset_camera()
+        img_arr = plotter.screenshot(return_img=True)
+        plotter.close()
+
+        rend_mask = np.mean(img_arr[:, :, :3], axis=2) < 245.0
+        cm, c_aspect = _crop_resize(rend_mask)
+        inter = int(np.sum(rm & cm))
+        union = int(np.sum(rm | cm))
+        iou = inter / union if union else 0.0
+        aspect_agreement = min(r_aspect, c_aspect) / max(r_aspect, c_aspect, 1e-6)
+        combined = iou * (0.5 + 0.5 * aspect_agreement)
+        scores.append(
+            {
+                "view": view_name,
+                "azimuth_deg": az_deg,
+                "iou": round(float(iou), 4),
+                "aspect_agreement": round(float(aspect_agreement), 4),
+                "combined": round(float(combined), 4),
+            }
+        )
+        if combined > best_score:
+            best_score = combined
+            best_img = img_arr
+
+    scores.sort(key=lambda s: s["combined"], reverse=True)
+    best = scores[0]
+    margin = best["combined"] - (scores[1]["combined"] if len(scores) > 1 else 0.0)
+    if best["iou"] < 0.35:
+        uncertainty = "high"
+    elif margin < 0.04:
+        uncertainty = "medium"
+    else:
+        uncertainty = "low"
+
+    if aligned_out is not None and best_img is not None:
+        aligned_out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(best_img[:, :, :3]).save(aligned_out)
+
     return {
-        "observed_view_silhouette_iou": round(float(iou), 4),
-        "aspect_agreement": round(float(aspect_agreement), 4),
+        "observed_view_silhouette_iou": best["iou"],
+        "aspect_agreement": best["aspect_agreement"],
+        "aligned_view": best["view"],
+        "aligned_azimuth_deg": best["azimuth_deg"],
+        "alignment_uncertainty": uncertainty,
+        "canonical_scores": scores[:3],
+        "aligned_render": str(aligned_out) if aligned_out else None,
         "kind": "observed_view_only",
-        "note": "Observed front-view silhouette agreement only; rear geometry is not directly observed in a single image.",
+        "note": (
+            f"Aligned to canonical '{best['view']}' ({best['azimuth_deg']:+.0f} deg, uncertainty={uncertainty}); "
+            "unseen rear surfaces are not directly observed in a single reference."
+        ),
     }
 
 
@@ -251,8 +311,14 @@ def generate_candidates(
     return {"project": str(project), "candidates": records, "selection": selection}
 
 
+def target_faces_for_print(height_mm: float, nozzle_mm: float = 0.4) -> int:
+    """Scale mesh triangle budget to physical print dimensions and nozzle diameter."""
+    scale = max(float(height_mm), 10.0) / max(float(nozzle_mm), 0.2)
+    return int(min(350_000, max(25_000, scale * 450)))
+
+
 def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: bool = False) -> dict[str, Any]:
-    """Hierarchical multi-objective selection: hard gates -> fidelity -> geometry -> manufacturing."""
+    """Hierarchical multi-objective selection: hard gates -> visual defects -> fidelity -> geometry -> manufacturing."""
     eligible = [
         c
         for c in candidates
@@ -268,9 +334,17 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         "REVIEW_REQUIRED": 2,
         "FIDELITY_NOT_ASSESSED": 3,
     }
+    visual_sev_rank = {"none": 0, "minor": 1, "major": 2, "critical": 3}
 
     def _sort_key(c: dict[str, Any]) -> tuple:
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
+        vr = c.get("visual_review") or {}
+        if vr.get("available"):
+            v_sev = visual_sev_rank.get(str(vr.get("severity", "none")).lower(), 0)
+            v_confirmed = len(vr.get("confirmed_findings") or [])
+        else:
+            v_sev = 0
+            v_confirmed = 0
         rf = c.get("reference_fidelity") or {}
         ref_iou = float(rf.get("observed_view_silhouette_iou", 0.5))
         ref_aspect = float(rf.get("aspect_agreement", 1.0))
@@ -278,7 +352,7 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         comps = c.get("stats", {}).get("components", 99)
         clean_mfg = 0 if c.get("readiness") == "GEOMETRY_VALIDATED" else 1
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
-        return (f_tier, -round(ref_score, 3), 0 if comps == 1 else 1, clean_mfg, warn_count)
+        return (f_tier, v_sev, v_confirmed, -round(ref_score, 3), 0 if comps == 1 else 1, clean_mfg, warn_count)
 
     ranked = sorted(eligible, key=_sort_key)
     winner = ranked[0]
@@ -406,6 +480,6 @@ def publish_candidate(
     }
     if cancel_event is not None and cancel_event.is_set():
         raise RuntimeError("Candidate publication cancelled before commit.")
-    publish_staging(staging, project, manifest_updates=manifest_updates)
+    publish_staging(staging, project, manifest_updates=manifest_updates, commit_gate=cancel_event)
     archive_published(project, revision, summary=f"Published candidate {candidate_id}.", manifest_snapshot=manifest_updates)
     return {"published": True, "revision": revision, "candidate_id": candidate_id, "artifact": str(project / "exports" / "stl" / "mesh.stl")}
