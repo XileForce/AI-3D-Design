@@ -407,6 +407,10 @@ def main(argv: list[str] | None = None) -> int:
     opened.add_argument("--diagnostic", action="store_true", help="Open a failed or stale file for inspection")
 
     sub.add_parser("doctor", help="Check the CAD kernel, exports, thread engine, and Bambu Studio")
+    viewer_cmd = sub.add_parser("viewer", help="Check, restart, or stop the local web viewer server.")
+    viewer_cmd.add_argument("action", choices=("status", "restart", "stop"))
+    viewer_cmd.add_argument("--port", type=int, default=8765)
+    viewer_cmd.add_argument("--force", action="store_true")
     sub.add_parser("samples", help="List the sample designs")
 
     validate = sub.add_parser("validate", help="Rebuild only when the published files are out of date")
@@ -523,6 +527,16 @@ def main(argv: list[str] | None = None) -> int:
             return command_slice(args)
         if args.command == "benchmark":
             return command_benchmark(args)
+        if args.command == "viewer":
+            from studio.serve import restart_viewer, stop_viewer, viewer_status
+
+            if args.action == "status":
+                print(json.dumps(viewer_status(args.port), indent=2))
+            elif args.action == "restart":
+                print(restart_viewer(port=args.port, force=args.force))
+            elif args.action == "stop":
+                print(json.dumps(stop_viewer(port=args.port, force=args.force), indent=2))
+            return 0
         if args.command == "doctor":
             return command_doctor()
         if args.command == "samples":

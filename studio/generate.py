@@ -112,6 +112,8 @@ def build_geometry_prompt(
     generation_id: str,
     workflow_mode: str = "native",
     save_intermediates: bool = False,
+    dimension_axis: str = "height",
+    on_submitted: Any = None,
 ) -> dict:
     if model not in MODELS:
         raise ValueError(f"Model must be one of: {', '.join(MODELS)}.")
@@ -384,6 +386,7 @@ def _finalize_generation(
     workflow_mode: str,
     elapsed_wait_s: float,
     gpu_before: dict,
+    dimension_axis: str = "height",
 ) -> dict:
     t_dl0 = time.perf_counter()
     files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
@@ -413,6 +416,7 @@ def _finalize_generation(
         height_mm=height_mm,
         y_up_to_z_up=True,
         generation_id=generation_id,
+        dimension_axis=dimension_axis,
     )
     prepare_s = round(time.perf_counter() - t_prep0, 3)
 
@@ -494,6 +498,8 @@ def generate_from_image(
     base_url: str = "http://127.0.0.1:8188",
     workflow_mode: str = "native",
     save_intermediates: bool = False,
+    dimension_axis: str = "height",
+    on_submitted: Any = None,
 ) -> dict:
     quality = normalize_quality(quality)
     project = resolve_project(project_name) if _exists(project_name) else _create_generative_project(project_name)
@@ -524,6 +530,8 @@ def generate_from_image(
     (folder / "workflow.json").write_text(json.dumps(prompt, indent=2), encoding="utf-8")
     started = time.perf_counter()
     prompt_id = client.submit(prompt)
+    if on_submitted is not None:
+        on_submitted(prompt_id)
     (folder / "prompt.json").write_text(
         json.dumps(
             {
@@ -559,6 +567,7 @@ def generate_from_image(
         workflow_mode=workflow_mode,
         elapsed_wait_s=elapsed_wait,
         gpu_before=gpu_before,
+        dimension_axis=dimension_axis,
     )
 
 
@@ -600,6 +609,7 @@ def recover_generation(
         workflow_mode=rec.get("workflow_mode", "native"),
         elapsed_wait_s=elapsed_wait,
         gpu_before=gpu_before,
+        dimension_axis=dimension_axis,
     )
 
 

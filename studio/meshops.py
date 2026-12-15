@@ -72,10 +72,18 @@ def load_manufacturing_mesh(
     mesh = trimesh.Trimesh(vertices=verts.copy(), faces=faces.copy(), process=False)
     digits = _scale_digits(mesh, weld_tol) if weld_tol is not None else _scale_digits(mesh)
     verts_before = int(len(mesh.vertices))
-    mesh.merge_vertices(digits_vertex=digits, merge_tex=True, merge_norm=True)
-    verts_after = int(len(mesh.vertices))
-    if verts_after != verts_before:
-        notes.append(f"Welded {verts_before - verts_after} coincident vertices (digits={digits}).")
+    already_manifold = False
+    if mesh.is_watertight and len(mesh.faces) > 0:
+        _, edge_counts = np.unique(mesh.edges_sorted, axis=0, return_counts=True)
+        already_manifold = int(np.sum(edge_counts > 2)) == 0
+    if already_manifold:
+        verts_after = verts_before
+        notes.append("Mesh is already watertight and manifold; skipped vertex welding to preserve topology.")
+    else:
+        mesh.merge_vertices(digits_vertex=digits, merge_tex=True, merge_norm=True)
+        verts_after = int(len(mesh.vertices))
+        if verts_after != verts_before:
+            notes.append(f"Welded {verts_before - verts_after} coincident vertices (digits={digits}).")
 
     if y_up_to_z_up:
         # glTF is Y-up. Printing in this studio is Z-up.
@@ -203,13 +211,23 @@ def repair_mesh(mesh: trimesh.Trimesh, *, fill_small_holes: bool = True) -> tupl
 
 
 def scale_to_height(mesh: trimesh.Trimesh, height_mm: float) -> trimesh.Trimesh:
-    if height_mm <= 0:
-        raise ValueError("Height must be a positive number of millimeters.")
-    extent = float(mesh.extents[2])
-    if extent <= 1e-9:
-        raise ValueError("The mesh has no height on Z, so it cannot be scaled to a physical height.")
+    return scale_to_dimension(mesh, height_mm, axis="height")
+
+
+def scale_to_dimension(mesh: trimesh.Trimesh, size_mm: float, *, axis: str = "height") -> trimesh.Trimesh:
+    """Scale mesh uniformly so either Z height or max(X, Y) horizontal length equals size_mm."""
+    if size_mm <= 0:
+        raise ValueError("Target dimension must be a positive number of millimeters.")
+    if axis == "length":
+        extent = float(max(mesh.extents[0], mesh.extents[1]))
+        if extent <= 1e-9:
+            raise ValueError("The mesh has no horizontal length on X/Y, so it cannot be scaled by length.")
+    else:
+        extent = float(mesh.extents[2])
+        if extent <= 1e-9:
+            raise ValueError("The mesh has no height on Z, so it cannot be scaled to a physical height.")
     scaled = mesh.copy()
-    scaled.apply_scale(height_mm / extent)
+    scaled.apply_scale(size_mm / extent)
     scaled.apply_translation([0.0, 0.0, -float(scaled.bounds[0, 2])])
     return scaled
 
@@ -244,6 +262,7 @@ def import_and_prepare(
     y_up_to_z_up: bool | None = None,
     generation_id: str | None = None,
     allow_review_publish: bool = False,
+    dimension_axis: str = "height",
 ) -> dict:
     """Copy the source into its own revision, scale to mm, repair, and publish only if it passes.
 
@@ -320,9 +339,11 @@ def import_and_prepare(
 
     # Scale to physical millimeters and seat on bed BEFORE millimeter-based repair.
     try:
-        scaled_input = center_on_bed(scale_to_height(raw_mesh, height_mm))
-        scale_factor = float(height_mm / raw_extents[2]) if raw_extents[2] > 1e-9 else 1.0
+        scaled_input = center_on_bed(scale_to_dimension(raw_mesh, height_mm, axis=dimension_axis))
+        denom = float(max(raw_extents[0], raw_extents[1])) if dimension_axis == "length" else float(raw_extents[2])
+        scale_factor = float(height_mm / denom) if denom > 1e-9 else 1.0
         source_meta["scale_factor"] = scale_factor
+        source_meta["dimension_axis"] = dimension_axis
         (generation / "source_meta.json").write_text(json.dumps(source_meta, indent=2), encoding="utf-8")
     except ValueError as exc:
         failed = project / "archive" / "failed" / revision
@@ -359,8 +380,9 @@ def import_and_prepare(
     repaired, repair_report = repair_progressive(scaled_input, physical_mm=True)
     # Re-seat after repair in case reconstruction shifted bounds slightly.
     seated = center_on_bed(repaired)
-    if abs(float(seated.extents[2]) - height_mm) > max(0.25, height_mm * 0.005):
-        seated = center_on_bed(scale_to_height(seated, height_mm))
+    measured_dim = float(max(seated.extents[0], seated.extents[1])) if dimension_axis == "length" else float(seated.extents[2])
+    if abs(measured_dim - height_mm) > max(0.25, height_mm * 0.005):
+        seated = center_on_bed(scale_to_dimension(seated, height_mm, axis=dimension_axis))
 
     staging = project / ".cache" / "staging" / revision
     if staging.exists():
@@ -369,10 +391,15 @@ def import_and_prepare(
     (staging / "reports").mkdir(parents=True, exist_ok=True)
     (staging / "previews").mkdir(parents=True, exist_ok=True)
     export_path = staging / "exports" / "stl" / "mesh.stl"
+    seated, separated_groups = _separate_coincident_manifold_vertices(seated, eps_mm=0.002)
+    if separated_groups:
+        repair_report.setdefault("actions", []).append(
+            f"Separated {separated_groups} coincident manifold vertex group(s) by 0.002 mm for STL export."
+        )
     seated.export(export_path)
 
     # Validate the actual serialized STL artifact, not merely the in-memory mesh.
-    assessment = assess_print_mesh(export_path, requested_height_mm=height_mm)
+    assessment = assess_print_mesh(export_path, requested_height_mm=height_mm, dimension_axis=dimension_axis)
     assessment["revision"] = revision
     design_fidelity_status = repair_report.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED")
     assessment["design_fidelity_status"] = design_fidelity_status
@@ -633,6 +660,7 @@ def validate_mesh(
     *,
     requested_height_mm: float | None,
     nozzle_mm: float | None = None,
+    dimension_axis: str = "height",
 ) -> dict:
     """Manufacturing checks for a mesh. Estimated checks are labeled as estimates."""
     from studio.readiness import classify_checks, meaning
@@ -711,13 +739,15 @@ def validate_mesh(
     ]
     if requested_height_mm is not None:
         tolerance = max(0.5, requested_height_mm * 0.02)
+        measured = float(max(stats["extents_mm"][0], stats["extents_mm"][1])) if dimension_axis == "length" else height
+        label = "length" if dimension_axis == "length" else "height"
         checks.append(
             {
-                "name": "requested_height",
-                "status": "pass" if abs(height - requested_height_mm) <= tolerance else "fail",
+                "name": "requested_height" if dimension_axis != "length" else "requested_length",
+                "status": "pass" if abs(measured - requested_height_mm) <= tolerance else "fail",
                 "kind": "verified",
                 "critical": True,
-                "detail": f"Measured height {height:.2f} mm, requested {requested_height_mm:.2f} mm.",
+                "detail": f"Measured {label} {measured:.2f} mm, requested {requested_height_mm:.2f} mm.",
             }
         )
     fit = fit_on_h2d((float(mesh.extents[0]), float(mesh.extents[1]), float(mesh.extents[2])), 1)
@@ -824,9 +854,40 @@ def validate_mesh(
     }
 
 
-def assess_print_mesh(path: Path, requested_height_mm: float | None = None, **kwargs) -> dict:
+def _separate_coincident_manifold_vertices(
+    mesh: trimesh.Trimesh,
+    eps_mm: float = 0.002,
+) -> tuple[trimesh.Trimesh, int]:
+    """Slightly separate distinct coincident vertices on manifold meshes before STL export."""
+    if not mesh.is_watertight or len(mesh.vertices) == 0 or len(mesh.faces) == 0:
+        return mesh, 0
+    digits = _scale_digits(mesh, 1e-4)
+    quantized = np.round(mesh.vertices, digits)
+    _, inv, counts = np.unique(quantized, axis=0, return_inverse=True, return_counts=True)
+    dup_groups = np.where(counts > 1)[0]
+    if len(dup_groups) == 0 or len(dup_groups) > 500:
+        return mesh, 0
+    verts = np.asarray(mesh.vertices, dtype=np.float64).copy()
+    vnorm = np.asarray(mesh.vertex_normals, dtype=np.float64)
+    for g in dup_groups:
+        idxs = np.where(inv == g)[0]
+        for k, vi in enumerate(idxs[1:], 1):
+            n = vnorm[vi]
+            nl = float(np.linalg.norm(n))
+            direction = (-n / nl) if nl > 1e-8 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+            verts[vi] = verts[vi] + direction * (eps_mm * k)
+    return trimesh.Trimesh(vertices=verts, faces=mesh.faces.copy(), process=False), int(len(dup_groups))
+
+
+def assess_print_mesh(
+    path: Path,
+    requested_height_mm: float | None = None,
+    *,
+    dimension_axis: str = "height",
+    **kwargs,
+) -> dict:
     """Read a serialized manufacturing mesh through the canonical loader and validate it."""
     if requested_height_mm is None and "height_mm" in kwargs:
         requested_height_mm = kwargs["height_mm"]
     loaded, _ = load_manufacturing_mesh(path, y_up_to_z_up=False)
-    return validate_mesh(loaded, requested_height_mm=requested_height_mm)
+    return validate_mesh(loaded, requested_height_mm=requested_height_mm, dimension_axis=dimension_axis)

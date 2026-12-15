@@ -160,6 +160,29 @@ def _cleanup(mesh: trimesh.Trimesh, *, physical_mm: bool = True) -> tuple[trimes
 
     counts = _edge_counts(working)
     nonman = int(np.sum(counts > 2)) if len(counts) else 0
+    if nonman > 0:
+        parts = working.split(only_watertight=False)
+        if len(parts) > 1:
+            total_area = sum(float(p.area) for p in parts)
+            area_floor = max(1.0, total_area * 1e-4)
+            kept = [
+                p
+                for p in parts
+                if float(p.area) >= area_floor and (not p.is_watertight or abs(float(p.volume)) > 1e-3)
+            ]
+            dropped_area = total_area - sum(float(p.area) for p in kept)
+            if kept and len(kept) < len(parts) and dropped_area < total_area * 0.005:
+                cand = trimesh.util.concatenate(kept)
+                cand.merge_vertices(digits_vertex=digits, merge_tex=True, merge_norm=True)
+                nonman_after = int(np.sum(_edge_counts(cand) > 2)) if len(cand.faces) else 0
+                if nonman_after < nonman:
+                    dropped_n = len(parts) - len(kept)
+                    working = cand
+                    nonman = nonman_after
+                    actions.append(
+                        f"Removed {dropped_n} micro-fragment(s) ({dropped_area:.3f} mm^2) causing non-manifold pinch edges."
+                    )
+
     if nonman == 0:
         try:
             working.fix_normals()

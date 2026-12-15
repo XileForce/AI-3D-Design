@@ -1,4 +1,6 @@
 /* Local design-review 3D viewer. Z-up matching Bambu Lab H2D build plate. */
+const EXPECTED_API_VERSION = 2;
+
 const viewport = document.getElementById("viewport");
 const statusEl = document.getElementById("status");
 const explode = document.getElementById("explode");
@@ -10,9 +12,16 @@ const sliceSummary = document.getElementById("sliceSummary");
 const diagJson = document.getElementById("diagJson");
 const candidatesCard = document.getElementById("candidatesCard");
 const candidatesList = document.getElementById("candidatesList");
+const refCard = document.getElementById("refCard");
+const refImg = document.getElementById("refImg");
 const previewCard = document.getElementById("previewCard");
 const contactImg = document.getElementById("contactImg");
 const jobStatus = document.getElementById("jobStatus");
+const errorBanner = document.getElementById("errorBanner");
+const errorText = document.getElementById("errorText");
+const genBtn = document.getElementById("genBtn");
+const sliceBtn = document.getElementById("sliceBtn");
+const openBambuBtn = document.getElementById("openBambuBtn");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -23,9 +32,9 @@ viewport.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#f4f1ea");
 let useOrtho = false;
-let perspCam = new THREE.PerspectiveCamera(35, viewport.clientWidth / viewport.clientHeight, 0.1, 5000);
+const perspCam = new THREE.PerspectiveCamera(35, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.1, 5000);
 perspCam.up.set(0, 0, 1);
-let orthoCam = new THREE.OrthographicCamera(-100, 100, 100, -100, 0.1, 5000);
+const orthoCam = new THREE.OrthographicCamera(-100, 100, 100, -100, 0.1, 5000);
 orthoCam.up.set(0, 0, 1);
 let camera = perspCam;
 
@@ -37,7 +46,6 @@ const fill = new THREE.DirectionalLight("#d7e6ea", 0.45);
 fill.position.set(-120, 80, 70);
 scene.add(fill);
 
-// H2D 325x320 mm build plate reference
 const plateGroup = new THREE.Group();
 const grid = new THREE.GridHelper(320, 16, "#b8afa0", "#dfd8ca");
 grid.rotation.x = Math.PI / 2;
@@ -48,11 +56,47 @@ let bboxHelper = null;
 const parts = [];
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
 let stamp = "";
+let activePath = "";
 let target = new THREE.Vector3();
 let radius = 140;
 let theta = 0.7;
 let phi = 1.05;
-let shadeMode = "color"; // color | clay | wire
+let shadeMode = "color";
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorBanner.style.display = "flex";
+}
+
+function clearError() {
+  errorBanner.style.display = "none";
+  errorText.textContent = "";
+}
+
+async function apiFetch(url, opts = {}) {
+  const res = await fetch(url, { cache: "no-store", ...opts });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch (e) {
+    throw new Error(`Invalid JSON from ${url} (HTTP ${res.status})`);
+  }
+  if (!res.ok) {
+    throw new Error((data && data.error) || `${url} failed (HTTP ${res.status})`);
+  }
+  return data;
+}
+
+async function checkCompatibility() {
+  const health = await apiFetch("/api/health");
+  if (!health.ok || health.api_version !== EXPECTED_API_VERSION) {
+    throw new Error(
+      `Outdated studio server detected (API v${health.api_version || "?"}). Run 'studio viewer restart' or click Retry.`
+    );
+  }
+  return health;
+}
 
 function updateCameraProjection() {
   const aspect = viewport.clientWidth / Math.max(viewport.clientHeight, 1);
@@ -147,12 +191,12 @@ function clearParts() {
   parts.length = 0;
 }
 
-async function loadManifest() {
-  const response = await fetch("manifest.json", { cache: "no-store" });
-  const manifest = await response.json();
+async function loadManifest(shouldFit) {
+  const manifest = await apiFetch("manifest.json");
   clearParts();
-  for (const part of manifest.parts) {
+  for (const part of manifest.parts || []) {
     const meshResponse = await fetch(part.stl, { cache: "no-store" });
+    if (!meshResponse.ok) throw new Error(`Failed to load STL ${part.stl} (HTTP ${meshResponse.status})`);
     const geometry = parseSTL(await meshResponse.arrayBuffer());
     const origColor = part.color || "#c8c2b8";
     const material = new THREE.MeshPhongMaterial({
@@ -164,19 +208,19 @@ async function loadManifest() {
   }
   applyShading();
   applyOffsets();
-  fit();
-  statusEl.textContent = manifest.name + " · drag to rotate, wheel to zoom, right-drag to pan";
+  if (shouldFit) fit();
+  statusEl.textContent = `${manifest.name} · drag to rotate, wheel to zoom, right-drag to pan`;
 }
 
 async function refreshState() {
-  try {
-    const [pRes, sRes] = await Promise.all([
-      fetch("/api/projects", { cache: "no-store" }),
-      fetch("/api/state", { cache: "no-store" }),
-    ]);
-    const plist = await pRes.json();
-    const state = await sRes.json();
-    projectSelect.innerHTML = "";
+  const [plist, state] = await Promise.all([apiFetch("/api/projects"), apiFetch("/api/state")]);
+  projectSelect.innerHTML = "";
+  if (!plist.projects || plist.projects.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "No projects yet";
+    projectSelect.appendChild(opt);
+  } else {
     for (const item of plist.projects) {
       const opt = document.createElement("option");
       opt.value = item.name;
@@ -184,107 +228,216 @@ async function refreshState() {
       if (item.name === state.path) opt.selected = true;
       projectSelect.appendChild(opt);
     }
-    statusBadge.className = `badge ${state.tone}`;
-    statusBadge.textContent = state.plain_status;
-    const dims = state.manifest.published_dimensions_mm || state.manifest.physical_dimensions_mm;
-    dimsText.textContent = dims ? `Size: ${dims.x || "?"} × ${dims.y || "?"} × ${dims.z || dims.height || "?"} mm` : "";
-    if (state.slice && state.slice.stats) {
-      const st = state.slice.stats;
-      sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers`;
-    } else {
-      sliceSummary.textContent = "Not sliced yet.";
-    }
-    if (state.has_contact_sheet) {
-      previewCard.style.display = "flex";
-      contactImg.src = `/previews/contact_sheet.png?t=${Date.now()}`;
-    } else {
-      previewCard.style.display = "none";
-    }
-    if (state.candidates && state.candidates.length) {
-      candidatesCard.style.display = "flex";
-      candidatesList.innerHTML = "";
-      for (const c of state.candidates) {
-        const row = document.createElement("div");
-        row.className = "cand-item";
-        row.innerHTML = `<span>${c.model} s${c.seed} (${c.readiness})</span>`;
-        const b = document.createElement("button");
-        b.className = "btn";
-        b.textContent = "Use";
-        b.onclick = async () => {
-          await fetch("/api/select-candidate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ candidate_id: c.candidate_id }) });
+  }
+
+  statusBadge.className = `badge ${state.tone || "muted"}`;
+  statusBadge.textContent = state.plain_status || "Ready";
+  sliceBtn.disabled = !state.active;
+  openBambuBtn.disabled = !state.active;
+
+  if (!state.active) {
+    clearParts();
+    dimsText.textContent = "";
+    sliceSummary.textContent = "Select a project or create a new design.";
+    previewCard.style.display = "none";
+    refCard.style.display = "none";
+    candidatesCard.style.display = "none";
+    diagJson.textContent = "{}";
+    statusEl.textContent = "No active project selected.";
+    return;
+  }
+
+  const dims = state.manifest.published_dimensions_mm || state.manifest.physical_dimensions_mm;
+  dimsText.textContent = dims ? `Size: ${dims.x || "?"} × ${dims.y || "?"} × ${dims.z || dims.height || "?"} mm` : "";
+  if (state.slice && state.slice.stats) {
+    const st = state.slice.stats;
+    sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers`;
+  } else {
+    sliceSummary.textContent = "Not sliced yet.";
+  }
+
+  if (state.has_reference) {
+    refCard.style.display = "flex";
+    refImg.src = `/references/latest_reference.png?t=${Date.now()}`;
+  } else {
+    refCard.style.display = "none";
+  }
+
+  if (state.has_contact_sheet) {
+    previewCard.style.display = "flex";
+    contactImg.src = `/previews/contact_sheet.png?t=${Date.now()}`;
+  } else {
+    previewCard.style.display = "none";
+  }
+
+  if (state.candidates && state.candidates.length) {
+    candidatesCard.style.display = "flex";
+    candidatesList.innerHTML = "";
+    for (const c of state.candidates) {
+      const row = document.createElement("div");
+      row.className = "cand-item";
+      const label = document.createElement("span");
+      label.textContent = `${c.model} s${c.seed} (${c.readiness})`;
+      row.appendChild(label);
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = "Use";
+      b.onclick = async () => {
+        try {
+          await apiFetch("/api/select-candidate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ candidate_id: c.candidate_id }),
+          });
           stamp = "";
-          await refreshIfNeeded();
-          await refreshState();
-        };
-        row.appendChild(b);
-        candidatesList.appendChild(row);
-      }
-    } else {
-      candidatesCard.style.display = "none";
+          await refreshAll(true);
+        } catch (err) {
+          showError(err.message);
+        }
+      };
+      row.appendChild(b);
+      candidatesList.appendChild(row);
     }
-    diagJson.textContent = JSON.stringify(state.manifest, null, 2);
-  } catch (e) { /* ignore transient */ }
+  } else {
+    candidatesCard.style.display = "none";
+  }
+  diagJson.textContent = JSON.stringify(state.manifest, null, 2);
+  const projectChanged = state.path !== activePath;
+  activePath = state.path;
+  return projectChanged;
 }
 
-async function refreshIfNeeded() {
+async function refreshAll(forceFit = false) {
   try {
-    const response = await fetch("stamp.txt", { cache: "no-store" });
-    const next = await response.text();
-    if (next && next !== stamp) {
-      stamp = next;
-      await loadManifest();
-      await refreshState();
+    await checkCompatibility();
+    const projectChanged = await refreshState();
+    clearError();
+    if (!activePath) return;
+    const stampRes = await fetch("stamp.txt", { cache: "no-store" });
+    if (stampRes.ok) {
+      const next = (await stampRes.text()).trim();
+      if (next && (next !== stamp || forceFit || projectChanged)) {
+        const shouldFit = projectChanged || forceFit || stamp === "";
+        stamp = next;
+        await loadManifest(shouldFit);
+      }
     }
-  } catch (error) {
-    if (parts.length === 0) statusEl.textContent = "Waiting for a build...";
+  } catch (err) {
+    showError(err.message);
+    statusBadge.className = "badge fail";
+    statusBadge.textContent = "Server connection or API mismatch";
+    statusEl.textContent = err.message;
   }
 }
 
+async function pollJobStatus() {
+  try {
+    const j = await apiFetch("/api/job-status");
+    const running = j.state === "running";
+    genBtn.disabled = running;
+    if (running) {
+      jobStatus.textContent = `${j.stage}: ${j.detail}`;
+    } else if (j.state === "completed") {
+      jobStatus.textContent = `${j.stage}: ${j.detail}`;
+      if (j.project && j.project !== activePath) {
+        stamp = "";
+        await refreshAll(true);
+      }
+    } else if (j.state === "cancelled") {
+      jobStatus.textContent = `${j.stage}: ${j.detail}`;
+    } else if (j.state === "failed") {
+      jobStatus.textContent = `Error: ${j.error || j.detail}`;
+      showError(`Generation failed: ${j.error || j.detail}`);
+    }
+  } catch (err) {
+    /* Handled by refreshAll */
+  }
+}
+
+document.getElementById("retryBtn").addEventListener("click", () => refreshAll(true));
+
 projectSelect.addEventListener("change", async () => {
-  await fetch("/api/select-project", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: projectSelect.value }) });
-  stamp = "";
-  await refreshIfNeeded();
+  if (!projectSelect.value) return;
+  try {
+    await apiFetch("/api/select-project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: projectSelect.value }),
+    });
+    stamp = "";
+    await refreshAll(true);
+  } catch (err) {
+    showError(err.message);
+  }
 });
 
-document.getElementById("sliceBtn").addEventListener("click", async () => {
+sliceBtn.addEventListener("click", async () => {
   sliceSummary.textContent = "Slicing in Bambu Studio...";
-  const r = await fetch("/api/slice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ supports: true }) });
-  const data = await r.json();
-  if (data.error) sliceSummary.textContent = data.error;
-  else await refreshState();
+  sliceBtn.disabled = true;
+  try {
+    await apiFetch("/api/slice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ supports: true }),
+    });
+    await refreshAll(false);
+  } catch (err) {
+    sliceSummary.textContent = err.message;
+    showError(err.message);
+  } finally {
+    sliceBtn.disabled = false;
+  }
 });
 
-document.getElementById("openBambuBtn").addEventListener("click", async () => {
-  const r = await fetch("/api/open-bambu", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-  const data = await r.json();
-  sliceSummary.textContent = data.note || data.error;
+openBambuBtn.addEventListener("click", async () => {
+  try {
+    const data = await apiFetch("/api/open-bambu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    sliceSummary.textContent = data.note;
+  } catch (err) {
+    showError(err.message);
+  }
 });
 
-document.getElementById("genBtn").addEventListener("click", async () => {
+genBtn.addEventListener("click", async () => {
+  clearError();
   const payload = {
     project: document.getElementById("newProjName").value,
     description: document.getElementById("newProjDesc").value,
-    height_mm: Number(document.getElementById("newProjHeight").value),
+    size_mm: Number(document.getElementById("newProjSize").value),
+    dimension_axis: document.getElementById("newProjAxis").value,
     quality_mode: document.getElementById("newProjMode").value,
   };
-  const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  const data = await r.json();
-  jobStatus.textContent = data.error || "Started...";
+  try {
+    genBtn.disabled = true;
+    const data = await apiFetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    jobStatus.textContent = `Started job for ${data.project}...`;
+  } catch (err) {
+    genBtn.disabled = false;
+    jobStatus.textContent = err.message;
+    showError(err.message);
+  }
 });
 
 document.getElementById("cancelBtn").addEventListener("click", async () => {
-  await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-});
-
-setInterval(async () => {
   try {
-    const r = await fetch("/api/job-status", { cache: "no-store" });
-    const j = await r.json();
-    if (j.state === "running") jobStatus.textContent = `${j.stage}: ${j.detail}`;
-    else if (j.state === "completed") { jobStatus.textContent = j.stage; stamp = ""; refreshIfNeeded(); }
-    else if (j.state === "failed") jobStatus.textContent = `Error: ${j.error}`;
-  } catch (e) {}
-}, 1500);
+    await apiFetch("/api/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    await pollJobStatus();
+  } catch (err) {
+    showError(err.message);
+  }
+});
 
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -359,5 +512,6 @@ window.addEventListener("resize", () => {
 
 function frame() { renderer.render(scene, camera); requestAnimationFrame(frame); }
 frame();
-refreshIfNeeded();
-setInterval(refreshIfNeeded, 2000);
+refreshAll(true);
+setInterval(() => refreshAll(false), 3000);
+setInterval(pollJobStatus, 1500);

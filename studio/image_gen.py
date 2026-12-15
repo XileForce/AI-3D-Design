@@ -197,6 +197,7 @@ def generate_reference_image(
     quality: str = "balanced",
     base_url: str = "http://127.0.0.1:8188",
     timeout: float = 300.0,
+    on_submitted: Any = None,
 ) -> dict[str, Any]:
     ensure_project_dirs(project)
     ref_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
@@ -213,6 +214,8 @@ def generate_reference_image(
     with ResourceMonitor() as mon:
         started = time.perf_counter()
         prompt_id = client.submit(workflow)
+        if on_submitted is not None:
+            on_submitted(prompt_id)
         (ref_dir / "prompt.json").write_text(
             json.dumps({"prompt_id": prompt_id, "ref_id": ref_id, "seed": seed, "quality": quality, "status": "submitted"}, indent=2),
             encoding="utf-8",
@@ -258,6 +261,7 @@ def edit_reference_image(
     quality: str = "balanced",
     base_url: str = "http://127.0.0.1:8188",
     timeout: float = 300.0,
+    on_submitted: Any = None,
 ) -> dict[str, Any]:
     ensure_project_dirs(project)
     ref_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
@@ -279,6 +283,8 @@ def edit_reference_image(
     with ResourceMonitor() as mon:
         started = time.perf_counter()
         prompt_id = client.submit(workflow)
+        if on_submitted is not None:
+            on_submitted(prompt_id)
         (ref_dir / "prompt.json").write_text(
             json.dumps({"prompt_id": prompt_id, "ref_id": ref_id, "source": str(source_image), "status": "submitted"}, indent=2),
             encoding="utf-8",

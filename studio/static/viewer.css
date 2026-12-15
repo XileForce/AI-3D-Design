@@ -30,10 +30,12 @@ select, input, textarea {
 .badge.warn { background: #3d3014; color: #ffd166; border: 1px solid #6b5320; }
 .badge.fail { background: #421c20; color: #ff8a8a; border: 1px solid #723036; }
 .badge.muted { background: #27303b; color: #a7b4c4; border: 1px solid #394656; }
+.banner { background: #4a1e24; color: #ffd5d5; border: 1px solid #8a343f; border-radius: 8px; padding: 10px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+#refImg, #contactImg { width: 100%; border-radius: 6px; border: 1px solid #354150; }
 
 .meta { font-size: 12px; color: #b7c3d0; line-height: 1.4; }
 .diag { font-size: 10px; max-height: 180px; overflow: auto; background: #14181d; padding: 6px; border-radius: 4px; color: #9fb0c2; margin: 6px 0 0; }
-#contactImg { width: 100%; border-radius: 6px; border: 1px solid #354150; }
 .cand-list { display: flex; flex-direction: column; gap: 6px; }
 .cand-item { display: flex; justify-content: space-between; align-items: center; background: #181d24; padding: 6px 8px; border-radius: 6px; font-size: 11px; }
 

@@ -2,24 +2,77 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 from studio.paths import projects_dir, resolve_project, static_dir, workspace_root
 
+SERVER_API_VERSION = 2
+SERVER_SERVICE_ID = "ai-3d-design-studio"
+CAPABILITIES = [
+    "health",
+    "projects",
+    "state",
+    "generate",
+    "cancel",
+    "slice",
+    "open_bambu",
+    "candidates",
+    "length_axis",
+    "shutdown",
+]
+
 _JOB_LOCK = threading.Lock()
-_CURRENT_JOB: dict[str, Any] = {"state": "idle", "stage": "", "detail": "", "project": None, "error": None}
+_CANCEL_EVENT = threading.Event()
+_CURRENT_JOB: dict[str, Any] = {
+    "state": "idle",
+    "stage": "",
+    "detail": "",
+    "project": None,
+    "prompt_id": None,
+    "error": None,
+}
+_ACTIVE_SERVER: ThreadingHTTPServer | None = None
 
 
-def _set_job(state: str, stage: str = "", detail: str = "", project: str | None = None, error: str | None = None) -> None:
+def server_fingerprint() -> str:
+    """Hash of the server and frontend entrypoints so outdated background servers are detected."""
+    digest = hashlib.sha256()
+    for path in (Path(__file__), static_dir() / "viewer.js", static_dir() / "index.html"):
+        if path.is_file():
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def _set_job(
+    state: str,
+    stage: str = "",
+    detail: str = "",
+    project: str | None = None,
+    prompt_id: str | None = None,
+    error: str | None = None,
+) -> None:
     with _JOB_LOCK:
-        _CURRENT_JOB.update({"state": state, "stage": stage, "detail": detail, "project": project, "error": error})
+        _CURRENT_JOB.update(
+            {
+                "state": state,
+                "stage": stage,
+                "detail": detail,
+                "project": project,
+                "prompt_id": prompt_id if prompt_id is not None else _CURRENT_JOB.get("prompt_id"),
+                "error": error,
+            }
+        )
 
 
 def _plain_status(manifest: dict[str, Any]) -> tuple[str, str]:
@@ -46,7 +99,13 @@ def active_project() -> Path:
     pointer = _pointer()
     if not pointer.is_file():
         raise FileNotFoundError("No design has been built yet.")
-    return Path(pointer.read_text(encoding="utf-8").strip())
+    raw = pointer.read_text(encoding="utf-8").strip()
+    if not raw:
+        raise FileNotFoundError("No active project selected.")
+    p = Path(raw)
+    if not p.is_dir():
+        raise FileNotFoundError(f"Active project folder no longer exists: {p}")
+    return p
 
 
 def write_viewer_files(project: Path, manifest: dict, stamp: str) -> None:
@@ -60,12 +119,14 @@ def _port_open(port: int) -> bool:
     import socket
 
     with socket.socket() as sock:
-        sock.settimeout(0.2)
+        sock.settimeout(0.3)
         return sock.connect_ex(("127.0.0.1", port)) == 0
 
 
 def _list_projects() -> list[dict[str, Any]]:
     root = projects_dir()
+    if not root.is_dir():
+        return []
     found: list[dict[str, Any]] = []
     for pjson in sorted(root.rglob("project.json")):
         pdir = pjson.parent
@@ -104,6 +165,7 @@ def _project_state(project: Path) -> dict[str, Any]:
             except (OSError, json.JSONDecodeError):
                 pass
     return {
+        "active": True,
         "name": project.name,
         "path": project.relative_to(projects_dir()).as_posix() if _is_inside(project, projects_dir()) else project.name,
         "plain_status": label,
@@ -114,6 +176,13 @@ def _project_state(project: Path) -> dict[str, Any]:
         "has_contact_sheet": (project / "previews" / "contact_sheet.png").is_file(),
         "has_reference": (project / "references" / "latest_reference.png").is_file(),
     }
+
+
+def _slugify_project(name: str) -> str:
+    slug = "".join(ch if ch.isalnum() or ch in ("-", "_") else "-" for ch in name.strip().lower())
+    while "--" in slug:
+        slug = slug.replace("--", "-")
+    return slug.strip("-_") or "custom-design"
 
 
 class _ViewerHandler(BaseHTTPRequestHandler):
@@ -137,6 +206,22 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        if path == "/api/health":
+            with _JOB_LOCK:
+                job_state = _CURRENT_JOB["state"]
+            self._send_json(
+                {
+                    "ok": True,
+                    "service": SERVER_SERVICE_ID,
+                    "api_version": SERVER_API_VERSION,
+                    "fingerprint": server_fingerprint(),
+                    "pid": os.getpid(),
+                    "workspace": str(workspace_root().resolve()),
+                    "capabilities": CAPABILITIES,
+                    "job_state": job_state,
+                }
+            )
+            return
         if path == "/api/projects":
             self._send_json({"projects": _list_projects()})
             return
@@ -144,24 +229,47 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             with _JOB_LOCK:
                 self._send_json(dict(_CURRENT_JOB))
             return
+
+        static = static_dir()
+        if path in ("/", "/index.html"):
+            target = static / "index.html"
+            self._serve_file(target, static)
+            return
+        if path.startswith("/static/"):
+            target = (static / path[len("/static/") :]).resolve()
+            self._serve_file(target, static)
+            return
+
         try:
             project = active_project()
         except FileNotFoundError:
+            if path == "/api/state":
+                self._send_json(
+                    {
+                        "active": False,
+                        "name": None,
+                        "path": None,
+                        "plain_status": "No project selected — choose a project or create a new design",
+                        "tone": "muted",
+                        "manifest": {},
+                        "slice": None,
+                        "candidates": [],
+                        "has_contact_sheet": False,
+                        "has_reference": False,
+                    }
+                )
+                return
             self.send_error(404, "No active design")
             return
+
         if path == "/api/state":
             self._send_json(_project_state(project))
             return
 
-        static = static_dir()
         preview = project / "previews"
         refs = project / "references"
         stl_root = project / "exports" / "stl"
-        if path in ("/", "/index.html"):
-            target = static / "index.html"
-        elif path.startswith("/static/"):
-            target = (static / path[len("/static/") :]).resolve()
-        elif path == "/manifest.json":
+        if path == "/manifest.json":
             target = preview / "manifest.json"
         elif path == "/stamp.txt":
             target = preview / "stamp.txt"
@@ -174,7 +282,10 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
             return
-        if not target.is_file() or not _is_inside(target, static, preview, refs, stl_root):
+        self._serve_file(target, preview, refs, stl_root)
+
+    def _serve_file(self, target: Path, *roots: Path) -> None:
+        if not target.is_file() or not _is_inside(target, *roots):
             self.send_error(404)
             return
         data = target.read_bytes()
@@ -199,11 +310,112 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         try:
             body = self._read_json_body()
+            if path == "/api/shutdown":
+                force = bool(body.get("force", False))
+                with _JOB_LOCK:
+                    busy = _CURRENT_JOB["state"] == "running"
+                if busy and not force:
+                    self._send_json({"error": "A generation job is currently running."}, status=409)
+                    return
+                self._send_json({"shutting_down": True, "pid": os.getpid()})
+                if _ACTIVE_SERVER is not None:
+                    threading.Thread(target=_ACTIVE_SERVER.shutdown, daemon=True).start()
+                return
+
             if path == "/api/select-project":
                 target = resolve_project(str(body.get("name", "")))
+                _pointer().parent.mkdir(parents=True, exist_ok=True)
                 _pointer().write_text(str(target.resolve()), encoding="utf-8")
                 self._send_json(_project_state(target))
                 return
+
+            if path == "/api/generate":
+                with _JOB_LOCK:
+                    if _CURRENT_JOB["state"] == "running":
+                        self._send_json({"error": "A generation job is already running."}, status=409)
+                        return
+                raw_name = str(body.get("project") or "custom-design").strip()
+                name = _slugify_project(raw_name)
+                desc = str(body.get("description") or "").strip()
+                size_mm = float(body.get("size_mm") or body.get("height_mm") or 180.0)
+                dim_axis = str(body.get("dimension_axis") or "height").lower()
+                if dim_axis not in {"height", "length"}:
+                    dim_axis = "height"
+                mode = str(body.get("quality_mode") or "standard").lower()
+                if not desc:
+                    self._send_json({"error": "Please enter a design description."}, status=400)
+                    return
+
+                _CANCEL_EVENT.clear()
+                _set_job("running", "Preparing design", f"Starting {mode} workflow for {name}...", name, None, None)
+
+                def _bg() -> None:
+                    try:
+                        from studio.intent import DesignBrief, quality_mode_config, route_design
+                        from studio.orchestrator import run_text_to_3d
+
+                        cfg = quality_mode_config(mode)
+                        brief = DesignBrief(description=desc, quality_mode=mode)
+                        routing = route_design(brief)
+
+                        def _on_stage(st: str, det: str) -> None:
+                            _set_job("running", st, det, name, None, None)
+
+                        def _on_pid(pid: str) -> None:
+                            with _JOB_LOCK:
+                                _CURRENT_JOB["prompt_id"] = pid
+
+                        res = run_text_to_3d(
+                            name,
+                            desc,
+                            quality=cfg["gen_quality"],
+                            height_mm=size_mm,
+                            dimension_axis=dim_axis,
+                            cancel_event=_CANCEL_EVENT,
+                            on_stage=_on_stage,
+                            on_prompt_id=_on_pid,
+                        )
+                        if _CANCEL_EVENT.is_set():
+                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None)
+                            return
+                        gen = res["generation"]
+                        mesh_info = gen.get("mesh") or {}
+                        if gen.get("readiness") == "VALIDATION_FAILED" or not mesh_info.get("published"):
+                            reason = mesh_info.get("note") or gen.get("readiness_meaning") or "Validation or fidelity failed."
+                            _set_job("failed", "Validation failed", reason, name, gen.get("prompt_id"), reason)
+                            return
+                        _pointer().parent.mkdir(parents=True, exist_ok=True)
+                        _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
+                        _set_job("completed", "Design ready", f"Created {name} ({routing['method']}).", name, gen.get("prompt_id"), None)
+                    except Exception as exc:
+                        if _CANCEL_EVENT.is_set():
+                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None)
+                        else:
+                            _set_job("failed", "Generation failed", str(exc), name, None, str(exc))
+
+                threading.Thread(target=_bg, daemon=True).start()
+                self._send_json({"started": True, "project": name, "quality_mode": mode, "dimension_axis": dim_axis})
+                return
+
+            if path == "/api/cancel":
+                _CANCEL_EVENT.set()
+                with _JOB_LOCK:
+                    pid = _CURRENT_JOB.get("prompt_id")
+                    proj = _CURRENT_JOB.get("project")
+                    was_running = _CURRENT_JOB.get("state") == "running"
+                interrupted = False
+                if pid:
+                    try:
+                        from studio.comfy_client import ComfyClient
+
+                        interrupted = ComfyClient().interrupt_if_current(pid)
+                    except Exception:
+                        pass
+                if was_running:
+                    _set_job("cancelled", "Cancelled", "Cancellation requested; ComfyUI interrupted." if interrupted else "Cancellation requested.", proj, pid, None)
+                self._send_json({"cancelled": True, "interrupted_comfy": interrupted})
+                return
+
             project = active_project()
             if path == "/api/open-bambu":
                 from studio.bambu import open_project
@@ -230,35 +442,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 res = publish_candidate(project, cid, allow_review=bool(body.get("allow_review", False)))
                 self._send_json(res)
                 return
-            if path == "/api/generate":
-                name = str(body.get("project") or "custom-design").strip()
-                desc = str(body.get("description") or "").strip()
-                height = float(body.get("height_mm") or 180.0)
-                mode = str(body.get("quality_mode") or "standard")
-                if not desc:
-                    self._send_json({"error": "Please enter a design description."}, status=400)
-                    return
 
-                def _bg() -> None:
-                    try:
-                        from studio.intent import quality_mode_config
-                        from studio.orchestrator import run_text_to_3d
-
-                        cfg = quality_mode_config(mode)
-                        _set_job("running", "Generating reference artwork", "Running FLUX.2 Klein 4B locally...", name, None)
-                        res = run_text_to_3d(name, desc, quality=cfg["gen_quality"], height_mm=height)
-                        _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
-                        _set_job("completed", "Design ready", "Validation complete.", name, None)
-                    except Exception as exc:
-                        _set_job("failed", "Generation failed", str(exc), name, str(exc))
-
-                threading.Thread(target=_bg, daemon=True).start()
-                self._send_json({"started": True, "project": name})
-                return
-            if path == "/api/cancel":
-                _set_job("cancelled", "Cancelled", "Cancellation requested.", None, None)
-                self._send_json({"cancelled": True})
-                return
             self._send_json({"error": "Unknown endpoint"}, status=404)
         except Exception as exc:
             self._send_json({"error": str(exc)}, status=400)
@@ -277,26 +461,137 @@ def _is_inside(path: Path, *roots: Path) -> bool:
     return False
 
 
+def _probe_health(port: int) -> dict[str, Any] | None:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.5) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {"ok": False, "legacy_404": True}
+        return None
+    except Exception:
+        return None
+
+
+def _listening_studio_pid(port: int) -> tuple[int | None, bool]:
+    """Return (pid, is_our_studio_serve) for the process listening on `port`."""
+    if os.name != "nt":
+        return None, False
+    try:
+        net = subprocess.run(
+            ["netstat", "-ano", "-p", "tcp"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        pid: int | None = None
+        target = f":{int(port)}"
+        for line in net.stdout.splitlines():
+            parts = line.split()
+            if len(parts) >= 5 and parts[0].upper() == "TCP" and parts[3].upper() == "LISTENING":
+                if parts[1].endswith(target):
+                    try:
+                        pid = int(parts[4])
+                        break
+                    except ValueError:
+                        continue
+        if not pid:
+            return None, False
+        ps = subprocess.run(
+            [
+                "powershell",
+                "-NoLogo",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        cmd = ps.stdout.strip()
+        is_studio = "studio.serve" in cmd and "ComfyUI" not in cmd
+        return pid, is_studio
+    except Exception:
+        return None, False
+
+
+def viewer_status(port: int = 8765) -> dict[str, Any]:
+    if not _port_open(port):
+        return {"running": False, "port": port, "compatible": False}
+    health = _probe_health(port)
+    expected_fp = server_fingerprint()
+    expected_ws = str(workspace_root().resolve())
+    if health and health.get("ok"):
+        compatible = (
+            health.get("service") == SERVER_SERVICE_ID
+            and health.get("api_version") == SERVER_API_VERSION
+            and health.get("fingerprint") == expected_fp
+            and health.get("workspace") == expected_ws
+        )
+        return {"running": True, "port": port, "compatible": compatible, "health": health, "expected_fingerprint": expected_fp}
+    pid, is_studio = _listening_studio_pid(port)
+    return {"running": True, "port": port, "compatible": False, "legacy_or_unknown": True, "pid": pid, "is_studio_serve": is_studio}
+
+
+def stop_viewer(port: int = 8765, *, force: bool = False) -> dict[str, Any]:
+    """Safely stop only a verified studio.serve process on `port`."""
+    if not _port_open(port):
+        return {"stopped": True, "reason": "Not running."}
+    health = _probe_health(port)
+    if health and health.get("ok") and health.get("service") == SERVER_SERVICE_ID:
+        if health.get("job_state") == "running" and not force:
+            raise RuntimeError("Refusing to stop studio server while a generation job is running.")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/shutdown",
+            data=json.dumps({"force": force}).encode("utf-8"),
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            urllib.request.urlopen(req, timeout=3).read()
+        except Exception:
+            pass
+    else:
+        pid, is_studio = _listening_studio_pid(port)
+        if not pid or not is_studio:
+            raise RuntimeError(f"Port {port} is occupied by a non-studio process (pid={pid}); refusing to terminate it.")
+        subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, check=False)
+
+    for _ in range(30):
+        if not _port_open(port):
+            return {"stopped": True}
+        time.sleep(0.1)
+    raise RuntimeError(f"Timed out waiting for port {port} to close.")
+
+
+def restart_viewer(project: Path | None = None, port: int = 8765, *, force: bool = False, open_browser: bool = False) -> str:
+    if _port_open(port):
+        stop_viewer(port=port, force=force)
+    if project is None:
+        try:
+            project = active_project()
+        except FileNotFoundError:
+            project = None
+    return _start_viewer(project, port=port, open_browser=open_browser)
+
+
 def serve_forever(port: int = 8765) -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", port), _ViewerHandler)
-    server.serve_forever()
+    global _ACTIVE_SERVER
+    ThreadingHTTPServer.allow_reuse_address = True
+    _ACTIVE_SERVER = ThreadingHTTPServer(("127.0.0.1", port), _ViewerHandler)
+    _ACTIVE_SERVER.serve_forever()
 
 
-def ensure_viewer(project: Path, port: int = 8765, open_browser: bool = False) -> str:
-    """Point the viewer at this project and start it if it is not already running."""
-    import os
-
-    project = project.resolve()
+def _start_viewer(project: Path | None, *, port: int = 8765, open_browser: bool = False) -> str:
     pointer = _pointer()
     pointer.parent.mkdir(parents=True, exist_ok=True)
-    pointer.write_text(str(project), encoding="utf-8")
+    if project is not None:
+        pointer.write_text(str(project.resolve()), encoding="utf-8")
     url = f"http://127.0.0.1:{port}/"
-    if _port_open(port):
-        if open_browser:
-            import webbrowser
-
-            webbrowser.open(url)
-        return url
     lock_path = pointer.parent / "viewer.starting"
     try:
         lock_fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -329,6 +624,27 @@ def ensure_viewer(project: Path, port: int = 8765, open_browser: bool = False) -
 
         webbrowser.open(url)
     return url
+
+
+def ensure_viewer(project: Path, port: int = 8765, open_browser: bool = False) -> str:
+    """Point the viewer at this project; start or safely restart outdated studio servers."""
+    project = project.resolve()
+    pointer = _pointer()
+    pointer.parent.mkdir(parents=True, exist_ok=True)
+    pointer.write_text(str(project), encoding="utf-8")
+    url = f"http://127.0.0.1:{port}/"
+
+    if _port_open(port):
+        st = viewer_status(port)
+        if st.get("compatible"):
+            if open_browser:
+                import webbrowser
+
+                webbrowser.open(url)
+            return url
+        # Outdated studio server -> safely restart it; non-studio process -> raise RuntimeError.
+        stop_viewer(port=port, force=False)
+    return _start_viewer(project, port=port, open_browser=open_browser)
 
 
 def serve_named(name: str, port: int = 8765, open_browser: bool = True) -> str:

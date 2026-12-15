@@ -13,10 +13,15 @@
       <span class="sub">Bambu Lab H2D · Local</span>
     </div>
 
+    <div id="errorBanner" class="banner" style="display:none">
+      <div id="errorText"></div>
+      <button id="retryBtn" class="btn">Retry / Reconnect</button>
+    </div>
+
     <section class="card">
       <label class="lbl" for="projectSelect">Project</label>
       <select id="projectSelect"></select>
-      <div id="statusBadge" class="badge muted">Loading...</div>
+      <div id="statusBadge" class="badge muted">Connecting to studio...</div>
       <div id="dimsText" class="meta"></div>
     </section>
 
@@ -27,19 +32,23 @@
     </section>
 
     <section class="card">
-      <details>
+      <details open>
         <summary>Create New Design</summary>
         <div class="form-stack">
-          <input id="newProjName" type="text" placeholder="Project name (e.g. dragon-statue)">
+          <input id="newProjName" type="text" placeholder="Project name (e.g. 1967 Camaro)">
           <textarea id="newProjDesc" rows="3" placeholder="Describe what you want to make..."></textarea>
           <div class="row">
-            <input id="newProjHeight" type="number" value="180" min="10" max="320">
-            <select id="newProjMode">
-              <option value="quick">Quick</option>
-              <option value="standard" selected>Standard</option>
-              <option value="exceptional">Exceptional</option>
+            <input id="newProjSize" type="number" value="180" min="10" max="320">
+            <select id="newProjAxis">
+              <option value="height">Height (Z)</option>
+              <option value="length">Length (X/Y)</option>
             </select>
           </div>
+          <select id="newProjMode">
+            <option value="quick">Quick</option>
+            <option value="standard" selected>Standard</option>
+            <option value="exceptional">Exceptional</option>
+          </select>
           <div class="row">
             <button id="genBtn" class="btn primary">Generate</button>
             <button id="cancelBtn" class="btn">Cancel</button>
@@ -54,8 +63,13 @@
       <div id="candidatesList" class="cand-list"></div>
     </section>
 
+    <section id="refCard" class="card" style="display:none">
+      <div class="lbl">Generated Reference</div>
+      <img id="refImg" alt="Generated reference artwork" />
+    </section>
+
     <section id="previewCard" class="card" style="display:none">
-      <div class="lbl">Reference &amp; Contact Sheet</div>
+      <div class="lbl">Contact Sheet</div>
       <img id="contactImg" alt="Contact sheet preview" />
     </section>
 
@@ -88,7 +102,7 @@
         <label>Section <input id="clip" type="range" min="-80" max="80" value="80" step="0.5"></label>
       </div>
     </div>
-    <div id="status">Loading model...</div>
+    <div id="status">Connecting to studio...</div>
   </main>
 
   <script src="/static/three.min.js"></script>

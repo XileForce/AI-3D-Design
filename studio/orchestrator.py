@@ -26,6 +26,10 @@ def run_text_to_3d(
     max_ref_attempts: int = 2,
     base_url: str = "http://127.0.0.1:8188",
     slice_after: bool = False,
+    dimension_axis: str = "height",
+    cancel_event: Any = None,
+    on_stage: Any = None,
+    on_prompt_id: Any = None,
 ) -> dict[str, Any]:
     """Generate a local reference image with FLUX.2 Klein 4B, assess it, and build a validated 3D mesh."""
     project = resolve_project(project_name) if _exists(project_name) else _create_generative_project(project_name)
@@ -41,6 +45,10 @@ def run_text_to_3d(
     ref_attempts: list[dict[str, Any]] = []
     chosen_ref: dict[str, Any] | None = None
     for attempt in range(max(1, max_ref_attempts)):
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError("Generation cancelled by user.")
+        if on_stage is not None:
+            on_stage("Generating reference artwork", f"Running FLUX.2 Klein 4B locally (attempt {attempt + 1})...")
         ref_meta = generate_reference_image(
             project,
             prompt_text,
@@ -48,12 +56,17 @@ def run_text_to_3d(
             seed=seed + attempt,
             quality=quality,
             base_url=base_url,
+            on_submitted=on_prompt_id,
         )
         ref_attempts.append(ref_meta)
         chosen_ref = ref_meta
         if ref_meta["assessment"]["suitable"]:
             break
 
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Generation cancelled by user.")
+    if on_stage is not None:
+        on_stage("Creating 3D geometry", f"Running {model.upper()} ({quality}) on GPU...")
     assert chosen_ref is not None
     gen_meta = generate_from_image(
         project_name,
@@ -63,6 +76,8 @@ def run_text_to_3d(
         seed=seed,
         height_mm=height_mm,
         base_url=base_url,
+        dimension_axis=dimension_axis,
+        on_submitted=on_prompt_id,
     )
 
     slice_report = None
