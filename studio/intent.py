@@ -81,6 +81,7 @@ class DesignRequest:
     material: str = "pla"
     nozzle_mm: float = 0.4
     slice_after: bool = False
+    manufacturing_objectives: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -83,9 +83,51 @@ def _make_functional_bracket(*, blocked_hole: bool = False) -> trimesh.Trimesh:
     return trimesh.util.concatenate(parts)
 
 
+def _export_repo_cad_design(rel_project: str, out_stl: Path) -> bool:
+    """Export an actual repository CAD design (build123d) to STL for realistic benchmark evaluation."""
+    from studio.exporting import export_component_stl
+    from studio.paths import workspace_root
+    from studio.pipeline import load_design
+
+    proj_dir = (workspace_root() / rel_project).resolve()
+    if not (proj_dir / "src" / "design.py").is_file():
+        return False
+    design, _ = load_design(proj_dir)
+    if not design.parts:
+        return False
+    if len(design.parts) == 1:
+        export_component_stl(design.parts[0], out_stl, linear=0.25, angular=0.5)
+    else:
+        meshes = []
+        for idx, comp in enumerate(design.parts):
+            tmp_p = out_stl.with_name(f"_part_{idx}.stl")
+            export_component_stl(comp, tmp_p, linear=0.25, angular=0.5)
+            meshes.append(trimesh.load(tmp_p, force="mesh", process=False))
+            tmp_p.unlink(missing_ok=True)
+        trimesh.util.concatenate(meshes).export(out_stl)
+    return out_stl.is_file()
+
+
+def _make_cad_defective_horizontal_vase(out_stl: Path) -> bool:
+    """Recreate the original horizontal-ribbed vase sweep defect using build123d."""
+    import build123d as bd
+
+    with bd.BuildPart() as bp:
+        bd.Cylinder(radius=34.0, height=130.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        for z in (22.0, 42.0, 62.0, 82.0, 102.0):
+            with bd.Locations((0, 0, z)):
+                bd.Torus(major_radius=34.5, minor_radius=3.5)
+    bd.export_stl(bp.part, str(out_stl))
+    return out_stl.is_file()
+
+
 DATASET_CASES: list[dict[str, Any]] = [
     {"id": "valid_vertical_vase", "domain": "decorative_vessel", "has_defect": False, "expected_defect": None, "builder": lambda: _make_ribbed_vase(horizontal_defect=False)},
     {"id": "defective_horizontal_vase", "domain": "decorative_vessel", "has_defect": True, "expected_defect": "horizontal misplaced ribs", "builder": lambda: _make_ribbed_vase(horizontal_defect=True)},
+    {"id": "cad_twisted_ribbed_vase_valid", "domain": "decorative_vessel", "has_defect": False, "expected_defect": None, "cad_project": "projects/demos/twisted_ribbed_vase"},
+    {"id": "cad_defective_horizontal_vase", "domain": "decorative_vessel", "has_defect": True, "expected_defect": "horizontal misplaced ribs on CAD vase", "cad_fn": _make_cad_defective_horizontal_vase},
+    {"id": "cad_xbox_controller_stand_valid", "domain": "functional_cad", "has_defect": False, "expected_defect": None, "cad_project": "projects/demos/xbox_controller_stand"},
+    {"id": "cad_mounting_bracket_valid", "domain": "functional_cad", "has_defect": False, "expected_defect": None, "cad_project": "projects/samples/mounting_bracket"},
     {"id": "valid_vehicle", "domain": "vehicle", "has_defect": False, "expected_defect": None, "builder": lambda: _make_vehicle(missing_wheel=False, squashed=False)},
     {"id": "defective_missing_wheel_vehicle", "domain": "vehicle", "has_defect": True, "expected_defect": "missing wheel", "builder": lambda: _make_vehicle(missing_wheel=True)},
     {"id": "defective_squashed_vehicle", "domain": "vehicle", "has_defect": True, "expected_defect": "distorted proportions", "builder": lambda: _make_vehicle(squashed=True)},
@@ -104,8 +146,15 @@ def materialize_visual_eval_dataset(output_root: Path, *, render: bool = True) -
         cdir = output_root / case["id"]
         cdir.mkdir(parents=True, exist_ok=True)
         stl_path = cdir / "model.stl"
-        mesh = case["builder"]()
-        mesh.export(stl_path)
+        if "cad_project" in case:
+            if not _export_repo_cad_design(case["cad_project"], stl_path):
+                continue
+        elif "cad_fn" in case:
+            if not case["cad_fn"](stl_path):
+                continue
+        else:
+            mesh = case["builder"]()
+            mesh.export(stl_path)
         prov = None
         if render:
             prov = render_evaluation_views(

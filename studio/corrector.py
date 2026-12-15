@@ -21,7 +21,6 @@ ALLOWED_CORRECTION_ACTIONS = frozenset(
         "try_alternate_backend",
         "run_max_resolution",
         "less_destructive_repair",
-        "improve_reference",
         "adjust_orientation",
         "cad_cursor_handoff",
     }
@@ -105,8 +104,16 @@ def is_candidate_improvement(
     if rev_fid > orig_fid:
         return False, f"Repair fidelity regressed from {original.get('design_fidelity_status')} to {revised.get('design_fidelity_status')}."
 
-    # Check visual critic severity & confirmed finding count when both evaluations are available.
+    # Check mandatory feature requirements independently before aggregate severity/counts.
     if original_eval.get("available") and revised_eval.get("available"):
+        orig_mand_fail = set(original_eval.get("mandatory_requirements_failed") or [])
+        rev_mand_fail = set(revised_eval.get("mandatory_requirements_failed") or [])
+        new_mand_fail = rev_mand_fail - orig_mand_fail
+        if new_mand_fail:
+            return False, f"Revised candidate introduced new mandatory requirement failure(s): {sorted(new_mand_fail)}."
+        if len(rev_mand_fail) < len(orig_mand_fail):
+            return True, f"Resolved mandatory requirement failure(s): {sorted(orig_mand_fail - rev_mand_fail)}."
+
         orig_sev = _SEVERITY_RANK.get(str(original_eval.get("severity", "none")), 0)
         rev_sev = _SEVERITY_RANK.get(str(revised_eval.get("severity", "none")), 0)
         orig_cnt = len(original_eval.get("confirmed_findings") or [])
@@ -157,16 +164,22 @@ def run_bounded_correction_loop(
 
         started = time.perf_counter()
         revised_cand = apply_action_fn(action, best_cand, iteration)
-        if revised_cand is None:
+        if revised_cand is None or revised_cand.get("unsupported_action"):
+            reason = (
+                str(revised_cand.get("reason") or f"Action '{action}' is unsupported for this project.")
+                if isinstance(revised_cand, dict)
+                else "Correction action produced no candidate."
+            )
             history.append(
                 {
                     "iteration": iteration,
                     "original_candidate_id": best_cand.get("candidate_id"),
                     "revised_candidate_id": None,
                     "action": action,
+                    "unsupported": bool(isinstance(revised_cand, dict) and revised_cand.get("unsupported_action")),
                     "deficiency": best_eval.get("confirmed_findings"),
                     "accepted": False,
-                    "reason": "Correction action produced no candidate.",
+                    "reason": reason,
                     "elapsed_s": round(time.perf_counter() - started, 2),
                 }
             )
@@ -174,6 +187,8 @@ def run_bounded_correction_loop(
 
         revised_eval = evaluate_fn(revised_cand) if revised_cand.get("eligible") else {"available": False, "review_status": "unavailable"}
         accepted, reason = is_candidate_improvement(best_cand, best_eval, revised_cand, revised_eval)
+        if not accepted:
+            revised_cand["rejected_by_correction_guard"] = True
         history.append(
             {
                 "iteration": iteration,

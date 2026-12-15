@@ -14,6 +14,7 @@ import os
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -21,8 +22,8 @@ from typing import Any
 
 from PIL import Image
 
-VISION_PROMPT_VERSION = "track5-critic-v1"
-VISION_SCHEMA_VERSION = "1.0"
+VISION_PROMPT_VERSION = "track5-critic-v2"
+VISION_SCHEMA_VERSION = "1.1"
 
 RECOMMENDED_VISION_MODELS = (
     "qwen3.5:9b",
@@ -33,7 +34,35 @@ RECOMMENDED_VISION_MODELS = (
     "qwen3-vl:4b",
 )
 
+MODEL_VRAM_REQUIREMENTS_MB: dict[str, int] = {
+    "qwen3.5:9b": 6800,
+    "qwen3-vl:8b-instruct": 6200,
+    "qwen3-vl:8b": 6200,
+    "qwen3.5:4b": 3400,
+    "qwen3-vl:4b-instruct": 3200,
+    "qwen3-vl:4b": 3200,
+}
+
+MAX_IMAGES_PER_CALL = 8
+IMAGE_TOKEN_ESTIMATE = 280
 SUPPORTED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def required_vram_for_model(model_id: str | None) -> int:
+    """Return model-aware minimum VRAM in MB rather than an arbitrary 2 GB floor."""
+    if not model_id:
+        return 6200
+    low = model_id.lower().strip()
+    if low in MODEL_VRAM_REQUIREMENTS_MB:
+        return MODEL_VRAM_REQUIREMENTS_MB[low]
+    for prefix, req in MODEL_VRAM_REQUIREMENTS_MB.items():
+        if low.startswith(prefix.split(":")[0]) and prefix.split(":")[1] in low:
+            return req
+    if "9b" in low or "8b" in low:
+        return 6200
+    if "4b" in low:
+        return 3400
+    return 4096
 
 
 @dataclass
@@ -51,7 +80,14 @@ class VisionAvailability:
 
 
 def _vision_base_url(base_url: str | None = None) -> str:
-    return (base_url or os.environ.get("STUDIO_VISION_URL") or "http://127.0.0.1:11434").rstrip("/")
+    raw = (base_url or os.environ.get("STUDIO_VISION_URL") or "http://127.0.0.1:11434").strip().rstrip("/")
+    parsed = urllib.parse.urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in {"http", "https"} or host not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError(
+            f"Local vision endpoint must be loopback (127.0.0.1, localhost, or ::1); got '{raw}'."
+        )
+    return raw
 
 
 def _preferred_model(model: str | None = None) -> str | None:
@@ -93,13 +129,23 @@ def discover_vision_backend(
     *,
     base_url: str | None = None,
     preferred_model: str | None = None,
-    min_vram_mb: int = 2048,
+    min_vram_mb: int | None = None,
     require_gpu: bool = True,
 ) -> VisionAvailability:
     """Discover a local multimodal VLM runtime (Ollama or llama.cpp OpenAI-compatible server)."""
-    url = _vision_base_url(base_url)
+    try:
+        url = _vision_base_url(base_url)
+    except ValueError as exc:
+        return VisionAvailability(
+            available=False,
+            backend="none",
+            base_url=str(base_url or ""),
+            reason=str(exc),
+            gpu_vram_free_mb=None,
+        )
     pref = _preferred_model(preferred_model)
     free_vram = _query_free_vram_mb()
+    req_vram = int(min_vram_mb) if min_vram_mb is not None else required_vram_for_model(pref)
 
     if require_gpu and free_vram is None:
         return VisionAvailability(
@@ -109,12 +155,12 @@ def discover_vision_backend(
             reason="No NVIDIA GPU detected (nvidia-smi unavailable); refusing silent CPU fallback for vision inference.",
             gpu_vram_free_mb=None,
         )
-    if require_gpu and free_vram is not None and free_vram < min_vram_mb:
+    if require_gpu and free_vram is not None and free_vram < req_vram:
         return VisionAvailability(
             available=False,
             backend="none",
             base_url=url,
-            reason=f"Insufficient free GPU VRAM ({free_vram} MB < {min_vram_mb} MB required); unload 3D/image models first.",
+            reason=f"Insufficient free GPU VRAM ({free_vram} MB < {req_vram} MB required for {pref or 'vision model'}); unload 3D/image models first.",
             gpu_vram_free_mb=free_vram,
         )
 
@@ -135,13 +181,23 @@ def discover_vision_backend(
                 # Prefix match (e.g. qwen3.5:9b-q4_K_M)
                 chosen = next((n for n in names if n.startswith(pref.split(":")[0])), None)
         if chosen:
+            model_req = int(min_vram_mb) if min_vram_mb is not None else required_vram_for_model(chosen)
+            if require_gpu and free_vram is not None and free_vram < model_req:
+                return VisionAvailability(
+                    available=False,
+                    backend="ollama",
+                    base_url=url,
+                    model_id=chosen,
+                    reason=f"Insufficient free GPU VRAM ({free_vram} MB < {model_req} MB required for {chosen}).",
+                    gpu_vram_free_mb=free_vram,
+                )
             meta = next((m for m in models if m.get("name") == chosen), {})
             return VisionAvailability(
                 available=True,
                 backend="ollama",
                 base_url=url,
                 model_id=chosen,
-                model_version=str(meta.get("digest") or "")[:12] or None,
+                model_version=str(meta.get("digest") or "")[:16] or None,
                 reason=f"Ollama local vision model '{chosen}' ready.",
                 gpu_vram_free_mb=free_vram,
             )
@@ -186,16 +242,90 @@ def discover_vision_backend(
 def unload_vision_model(*, base_url: str | None = None, model_id: str | None = None) -> bool:
     """Explicitly offload a loaded Ollama vision model from GPU VRAM."""
     url = _vision_base_url(base_url)
-    target = _preferred_model(model_id) or RECOMMENDED_VISION_MODELS[0]
-    try:
-        _http_json(
-            f"{url}/api/chat",
-            payload={"model": target, "messages": [], "keep_alive": 0},
-            timeout=5.0,
-        )
-        return True
-    except Exception:
-        return False
+    target = _preferred_model(model_id)
+    if target is None:
+        try:
+            ps = _http_json(f"{url}/api/ps", timeout=0.75)
+            running = [str(m.get("name") or "") for m in (ps.get("models") or []) if m.get("name")]
+            if not running:
+                return True
+            targets = running
+        except Exception:
+            return False
+    else:
+        targets = [target]
+
+    ok = True
+    for t in targets:
+        try:
+            _http_json(
+                f"{url}/api/chat",
+                payload={"model": t, "messages": [], "keep_alive": 0},
+                timeout=5.0,
+            )
+        except Exception:
+            ok = False
+    return ok
+
+
+def verify_ollama_gpu_placement(*, base_url: str | None = None, model_id: str) -> dict[str, Any]:
+    """Verify via Ollama /api/ps that the model is actually resident on GPU VRAM (not CPU-offloaded)."""
+    url = _vision_base_url(base_url)
+    ps = _http_json(f"{url}/api/ps", timeout=3.0)
+    models = ps.get("models") or []
+    entry = next((m for m in models if str(m.get("name") or "") == model_id), None)
+    if entry is None:
+        return {"verified": False, "gpu_fraction": 0.0, "reason": f"Model {model_id} not found in Ollama /api/ps."}
+    total_size = int(entry.get("size") or 0)
+    vram_size = int(entry.get("size_vram") or 0)
+    if vram_size <= 0:
+        return {"verified": False, "gpu_fraction": 0.0, "reason": f"Model {model_id} has size_vram=0 (CPU-only placement)."}
+    frac = (vram_size / total_size) if total_size > 0 else 1.0
+    if frac < 0.7:
+        return {
+            "verified": False,
+            "gpu_fraction": round(frac, 3),
+            "reason": f"Model {model_id} only {frac * 100:.1f}% on GPU VRAM ({vram_size} / {total_size} bytes); refusing partial CPU offload.",
+        }
+    return {"verified": True, "gpu_fraction": round(frac, 3), "size_vram": vram_size, "size_total": total_size}
+
+
+def prepare_gpu_for_vision(
+    *,
+    comfy_url: str = "http://127.0.0.1:8188",
+    vision_url: str | None = None,
+    preferred_model: str | None = None,
+) -> dict[str, Any]:
+    """Safely release idle ComfyUI VRAM before running local vision inference."""
+    from studio.comfy_client import free_comfy_vram
+
+    comfy_res = free_comfy_vram(comfy_url)
+    vram_after = _query_free_vram_mb()
+    return {
+        "comfy_release": comfy_res,
+        "free_vram_mb": vram_after,
+        "required_vram_mb": required_vram_for_model(_preferred_model(preferred_model)),
+    }
+
+
+def prepare_gpu_for_comfy(*, vision_url: str | None = None, model_id: str | None = None) -> dict[str, Any]:
+    """Explicitly offload local vision models before ComfyUI generation."""
+    unloaded = unload_vision_model(base_url=vision_url, model_id=model_id)
+    return {"vision_unloaded": unloaded, "free_vram_mb": _query_free_vram_mb()}
+
+
+def bound_image_budget(
+    image_paths: list[Path],
+    *,
+    max_images: int = MAX_IMAGES_PER_CALL,
+    num_ctx: int = 4096,
+    reserve_text_tokens: int = 1600,
+) -> tuple[list[Path], list[Path]]:
+    """Bound image count to fit both `max_images` and the multimodal context window token budget."""
+    budget_by_ctx = max(1, (int(num_ctx) - int(reserve_text_tokens)) // IMAGE_TOKEN_ESTIMATE)
+    limit = max(1, min(int(max_images), budget_by_ctx))
+    valid = [Path(p) for p in image_paths]
+    return valid[:limit], valid[limit:]
 
 
 def _encode_image_b64(path: Path, max_dim: int = 1024) -> str:
@@ -246,13 +376,17 @@ def vision_cache_key(
     requirements_sha256: str,
     model_id: str,
     model_settings: dict[str, Any],
+    model_digest: str | None = None,
+    image_sha256s: list[str] | None = None,
 ) -> str:
     payload = {
         "geometry_sha256": geometry_sha256,
-        "reference_sha256s": sorted(reference_sha256s),
+        "reference_sha256s": list(reference_sha256s),
+        "image_sha256s": list(image_sha256s or []),
         "render_config_sha256": render_config_sha256,
         "requirements_sha256": requirements_sha256,
         "model_id": model_id,
+        "model_digest": model_digest or "",
         "model_settings": model_settings,
         "prompt_version": VISION_PROMPT_VERSION,
         "schema_version": VISION_SCHEMA_VERSION,
@@ -284,7 +418,8 @@ def invoke_vision_json(
     if not avail.available or not avail.model_id:
         raise RuntimeError(f"Local vision model unavailable: {avail.reason}")
 
-    encoded = [_encode_image_b64(p) for p in image_paths]
+    bounded_paths, dropped_paths = bound_image_budget(image_paths, num_ctx=num_ctx)
+    encoded = [_encode_image_b64(p) for p in bounded_paths]
     last_err: Exception | None = None
 
     for attempt in range(max(1, max_retries + 1)):
@@ -331,6 +466,14 @@ def invoke_vision_json(
                 raw = ((choices[0].get("message") or {}).get("content")) if choices else ""
 
             parsed = _extract_json_object(str(raw))
+            gpu_placement: dict[str, Any] | None = None
+            if require_gpu and avail.backend == "ollama":
+                try:
+                    gpu_placement = verify_ollama_gpu_placement(base_url=avail.base_url, model_id=avail.model_id)
+                except Exception:
+                    gpu_placement = None
+                if gpu_placement is not None and not gpu_placement.get("verified", True):
+                    raise RuntimeError(gpu_placement.get("reason") or "Ollama silently offloaded vision model to CPU.")
             return {
                 "ok": True,
                 "model_identity": avail.model_id,
@@ -338,6 +481,9 @@ def invoke_vision_json(
                 "backend": avail.backend,
                 "elapsed_s": round(time.perf_counter() - started, 2),
                 "attempt": attempt + 1,
+                "images_sent": len(bounded_paths),
+                "images_dropped": len(dropped_paths),
+                "gpu_placement": gpu_placement,
                 "data": parsed,
             }
         except Exception as exc:

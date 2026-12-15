@@ -318,11 +318,13 @@ def target_faces_for_print(height_mm: float, nozzle_mm: float = 0.4) -> int:
 
 
 def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: bool = False) -> dict[str, Any]:
-    """Hierarchical multi-objective selection: hard gates -> visual defects -> fidelity -> geometry -> manufacturing."""
+    """Hierarchical multi-objective selection: hard gates -> mandatory features -> visual defects -> blinded A/B -> fidelity -> manufacturing."""
     eligible = [
         c
         for c in candidates
-        if c.get("eligible") and (allow_review or c.get("design_fidelity_status") != "REVIEW_REQUIRED")
+        if c.get("eligible")
+        and not c.get("rejected_by_correction_guard")
+        and (allow_review or c.get("design_fidelity_status") != "REVIEW_REQUIRED")
     ]
     rejected = [c for c in candidates if c not in eligible]
     if not eligible:
@@ -340,11 +342,17 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
         vr = c.get("visual_review") or {}
         if vr.get("available"):
+            v_unreviewed = 0
+            v_mand_fail = len(vr.get("mandatory_requirements_failed") or [])
             v_sev = visual_sev_rank.get(str(vr.get("severity", "none")).lower(), 0)
             v_confirmed = len(vr.get("confirmed_findings") or [])
         else:
-            v_sev = 0
+            # Unavailable or incomplete visual evaluation must NOT be treated as zero defects.
+            v_unreviewed = 1
+            v_mand_fail = 0
+            v_sev = 1
             v_confirmed = 0
+        blinded_pref = 0 if c.get("blinded_comparison_winner") else 1
         rf = c.get("reference_fidelity") or {}
         ref_iou = float(rf.get("observed_view_silhouette_iou", 0.5))
         ref_aspect = float(rf.get("aspect_agreement", 1.0))
@@ -352,7 +360,18 @@ def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: boo
         comps = c.get("stats", {}).get("components", 99)
         clean_mfg = 0 if c.get("readiness") == "GEOMETRY_VALIDATED" else 1
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
-        return (f_tier, v_sev, v_confirmed, -round(ref_score, 3), 0 if comps == 1 else 1, clean_mfg, warn_count)
+        return (
+            f_tier,
+            v_mand_fail,
+            v_sev,
+            v_unreviewed,
+            v_confirmed,
+            blinded_pref,
+            -round(ref_score, 3),
+            0 if comps == 1 else 1,
+            clean_mfg,
+            warn_count,
+        )
 
     ranked = sorted(eligible, key=_sort_key)
     winner = ranked[0]

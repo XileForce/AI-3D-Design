@@ -807,22 +807,39 @@ def publish_selected_orientation(
         "published_dimensions_mm": dims,
         "slice_verified": False,
     }
-    publish_staging(staging, project, manifest_updates=manifest_updates)
-    archive_published(project, revision, summary=f"Published orientation {rotation_deg}.", manifest_snapshot=manifest_updates)
-
     slice_rep = None
     if slice_after:
         try:
             slice_rep = slice_artifact(
                 project,
+                artifact_path=out_stl,
                 nozzle_mm=nozzle_mm,
                 layer_height=layer_height,
                 material=material,
                 supports=supports,
-                update_project=True,
+                update_project=False,
             )
-        except FileNotFoundError:
-            slice_rep = None
+        except Exception as exc:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise RuntimeError(
+                f"Selected-orientation slicing failed before publication ({exc}); previous prepared project preserved."
+            ) from exc
+        if not slice_rep or not slice_rep.get("verified"):
+            shutil.rmtree(staging, ignore_errors=True)
+            raise RuntimeError("Selected-orientation slicing did not verify; previous prepared project preserved.")
+
+    publish_staging(staging, project, manifest_updates=manifest_updates)
+    archive_published(project, revision, summary=f"Published orientation {rotation_deg}.", manifest_snapshot=manifest_updates)
+
+    if slice_rep is not None:
+        slice_rep = _publish_slice_result(
+            project,
+            Path(slice_rep["sliced_3mf"]),
+            slice_rep,
+            artifact_sha=manifest_updates["manufacturing_checksum"],
+            settings_fp=str(slice_rep.get("settings_fingerprint") or ""),
+            check_published_sha=False,
+        )
     return {
         "published": True,
         "revision": revision,

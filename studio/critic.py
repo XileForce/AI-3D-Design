@@ -17,8 +17,10 @@ from studio.preview import render_evaluation_views
 from studio.vision import (
     VISION_PROMPT_VERSION,
     VISION_SCHEMA_VERSION,
+    bound_image_budget,
     discover_vision_backend,
     invoke_vision_json,
+    prepare_gpu_for_vision,
     vision_cache_key,
 )
 
@@ -27,6 +29,7 @@ VALID_REVIEW_STATUSES = {
     "improvement_recommended",
     "unverifiable_features",
     "review_required",
+    "incomplete",
     "unavailable",
 }
 
@@ -160,6 +163,18 @@ def validate_critic_report(raw: dict[str, Any], *, candidate_id: str, geometry_s
             review_status = "consistent"
 
     confidence = max(0.0, min(1.0, float(raw.get("confidence", 0.75))))
+    mandatory_failed = list(raw.get("mandatory_requirements_failed") or [])
+    for req in raw.get("requirements_assessed") or []:
+        if isinstance(req, dict) and req.get("mandatory") and str(req.get("status", "")).lower() in {"fail", "failed", "missing"}:
+            fid = str(req.get("id") or req.get("feature") or "")
+            if fid and fid not in mandatory_failed:
+                mandatory_failed.append(fid)
+    for f in final_confirmed:
+        if f.get("mandatory") and str(f.get("requirement_id") or f.get("feature") or ""):
+            fid = str(f.get("requirement_id") or f.get("feature"))
+            if fid not in mandatory_failed:
+                mandatory_failed.append(fid)
+
     return {
         "schema_version": VISION_SCHEMA_VERSION,
         "prompt_version": VISION_PROMPT_VERSION,
@@ -169,6 +184,7 @@ def validate_critic_report(raw: dict[str, Any], *, candidate_id: str, geometry_s
         "views_examined": list(raw.get("views_examined") or []),
         "model_identity": model_identity,
         "requirements_assessed": list(raw.get("requirements_assessed") or []),
+        "mandatory_requirements_failed": mandatory_failed,
         "confirmed_findings": final_confirmed,
         "suspected_findings": suspected,
         "unobservable_requirements": list(raw.get("unobservable_requirements") or []),
@@ -211,6 +227,8 @@ def evaluate_candidate_visually(
     ref_shas = [file_sha256(p) for p in refs]
     req_sha = hashlib.sha256(json.dumps(criteria, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
+    if require_gpu:
+        prepare_gpu_for_vision(preferred_model=model)
     avail = discover_vision_backend(base_url=base_url, preferred_model=model, require_gpu=require_gpu)
     if not avail.available or not avail.model_id:
         return {
@@ -221,6 +239,7 @@ def evaluate_candidate_visually(
             "views_examined": list((prov.get("view_paths") or {}).keys()),
             "model_identity": None,
             "requirements_assessed": [],
+            "mandatory_requirements_failed": [],
             "confirmed_findings": [],
             "suspected_findings": [],
             "unobservable_requirements": [m["feature"] for m in criteria.get("mandatory", [])],
@@ -235,6 +254,24 @@ def evaluate_candidate_visually(
             "render_provenance": prov,
         }
 
+    # Select representative views + detail crops bounded by the multimodal context budget.
+    view_paths_map = prov.get("view_paths") or {}
+    chosen_views = [
+        k for k in ("front_three_quarter", "front", "side", "rear_three_quarter", "top", "crop_lower_front", "crop_upper_detail")
+        if k in view_paths_map
+    ]
+    if not chosen_views:
+        chosen_views = list(view_paths_map.keys())[:6]
+
+    selected_refs = refs[:2]
+    raw_images: list[Path] = list(selected_refs)
+    for vk in chosen_views:
+        raw_images.append(Path(view_paths_map[vk]))
+    images_to_send, dropped_images = bound_image_budget(raw_images, num_ctx=4096)
+    sent_views = [vk for vk in chosen_views if Path(view_paths_map[vk]) in images_to_send]
+    sent_refs = [p for p in selected_refs if p in images_to_send]
+    image_shas = [file_sha256(p) for p in images_to_send]
+
     model_settings = {"num_ctx": 4096, "temperature": 0.1}
     ckey = vision_cache_key(
         geometry_sha256=geom_sha,
@@ -243,6 +280,8 @@ def evaluate_candidate_visually(
         requirements_sha256=req_sha,
         model_id=avail.model_id,
         model_settings=model_settings,
+        model_digest=avail.model_version,
+        image_sha256s=image_shas,
     )
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -255,20 +294,6 @@ def evaluate_candidate_visually(
             except (OSError, json.JSONDecodeError):
                 pass
 
-    # Select representative views + detail crops + contact sheet (bounded image count for VLM).
-    view_paths_map = prov.get("view_paths") or {}
-    chosen_views = [
-        k for k in ("front_three_quarter", "front", "side", "rear_three_quarter", "top", "crop_lower_front", "crop_upper_detail")
-        if k in view_paths_map
-    ]
-    if not chosen_views:
-        chosen_views = list(view_paths_map.keys())[:6]
-
-    images_to_send: list[Path] = []
-    images_to_send.extend(refs[:2])
-    for vk in chosen_views:
-        images_to_send.append(Path(view_paths_map[vk]))
-
     system_prompt = (
         "You are an expert 3D CAD and additive-manufacturing design critic. "
         "Inspect ONLY the provided neutral-clay renders (and optional reference images). "
@@ -280,11 +305,12 @@ def evaluate_candidate_visually(
     prompt_text = json.dumps(
         {
             "task": "Evaluate the 3D geometry renders against the design acceptance criteria.",
-            "reference_image_count": len(refs[:2]),
-            "render_views_in_order": chosen_views,
+            "reference_image_count": len(sent_refs),
+            "render_views_in_order": sent_views,
             "criteria": criteria,
             "required_json_keys": [
                 "requirements_assessed",
+                "mandatory_requirements_failed",
                 "confirmed_findings",
                 "suspected_findings",
                 "unobservable_requirements",
@@ -302,27 +328,55 @@ def evaluate_candidate_visually(
                 "try_alternate_backend",
                 "run_max_resolution",
                 "less_destructive_repair",
-                "improve_reference",
+                "adjust_orientation",
                 "cad_cursor_handoff",
             ],
         },
         indent=2,
     )
 
-    resp = invoke_vision_json(
-        prompt_text,
-        images_to_send,
-        system_prompt=system_prompt,
-        base_url=base_url,
-        model=avail.model_id,
-        num_ctx=4096,
-        temperature=0.1,
-        cancel_event=cancel_event,
-        require_gpu=require_gpu,
-    )
+    try:
+        resp = invoke_vision_json(
+            prompt_text,
+            images_to_send,
+            system_prompt=system_prompt,
+            base_url=base_url,
+            model=avail.model_id,
+            num_ctx=4096,
+            temperature=0.1,
+            cancel_event=cancel_event,
+            require_gpu=require_gpu,
+        )
+    except Exception as exc:
+        return {
+            "schema_version": VISION_SCHEMA_VERSION,
+            "candidate_id": candidate_id,
+            "geometry_sha256": geom_sha,
+            "reference_ids": [p.name for p in sent_refs],
+            "views_examined": sent_views,
+            "images_submitted_count": len(images_to_send),
+            "images_dropped_count": len(dropped_images),
+            "model_identity": avail.model_id,
+            "requirements_assessed": [],
+            "mandatory_requirements_failed": [],
+            "confirmed_findings": [],
+            "suspected_findings": [],
+            "unobservable_requirements": [m["feature"] for m in criteria.get("mandatory", [])],
+            "severity": "none",
+            "affected_component": None,
+            "affected_view": None,
+            "supporting_evidence": f"Visual review incomplete: {exc}",
+            "recommended_correction": "none",
+            "confidence": 0.0,
+            "review_status": "incomplete",
+            "available": False,
+            "incomplete_reason": str(exc),
+            "render_provenance": prov,
+        }
+
     raw_data = dict(resp["data"])
-    raw_data.setdefault("reference_ids", [p.name for p in refs])
-    raw_data.setdefault("views_examined", chosen_views)
+    raw_data.setdefault("reference_ids", [p.name for p in sent_refs])
+    raw_data.setdefault("views_examined", sent_views)
     validated = validate_critic_report(
         raw_data,
         candidate_id=candidate_id,
@@ -332,6 +386,9 @@ def evaluate_candidate_visually(
     validated["available"] = True
     validated["cached"] = False
     validated["elapsed_s"] = resp.get("elapsed_s")
+    validated["images_submitted_count"] = len(images_to_send)
+    validated["images_dropped_count"] = len(dropped_images)
+    validated["references_submitted"] = [p.name for p in sent_refs]
     validated["render_provenance"] = prov
     validated["cache_key"] = ckey
 

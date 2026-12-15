@@ -43,6 +43,15 @@ class _LocalRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def free_comfy_vram(base_url: str = "http://127.0.0.1:8188") -> dict:
+    """Safely ask an idle local ComfyUI server to unload models and free GPU VRAM."""
+    try:
+        client = ComfyClient(base_url=base_url, timeout=5)
+        return client.free_memory()
+    except Exception as exc:
+        return {"freed": False, "reason": f"ComfyUI unreachable or busy: {exc}"}
+
+
 def ensure_comfy_running(base_url: str = "http://127.0.0.1:8188", *, wait_s: float = 45.0) -> dict:
     """Reuse a running local ComfyUI instance, or start the installed ComfyUI backend if stopped."""
     import os
@@ -136,6 +145,22 @@ class ComfyClient:
 
     def queue(self) -> dict:
         return self._request("GET", "/queue")
+
+    def free_memory(self) -> dict:
+        """Unload ComfyUI models and free VRAM only if no jobs are running or queued."""
+        q = self.queue()
+        running = q.get("queue_running") or []
+        pending = q.get("queue_pending") or []
+        if running or pending:
+            return {
+                "freed": False,
+                "reason": f"ComfyUI has {len(running)} running and {len(pending)} pending job(s); refusing to unload.",
+            }
+        try:
+            self._request("POST", "/free", {"unload_models": True, "free_memory": True}, timeout=10)
+            return {"freed": True, "reason": "ComfyUI models unloaded and VRAM freed."}
+        except ComfyError as exc:
+            return {"freed": False, "reason": str(exc)}
 
     def upload_image(self, path: Path) -> str:
         """Upload one image and return the name ComfyUI stored."""

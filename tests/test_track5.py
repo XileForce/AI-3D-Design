@@ -251,7 +251,7 @@ def test_visual_critic_dataset_rendering_caching_and_boundaries(tmp_path: Path) 
     # 1. Materialize and render neutral clay views of known-defect dataset.
     ds_root = tmp_path / "dataset"
     cases = materialize_visual_eval_dataset(ds_root, render=True)
-    assert len(cases) == 9
+    assert len(cases) >= 13
     assert all(Path(c["eval_views"]["contact_sheet"]).is_file() for c in cases)
 
     # 2. Missing GPU refuses silent CPU fallback.

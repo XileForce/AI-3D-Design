@@ -265,6 +265,8 @@ def apply_cad_parameter_revision(
             ),
         }
 
+    from studio.revisions import restore_revision
+    prev_revision = man.get("published_revision")
     design_file.write_text(updated_text, encoding="utf-8")
     try:
         build_res = build_project(proj_dir, quality=quality, force=True, cancel_event=cancel_event)
@@ -284,10 +286,19 @@ def apply_cad_parameter_revision(
     new_design, _ = load_design(proj_dir)
     new_dims = new_man.get("published_dimensions_mm") or dict(new_design.parameters)
     if new_dims == current_dims and current_dims:
+        design_file.write_text(src_text, encoding="utf-8")
+        if prev_revision:
+            try:
+                restore_revision(proj_dir, str(prev_revision))
+            except Exception:
+                pass
         return {
             "status": "needs_cad_agent",
             "parsed": parsed,
-            "message": f"Updated {matched_key} -> {new_val}, but published dimensions did not change. Ask Cursor agent to inspect.",
+            "message": (
+                f"Updated {matched_key} -> {new_val}, but published dimensions did not change; "
+                "restored previous source and published artifacts. Ask Cursor agent to inspect."
+            ),
         }
 
     return {
@@ -302,6 +313,138 @@ def apply_cad_parameter_revision(
             "prompt_id": None,
         },
     }
+
+
+def _run_standard_visual_review_and_correction(
+    project: Path,
+    request: DesignRequest,
+    *,
+    ref_images: list[Path],
+    base_url: str,
+    cancel_event: Any = None,
+    on_stage: Any = None,
+    on_prompt_id: Any = None,
+) -> dict[str, Any]:
+    """Run visual review and up to 1 bounded correction pass for Standard mode (Item 10)."""
+    from studio.candidates import generate_candidates, publish_candidate
+    from studio.corrector import derive_candidate_seeds, run_bounded_correction_loop
+    from studio.critic import build_acceptance_criteria, evaluate_candidate_visually
+    from studio.manifest import read_manifest
+    from studio.vision import prepare_gpu_for_comfy
+
+    man = read_manifest(project)
+    art_rel = man.get("manufacturing_artifact") or "exports/stl/mesh.stl"
+    stl_path = (project / art_rel).resolve()
+    if not stl_path.is_file():
+        return {"available": False, "review_status": "unavailable", "supporting_evidence": "Published STL not found."}
+
+    if on_stage is not None:
+        on_stage("Inspecting actual design", "Running Standard-mode visual review...")
+    criteria = build_acceptance_criteria(
+        request.description,
+        routing_method="generative_image_to_3d" if ref_images else "generative_text_to_3d",
+        references=[str(p) for p in ref_images],
+        required_dimensions_mm={request.dimension_axis: request.size_mm},
+    )
+    (project / "reports").mkdir(parents=True, exist_ok=True)
+    (project / "reports" / "acceptance_criteria.json").write_text(json.dumps(criteria, indent=2), encoding="utf-8")
+
+    pub_rev = man.get("published_revision")
+    initial_cand = {
+        "candidate_id": f"std_{pub_rev or 'current'}",
+        "model": request.model,
+        "seed": request.seed,
+        "quality": request.quality or "balanced",
+        "stl": str(stl_path),
+        "stl_sha256": file_sha256(stl_path),
+        "eligible": True,
+        "readiness": man.get("published_readiness") or "GEOMETRY_VALIDATED",
+        "design_fidelity_status": man.get("design_fidelity_status") or "MINOR_ACCEPTABLE_CHANGES",
+    }
+    ev = evaluate_candidate_visually(
+        stl_path,
+        candidate_id=initial_cand["candidate_id"],
+        criteria=criteria,
+        eval_dir=project / ".cache" / "standard_eval",
+        reference_images=ref_images,
+        cache_dir=project / ".cache" / "vision",
+        revision_id=str(pub_rev) if pub_rev else None,
+        cancel_event=cancel_event,
+    )
+    final_ev = ev
+    if ev.get("available") and str(ev.get("severity") or "none").lower() in {"major", "critical"} and ev.get("confirmed_findings"):
+        ref_primary = ref_images[0] if ref_images else None
+        if ref_primary is not None and ref_primary.is_file():
+            def _apply_std_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
+                prepare_gpu_for_comfy()
+                m = str(cand.get("model") or request.model)
+                s = int(cand.get("seed") or request.seed)
+                q = str(cand.get("quality") or "balanced")
+                if action == "try_alternate_backend":
+                    m = "pixal3d" if m == "trellis2" else "trellis2"
+                elif action == "try_alternate_seed":
+                    s = derive_candidate_seeds(s + it * 17, 2, salt="std_corr")[1]
+                elif action == "run_max_resolution":
+                    q = "final"
+                else:
+                    return {"unsupported_action": True, "reason": f"Action '{action}' unsupported in Standard mode."}
+                res_c = generate_candidates(
+                    request.project_name,
+                    ref_primary,
+                    specs=[(m, s)],
+                    quality=q,
+                    height_mm=request.size_mm,
+                    dimension_axis=request.dimension_axis,
+                    base_url=base_url,
+                    cancel_event=cancel_event,
+                    on_stage=on_stage,
+                    on_prompt_id=on_prompt_id,
+                )
+                cands = res_c.get("candidates") or []
+                return cands[0] if cands else None
+
+            def _eval_std(cand: dict[str, Any]) -> dict[str, Any]:
+                return evaluate_candidate_visually(
+                    Path(cand["stl"]),
+                    candidate_id=str(cand["candidate_id"]),
+                    criteria=criteria,
+                    eval_dir=project / "candidates" / str(cand["candidate_id"]) / "eval_views",
+                    reference_images=ref_images,
+                    cache_dir=project / ".cache" / "vision",
+                    cancel_event=cancel_event,
+                )
+
+            corr_res = run_bounded_correction_loop(
+                project,
+                initial_cand,
+                ev,
+                quality_mode="standard",
+                apply_action_fn=_apply_std_corr,
+                evaluate_fn=_eval_std,
+                cancel_event=cancel_event,
+            )
+            final_ev = corr_res.get("best_eval") or ev
+            if corr_res.get("correction_summary", {}).get("improved"):
+                best_c = corr_res.get("best_candidate") or {}
+                if best_c.get("candidate_id"):
+                    pub = publish_candidate(project, str(best_c["candidate_id"]), cancel_event=cancel_event)
+                    pub_rev = pub.get("revision")
+
+    latest_man = read_manifest(project)
+    vr_out = dict(final_ev)
+    vr_out["published_revision"] = latest_man.get("published_revision") or pub_rev
+    vr_out["published_geometry_sha256"] = latest_man.get("manufacturing_checksum")
+    (project / "reports" / "visual_review.json").write_text(json.dumps(vr_out, indent=2), encoding="utf-8")
+    corr_hist_path = project / "reports" / "correction_history.json"
+    if corr_hist_path.is_file():
+        try:
+            ch = json.loads(corr_hist_path.read_text(encoding="utf-8"))
+            ch["published_revision"] = vr_out["published_revision"]
+            ch["published_geometry_sha256"] = vr_out["published_geometry_sha256"]
+            corr_hist_path.write_text(json.dumps(ch, indent=2), encoding="utf-8")
+        except (OSError, json.JSONDecodeError):
+            pass
+    return vr_out
 
 
 def execute_design_request(
@@ -568,7 +711,9 @@ def execute_design_request(
                 best_now = next((c for c in all_records if c.get("candidate_id") == best_now_id), None)
                 if best_now and (best_now.get("visual_review") or {}).get("available"):
                     def _apply_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
-                        unload_vision_model()
+                        from studio.vision import prepare_gpu_for_comfy
+
+                        prepare_gpu_for_comfy()
                         m = str(cand.get("model") or "trellis2")
                         s = int(cand.get("seed") or 1)
                         q = str(cand.get("quality") or "balanced")
@@ -578,8 +723,37 @@ def execute_design_request(
                             s = derive_candidate_seeds(s + it * 17, 2, salt="corr")[1]
                         elif action == "run_max_resolution":
                             q = "final"
+                        elif action == "less_destructive_repair":
+                            raw_src = Path(str(cand.get("raw_mesh") or cand.get("stl") or ""))
+                            if not raw_src.is_file():
+                                return {"unsupported_action": True, "reason": "No raw mesh available for less-destructive repair."}
+                            from studio.meshops import assess_print_mesh
+
+                            new_cid = f"{cand.get('candidate_id')}_ldr{it}"
+                            cdir = project / "candidates" / new_cid
+                            cdir.mkdir(parents=True, exist_ok=True)
+                            out_stl = cdir / "candidate.stl"
+                            shutil.copy2(raw_src, out_stl)
+                            ass = assess_print_mesh(
+                                out_stl,
+                                requested_height_mm=request.size_mm,
+                                dimension_axis=request.dimension_axis,
+                            )
+                            new_rec = {
+                                **cand,
+                                "candidate_id": new_cid,
+                                "stl": str(out_stl),
+                                "stl_sha256": file_sha256(out_stl),
+                                "readiness": ass["readiness"],
+                                "eligible": ass["readiness"] in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"},
+                                "checks": ass["checks"],
+                                "stats": ass["stats"],
+                            }
+                            (cdir / "candidate.json").write_text(json.dumps(new_rec, indent=2), encoding="utf-8")
+                            all_records.append(new_rec)
+                            return new_rec
                         else:
-                            return None
+                            return {"unsupported_action": True, "reason": f"Correction action '{action}' is not implemented for this pipeline."}
                         res_c = generate_candidates(
                             request.project_name,
                             Path(ref_meta["image"]),
@@ -598,7 +772,7 @@ def execute_design_request(
                             return new_cands[0]
                         return None
 
-                    run_bounded_correction_loop(
+                    corr_res = run_bounded_correction_loop(
                         project,
                         best_now,
                         best_now.get("visual_review") or {},
@@ -607,6 +781,10 @@ def execute_design_request(
                         evaluate_fn=_eval_cand,
                         cancel_event=cancel_event,
                     )
+                    if corr_res.get("correction_summary", {}).get("improved"):
+                        best_corr = corr_res.get("best_candidate") or {}
+                        if best_corr.get("candidate_id"):
+                            best_corr["correction_loop_winner"] = True
 
         final_selection = select_best_candidate(all_records)
         winner_id = final_selection.get("selected")
@@ -619,25 +797,81 @@ def execute_design_request(
                 "candidates": {"candidates": all_records, "selection": final_selection},
                 "generation": {"readiness": "VALIDATION_FAILED", "mesh": {"published": False, "note": final_selection.get("reason", "No candidate passed eligibility gates.")}},
             }
+
+        # Connect actual slicing and manufacturing objectives to Exceptional selection when requested.
+        slicer_ranking: dict[str, Any] | None = None
+        if request.slice_after or request.manufacturing_objectives:
+            from studio.slicer import parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
+
+            objectives = parse_manufacturing_objectives(request.manufacturing_objectives)
+            shortlisted = [
+                c for c in all_records
+                if c.get("candidate_id") in (final_selection.get("ranked") or [])[:2] and c.get("stl")
+            ]
+            sliced_entries: list[dict[str, Any]] = []
+            for sc in shortlisted:
+                try:
+                    srep = slice_artifact(
+                        project,
+                        artifact_path=Path(sc["stl"]),
+                        nozzle_mm=request.nozzle_mm,
+                        material=request.material,
+                        supports=True,
+                        update_project=False,
+                    )
+                    sliced_entries.append({**sc, "slice": srep, "slice_stats": srep.get("stats") or {}})
+                except Exception as exc:
+                    sliced_entries.append({**sc, "slice": {"verified": False, "error": str(exc)}})
+            if any((e.get("slice") or {}).get("verified") for e in sliced_entries):
+                slicer_ranking = rank_sliced_candidates(sliced_entries, objectives=objectives)
+                (project / "reports" / "slicer_ranking.json").write_text(
+                    json.dumps(slicer_ranking, indent=2),
+                    encoding="utf-8",
+                )
+                if slicer_ranking.get("selected"):
+                    winner_id = str(slicer_ranking["selected"])
+
         winner_final = next((c for c in all_records if c.get("candidate_id") == winner_id), {})
+        pub = publish_candidate(project, winner_id, cancel_event=cancel_event)
+        pub_rev = pub.get("revision")
+        pub_sha = pub.get("manufacturing_checksum")
+
         if winner_final.get("visual_review"):
+            vr_out = dict(winner_final["visual_review"])
+            vr_out["published_revision"] = pub_rev
+            if pub_sha:
+                vr_out["published_geometry_sha256"] = pub_sha
             (project / "reports" / "visual_review.json").write_text(
-                json.dumps(winner_final["visual_review"], indent=2),
+                json.dumps(vr_out, indent=2),
                 encoding="utf-8",
             )
-        pub = publish_candidate(project, winner_id, cancel_event=cancel_event)
+        corr_hist_path = project / "reports" / "correction_history.json"
+        if corr_hist_path.is_file():
+            try:
+                ch = json.loads(corr_hist_path.read_text(encoding="utf-8"))
+                ch["published_revision"] = pub_rev
+                if pub_sha:
+                    ch["published_geometry_sha256"] = pub_sha
+                corr_hist_path.write_text(json.dumps(ch, indent=2), encoding="utf-8")
+            except (OSError, json.JSONDecodeError):
+                pass
+
         return {
             "status": "completed",
             "project": str(project),
             "routing": routing,
             "reference": ref_meta,
             "visual_review": winner_final.get("visual_review"),
+            "slicer_ranking": slicer_ranking,
             "candidates": {"candidates": all_records, "selection": final_selection},
             "generation": {"readiness": "GEOMETRY_VALIDATED", "mesh": {"published": True, **pub}, "prompt_id": None},
         }
 
     # Direct supplied reference in Quick / Standard mode: bypass FLUX completely.
     if request.references:
+        from studio.vision import prepare_gpu_for_comfy
+
+        prepare_gpu_for_comfy()
         project = resolve_project(request.project_name) if _exists(request.project_name) else _create_generative_project(request.project_name)
         ensure_project_dirs(project)
         ref_meta = _stage_supplied_references(project, list(request.references))
@@ -656,14 +890,29 @@ def execute_design_request(
             on_submitted=on_prompt_id,
             cancel_event=cancel_event,
         )
+        vr_std = None
+        if request.quality_mode == "standard" and (gen_meta.get("mesh") or {}).get("published"):
+            vr_std = _run_standard_visual_review_and_correction(
+                project,
+                request,
+                ref_images=[Path(p) for p in (ref_meta.get("images") or [ref_path])],
+                base_url=base_url,
+                cancel_event=cancel_event,
+                on_stage=on_stage,
+                on_prompt_id=on_prompt_id,
+            )
         return {
             "status": "completed",
             "project": str(project),
             "routing": routing,
             "reference": ref_meta,
+            "visual_review": vr_std,
             "generation": gen_meta,
         }
 
+    from studio.vision import prepare_gpu_for_comfy
+
+    prepare_gpu_for_comfy()
     gen_res = run_text_to_3d(
         request.project_name,
         request.description,
@@ -680,5 +929,17 @@ def execute_design_request(
         on_stage=on_stage,
         on_prompt_id=on_prompt_id,
     )
+    if request.quality_mode == "standard" and (gen_res.get("generation", {}).get("mesh") or {}).get("published"):
+        proj_std = Path(gen_res["project"])
+        ref_img = Path((gen_res.get("reference") or {}).get("image") or "")
+        gen_res["visual_review"] = _run_standard_visual_review_and_correction(
+            proj_std,
+            request,
+            ref_images=[ref_img] if ref_img.is_file() else [],
+            base_url=base_url,
+            cancel_event=cancel_event,
+            on_stage=on_stage,
+            on_prompt_id=on_prompt_id,
+        )
     gen_res["status"] = "completed"
     return gen_res
