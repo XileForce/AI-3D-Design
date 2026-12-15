@@ -1,0 +1,28 @@
+{
+  "name": "grip_pull",
+  "stamp": "8e9a355aa49e",
+  "parts": [
+    {
+      "name": "body",
+      "stl": "/models/body.stl",
+      "color": "#1F4E5F",
+      "material": "petg",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "grip",
+      "stl": "/models/grip.stl",
+      "color": "#E07A3D",
+      "material": "tpu_95a",
+      "explode": [
+        0,
+        0,
+        12
+      ]
+    }
+  ]
+}

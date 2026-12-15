@@ -1,0 +1,28 @@
+{
+  "name": "lidded_enclosure",
+  "stamp": "784ea6e0ec09",
+  "parts": [
+    {
+      "name": "box",
+      "stl": "/models/box.stl",
+      "color": "#3D5A80",
+      "material": "pla",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lid",
+      "stl": "/models/lid.stl",
+      "color": "#98C1D9",
+      "material": "pla",
+      "explode": [
+        0,
+        0,
+        28
+      ]
+    }
+  ]
+}

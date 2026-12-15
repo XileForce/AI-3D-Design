@@ -1,0 +1,31 @@
+---
+description: Bambu Lab H2D limits and FDM rules the model must satisfy
+alwaysApply: true
+---
+
+# Print on the Bambu Lab H2D
+
+Read `printer/h2d.json` and `printer/DESIGN_GUIDELINES.md` before choosing a material or a fit. Numbers below match those files.
+
+## Volume
+
+- One nozzle, left: 325 x 320 x 320 mm. Right: 325 x 320 x 325 mm.
+- Two materials or two colors: shared volume 300 x 320 x 320 mm.
+- Same filament in both nozzles: up to 350 x 320 x 320 mm.
+- Default nozzle 0.4 mm. Nozzle maximum 350 C, bed 120 C, chamber 65 C. Filament is 1.75 mm. The included nozzle is hardened steel.
+
+## Design habits
+
+- Prefer walls of 2.4 mm (about six 0.42 mm lines) and do not go under 1.2 mm for anything that has to hold together.
+- Chamfer the bed edges about 0.4 mm so first-layer squish does not grow the footprint.
+- Keep the largest flat face on the plate. Vertical holes hold size better than horizontal holes.
+- A per-side gap of 0.20 to 0.30 mm is the starting sliding fit for PLA. It is not a measured fit.
+- Downward faces shallower than 40 degrees from horizontal, other than the bed face, need a support plan. Say so.
+- Do not treat PLA, PETG, ABS, ASA, TPU, nylon, polycarbonate, and fiber-filled grades as interchangeable. Use `studio.specs.recommend_material` and the installed profile temperatures.
+- Fiber-filled profiles that list `required_nozzle_HRC` of 40 need the hardened nozzle. The H2D includes one.
+- TPU is slow. The machine profile lists Direct Drive TPU High Flow on the second extruder. When a job mixes TPU with a rigid plastic, limit speed to the TPU volumetric cap and say the bond is unproven.
+- PVA and the Bambu support profiles are support materials, not structural parts.
+
+## What you must not claim
+
+Passing validation does not prove strength, fatigue life, snap force, thread strength, pressure sealing, food contact, or outdoor life. Say which of those still need a physical test.

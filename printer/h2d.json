@@ -1,0 +1,70 @@
+{
+  "printer": "Bambu Lab H2D",
+  "technology": "FDM",
+  "units": "mm",
+  "verified_on": "2026-12-14",
+  "sources": [
+    {
+      "name": "Bambu Lab H2D technical specifications",
+      "url": "https://bambulab.com/en-us/h2d/tech-specs"
+    },
+    {
+      "name": "Printable range of H2D dual nozzles",
+      "url": "https://wiki.bambulab.com/en/h2/manual/printable-range-for-dual-nozzles"
+    },
+    {
+      "name": "Installed Bambu Studio machine profile",
+      "path": "%APPDATA%\\BambuStudio\\system\\BBL\\machine\\Bambu Lab H2D 0.4 nozzle.json",
+      "studio_version_file": "C:\\Program Files\\Bambu Studio\\resources\\printers\\version.txt",
+      "studio_version": "02.00.00.29"
+    }
+  ],
+  "build_volume_mm": {
+    "right_nozzle_only": {"x": 325, "y": 320, "z": 325, "origin_note": "Studio profile area x=25 to 350, y=0 to 320, height 325"},
+    "left_nozzle_only": {"x": 325, "y": 320, "z": 320, "origin_note": "Studio profile area x=0 to 325, y=0 to 320, height 320"},
+    "both_nozzles_shared": {"x": 300, "y": 320, "z": 320, "origin_note": "Overlap of the two nozzle areas. Required for two materials or two colors."},
+    "both_nozzles_same_filament": {"x": 350, "y": 320, "z": 320, "origin_note": "Official total volume when both nozzles print the same filament."},
+    "studio_envelope": {"x": 350, "y": 320, "z": 325, "origin_note": "printable_area 350x320 and printable_height 325 in the installed profile. A single part cannot use 350 in X and 325 in Z together."}
+  },
+  "toolhead": {
+    "filament_diameter_mm": 1.75,
+    "included_nozzle_diameter_mm": 0.4,
+    "supported_nozzle_diameters_mm": [0.2, 0.4, 0.6, 0.8],
+    "nozzle_material": "hardened steel",
+    "extruder_gear": "hardened steel",
+    "hotend": "all metal",
+    "max_nozzle_temperature_c": 350,
+    "max_flow_standard_mm3_s": 40,
+    "max_flow_high_flow_mm3_s": 65,
+    "flow_test_note": "Official flow figures used a 250 mm round single-wall model in Bambu ABS at 280 C."
+  },
+  "motion": {
+    "max_toolhead_speed_mm_s": 1000,
+    "max_toolhead_acceleration_mm_s2": 20000,
+    "max_z_speed_mm_s": 30,
+    "source": "Official speed and acceleration match the installed H2D 0.4 nozzle profile (machine_max_speed_x/y 1000, machine_max_acceleration_x 20000, machine_max_speed_z 30)."
+  },
+  "heatbed": {
+    "max_temperature_c": 120,
+    "plates": ["Textured PEI", "Smooth PEI"]
+  },
+  "chamber": {
+    "active_heating": true,
+    "max_temperature_c": 65
+  },
+  "dual_nozzle": {
+    "nozzle_count": 2,
+    "claimed_alignment": "Bambu states nozzle offset calibration under 25 micrometers before each print.",
+    "tpu_high_flow_variant": "The installed 0.4 nozzle profile lists Direct Drive TPU High Flow on the second extruder only.",
+    "right_extruder_is_second": true
+  },
+  "design_defaults": {
+    "default_nozzle_mm": 0.4,
+    "minimum_wall_mm": 1.2,
+    "preferred_wall_mm": 2.4,
+    "minimum_feature_mm": 0.4,
+    "preferred_clearance_per_side_mm": 0.2,
+    "elephant_foot_chamfer_mm": 0.4,
+    "overhang_warn_degrees_from_horizontal": 40
+  }
+}

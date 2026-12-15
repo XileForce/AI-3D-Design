@@ -1,0 +1,17 @@
+{
+  "name": "rounded_tray",
+  "stamp": "a36f36116d34",
+  "parts": [
+    {
+      "name": "tray",
+      "stl": "/models/tray.stl",
+      "color": "#3E6B4F",
+      "material": "pla",
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

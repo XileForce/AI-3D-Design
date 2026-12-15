@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design viewer</title>
+  <link rel="stylesheet" href="/static/viewer.css">
+</head>
+<body>
+  <div id="bar">
+    <div id="status">Loading model</div>
+    <label>Explode <input id="explode" type="range" min="0" max="100" value="0"></label>
+    <label>Section <input id="clip" type="range" min="-80" max="80" value="80" step="0.5"></label>
+  </div>
+  <script src="/static/three.min.js"></script>
+  <script src="/static/viewer.js"></script>
+</body>
+</html>

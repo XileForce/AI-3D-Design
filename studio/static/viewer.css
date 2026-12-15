@@ -1,0 +1,25 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f4f1ea;
+  font-family: "Segoe UI", sans-serif;
+  color: #243036;
+}
+#bar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(36, 48, 54, 0.12);
+  z-index: 2;
+}
+label { font-size: 13px; display: flex; gap: 8px; align-items: center; }
+#status { margin-right: auto; font-size: 13px; }
+input[type="range"] { width: 140px; }

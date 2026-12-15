@@ -1,0 +1,20 @@
+---
+description: build123d modeling patterns for parametric, printable parts
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Modeling with build123d
+
+Use algebra mode. A design module defines `WARNINGS`, `params`, and `build(params) -> Design`.
+
+- Call `rounded_box`, `bottom_outer_chamfer`, `cut_vertical_holes`, and `external_iso_thread` from `components` when they fit.
+- Wrap fillets and chamfers in `safe_fillet` / `safe_chamfer` and keep the warning. A skipped fillet is a modeling warning, not a silent success.
+- Set `expected_size_mm` from the same parameters that build the solid, so a mistaken boolean cannot ship.
+- Set `min_wall_mm` to the thinnest wall you actually intended, not a wish.
+- Position assembly parts in their real assembled locations with the designed gap. Do not overlap solids to fake a snap. Model the snap at rest, with clearance, and state that it must flex.
+- Give each printable solid its own `Component`, material key, and hex color. The 3MF writer emits one object per component.
+- `exploded_mm` is only for the preview. It must not move the exported solids.
+- Threads come from `bd_warehouse.thread.IsoThread`. Use `simple=True` only for a draft.
+- Clearance-hole helpers in `components/fasteners.py` are starting diameters for a vertical 0.4 mm nozzle hole. Put the chosen diameter in `params` and say that it needs a test print.
+- After a revision, rebuild final quality and re-read the contact sheet. Do not assume an untouched part stayed valid if it shares a boolean with the part you edited.

@@ -1,0 +1,17 @@
+{
+  "name": "mounting_bracket",
+  "stamp": "7d02ea05c48e",
+  "parts": [
+    {
+      "name": "bracket",
+      "stl": "/models/bracket.stl",
+      "color": "#2C4C6E",
+      "material": "petg",
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
