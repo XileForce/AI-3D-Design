@@ -1,0 +1,205 @@
+{
+  "design": "grip_pull",
+  "generated_at": "2026-12-15 02:53 UTC",
+  "units": "mm",
+  "result": "pass",
+  "readiness": "VALIDATED_WITH_WARNINGS",
+  "checks": [
+    {
+      "name": "material_temp:petg",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Generic PETG @BBL H2D: nozzle 255 C, textured PEI 70 C, chamber 0 C.",
+      "critical": false
+    },
+    {
+      "name": "material_temp:tpu_95a",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Bambu TPU 95A @BBL H2D: nozzle 230 C, textured PEI 35 C, chamber 0 C.",
+      "critical": false
+    },
+    {
+      "name": "material_pairing",
+      "status": "warn",
+      "kind": "assumption",
+      "detail": "These materials are different polymer families. The H2D can print them through separate nozzles, but a chemical bond between them is not guaranteed. Prefer a mechanical interlock and treat adhesion as something to test.",
+      "critical": false
+    },
+    {
+      "name": "solid:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Volume 23495.28 mm^3. shape.is_valid=True; BRepCheck_Analyzer=True.",
+      "critical": false
+    },
+    {
+      "name": "self_intersection:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "BRepAlgoAPI_Check reported a valid shape.",
+      "critical": false
+    },
+    {
+      "name": "dimensions:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Bounding box 96.00 x 22.00 x 12.00 mm; expected 96.00 x 22.00 x 12.00 mm; largest delta 0.000 mm (tolerance 0.16 mm).",
+      "critical": false
+    },
+    {
+      "name": "print_volume:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Dual-material and multi-color parts must sit in the shared nozzle volume 300 x 320 x 320 mm. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. Print size 96.00 x 22.00 x 12.00 mm.",
+      "critical": false
+    },
+    {
+      "name": "mesh:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Watertight=True, consistent winding=True, non-manifold edges=0, bodies=1, degenerate faces=0, triangles=812.",
+      "critical": true
+    },
+    {
+      "name": "mesh_volume:body",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Mesh volume differs from the solid by 0.00 percent.",
+      "critical": false
+    },
+    {
+      "name": "wall_thickness:body",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "Sampled minimum 5.00 mm, 5th percentile 7.57 mm, median 12.00 mm, 266 accepted rays. Design minimum is 2.40 mm. This is a ray sample, not a measurement of every point.",
+      "critical": false
+    },
+    {
+      "name": "overhang:body",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "No significant unsupported overhang below 40 degrees from horizontal in the print pose. Print rotation is 0, 0, 0 degrees, so this is the assembly pose.",
+      "critical": false
+    },
+    {
+      "name": "solid:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Volume 1490.58 mm^3. shape.is_valid=True; BRepCheck_Analyzer=True.",
+      "critical": false
+    },
+    {
+      "name": "self_intersection:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "BRepAlgoAPI_Check reported a valid shape.",
+      "critical": false
+    },
+    {
+      "name": "dimensions:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Bounding box 63.70 x 11.70 x 2.00 mm; expected 63.70 x 11.70 x 2.00 mm; largest delta 0.000 mm (tolerance 0.16 mm).",
+      "critical": false
+    },
+    {
+      "name": "print_volume:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Dual-material and multi-color parts must sit in the shared nozzle volume 300 x 320 x 320 mm. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. Print size 63.70 x 11.70 x 2.00 mm.",
+      "critical": false
+    },
+    {
+      "name": "mesh:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Watertight=True, consistent winding=True, non-manifold edges=0, bodies=1, degenerate faces=0, triangles=12.",
+      "critical": true
+    },
+    {
+      "name": "mesh_volume:grip",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Mesh volume differs from the solid by 0.00 percent.",
+      "critical": false
+    },
+    {
+      "name": "wall_thickness:grip",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "Sampled minimum 2.00 mm, 5th percentile 2.00 mm, median 11.70 mm, 12 accepted rays. Design minimum is 2.00 mm. This is a ray sample, not a measurement of every point.",
+      "critical": false
+    },
+    {
+      "name": "overhang:grip",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "No significant unsupported overhang below 40 degrees from horizontal in the print pose. Print rotation is 0, 0, 0 degrees, so this is the assembly pose.",
+      "critical": false
+    },
+    {
+      "name": "assembly_fit",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Combined assembly envelope: Dual-material and multi-color parts must sit in the shared nozzle volume 300 x 320 x 320 mm.",
+      "critical": false
+    },
+    {
+      "name": "interference:body|grip",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "Intersection volume 0.000 mm^3 (scale-aware allowance 0.050 mm^3). No intersection solid.",
+      "critical": false
+    },
+    {
+      "name": "structural_strength",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "No finite-element analysis and no physical test were run. Do not treat a valid mesh as a structural rating.",
+      "critical": false
+    },
+    {
+      "name": "fdm_shrink_and_fit",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "Hole size, press fits, and snap force change with filament, flow calibration, and layer height. The clearances in the source are starting values for a 0.4 mm nozzle.",
+      "critical": false
+    },
+    {
+      "name": "design_assumption",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "PETG and TPU are different polymers. The pocket provides mechanical location; the bond between them must be tested.",
+      "critical": false
+    },
+    {
+      "name": "design_assumption",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "Put TPU on the extruder fitted with the TPU high-flow hotend. The installed H2D profile lists that variant on the second extruder.",
+      "critical": false
+    },
+    {
+      "name": "design_assumption",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "The 4.8 mm holes are a starting clearance for M4 screws.",
+      "critical": false
+    }
+  ],
+  "part_sizes_mm": {
+    "body": [
+      96.0,
+      22.0,
+      12.0
+    ],
+    "grip": [
+      63.7,
+      11.7,
+      2.0
+    ]
+  },
+  "modeling_warnings": [],
+  "note": "A passing geometry report is not a structural rating and does not guarantee that the part will print or survive use."
+}

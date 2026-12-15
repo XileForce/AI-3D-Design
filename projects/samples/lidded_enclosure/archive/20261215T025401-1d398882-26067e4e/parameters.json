@@ -1,0 +1,20 @@
+{
+  "length": 100.0,
+  "width": 70.0,
+  "height": 36.0,
+  "wall": 2.4,
+  "floor": 2.2,
+  "corner_radius": 4.0,
+  "lid_thickness": 2.6,
+  "gap": 0.3,
+  "plug_height": 4.0,
+  "rib_length": 18.0,
+  "rib_protrusion": 3.2,
+  "rib_height": 2.4,
+  "rib_z": 20.0,
+  "clip_clearance": 0.35,
+  "arm_thickness": 2.0,
+  "hook_gap": 0.4,
+  "hook_height": 2.0,
+  "hook_thickness": 1.8
+}

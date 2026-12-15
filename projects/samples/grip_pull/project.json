@@ -1,0 +1,39 @@
+{
+  "manifest_version": 1,
+  "project_type": "parametric",
+  "name": "grip_pull",
+  "design_intent": "Screw-on pull with a PETG body and a TPU pad that stands slightly proud of the pocket.",
+  "usage": "Drawer or cabinet pull for light indoor use. Fasten with two M4 screws.",
+  "latest_readiness": "VALIDATED_WITH_WARNINGS",
+  "latest_readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
+  "published_readiness": "VALIDATED_WITH_WARNINGS",
+  "published_revision": "20261215T025502-b12b2c5b-dbf81bb1",
+  "latest_revision": "20261215T025502-b12b2c5b-dbf81bb1",
+  "current_source_fingerprint": "4867504f36ed57c86c1b343710f7a3dc1d003b3809bc13a7d8f3f48d4edb6f5d",
+  "published_source_fingerprint": "4867504f36ed57c86c1b343710f7a3dc1d003b3809bc13a7d8f3f48d4edb6f5d",
+  "stale": false,
+  "geometry_fingerprint": "b12b2c5b2d8647bc25283ef3001d17a2d5b7c858f277a5c57dfa93e8708f48ef",
+  "quality": "final",
+  "materials": [
+    "petg",
+    "tpu_95a"
+  ],
+  "print_orientation": "Print flat, pocket and grip facing up. PETG on one nozzle, TPU 95A on the other.",
+  "parameters": {
+    "length": 96.0,
+    "width": 22.0,
+    "height": 12.0,
+    "corner_radius": 4.0,
+    "pocket_length": 64.0,
+    "pocket_width": 12.0,
+    "pocket_depth": 1.6,
+    "grip_length": 63.7,
+    "grip_width": 11.7,
+    "grip_height": 2.0,
+    "hole_diameter": 4.8,
+    "hole_x": 40.0,
+    "bottom_chamfer": 0.4
+  },
+  "backend": "build123d",
+  "validation": "reports/validation.json"
+}

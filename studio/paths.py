@@ -29,13 +29,17 @@ def static_dir() -> Path:
     return Path(__file__).resolve().parent / "static"
 
 
+def _is_project(path: Path) -> bool:
+    return (path / "src" / "design.py").is_file() or (path / "project.json").is_file()
+
+
 def resolve_project(name_or_path: str) -> Path:
     """Find a design project by slug or path.
 
     Search order: exact path, projects/<name>, projects/samples/<name>.
     """
     raw = Path(name_or_path)
-    if raw.is_absolute() and (raw / "src" / "design.py").is_file():
+    if raw.is_absolute() and _is_project(raw):
         return raw
     root = workspace_root()
     candidates = [
@@ -45,7 +49,7 @@ def resolve_project(name_or_path: str) -> Path:
         (root / raw).resolve() if not raw.is_absolute() else raw,
     ]
     for candidate in candidates:
-        if (candidate / "src" / "design.py").is_file():
+        if _is_project(candidate):
             return candidate.resolve()
     searched = ", ".join(str(c) for c in candidates[:3])
     raise FileNotFoundError(
@@ -62,6 +66,11 @@ def ensure_project_dirs(project: Path) -> None:
         "exports/step",
         "exports/stl",
         "exports/3mf",
+        "exports/obj",
+        "exports/glb",
+        "meshes/original",
+        "meshes/processed",
+        "generations",
         "reports",
         "archive",
         ".cache",

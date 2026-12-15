@@ -29,6 +29,6 @@ Print the base and the arm flat so their holes are vertical. Print the pin head-
 
 ## Assembled-position overhangs
 
-- overhang:pin: About 85 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Plan supports, or change the orientation. Bridging may still succeed on short spans.
+- overhang:pin: About 85 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. This is a heuristic. Plan supports, or change the print rotation. It does not by itself mean the slicer must enable supports.
 
 Open the 3MF in Bambu Studio and confirm the nozzle assignment before printing.

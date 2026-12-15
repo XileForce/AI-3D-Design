@@ -1,4 +1,9 @@
 .venv/
+printer/local.json
+projects/**/generations/
+projects/benchmark-figurine/
+*.safetensors
+/result.json
 __pycache__/
 *.pyc
 .cache/

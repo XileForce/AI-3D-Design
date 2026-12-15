@@ -1,0 +1,36 @@
+{
+  "manifest_version": 1,
+  "project_type": "parametric",
+  "name": "mounting_bracket",
+  "design_intent": "Wall or shelf bracket with four M4 clearance holes and an inside fillet.",
+  "usage": "Light mounting. Use metal M4 screws. Do not hang a load from this part until it has been tested.",
+  "latest_readiness": "GEOMETRY_VALIDATED",
+  "latest_readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
+  "published_readiness": "GEOMETRY_VALIDATED",
+  "published_revision": "20261215T025448-68a798d8-7ae25414",
+  "latest_revision": "20261215T025448-68a798d8-7ae25414",
+  "current_source_fingerprint": "28eb9bb0947034d173e7b2f90015ed066fc395963b51bda9f5466c0319712931",
+  "published_source_fingerprint": "28eb9bb0947034d173e7b2f90015ed066fc395963b51bda9f5466c0319712931",
+  "stale": false,
+  "geometry_fingerprint": "68a798d8f5ab8274b9711fb1e71c51947d4320d5dcfe801df14e2ac676d3fc18",
+  "quality": "final",
+  "materials": [
+    "petg"
+  ],
+  "print_orientation": "Base on the textured PEI plate so the upright rises in Z. The inside fillet is then printed as a solid slope.",
+  "parameters": {
+    "width": 70.0,
+    "depth": 48.0,
+    "thickness": 5.0,
+    "height": 45.0,
+    "inside_fillet": 6.0,
+    "hole_diameter": 4.8,
+    "hole_inset_x": 16.0,
+    "base_hole_inset_y": 12.0,
+    "upright_hole_z": 28.0,
+    "bottom_chamfer": 0.4,
+    "hole_chamfer": 0.3
+  },
+  "backend": "build123d",
+  "validation": "reports/validation.json"
+}

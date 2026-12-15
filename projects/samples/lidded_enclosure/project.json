@@ -1,0 +1,43 @@
+{
+  "manifest_version": 1,
+  "project_type": "parametric",
+  "name": "lidded_enclosure",
+  "design_intent": "Box with a drop-in lid. Two clips sit under outside ribs with clearance, so the printed clips must flex to pass the ribs.",
+  "usage": "Small parts enclosure. The clips retain the lid; they are not a lock.",
+  "latest_readiness": "VALIDATED_WITH_WARNINGS",
+  "latest_readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
+  "published_readiness": "VALIDATED_WITH_WARNINGS",
+  "published_revision": "20261215T025455-7d34c08d-d587e94c",
+  "latest_revision": "20261215T025455-7d34c08d-d587e94c",
+  "current_source_fingerprint": "b5790edc56d93e0ba2c329fc956b643a82eb0e4e0361f2deec7c448fd0b42ede",
+  "published_source_fingerprint": "b5790edc56d93e0ba2c329fc956b643a82eb0e4e0361f2deec7c448fd0b42ede",
+  "stale": false,
+  "geometry_fingerprint": "7d34c08de8f3e870276195d78ec23f98f399bcbcd7f3213ebeaee56583ae9406",
+  "quality": "final",
+  "materials": [
+    "pla"
+  ],
+  "print_orientation": "Print the box opening up and the lid with the plug facing up, each flat on the textured PEI plate.",
+  "parameters": {
+    "length": 100.0,
+    "width": 70.0,
+    "height": 36.0,
+    "wall": 2.4,
+    "floor": 2.2,
+    "corner_radius": 4.0,
+    "lid_thickness": 2.6,
+    "gap": 0.3,
+    "plug_height": 4.0,
+    "rib_length": 18.0,
+    "rib_protrusion": 3.2,
+    "rib_height": 2.4,
+    "rib_z": 20.0,
+    "clip_clearance": 0.35,
+    "arm_thickness": 2.0,
+    "hook_gap": 0.4,
+    "hook_height": 2.0,
+    "hook_thickness": 1.8
+  },
+  "backend": "build123d",
+  "validation": "reports/validation.json"
+}

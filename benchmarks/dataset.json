@@ -1,0 +1,16 @@
+{
+  "note": "These images were drawn in this repository for local tests. They are not photographs and they are not someone else's artwork.",
+  "permission": "Created for this project. No third-party content.",
+  "images": [
+    "references/01_figurine.png",
+    "references/02_creature.png",
+    "references/03_bust.png",
+    "references/04_sculpture.png",
+    "references/05_ornament.png",
+    "references/06_thin_parts.png",
+    "references/07_symmetric.png",
+    "references/08_occluded.png"
+  ],
+  "models": ["pixal3d", "trellis2"],
+  "scored_run": false
+}

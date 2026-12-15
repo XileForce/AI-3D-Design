@@ -62,6 +62,11 @@ class Component:
     expected_size_mm: tuple[float, float, float] | None = None
     min_wall_mm: float | None = None
     notes: list[str] = field(default_factory=list)
+    # Degrees about X, then Y, then Z, applied only for print checks and the
+    # optional print STL. The assembly STEP stays in design coordinates.
+    print_rotation_deg: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    # Set when a part is intentionally more than one body, such as a chain link pair.
+    allow_separate_bodies: bool = False
 
     def __post_init__(self) -> None:
         self.name = sanitize_name(self.name)
@@ -83,6 +88,10 @@ class Design:
     min_clearance_mm: float | None = None
     assumptions: list[str] = field(default_factory=list)
     usage: str = ""
+    project_type: str = "parametric"
+    # Pairs that are allowed to touch or overlap up to contact_overlap_mm3.
+    intentional_contacts: list[tuple[str, str]] = field(default_factory=list)
+    contact_overlap_mm3: float = 5.0
 
     def printable_parts(self) -> list[Component]:
         return [part for part in self.parts if part.printable]

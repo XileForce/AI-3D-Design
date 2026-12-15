@@ -1,6 +1,8 @@
 {
   "name": "grip_pull",
-  "stamp": "8e9a355aa49e",
+  "stamp": "20261215T025502-b12b2c5b-dbf81bb1",
+  "readiness": "VALIDATED_WITH_WARNINGS",
+  "readiness_meaning": "Required geometry checks passed and at least one warning remains. Warnings include estimates such as sampled thickness and overhang area. This is not a structural rating and does not guarantee a successful print.",
   "parts": [
     {
       "name": "body",

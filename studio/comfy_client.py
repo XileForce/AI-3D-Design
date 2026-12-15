@@ -1,0 +1,228 @@
+"""Local ComfyUI client. Talks only to 127.0.0.1 unless a loopback URL is configured.
+
+Jobs are identified by the prompt id returned for that submission. Results are
+read from that prompt's history, not from the newest file in the output folder.
+A failed job is not resubmitted.
+"""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+
+class ComfyError(RuntimeError):
+    pass
+
+
+class ComfyUnavailable(ComfyError):
+    pass
+
+
+def _loopback(base_url: str) -> str:
+    parsed = urllib.parse.urlparse(base_url)
+    host = (parsed.hostname or "").lower()
+    if host not in {"127.0.0.1", "localhost"}:
+        raise ComfyError(f"Refusing to contact a non-local ComfyUI address: {base_url}")
+    if parsed.scheme not in {"http", "ws"}:
+        raise ComfyError(f"Unsupported ComfyUI URL scheme: {parsed.scheme}")
+    return base_url.rstrip("/")
+
+
+class ComfyClient:
+    def __init__(self, base_url: str = "http://127.0.0.1:8188", *, timeout: float = 30) -> None:
+        self.base_url = _loopback(base_url)
+        self.timeout = timeout
+        self.client_id = uuid.uuid4().hex
+
+    def _request(self, method: str, path: str, payload: dict | None = None, timeout: float | None = None) -> dict:
+        url = self.base_url + path
+        data = None if payload is None else json.dumps(payload).encode("utf-8")
+        request = urllib.request.Request(url, data=data, method=method)
+        if data is not None:
+            request.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
+                body = response.read()
+        except urllib.error.URLError as exc:
+            raise ComfyUnavailable(f"ComfyUI is not reachable at {self.base_url}. {exc}") from exc
+        if not body:
+            return {}
+        return json.loads(body.decode("utf-8"))
+
+    def system_stats(self) -> dict:
+        return self._request("GET", "/system_stats")
+
+    def object_info(self, class_name: str | None = None) -> dict:
+        path = "/object_info" if class_name is None else f"/object_info/{urllib.parse.quote(class_name)}"
+        return self._request("GET", path, timeout=60)
+
+    def queue(self) -> dict:
+        return self._request("GET", "/queue")
+
+    def upload_image(self, path: Path) -> str:
+        """Upload one image and return the name ComfyUI stored."""
+        path = path.resolve()
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        if path.stat().st_size > 30 * 1024 * 1024:
+            raise ComfyError(f"Image is larger than 30 MB: {path}")
+        boundary = "----studio" + uuid.uuid4().hex
+        mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        file_bytes = path.read_bytes()
+        chunks = [
+            f"--{boundary}\r\n".encode(),
+            f'Content-Disposition: form-data; name="image"; filename="{path.name}"\r\n'.encode(),
+            f"Content-Type: {mime}\r\n\r\n".encode(),
+            file_bytes,
+            f"\r\n--{boundary}\r\n".encode(),
+            b'Content-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n',
+            f"--{boundary}--\r\n".encode(),
+        ]
+        body = b"".join(chunks)
+        request = urllib.request.Request(self.base_url + "/upload/image", data=body, method="POST")
+        request.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except urllib.error.URLError as exc:
+            raise ComfyUnavailable(f"Image upload failed. {exc}") from exc
+        name = payload.get("name")
+        if not name:
+            raise ComfyError(f"ComfyUI did not return an uploaded filename: {payload}")
+        return str(name)
+
+    def submit(self, prompt: dict) -> str:
+        """Submit an API-format prompt. Does not retry."""
+        response = self._request(
+            "POST",
+            "/prompt",
+            {"prompt": prompt, "client_id": self.client_id},
+            timeout=60,
+        )
+        if response.get("node_errors"):
+            raise ComfyError(f"ComfyUI rejected the workflow: {json.dumps(response['node_errors'])[:2000]}")
+        prompt_id = response.get("prompt_id")
+        if not prompt_id:
+            raise ComfyError(f"ComfyUI did not return a prompt id: {response}")
+        return str(prompt_id)
+
+    def history(self, prompt_id: str) -> dict:
+        return self._request("GET", f"/history/{urllib.parse.quote(prompt_id)}")
+
+    def interrupt_if_current(self, prompt_id: str) -> bool:
+        """Interrupt only when this prompt is the one currently running."""
+        running = self.queue().get("queue_running") or []
+        current_ids = []
+        for item in running:
+            if isinstance(item, list) and len(item) > 1:
+                current_ids.append(str(item[1]))
+        if prompt_id not in current_ids:
+            return False
+        self._request("POST", "/interrupt", {})
+        return True
+
+    def wait(self, prompt_id: str, *, timeout: float, poll: float = 2.0) -> dict:
+        """Poll history until this prompt id finishes or the timeout expires.
+
+        Progress also listens on the local WebSocket when the optional
+        websocket-client package is installed. Polling remains the source of
+        the final history record.
+        """
+        deadline = time.monotonic() + timeout
+        socket = _progress_socket(self.base_url, self.client_id)
+        try:
+            while time.monotonic() < deadline:
+                if socket is not None:
+                    _drain_socket(socket, seconds=0.2)
+                record = self.history(prompt_id)
+                entry = record.get(prompt_id)
+                if entry and entry.get("status", {}).get("completed"):
+                    status = entry["status"]
+                    if status.get("status_str") == "error":
+                        raise ComfyError(_format_execution_error(entry))
+                    return entry
+                if entry and entry.get("status", {}).get("status_str") == "error":
+                    raise ComfyError(_format_execution_error(entry))
+                time.sleep(poll)
+        finally:
+            if socket is not None:
+                socket.close()
+        raise ComfyError(f"ComfyUI did not finish prompt {prompt_id} within {timeout:.0f} seconds.")
+
+    def download_output(self, item: dict, destination: Path) -> Path:
+        filename = item.get("filename")
+        if not filename:
+            raise ComfyError(f"History item has no filename: {item}")
+        query = urllib.parse.urlencode(
+            {
+                "filename": filename,
+                "subfolder": item.get("subfolder") or "",
+                "type": item.get("type") or "output",
+            }
+        )
+        url = self.base_url + "/view?" + query
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with urllib.request.urlopen(url, timeout=self.timeout) as response:
+                destination.write_bytes(response.read())
+        except urllib.error.URLError as exc:
+            raise ComfyUnavailable(f"Could not download {filename}. {exc}") from exc
+        return destination
+
+
+def output_files(history_entry: dict) -> list[dict]:
+    """Collect files this prompt reported. Ignores every other output."""
+    found: list[dict] = []
+
+    def walk(value: object) -> None:
+        if isinstance(value, dict):
+            if "filename" in value and ("type" in value or "subfolder" in value):
+                found.append(value)
+            for child in value.values():
+                walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child)
+
+    walk(history_entry.get("outputs") or {})
+    return found
+
+
+def _format_execution_error(entry: dict) -> str:
+    messages = entry.get("status", {}).get("messages") or []
+    text = json.dumps(messages)[:2000]
+    lowered = text.lower()
+    if "out of memory" in lowered or "cuda" in lowered and "memory" in lowered:
+        return "ComfyUI ran out of GPU memory. " + text
+    return "ComfyUI reported a node failure. " + text
+
+
+def _progress_socket(base_url: str, client_id: str):
+    try:
+        import websocket
+    except ImportError:
+        return None
+    parsed = urllib.parse.urlparse(base_url)
+    url = f"ws://{parsed.hostname}:{parsed.port or 8188}/ws?clientId={client_id}"
+    try:
+        socket = websocket.create_connection(url, timeout=5)
+    except Exception:
+        return None
+    socket.settimeout(0.2)
+    return socket
+
+
+def _drain_socket(socket, seconds: float) -> None:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            socket.recv()
+        except Exception:
+            return

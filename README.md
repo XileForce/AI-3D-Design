@@ -1,2 +1,197 @@
-# AI-3D-Design
+# AI 3D design studio
 
+This is a local workshop for designing parts and then printing them on a Bambu Lab H2D. You describe the object in Cursor. The studio builds it, checks the geometry, and writes files Bambu Studio can open. It does not start the printer.
+
+You do not need to learn a CAD program. You do not need to operate the ComfyUI node graph for a normal design.
+
+## What is on this computer
+
+The studio was set up on Windows 11 with an NVIDIA RTX 5080 (16 GB), a local ComfyUI Desktop, and Bambu Studio. ComfyUI 0.49.0 is already installed and is reused. Model weights stay in ComfyUI's own folder. They are not copied into this repository.
+
+Installed local 3D weights:
+
+- `pixal3d_int8_convrot.safetensors`
+- `trellis_2_int8_convrot.safetensors`
+- `trellis_2_shape_vae_bf16.safetensors`
+- `trellis_2_texture_vae_bf16.safetensors`
+- `dino_v3_L_naf_fp32.safetensors`
+- `birefnet.safetensors`
+- `moge_2_vitl_normal_fp16.safetensors`
+
+There is no local text-to-image checkpoint in `models/checkpoints`. A description can be saved as a reference-image prompt. The image itself has to be a file you supply until a local checkpoint is added. The studio does not call Meshy, Tripo, or other paid generation APIs.
+
+Hunyuan3D is not installed as a local model. The Hunyuan 3.6 nodes in ComfyUI are remote services, and this studio does not call them.
+
+## One-time setup
+
+The Python environment is already in `.venv`. From the project folder in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m studio.cli doctor
+```
+
+Doctor checks the CAD kernel, a test thread, and that Bambu Studio can be found. It also reports whether ComfyUI is answering on `127.0.0.1:8188`. ComfyUI being closed does not fail the CAD check.
+
+If Bambu Studio is not in `C:\Program Files\Bambu Studio`, set `BAMBU_STUDIO_EXE` to the full path of `bambu-studio.exe`, or create `printer/local.json`:
+
+```json
+{ "bambu_studio": "D:\\Apps\\Bambu Studio\\bambu-studio.exe" }
+```
+
+That file is ignored by git.
+
+## Start a design
+
+In Cursor, say what you want in normal language, including the size that matters. Example: "A wall hook, 80 mm wide, for a 4 mm screw, in PETG."
+
+The agent writes `projects/<name>/src/design.py`, builds it, and shows you pictures. Useful commands, if you want to run them yourself:
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli new wall-hook
+.\.venv\Scripts\python.exe -m studio.cli build wall-hook --quality final
+.\.venv\Scripts\python.exe -m studio.cli view wall-hook
+```
+
+`view` opens http://127.0.0.1:8765/ on this computer only. Drag to rotate, scroll to zoom, right-drag to pan. The sliders explode the assembly and cut a section.
+
+Quality levels:
+
+| Name | Use |
+| --- | --- |
+| `draft` or `fast` | Quick look. Coarser mesh. |
+| `balanced` | Everyday check. |
+| `final` or `maximum` | The files to keep. Finer mesh and larger pictures. |
+
+`draft` and `final` are the original CAD levels. `balanced` is in between. A higher setting makes a smoother file. It does not make a weak shape strong.
+
+## Look at a design that already exists
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli view rounded_tray
+```
+
+The sample designs are `rounded_tray`, `mounting_bracket`, `lidded_enclosure`, `grip_pull`, and `swivel_clevis`.
+
+## Ask for a change
+
+Say what to change, and the size if the change has one. "Make the tray 20 mm taller" is enough. "Make it bigger" is not, if the new size matters.
+
+The agent edits the design, builds again, and reads the new pictures and the validation report. The previous published files are copied under `projects/<name>/archive/<revision>/` before the new ones replace them.
+
+## Open a model in Bambu Studio
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli open wall-hook
+```
+
+This opens the 3MF. It does not slice it, and it does not start a print.
+
+Opening is refused when validation failed, or when the published files are older than the current design. To look at a failed shape anyway:
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli open wall-hook --diagnostic
+```
+
+The window will still not start a print. `studio slice` does not invent a print time. Slice in Bambu Studio yourself. `bambu-studio.exe --help` did not document a slice flag here, so the studio does not pretend it sliced the file.
+
+## What the validation states mean
+
+The state is in `project.json` and at the top of `reports/validation.json`.
+
+| State | Meaning |
+| --- | --- |
+| `DRAFT` | The project exists. Nothing is published. |
+| `GENERATED` | A mesh or solid exists and has not passed validation. |
+| `VALIDATION_PENDING` | A build is in progress in a staging folder. |
+| `VALIDATION_FAILED` | A required check failed, or a critical check did not run. The last good export is left in place. |
+| `VALIDATED_WITH_WARNINGS` | Required checks passed. Read the warnings. They are often estimates. |
+| `GEOMETRY_VALIDATED` | Required checks passed with no warnings. |
+| `SLICE_VERIFIED` | Bambu Studio actually sliced this file and that result was recorded. |
+| `PHYSICALLY_TESTED` | You recorded a measurement or a print of this revision. |
+
+None of these states mean the part is strong, food-safe, or guaranteed to print. A watertight mesh is not a structural test. Hole sizes still need a test print.
+
+A check is `verified` when it comes from the solid or an exact boolean, `estimated` when it is a sample (wall thickness, overhangs, clearances), `skipped` when it did not run, or `assumption` when the studio cannot prove it. A skipped critical check is a failure, not a pass.
+
+Failed builds are kept in `archive/failed/<revision>/` so they can be inspected. They do not replace `exports/`.
+
+## Restore an older revision
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli compare wall-hook
+.\.venv\Scripts\python.exe -m studio.cli restore wall-hook 20261214T120000-abcd1234-ef567890
+```
+
+Use the folder name `compare` prints. Then build again. The copy taken just before the restore is also under `archive/`.
+
+## A figurine from a picture
+
+ComfyUI must already be running (the desktop app is enough). It stays on localhost.
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli generate dragon --model pixal3d --quality balanced --image C:\path\to\reference.png --height-mm 180 --seed 1
+```
+
+`--model trellis2` uses the local TRELLIS.2 weights. The workflow is geometry-only: background removal, a structure pass, and a shape pass. It does not run the texture stage or the 1536 upsample, because those are a poor fit for 16 GB when the goal is a printable mesh.
+
+The original GLB is stored under `generations/<id>/` and is not modified. A repaired, Z-up, scaled STL is written only after you give `--height-mm`. Without a height, there is no print file, because the generated mesh has no trustworthy unit.
+
+Changing the height later scales that mesh. It does not run the neural model again.
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli repair dragon --height-mm 200
+```
+
+A text description is saved for you, and image generation is skipped when no local checkpoint is installed:
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli generate dragon --prompt "a stocky dragon standing on four legs"
+```
+
+## An artistic mesh plus an exact part
+
+Keep the figurine as a mesh. Model the base, holes, and pins in `src/design.py` with build123d. `studio/hybrid.py` can union or subtract a tessellated CAD solid and a mesh. The STEP file stays the editable CAD. The mesh is not converted into a huge STEP solid and then called parametric.
+
+## Troubleshooting
+
+- **Build says validation failed.** Open `reports/last_failure.json`. The files in `exports/` are still the previous success if there was one.
+- **Open is refused.** The design changed and has not been rebuilt, or validation failed. Rebuild, or use `--diagnostic` only to look.
+- **The viewer is blank.** Run `studio view <project>` again. The page only serves files for the active project, from this computer.
+- **ComfyUI errors.** Leave the desktop app running. Doctor prints whether port 8188 answers. A CUDA out-of-memory message means the job was too large for 16 GB. Use `--quality draft`. The studio does not automatically submit the job a second time.
+- **Bambu Studio is not found.** Set `BAMBU_STUDIO_EXE` or `printer/local.json` as above.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_foundation.py -q
+.\.venv\Scripts\python.exe -m pytest tests/test_samples.py -q
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+`test_foundation.py` is the fast set: cache, failed builds, mesh repair, and the rule that ComfyUI is not contacted off this machine. `test_samples.py` rebuilds the five CAD samples at draft quality. Nothing in the default tests starts a print or a GPU generation.
+
+`studio benchmark` prints the GPU name. It does not download weights or run a model. The pictures in `benchmarks/references/` are simple drawings made for this repo, with no third-party content.
+
+One draft Pixal3D job was run locally against `benchmarks/references/01_figurine.png` (seed 1, 80 mm tall). ComfyUI prompt `10cf7d6c-d95e-47f6-b647-0f8c8c449c17` finished with status success. Server execution was 9.0 seconds after the model loaders, which were already cached. The GLB is about 11 MB. After scaling, the mesh was not watertight, so it was not marked print-ready. TRELLIS.2 was not run in that test.
+
+## Licenses and what is not in git
+
+- build123d, OCP, and the other Python packages are the versions pinned in `requirements.txt`. Their licenses are the upstream ones.
+- ComfyUI is GPL-3.0. This studio talks to it over HTTP. It does not vendor ComfyUI.
+- TRELLIS.2 weights and code are Microsoft's release. Read the license that shipped with the weights before any commercial use or redistribution.
+- Pixal3D weights are Tencent ARC's release. Read that license the same way. The studio does not redistribute the weights.
+- Three.js r160 in `studio/static/` is MIT. See `studio/static/THIRD_PARTY.txt`.
+
+Model weights, the virtual environment, `printer/local.json`, and `projects/**/generations/` are not committed.
+
+## Not finished
+
+These are not done. They are not described as working:
+
+- Automated Bambu Studio slicing, time, and filament estimates.
+- Turning a photograph's texture into filament assignments. Preview colors are not nozzle assignments.
+- Hunyuan3D as a local backend.
+- Text-to-image. No local checkpoint is installed, and remote image APIs are not used.
+- A full quality comparison of Pixal3D and TRELLIS.2 on the eight benchmark pictures. The pictures and the command exist. A scored run has to be started on purpose and was not part of the default tests.
+- Physical calibration. The printer's real shrinkage is not guessed. Record a measurement yourself before using it to change a fit.

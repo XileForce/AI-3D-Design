@@ -1,0 +1,41 @@
+{
+  "name": "swivel_clevis",
+  "stamp": "20261215T025302-22b93eab-12f4953b",
+  "readiness": "VALIDATION_FAILED",
+  "readiness_meaning": "A required check failed, or a critical check did not run. The last successfully published files were left untouched.",
+  "parts": [
+    {
+      "name": "base",
+      "stl": "/models/base.stl",
+      "color": "#3D5A4C",
+      "material": "pla",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "arm",
+      "stl": "/models/arm.stl",
+      "color": "#C46B3A",
+      "material": "pla",
+      "explode": [
+        0,
+        0,
+        22
+      ]
+    },
+    {
+      "name": "pin",
+      "stl": "/models/pin.stl",
+      "color": "#E6C15A",
+      "material": "pla",
+      "explode": [
+        0,
+        0,
+        48
+      ]
+    }
+  ]
+}

@@ -17,6 +17,10 @@ You are the CAD designer and additive-manufacturing engineer. The user describes
 - `printer/DESIGN_GUIDELINES.md` — FDM design rules for this printer.
 - `studio/cli.py` — build, view, and export commands.
 
+## Which tool
+
+Parametric CAD for parts that have real dimensions: mounts, brackets, cases, clips, threads. Generative mesh for figurines and sculptures, through `python -m studio.cli generate --image`, using the ComfyUI already installed on this machine. Hybrid when a sculpture needs an exact base or fastener: keep the mesh as a mesh and the exact part in `src/design.py`. Do not send work to a paid or remote generation API.
+
 ## Every design
 
 1. Ask for any missing dimension that changes the function or the fit. Do not invent a critical measurement. You may choose an ordinary default (wall thickness, corner radius, clearance) and say that you chose it.
@@ -25,7 +29,7 @@ You are the CAD designer and additive-manufacturing engineer. The user describes
 4. Build with `.\.venv\Scripts\python.exe -m studio.cli build <project> --quality final --force`.
 5. Read `reports/validation.json` and the images in `previews/`, including `contact_sheet.png`. Fix failures and obvious geometric problems, then rebuild.
 6. Tell the user the viewer URL (`http://127.0.0.1:8765/`), the measured size, the material, the print orientation, and which checks are assumptions.
-7. Open Bambu Studio only when the user wants the file, with `python -m studio.cli open <project>`. Never start a print.
+7. Open Bambu Studio only when the user wants the file, with `python -m studio.cli open <project>`. That command refuses a failed or stale publish unless `--diagnostic` is explicit. Never start a print.
 
 A file that exports is not a finished design. `result` in the validation report must be `pass`, and you must have looked at the renders.
 

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 1,
+  "project_type": "parametric",
+  "name": "rounded_tray",
+  "design_intent": "Open storage tray with rounded corners, a finger notch, and a chamfered base.",
+  "usage": "Indoor desk or drawer organizer.",
+  "latest_readiness": "GEOMETRY_VALIDATED",
+  "latest_readiness_meaning": "Required geometry checks passed with no warnings. This does not prove strength, long-term fit, or that the printer will finish the job.",
+  "published_readiness": "GEOMETRY_VALIDATED",
+  "published_revision": "20261215T025440-5c5de3df-2c930a05",
+  "latest_revision": "20261215T025440-5c5de3df-2c930a05",
+  "current_source_fingerprint": "42ff4d0cd552c6e50e82f9ca6ece79169b6c08186b827edcb673026e5da82ca3",
+  "published_source_fingerprint": "42ff4d0cd552c6e50e82f9ca6ece79169b6c08186b827edcb673026e5da82ca3",
+  "stale": false,
+  "geometry_fingerprint": "5c5de3df0209b33ba0a952ce2432a724d42db2bba6b8670eb13f131e173b8e89",
+  "quality": "final",
+  "materials": [
+    "pla"
+  ],
+  "print_orientation": "Floor on the textured PEI plate, opening facing up. No supports.",
+  "parameters": {
+    "length": 140.0,
+    "width": 90.0,
+    "height": 32.0,
+    "wall": 2.4,
+    "floor": 2.0,
+    "corner_radius": 12.0,
+    "floor_fillet": 1.0,
+    "rim_chamfer": 0.4,
+    "bottom_chamfer": 0.4,
+    "notch_width": 36.0,
+    "notch_depth": 14.0
+  },
+  "backend": "build123d",
+  "validation": "reports/validation.json"
+}

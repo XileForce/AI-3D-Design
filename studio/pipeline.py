@@ -2,29 +2,38 @@
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import shutil
 import sys
 import traceback
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from studio import STUDIO_VERSION
 from studio.design import Design
 from studio.exporting import export_all
-from studio.paths import components_dir, ensure_project_dirs, resolve_project, workspace_root
+from studio.fingerprint import (
+    checksums,
+    checksums_match,
+    geometry_fingerprint,
+    manufacturing_fingerprint,
+    preview_fingerprint,
+    source_fingerprint,
+)
+from studio.paths import ensure_project_dirs, resolve_project, workspace_root
 from studio.preview import render_design
+from studio.readiness import meaning
 from studio.reports import write_dimensions, write_print_sheet
+from studio.revisions import archive_published, keep_failed_staging, new_revision_id, publish_staging
 from studio.serve import write_viewer_files
 from studio.validate import validate_design, write_report
 
 QUALITY = {
     "draft": {"linear": 0.08, "angular": 0.3, "image": (960, 720), "samples": 250},
+    "balanced": {"linear": 0.04, "angular": 0.2, "image": (1200, 900), "samples": 450},
     "final": {"linear": 0.01, "angular": 0.1, "image": (1400, 1050), "samples": 700},
 }
+QUALITY_ALIASES = {"fast": "draft", "maximum": "final"}
 
 
 def load_design(project: Path) -> tuple[Design, list[str]]:
@@ -57,35 +66,7 @@ def load_design(project: Path) -> tuple[Design, list[str]]:
     return design, warnings
 
 
-def _hash_sources(project: Path, quality: str) -> str:
-    digest = hashlib.sha256()
-    digest.update(STUDIO_VERSION.encode())
-    digest.update(quality.encode())
-    files = [project / "src" / "design.py"]
-    files.extend(sorted(components_dir().glob("*.py")))
-    files.extend(sorted((workspace_root() / "studio").glob("*.py")))
-    for path in files:
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
-def _archive_previous(project: Path) -> None:
-    exports = project / "exports"
-    if not any(exports.rglob("*.*")):
-        return
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    destination = project / "archive" / stamp
-    destination.mkdir(parents=True, exist_ok=True)
-    for folder in ("step", "stl", "3mf"):
-        source = exports / folder
-        if source.is_dir() and any(source.iterdir()):
-            shutil.copytree(source, destination / folder, dirs_exist_ok=True)
-    report = project / "reports" / "validation.json"
-    if report.is_file():
-        shutil.copy2(report, destination / "validation.json")
-
-
-def _manifest(design: Design, stamp: str) -> dict[str, Any]:
+def _manifest(design: Design, stamp: str, readiness: str) -> dict[str, Any]:
     parts = []
     for part in design.printable_parts():
         shift = design.exploded_mm.get(part.name, (0.0, 0.0, 0.0))
@@ -98,70 +79,345 @@ def _manifest(design: Design, stamp: str) -> dict[str, Any]:
                 "explode": list(shift),
             }
         )
-    return {"name": design.name, "stamp": stamp, "parts": parts}
+    return {
+        "name": design.name,
+        "stamp": stamp,
+        "readiness": readiness,
+        "readiness_meaning": meaning(readiness),
+        "parts": parts,
+    }
 
 
-def build_project(name_or_path: str, *, quality: str = "final", force: bool = False) -> dict[str, Any]:
-    if quality not in QUALITY:
-        raise ValueError(f"Quality must be one of: {', '.join(QUALITY)}.")
-    project = resolve_project(name_or_path)
-    ensure_project_dirs(project)
-    settings = QUALITY[quality]
-    digest = _hash_sources(project, quality)
-    cache_path = project / ".cache" / "build.json"
-    outputs_ready = (project / "reports" / "validation.json").is_file() and (project / "exports" / "3mf").exists()
-    if not force and cache_path.is_file() and outputs_ready:
-        cached = json.loads(cache_path.read_text(encoding="utf-8"))
-        if cached.get("hash") == digest and cached.get("result") == "pass":
-            cached["cached"] = True
-            return cached
+def _read_json(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
 
-    design, warnings = load_design(project)
-    if cache_path.is_file():
-        previous = json.loads(cache_path.read_text(encoding="utf-8"))
-        if previous.get("hash") != digest:
-            _archive_previous(project)
 
-    stl_paths = export_all(
-        design,
-        project,
-        linear=settings["linear"],
-        angular=settings["angular"],
-    )
-    report = validate_design(
-        design,
-        stl_paths,
-        modeling_warnings=warnings,
-        samples=settings["samples"],
-        mesh_tolerance_mm=settings["linear"],
-    )
-    write_report(report, project / "reports" / "validation.json")
-    write_dimensions(design, report, project / "reports" / "dimensions.md")
-    write_print_sheet(design, report, project / "reports" / "print_sheet.md")
-    images = render_design(
-        design,
-        stl_paths,
-        project / "previews",
-        image_size=settings["image"],
-        linear=settings["linear"],
-        angular=settings["angular"],
-    )
-    stamp = digest[:12]
-    write_viewer_files(project, _manifest(design, stamp), stamp)
-    summary = {
-        "project": str(project),
-        "design": design.name,
+def _write_project_manifest(
+    project: Path,
+    design: Design,
+    *,
+    quality: str,
+    readiness: str,
+    revision: str,
+    published_revision: str | None,
+    published_readiness: str | None,
+    source_fp: str,
+    published_source_fp: str | None,
+    geometry_fp: str,
+) -> None:
+    published_source = published_source_fp or ""
+    body = {
+        "manifest_version": 1,
+        "project_type": design.project_type,
+        "name": design.name,
+        "design_intent": design.description,
+        "usage": design.usage,
+        "latest_readiness": readiness,
+        "latest_readiness_meaning": meaning(readiness),
+        "published_readiness": published_readiness,
+        "published_revision": published_revision,
+        "latest_revision": revision,
+        "current_source_fingerprint": source_fp,
+        "published_source_fingerprint": published_source_fp,
+        "stale": bool(published_source_fp) and published_source != source_fp,
+        "geometry_fingerprint": geometry_fp,
         "quality": quality,
-        "hash": digest,
-        "result": "fail" if report.failed else "pass",
-        "cached": False,
-        "step": str(project / "exports" / "step" / f"{design.name}.step"),
-        "threemf": str(project / "exports" / "3mf" / f"{design.name}.3mf"),
-        "stl": {name: str(path) for name, path in stl_paths.items()},
-        "previews": [str(path) for path in images],
+        "materials": design.material_keys(),
+        "print_orientation": design.print_orientation,
+        "parameters": design.parameters,
+        "backend": "build123d",
+        "validation": "reports/validation.json",
+    }
+    (project / "project.json").write_text(json.dumps(body, indent=2), encoding="utf-8")
+
+
+def publication_status(project: Path) -> dict[str, Any]:
+    """Compare the published files with the current source without rebuilding."""
+    manifest = _read_json(project / "project.json") or {}
+    current = source_fingerprint(project)
+    published = manifest.get("published_source_fingerprint") or ""
+    return {
+        "project": str(project),
+        "published_readiness": manifest.get("published_readiness"),
+        "latest_readiness": manifest.get("latest_readiness"),
+        "stale": bool(published) and published != current,
+        "published_revision": manifest.get("published_revision"),
+    }
+
+
+def _summary(
+    project: Path,
+    design_name: str,
+    quality: str,
+    *,
+    geometry_fp: str,
+    readiness: str,
+    cached: bool,
+    revision: str,
+    stale: bool,
+) -> dict[str, Any]:
+    stl_dir = project / "exports" / "stl"
+    stl = {path.stem: str(path) for path in sorted(stl_dir.glob("*.stl"))} if stl_dir.is_dir() else {}
+    return {
+        "project": str(project),
+        "design": design_name,
+        "quality": quality,
+        "hash": geometry_fp,
+        "geometry_fingerprint": geometry_fp,
+        "result": "fail" if readiness == "VALIDATION_FAILED" else "pass",
+        "readiness": readiness,
+        "stale": stale,
+        "cached": cached,
+        "revision": revision,
+        "step": str(project / "exports" / "step" / f"{design_name}.step"),
+        "threemf": str(project / "exports" / "3mf" / f"{design_name}.3mf"),
+        "stl": stl,
+        "previews": [str(path) for path in sorted((project / "previews").glob("*.png"))],
         "validation": str(project / "reports" / "validation.json"),
         "viewer_manifest": str(project / "previews" / "manifest.json"),
     }
-    cache_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+
+def build_project(name_or_path: str, *, quality: str = "final", force: bool = False) -> dict[str, Any]:
+    quality = QUALITY_ALIASES.get(quality, quality)
+    if quality not in QUALITY:
+        raise ValueError(f"Quality must be one of: {', '.join(QUALITY)}.")
+    project = resolve_project(name_or_path)
+    if not (project / "src" / "design.py").is_file():
+        raise FileNotFoundError(f"{project} has no src/design.py. Parametric build needs that file.")
+    ensure_project_dirs(project)
+    settings = QUALITY[quality]
+    source_fp = source_fingerprint(project)
+    geometry_fp = geometry_fingerprint(project, quality, {"linear": settings["linear"], "angular": settings["angular"], "samples": settings["samples"]})
+    manufacturing_fp = manufacturing_fingerprint()
+    preview_fp = preview_fingerprint(quality, settings["image"])
+    cache_path = project / ".cache" / "build.json"
+    cached = _read_json(cache_path)
+    published_ok = cached is not None and checksums_match(project, cached.get("checksums") or {})
+    if (
+        not force
+        and cached
+        and published_ok
+        and cached.get("geometry_fingerprint") == geometry_fp
+        and cached.get("manufacturing_fingerprint") == manufacturing_fp
+        and cached.get("result") == "pass"
+    ):
+        if cached.get("preview_fingerprint") != preview_fp:
+            design, _warnings = load_design(project)
+            stl_paths = {name: Path(path) for name, path in cached.get("stl", {}).items()}
+            render_design(
+                design,
+                stl_paths,
+                project / "previews",
+                image_size=settings["image"],
+                linear=settings["linear"],
+                angular=settings["angular"],
+            )
+            cached["preview_fingerprint"] = preview_fp
+            cache_path.write_text(json.dumps({key: value for key, value in cached.items() if key != "report"}, indent=2), encoding="utf-8")
+        cached["cached"] = True
+        cached["stale"] = False
+        return cached
+
+    if (
+        not force
+        and cached
+        and published_ok
+        and cached.get("geometry_fingerprint") == geometry_fp
+        and (
+            cached.get("manufacturing_fingerprint") != manufacturing_fp
+            or cached.get("result") != "pass"
+        )
+    ):
+        design, warnings = load_design(project)
+        stl_paths = {name: Path(path) for name, path in cached.get("stl", {}).items()}
+        report = validate_design(
+            design,
+            stl_paths,
+            modeling_warnings=warnings,
+            samples=settings["samples"],
+            mesh_tolerance_mm=settings["linear"],
+        )
+        if report.publishable:
+            write_report(report, project / "reports" / "validation.json")
+            write_dimensions(design, report, project / "reports" / "dimensions.md")
+            write_print_sheet(design, report, project / "reports" / "print_sheet.md")
+            cached["manufacturing_fingerprint"] = manufacturing_fp
+            cached["readiness"] = report.readiness
+            cached["result"] = "pass"
+            cached["cached"] = False
+            cache_path.write_text(json.dumps(cached, indent=2), encoding="utf-8")
+            _write_project_manifest(
+                project,
+                design,
+                quality=quality,
+                readiness=report.readiness,
+                revision=cached.get("revision") or "",
+                published_revision=cached.get("revision"),
+                published_readiness=report.readiness,
+                source_fp=source_fp,
+                published_source_fp=source_fp,
+                geometry_fp=geometry_fp,
+            )
+            cached["report"] = report
+            return cached
+        (project / "reports" / "last_failure.json").write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+        _write_project_manifest(
+            project,
+            design,
+            quality=quality,
+            readiness="VALIDATION_FAILED",
+            revision=cached.get("revision") or "",
+            published_revision=cached.get("revision"),
+            published_readiness="VALIDATION_FAILED",
+            source_fp=source_fp,
+            published_source_fp=source_fp,
+            geometry_fp=geometry_fp,
+        )
+        cached["result"] = "fail"
+        cached["readiness"] = "VALIDATION_FAILED"
+        cached["manufacturing_fingerprint"] = manufacturing_fp
+        cache_path.write_text(json.dumps({key: value for key, value in cached.items() if key != "report"}, indent=2), encoding="utf-8")
+        summary = _summary(
+            project,
+            design.name,
+            quality,
+            geometry_fp=geometry_fp,
+            readiness="VALIDATION_FAILED",
+            cached=False,
+            revision=str(cached.get("revision") or ""),
+            stale=False,
+        )
+        summary["report"] = report
+        return summary
+
+    design, warnings = load_design(project)
+    revision = new_revision_id(geometry_fp)
+    staging = project / ".cache" / "staging" / revision
+    if staging.exists():
+        shutil.rmtree(staging)
+    ensure_project_dirs(staging)
+    previous = cached or {}
+    try:
+        stl_paths = export_all(design, staging, linear=settings["linear"], angular=settings["angular"])
+        report = validate_design(
+            design,
+            stl_paths,
+            modeling_warnings=warnings,
+            samples=settings["samples"],
+            mesh_tolerance_mm=settings["linear"],
+        )
+        write_report(report, staging / "reports" / "validation.json")
+        write_dimensions(design, report, staging / "reports" / "dimensions.md")
+        write_print_sheet(design, report, staging / "reports" / "print_sheet.md")
+        render_design(
+            design,
+            stl_paths,
+            staging / "previews",
+            image_size=settings["image"],
+            linear=settings["linear"],
+            angular=settings["angular"],
+        )
+        write_viewer_files(staging, _manifest(design, revision, report.readiness), revision)
+    except Exception:
+        if staging.exists():
+            keep_failed_staging(staging, project, revision, "Export or preview failed before publication.")
+        _write_project_manifest(
+            project,
+            design,
+            quality=quality,
+            readiness="VALIDATION_FAILED",
+            revision=revision,
+            published_revision=previous.get("revision"),
+            published_readiness=previous.get("readiness") if previous.get("result") == "pass" else None,
+            source_fp=source_fp,
+            published_source_fp=previous.get("source_fingerprint") if previous.get("result") == "pass" else None,
+            geometry_fp=geometry_fp,
+        )
+        raise
+
+    if report.publishable:
+        publish_staging(staging, project)
+        archive_published(
+            project,
+            revision,
+            summary=f"Published {design.name} at {quality} quality. Readiness {report.readiness}.",
+            parameters=design.parameters,
+        )
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+        artifact_hashes = checksums(project)
+        summary = _summary(
+            project,
+            design.name,
+            quality,
+            geometry_fp=geometry_fp,
+            readiness=report.readiness,
+            cached=False,
+            revision=revision,
+            stale=False,
+        )
+        stored = dict(summary)
+        stored.update(
+            {
+                "source_fingerprint": source_fp,
+                "manufacturing_fingerprint": manufacturing_fp,
+                "preview_fingerprint": preview_fp,
+                "checksums": artifact_hashes,
+            }
+        )
+        cache_path.write_text(json.dumps(stored, indent=2), encoding="utf-8")
+        _write_project_manifest(
+            project,
+            design,
+            quality=quality,
+            readiness=report.readiness,
+            revision=revision,
+            published_revision=revision,
+            published_readiness=report.readiness,
+            source_fp=source_fp,
+            published_source_fp=source_fp,
+            geometry_fp=geometry_fp,
+        )
+        summary["report"] = report
+        return summary
+
+    failure_note = (
+        f"Validation did not pass ({report.readiness}). "
+        "Published files from the last success were not replaced."
+    )
+    keep_failed_staging(staging, project, revision, failure_note)
+    (project / "reports").mkdir(parents=True, exist_ok=True)
+    (project / "reports" / "last_failure.json").write_text(
+        json.dumps(report.to_dict(), indent=2),
+        encoding="utf-8",
+    )
+    published_readiness = previous.get("readiness") if previous.get("result") == "pass" else None
+    published_source = previous.get("source_fingerprint") if previous.get("result") == "pass" else None
+    _write_project_manifest(
+        project,
+        design,
+        quality=quality,
+        readiness="VALIDATION_FAILED",
+        revision=revision,
+        published_revision=previous.get("revision") if previous.get("result") == "pass" else None,
+        published_readiness=published_readiness,
+        source_fp=source_fp,
+        published_source_fp=published_source,
+        geometry_fp=geometry_fp,
+    )
+    summary = _summary(
+        project,
+        design.name,
+        quality,
+        geometry_fp=geometry_fp,
+        readiness="VALIDATION_FAILED",
+        cached=False,
+        revision=revision,
+        stale=bool(published_source) and published_source != source_fp,
+    )
     summary["report"] = report
+    summary["failed_revision"] = str(project / "archive" / "failed" / revision)
     return summary

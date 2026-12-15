@@ -110,3 +110,22 @@ def move(shape: bd.Shape, x: float = 0, y: float = 0, z: float = 0) -> bd.Shape:
     if x == 0 and y == 0 and z == 0:
         return shape
     return bd.Pos(x, y, z) * shape
+
+
+def manufacturing_shape(part: Any) -> bd.Shape:
+    """Rotate a part into its print pose and sit it on Z=0.
+
+    A zero rotation returns the design-coordinate solid unchanged. Parts that
+    must stay aligned for a multi-material job should keep a zero rotation and
+    say so in the print notes.
+    """
+    rotation = tuple(getattr(part, "print_rotation_deg", (0.0, 0.0, 0.0)))
+    shape = part.shape
+    if len(rotation) != 3 or all(abs(float(value)) < 1e-9 for value in rotation):
+        return shape
+    rx, ry, rz = (float(value) for value in rotation)
+    turned = bd.Rot(rx, ry, rz) * shape
+    z_min = float(turned.bounding_box().min.Z)
+    if abs(z_min) < 1e-9:
+        return turned
+    return bd.Pos(0, 0, -z_min) * turned

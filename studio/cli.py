@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import socket
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import textwrap
 import time
 from pathlib import Path
 
-from studio.bambu import open_model, studio_executable
+from studio.bambu import discover_studio, open_project
 from studio.openscad import find_openscad
 from studio.paths import ensure_project_dirs, projects_dir, resolve_project, samples_dir, workspace_root
 from studio.pipeline import build_project, load_design
@@ -73,21 +74,32 @@ def command_new(name: str) -> Path:
     return project
 
 
-def command_build(name: str, quality: str, force: bool) -> int:
+def command_build(name: str, quality: str, force: bool, as_json: bool) -> int:
     summary = build_project(name, quality=quality, force=force)
-    print(f"Design: {summary['design']}")
-    print(f"Result: {summary['result']}")
-    if summary.get("cached"):
-        print("Used the existing export. Pass --force to regenerate.")
+    public = {key: value for key, value in summary.items() if key != "report"}
+    if as_json:
+        print(json.dumps(public, indent=2))
     else:
-        print(f"STEP:  {summary['step']}")
-        print(f"3MF:   {summary['threemf']}")
-        for part_name, path in summary["stl"].items():
-            print(f"STL:   {part_name}  {path}")
-        print(f"Report: {summary['validation']}")
+        print(f"Design: {summary['design']}")
+        print(f"Result: {summary['result']}")
+        print(f"Readiness: {summary.get('readiness')}")
+        if summary.get("stale"):
+            print("The published file is older than the current source.")
+        if summary.get("cached"):
+            print("Used the existing export. Pass --force to regenerate.")
+        else:
+            print(f"STEP:  {summary['step']}")
+            print(f"3MF:   {summary['threemf']}")
+            for part_name, path in summary["stl"].items():
+                print(f"STL:   {part_name}  {path}")
+            print(f"Report: {summary['validation']}")
+        if summary.get("failed_revision"):
+            print(f"Failed artifacts: {summary['failed_revision']}")
+            print("The last successful export was left in place.")
     project = Path(summary["project"])
     url = ensure_viewer(project, open_browser=False)
-    print(f"Viewer: {url}")
+    if not as_json:
+        print(f"Viewer: {url}")
     return 0 if summary["result"] == "pass" else 1
 
 
@@ -104,8 +116,20 @@ def command_doctor() -> int:
     export_stl(box, stl, tolerance=0.05, angular_tolerance=0.2)
     export_step(box, step)
     print(f"Exported {stl.name} ({stl.stat().st_size} bytes) and {step.name}")
-    bambu = studio_executable()
-    print(f"Bambu Studio: {bambu if bambu else 'NOT FOUND'}")
+    found = discover_studio()
+    bambu = Path(found["executable"]) if found.get("executable") else None
+    print(f"Bambu Studio: {bambu if bambu else 'NOT FOUND'}  version {found.get('version')}")
+    try:
+        from studio.comfy_client import ComfyClient
+
+        stats = ComfyClient().system_stats()
+        device = (stats.get("devices") or [{}])[0]
+        print(
+            f"ComfyUI {stats.get('system', {}).get('comfyui_version')} at 127.0.0.1:8188, "
+            f"GPU free {int(device.get('vram_free') or 0) / 1e9:.1f} GB"
+        )
+    except Exception as exc:
+        print(f"ComfyUI: not used by doctor ({exc.__class__.__name__})")
     openscad = find_openscad()
     print(f"OpenSCAD: {openscad if openscad else 'not installed (optional)'}")
     try:
@@ -132,14 +156,121 @@ def command_doctor() -> int:
     return 0
 
 
+def command_generate(args: argparse.Namespace) -> int:
+    from studio.generate import generate_from_image, prepare_text_prompt
+
+    if args.prompt and args.image is None:
+        print(json.dumps(prepare_text_prompt(args.project, args.prompt), indent=2))
+        return 2
+    if args.image is None:
+        print("Pass --image for local 3D generation, or --prompt to record a reference-image prompt.", file=sys.stderr)
+        return 2
+    metadata = generate_from_image(
+        args.project,
+        args.image,
+        model=args.model,
+        quality=args.quality,
+        seed=args.seed,
+        height_mm=args.height_mm,
+    )
+    print(json.dumps({key: metadata[key] for key in ("generation_id", "prompt_id", "readiness", "glb", "seconds")}, indent=2))
+    return 0 if metadata["readiness"] != "VALIDATION_FAILED" else 1
+
+
+def command_import_mesh(args: argparse.Namespace) -> int:
+    from studio.meshops import import_and_prepare
+
+    project = resolve_project(args.project) if (Path(args.project) / "project.json").is_file() or (resolve_safe(args.project)) else _ensure_mesh_project(args.project)
+    report = import_and_prepare(args.mesh, project, height_mm=args.height_mm, y_up_to_z_up=args.y_up)
+    print(json.dumps({"print_stl": report["print_stl"], "report": report["report"], "note": report["note"]}, indent=2))
+    return 0 if args.height_mm else 2
+
+
+def resolve_safe(name: str) -> bool:
+    try:
+        resolve_project(name)
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _ensure_mesh_project(name: str) -> Path:
+    from studio.generate import _create_generative_project
+
+    return _create_generative_project(name)
+
+
+def command_repair(args: argparse.Namespace) -> int:
+    from studio.meshops import import_and_prepare
+
+    project = resolve_project(args.project)
+    originals = sorted((project / "meshes" / "original").glob("*"))
+    if not originals:
+        print("No original mesh is stored in this project.", file=sys.stderr)
+        return 1
+    report = import_and_prepare(originals[0], project, height_mm=args.height_mm, y_up_to_z_up=True)
+    print(report["report"])
+    return 0
+
+
+def command_orient(args: argparse.Namespace) -> int:
+    import trimesh
+
+    from studio.orient import compare_orientations, explain
+
+    project = resolve_project(args.project)
+    if args.stl:
+        path = Path(args.stl)
+    else:
+        found = sorted((project / "exports" / "stl").glob("*.stl"))
+        if not found:
+            print("No STL to orient.", file=sys.stderr)
+            return 1
+        path = found[0]
+    mesh = trimesh.load(path, force="mesh", process=False)
+    rows = compare_orientations(mesh)
+    print(explain(rows))
+    print(json.dumps(rows, indent=2))
+    return 0
+
+
+def command_compare(project_name: str) -> int:
+    project = resolve_project(project_name)
+    archive = project / "archive"
+    if not archive.is_dir():
+        print("No revisions yet.")
+        return 0
+    for path in sorted(archive.rglob("summary.txt")):
+        print(path.parent.relative_to(archive).as_posix())
+        print(path.read_text(encoding="utf-8").strip())
+    return 0
+
+
+def command_benchmark() -> int:
+    import subprocess
+
+    completed = subprocess.run(
+        ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    print(completed.stdout.strip() or "nvidia-smi did not return a GPU.")
+    print("Benchmark images, if present, are in benchmarks/references.")
+    print("A model comparison is not run by this command. It does not download weights or call a remote API.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Parametric design workspace for the Bambu Lab H2D.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     build = sub.add_parser("build", help="Generate, validate, render, and export a design")
     build.add_argument("project")
-    build.add_argument("--quality", choices=("draft", "final"), default="final")
+    build.add_argument("--quality", choices=("draft", "fast", "balanced", "final", "maximum"), default="final")
     build.add_argument("--force", action="store_true")
+    build.add_argument("--json", action="store_true")
 
     new = sub.add_parser("new", help="Create a project under projects/")
     new.add_argument("name")
@@ -152,14 +283,56 @@ def main(argv: list[str] | None = None) -> int:
 
     opened = sub.add_parser("open", help="Open the 3MF in Bambu Studio without printing")
     opened.add_argument("project")
+    opened.add_argument("--diagnostic", action="store_true", help="Open a failed or stale file for inspection")
 
     sub.add_parser("doctor", help="Check the CAD kernel, exports, thread engine, and Bambu Studio")
     sub.add_parser("samples", help="List the sample designs")
 
+    validate = sub.add_parser("validate", help="Rebuild only when the published files are out of date")
+    validate.add_argument("project")
+    validate.add_argument("--quality", default="final")
+
+    generate = sub.add_parser("generate", help="Local image-to-3D through ComfyUI, or record a text prompt")
+    generate.add_argument("project")
+    generate.add_argument("--model", choices=("pixal3d", "trellis2"), default="pixal3d")
+    generate.add_argument("--quality", default="balanced")
+    generate.add_argument("--image", type=Path)
+    generate.add_argument("--prompt", default="")
+    generate.add_argument("--height-mm", type=float)
+    generate.add_argument("--seed", type=int, default=1)
+
+    imported = sub.add_parser("import-mesh", help="Copy a mesh, repair it, and scale it when a height is given")
+    imported.add_argument("project")
+    imported.add_argument("mesh", type=Path)
+    imported.add_argument("--height-mm", type=float)
+    imported.add_argument("--y-up", action="store_true")
+
+    repair = sub.add_parser("repair", help="Repair the original mesh already stored in a project")
+    repair.add_argument("project")
+    repair.add_argument("--height-mm", type=float)
+
+    orient = sub.add_parser("orient", help="Compare a few print orientations for an STL")
+    orient.add_argument("project")
+    orient.add_argument("--stl", default="")
+
+    restore = sub.add_parser("restore", help="Put an archived revision back")
+    restore.add_argument("project")
+    restore.add_argument("revision")
+
+    sub.add_parser("benchmark", help="Show the local GPU and the benchmark images. Does not run a model.")
+    slice_cmd = sub.add_parser("slice", help="Explain how to slice. Does not invent slicer results.")
+    slice_cmd.add_argument("project")
+    compare = sub.add_parser("compare", help="List archived revisions")
+    compare.add_argument("project")
+    export_cmd = sub.add_parser("export", help="Print the published export paths")
+    export_cmd.add_argument("project")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            return command_build(args.project, args.quality, args.force)
+            return command_build(args.project, args.quality, args.force, args.json)
+        if args.command == "validate":
+            return command_build(args.project, args.quality, False, False)
         if args.command == "new":
             project = command_new(args.name)
             print(project)
@@ -174,12 +347,45 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "open":
             project = resolve_project(args.project)
-            models = sorted((project / "exports" / "3mf").glob("*.3mf"))
-            if not models:
-                print("No 3MF yet. Build the design first.", file=sys.stderr)
-                return 1
-            print(open_model(models[0]))
+            print(open_project(project, diagnostic=args.diagnostic))
+            print("Bambu Studio was asked to open the file. No print was started.")
             return 0
+        if args.command == "generate":
+            return command_generate(args)
+        if args.command == "import-mesh":
+            return command_import_mesh(args)
+        if args.command == "repair":
+            return command_repair(args)
+        if args.command == "orient":
+            return command_orient(args)
+        if args.command == "restore":
+            from studio.revisions import restore_revision
+
+            project = resolve_project(args.project)
+            print(restore_revision(project, args.revision))
+            print("Restored. Build the project again before treating it as current.")
+            return 0
+        if args.command == "compare":
+            return command_compare(args.project)
+        if args.command == "export":
+            project = resolve_project(args.project)
+            for folder in ("step", "stl", "3mf", "obj", "glb"):
+                root = project / "exports" / folder
+                if root.is_dir():
+                    for path in sorted(root.rglob("*")):
+                        if path.is_file():
+                            print(path)
+            return 0
+        if args.command == "slice":
+            print(
+                "Automated slicing is not available. Running bambu-studio.exe --help produced no "
+                "documented slice flag, so this command will not invent a print time or a filament estimate."
+            )
+            print("Use: python -m studio.cli open " + args.project)
+            print("Then slice in Bambu Studio yourself. Nothing is sent to the printer.")
+            return 2
+        if args.command == "benchmark":
+            return command_benchmark()
         if args.command == "doctor":
             return command_doctor()
         if args.command == "samples":

@@ -1,0 +1,109 @@
+{
+  "design": "rounded_tray",
+  "generated_at": "2026-12-15 02:54 UTC",
+  "units": "mm",
+  "result": "pass",
+  "readiness": "GEOMETRY_VALIDATED",
+  "checks": [
+    {
+      "name": "material_temp:pla",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Bambu PLA Basic @BBL H2D: nozzle 220 C, textured PEI 55 C, chamber 0 C.",
+      "critical": false
+    },
+    {
+      "name": "material_pairing",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Single material.",
+      "critical": false
+    },
+    {
+      "name": "solid:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Volume 54829.02 mm^3. shape.is_valid=True; BRepCheck_Analyzer=True.",
+      "critical": false
+    },
+    {
+      "name": "self_intersection:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "BRepAlgoAPI_Check reported a valid shape.",
+      "critical": false
+    },
+    {
+      "name": "dimensions:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Bounding box 140.00 x 90.00 x 32.00 mm; expected 140.00 x 90.00 x 32.00 mm; largest delta 0.000 mm (tolerance 0.15 mm).",
+      "critical": false
+    },
+    {
+      "name": "print_volume:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Fits the left nozzle volume, so either nozzle can print it. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. Print size 140.00 x 90.00 x 32.00 mm.",
+      "critical": false
+    },
+    {
+      "name": "mesh:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Watertight=True, consistent winding=True, non-manifold edges=0, bodies=1, degenerate faces=0, triangles=10316.",
+      "critical": true
+    },
+    {
+      "name": "mesh_volume:tray",
+      "status": "pass",
+      "kind": "verified",
+      "detail": "Mesh volume differs from the solid by 0.00 percent.",
+      "critical": false
+    },
+    {
+      "name": "wall_thickness:tray",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "Sampled minimum 2.00 mm, 5th percentile 2.00 mm, wall comparison 2.00 mm, median 2.21 mm, 1183 accepted rays. Design minimum is 2.00 mm. This is a ray sample, not a measurement of every point.",
+      "critical": false
+    },
+    {
+      "name": "overhang:tray",
+      "status": "pass",
+      "kind": "estimated",
+      "detail": "No significant unsupported overhang below 40 degrees from horizontal in the print pose. Print rotation is 0, 0, 0 degrees, so this is the assembly pose.",
+      "critical": false
+    },
+    {
+      "name": "structural_strength",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "No finite-element analysis and no physical test were run. Do not treat a valid mesh as a structural rating.",
+      "critical": false
+    },
+    {
+      "name": "fdm_shrink_and_fit",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "Hole size, press fits, and snap force change with filament, flow calibration, and layer height. The clearances in the source are starting values for a 0.4 mm nozzle.",
+      "critical": false
+    },
+    {
+      "name": "design_assumption",
+      "status": "info",
+      "kind": "assumption",
+      "detail": "The tray is for light storage. It is not sized for a specific load.",
+      "critical": false
+    }
+  ],
+  "part_sizes_mm": {
+    "tray": [
+      140.0,
+      90.0,
+      32.0
+    ]
+  },
+  "modeling_warnings": [],
+  "note": "A passing geometry report is not a structural rating and does not guarantee that the part will print or survive use."
+}

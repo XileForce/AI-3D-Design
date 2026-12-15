@@ -29,7 +29,7 @@ Print the box opening up and the lid with the plug facing up, each flat on the t
 
 ## Assembled-position overhangs
 
-- overhang:box: About 115 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Plan supports, or change the orientation. Bridging may still succeed on short spans.
-- overhang:lid: About 7185 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Plan supports, or change the orientation. Bridging may still succeed on short spans.
+- overhang:box: About 115 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. This is a heuristic. Plan supports, or change the print rotation. It does not by itself mean the slicer must enable supports.
+- overhang:lid: About 7185 mm^2 of downward surface is shallower than 40 degrees from horizontal (worst 0 degrees), excluding the bed face. Print rotation is 0, 0, 0 degrees, so this is the assembly pose. This is a heuristic. Plan supports, or change the print rotation. It does not by itself mean the slicer must enable supports.
 
 Open the 3MF in Bambu Studio and confirm the nozzle assignment before printing.

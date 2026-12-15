@@ -39,11 +39,21 @@ Run these from the repo root in PowerShell. The virtual environment is already c
 
 The same actions exist as `scripts\Test-Environment.ps1`, `New-Design.ps1`, `Build-Design.ps1`, `Start-Viewer.ps1`, and `Open-BambuStudio.ps1`.
 
-`open` launches Bambu Studio on the 3MF. It does not start a print.
+`open` launches Bambu Studio on the 3MF only when `project.json` says the published file passed validation and matches the current source. It does not start a print. `--diagnostic` opens a failed or stale file for inspection and still does not print.
 
-`--quality draft` uses a coarser mesh and smaller images. Deliver `--quality final`.
+`--quality draft` (alias `fast`) uses a coarser mesh. `balanced` is in between. Deliver `--quality final` (alias `maximum`).
 
-If the source hash and a passing report are unchanged, `build` reuses the last export. Pass `--force` after you change anything that should be visible.
+A build exports into a staging folder and publishes only when validation is `GEOMETRY_VALIDATED` or `VALIDATED_WITH_WARNINGS`. A failure is kept under `archive/failed/` and does not replace the last good export. Cache reuse also checks artifact checksums. A preview-only change does not retessellate. Pass `--force` after you change anything the cache cannot see.
+
+## Which modeling method
+
+Use parametric CAD (`src/design.py`, build123d) for mounts, brackets, enclosures, organizers, replacement parts, threads, and anything with a dimension that must be exact.
+
+Use local image-to-3D (`studio.cli generate --image`) for figurines, creatures, sculptures, and other shapes that are not defined by dimensions. Pixal3D is the default. TRELLIS.2 is the other local model. Do not call Meshy, Tripo, Hunyuan cloud nodes, or any paid API.
+
+Use both when an artistic mesh needs a precise base, hole, or connector. Keep the mesh as a mesh and the functional part as CAD. Do not convert the mesh into a STEP solid and describe that STEP as editable parametric geometry.
+
+Ask for a missing size that changes fit or function. Do not ask the user to pick a modeling engine unless the choice changes the result in a way they would care about.
 
 ## How to answer a design request
 
@@ -81,17 +91,27 @@ Say when a recommendation is only a starting point. Vitrification temperature is
 
 ## Validation
 
-`studio/validate.py` records each check as `verified` or `assumption`.
+`studio/validate.py` records each check as `verified`, `estimated`, `skipped`, or `assumption`.
 
-Verified: valid solid, self-intersection probe, watertight mesh, non-manifold edges, single body, mesh volume versus solid volume, sampled wall thickness, bounding box versus `expected_size_mm`, H2D volume, interference, and declared clearance.
+Verified: valid solid, self-intersection probe, watertight mesh, non-manifold edges, body count, mesh volume versus solid volume, bounding box versus `expected_size_mm`, H2D volume in the print pose, and exact CAD interference.
+
+Estimated: sampled wall thickness, overhang area in the print pose, and sampled clearance. Thickness reports a minimum, a 5th percentile, and a median. The pass/fail comparison ignores the shortest grazing hits so a chamfer is not reported as the wall, and those hits are still mentioned.
+
+Skipped: the check did not run. A skipped critical check fails the build.
 
 Assumptions, always: strength, and the real printed fit after shrinkage. The design can add more in `Design.assumptions`.
 
-Sampled wall thickness uses inward rays and a 5th percentile. It can miss a local thin spot. The section image is there so you can look.
+`Component.print_rotation_deg` is the print pose. Overhangs and the print-volume check use it. The STEP file stays in design coordinates. `Design.intentional_contacts` names pairs that are allowed to touch, up to `contact_overlap_mm3`.
+
+A passing report is not a structural rating and not a promise the print will succeed.
 
 ## Cache and speed
 
-The build hash covers the design file, `components/`, and `studio/`. Final STL tolerance is 0.01 mm linear and 0.1 rad angular. Draft is 0.08 mm and 0.3 rad. PyVista renders off-screen through VTK on the installed GPU. Do not add a second CAD kernel for a job build123d can do.
+Fingerprints are split. Source and geometry include the design, `components/`, the CAD modules, mesh quality, and the pinned CAD package versions. Manufacturing data is the printer and material JSON. Previews are separate, so a report or camera change does not retessellate. Cached files are reused only when their checksums still match. Final STL tolerance is 0.01 mm linear and 0.1 rad angular. Balanced is 0.04 mm and 0.2 rad. Draft is 0.08 mm and 0.3 rad.
+
+Each successful publish is copied to `archive/<revision>/`, with the source and the validation report. Revision names include a hash and a random suffix so two builds in the same second do not collide. Restore with `studio.cli restore`.
+
+PyVista renders off-screen through VTK on the installed GPU. Do not add a second CAD kernel for a job build123d can do. Do not install a second ComfyUI. The client uses the running server at `http://127.0.0.1:8188` only.
 
 ## Errors
 

@@ -135,7 +135,7 @@ async function loadManifest() {
   }
   applyOffsets();
   fit();
-  status.textContent = manifest.name + "  ·  drag to rotate, wheel to zoom, right-drag to pan";
+  status.textContent = manifest.name + "  ·  " + (manifest.readiness || "preview") + "  ·  drag to rotate, wheel to zoom, right-drag to pan";
 }
 
 async function refreshIfNeeded() {

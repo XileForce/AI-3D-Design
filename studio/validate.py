@@ -1,8 +1,14 @@
 """Geometry and printability checks.
 
-A check is either `verified` (measured from the model or the mesh) or an
-`assumption` (something this workspace cannot prove). A design is not finished
-while any verified check has status `fail`.
+Each check is one of:
+
+- verified: measured from the CAD solid or an exact boolean
+- estimated: sampled or otherwise approximate
+- skipped: the check did not run
+- assumption: something this workspace cannot prove
+
+A skipped critical check is not a pass. Geometry validation does not rate
+strength and does not promise that a print will succeed.
 """
 
 from __future__ import annotations
@@ -18,6 +24,7 @@ import trimesh
 
 from studio.design import Design
 from studio.geometry import bounding_size
+from studio.readiness import classify_checks
 from studio.specs import FAMILIES, family_of, fit_on_h2d, h2d, materials_compatible, profile
 
 
@@ -27,8 +34,9 @@ class Check:
     status: str
     kind: str
     detail: str
+    critical: bool = False
 
-    def to_dict(self) -> dict[str, str]:
+    def to_dict(self) -> dict[str, str | bool]:
         return asdict(self)
 
 
@@ -45,18 +53,37 @@ class ValidationReport:
     def failed(self) -> bool:
         return any(check.status == "fail" for check in self.checks)
 
-    def add(self, name: str, status: str, kind: str, detail: str) -> None:
-        self.checks.append(Check(name, status, kind, detail))
+    def add(self, name: str, status: str, kind: str, detail: str, *, critical: bool = False) -> None:
+        self.checks.append(Check(name, status, kind, detail, critical))
+
+    @property
+    def readiness(self) -> str:
+        return classify_checks([check.to_dict() for check in self.checks])
+
+    @property
+    def publishable(self) -> bool:
+        return self.readiness in {
+            "VALIDATED_WITH_WARNINGS",
+            "GEOMETRY_VALIDATED",
+            "SLICE_VERIFIED",
+            "PHYSICALLY_TESTED",
+        }
 
     def to_dict(self) -> dict[str, Any]:
+        readiness = self.readiness
         return {
             "design": self.design,
             "generated_at": self.generated_at,
             "units": self.units,
-            "result": "fail" if self.failed else "pass",
+            "result": "fail" if not self.publishable else "pass",
+            "readiness": readiness,
             "checks": [check.to_dict() for check in self.checks],
             "part_sizes_mm": self.part_sizes_mm,
             "modeling_warnings": self.warnings_from_model,
+            "note": (
+                "A passing geometry report is not a structural rating and does not "
+                "guarantee that the part will print or survive use."
+            ),
         }
 
 
@@ -88,20 +115,23 @@ def _self_intersection(shape: Any) -> tuple[str, str]:
     return "fail", "BRepAlgoAPI_Check reported an invalid or self-intersecting shape."
 
 
-def _load_mesh(path: Path) -> trimesh.Trimesh:
+def _load_mesh(path: Path) -> tuple[trimesh.Trimesh, int]:
     """Load an STL and weld coincident vertices.
 
     STL stores each triangle separately, so a correct solid looks like thousands
     of loose triangles until vertices that occupy the same point are merged.
     Merging those vertices reconstructs the mesh; it does not fill holes.
+    The returned count is duplicate faces removed after welding.
     """
     loaded = trimesh.load(path, file_type="stl", force="mesh", process=False)
     if isinstance(loaded, trimesh.Scene):
         loaded = trimesh.util.concatenate(tuple(loaded.geometry.values()))
     loaded.merge_vertices(digits_vertex=5)
-    loaded.update_faces(loaded.unique_faces())
+    unique = loaded.unique_faces()
+    duplicates = int(unique.size - int(np.count_nonzero(unique))) if unique.size else 0
+    loaded.update_faces(unique)
     loaded.remove_unreferenced_vertices()
-    return loaded
+    return loaded, duplicates
 
 
 def _edge_face_counts(mesh: trimesh.Trimesh) -> np.ndarray:
@@ -111,19 +141,52 @@ def _edge_face_counts(mesh: trimesh.Trimesh) -> np.ndarray:
     return np.bincount(inverse)
 
 
-def _thickness(mesh: trimesh.Trimesh, samples: int) -> dict[str, float | int | None]:
-    """Estimate local wall thickness by casting inward rays from face centers.
+def _targeted_faces(mesh: trimesh.Trimesh, samples: int) -> np.ndarray:
+    """Face indices biased toward small faces and short edges.
 
-    The 5th percentile is the reported value so a few grazing hits do not
-    define the wall. This is a sampled measurement, not a proof that every
-    point of the solid is thicker than the limit.
+    A uniform sample can miss a thin rib or a hole wall. The extra indices are
+    still a sample, not a measurement of every point.
     """
     face_count = len(mesh.faces)
-    if face_count == 0 or not mesh.is_watertight:
-        return {"p05": None, "minimum": None, "samples": 0}
-    take = min(samples, face_count)
     rng = np.random.default_rng(0)
-    chosen = rng.choice(face_count, size=take, replace=False)
+    take = min(samples, face_count)
+    chosen = set(int(index) for index in rng.choice(face_count, size=take, replace=False))
+    areas = mesh.area_faces
+    small_count = max(1, min(face_count, max(samples // 5, face_count // 20)))
+    for index in np.argsort(areas)[:small_count]:
+        chosen.add(int(index))
+    try:
+        if len(mesh.edges_unique) > 0:
+            lengths = mesh.edges_unique_length
+            short_count = max(1, len(lengths) // 20)
+            short_edges = np.argsort(lengths)[:short_count]
+            edge_faces = mesh.edges_face
+            for edge_index in short_edges:
+                for face_index in edge_faces[int(edge_index)]:
+                    if face_index >= 0:
+                        chosen.add(int(face_index))
+    except Exception:
+        # The uniform sample and the small-face sample still run.
+        pass
+    cap = min(face_count, max(samples * 2, take))
+    ordered = np.array(sorted(chosen), dtype=int)
+    if len(ordered) > cap:
+        ordered = ordered[:cap]
+    return ordered
+
+
+def _thickness(mesh: trimesh.Trimesh, samples: int) -> dict[str, float | int | None]:
+    """Estimate local wall thickness with inward rays.
+
+    Reports the minimum, the 5th percentile, and the median of accepted hits.
+    The 5th percentile is what the pass/fail comparison uses, so a few grazing
+    hits do not define the wall. This remains an estimate.
+    """
+    empty = {"p05": None, "p50": None, "minimum": None, "samples": 0, "below_limit": 0}
+    face_count = len(mesh.faces)
+    if face_count == 0 or not mesh.is_watertight:
+        return empty
+    chosen = _targeted_faces(mesh, samples)
     centers = mesh.triangles_center[chosen]
     normals = mesh.face_normals[chosen]
     epsilon = 0.08
@@ -134,18 +197,20 @@ def _thickness(mesh: trimesh.Trimesh, samples: int) -> dict[str, float | int | N
         multiple_hits=False,
     )
     if len(locations) == 0:
-        return {"p05": None, "minimum": None, "samples": 0}
+        return empty
     distance = np.linalg.norm(locations - origins[ray_index], axis=1) + epsilon
     hit_normals = mesh.face_normals[tri_index]
     alignment = np.sum(hit_normals * normals[ray_index], axis=1)
     keep = (alignment < -0.5) & (distance > 0.2) & (distance < 400)
     values = distance[keep]
     if len(values) == 0:
-        return {"p05": None, "minimum": None, "samples": 0}
+        return empty
     return {
         "p05": float(np.percentile(values, 5)),
+        "p50": float(np.percentile(values, 50)),
         "minimum": float(values.min()),
         "samples": int(len(values)),
+        "values": values,
     }
 
 
@@ -165,6 +230,45 @@ def _overhang_area(mesh: trimesh.Trimesh, warn_degrees: float) -> tuple[float, f
     steep = downward & off_bed
     worst = float(angle[steep].min()) if np.any(steep) else 90.0
     return area, worst
+
+
+def _orient_mesh(mesh: trimesh.Trimesh, rotation_deg: tuple[float, float, float]) -> trimesh.Trimesh:
+    """Copy the mesh into its print pose and seat the lowest point on Z=0."""
+    rx, ry, rz = (float(value) for value in rotation_deg)
+    if abs(rx) < 1e-9 and abs(ry) < 1e-9 and abs(rz) < 1e-9:
+        return mesh
+    transform = trimesh.transformations.euler_matrix(
+        np.radians(rx), np.radians(ry), np.radians(rz), axes="sxyz"
+    )
+    posed = mesh.copy()
+    posed.apply_transform(transform)
+    posed.apply_translation([0.0, 0.0, -float(posed.bounds[0, 2])])
+    return posed
+
+
+def _interference_limit(volume_a: float, volume_b: float) -> float:
+    """Scale-aware overlap allowance for parts that were not declared to touch.
+
+    A fixed 1 mm^3 allowance is loose on a small pin and arbitrary on a large
+    enclosure. The allowance is 0.001 percent of the smaller solid, clamped
+    to 0.05–2 mm^3.
+    """
+    smaller = min(abs(volume_a), abs(volume_b))
+    return float(max(0.05, min(2.0, smaller * 1e-5)))
+
+
+def _cad_intersection_volume(shape_a: Any, shape_b: Any) -> tuple[float | None, str]:
+    try:
+        common = shape_a.intersect(shape_b)
+    except Exception as exc:
+        return None, f"CAD intersection did not run ({exc.__class__.__name__})."
+    if common is None:
+        return 0.0, "Exact CAD intersection is empty."
+    try:
+        volume = abs(float(common.volume))
+    except Exception as exc:
+        return None, f"CAD intersection has no solid volume ({exc.__class__.__name__})."
+    return volume, "Exact CAD boolean intersection."
 
 
 def _intersection_volume(mesh_a: trimesh.Trimesh, mesh_b: trimesh.Trimesh) -> tuple[float | None, str]:
@@ -271,27 +375,36 @@ def validate_design(
                 ),
             )
 
-        fit = fit_on_h2d(size, material_count)
+        stl_path = stl_paths.get(part.name)
+        if stl_path is None or not stl_path.is_file():
+            report.add(f"mesh:{prefix}", "fail", "verified", "STL was not written.", critical=True)
+            continue
+        mesh, duplicates = _load_mesh(stl_path)
+        meshes[part.name] = mesh
+        print_mesh = _orient_mesh(mesh, part.print_rotation_deg)
+        print_size = tuple(float(value) for value in print_mesh.extents)
+        fit = fit_on_h2d(print_size, material_count)
+        rotation = tuple(float(value) for value in part.print_rotation_deg)
+        pose = (
+            "Print rotation is 0, 0, 0 degrees, so this is the assembly pose."
+            if all(abs(value) < 1e-9 for value in rotation)
+            else f"Checked after print rotation {rotation[0]:.1f}, {rotation[1]:.1f}, {rotation[2]:.1f} degrees, seated on Z=0."
+        )
         report.add(
             f"print_volume:{prefix}",
             "pass" if fit["ok"] else "fail",
             "verified",
-            fit["detail"],
+            f"{fit['detail']} {pose} Print size {print_size[0]:.2f} x {print_size[1]:.2f} x {print_size[2]:.2f} mm.",
         )
-
-        stl_path = stl_paths.get(part.name)
-        if stl_path is None or not stl_path.is_file():
-            report.add(f"mesh:{prefix}", "fail", "verified", "STL was not written.")
-            continue
-        mesh = _load_mesh(stl_path)
-        meshes[part.name] = mesh
         counts = _edge_face_counts(mesh)
         nonmanifold = int(np.sum(counts != 2)) if len(counts) else -1
         bodies = len(mesh.split(only_watertight=False))
         winding = bool(mesh.is_winding_consistent)
         watertight = bool(mesh.is_watertight)
         degenerate = int(np.sum(mesh.area_faces < 1e-8))
-        mesh_ok = watertight and winding and nonmanifold == 0 and bodies == 1 and degenerate == 0
+        bodies_ok = bodies == 1 or part.allow_separate_bodies
+        mesh_ok = watertight and winding and nonmanifold == 0 and bodies_ok and degenerate == 0
+        duplicate_note = f" Duplicate faces removed after welding: {duplicates}." if duplicates else ""
         report.add(
             f"mesh:{prefix}",
             "pass" if mesh_ok else "fail",
@@ -299,8 +412,9 @@ def validate_design(
             (
                 f"Watertight={watertight}, consistent winding={winding}, "
                 f"non-manifold edges={nonmanifold}, bodies={bodies}, degenerate faces={degenerate}, "
-                f"triangles={len(mesh.faces)}."
+                f"triangles={len(mesh.faces)}.{duplicate_note}"
             ),
+            critical=True,
         )
         if watertight and volume > 0:
             deviation = abs(abs(float(mesh.volume)) - volume) / volume
@@ -317,80 +431,147 @@ def validate_design(
         if p05 is None:
             report.add(
                 f"wall_thickness:{prefix}",
-                "warn",
-                "verified",
-                "Thickness sample did not return a measurement. Inspect the section view.",
+                "skipped",
+                "skipped",
+                "Thickness sample did not return a measurement. This check was not treated as a pass.",
+                critical=True,
             )
         else:
-            # The sampled percentile sits slightly under the true wall because
-            # rays near fillets and holes are shorter than the design wall.
+            # Rays near fillets and holes are shorter than the design wall.
             allowance = 0.35
-            status = "pass" if p05 + allowance >= wall_limit else "fail"
+            values = thickness.get("values")
+            median = float(thickness["p50"])
+            compared = float(p05)
+            if values is not None and len(values) >= 20 and median > 0:
+                # Drop rays that only graze a chamfer or a hole lip. Those hits
+                # are reported as the minimum, and they are not the wall.
+                core = values[values >= median * 0.75]
+                if len(core) >= 10:
+                    compared = float(np.percentile(core, 5))
+            status = "pass" if compared + allowance >= wall_limit else "fail"
+            extra = ""
+            if status == "pass" and float(thickness["minimum"]) + allowance < wall_limit:
+                status = "warn"
+                extra = (
+                    " The thinnest targeted rays are below the design minimum. "
+                    "That can be a chamfer, a hole edge, or a real thin feature."
+                )
             report.add(
                 f"wall_thickness:{prefix}",
                 status,
-                "verified",
+                "estimated",
                 (
-                    f"Sampled 5th-percentile thickness {p05:.2f} mm "
-                    f"(minimum sample {thickness['minimum']:.2f} mm, {thickness['samples']} rays). "
-                    f"Design minimum is {wall_limit:.2f} mm. "
-                    "This is a ray sample, not a guarantee at every point."
+                    f"Sampled minimum {thickness['minimum']:.2f} mm, "
+                    f"5th percentile {float(p05):.2f} mm, "
+                    f"wall comparison {compared:.2f} mm, median {median:.2f} mm, "
+                    f"{thickness['samples']} accepted rays. Design minimum is {wall_limit:.2f} mm. "
+                    "This is a ray sample, not a measurement of every point."
+                    + extra
                 ),
             )
 
-        area, worst = _overhang_area(mesh, warn_angle)
+        area, worst = _overhang_area(print_mesh, warn_angle)
         if area > 40:
             report.add(
                 f"overhang:{prefix}",
                 "warn",
-                "verified",
+                "estimated",
                 (
                     f"About {area:.0f} mm^2 of downward surface is shallower than {warn_angle:.0f} degrees "
-                    f"from horizontal (worst {worst:.0f} degrees), excluding the bed face. "
-                    "Plan supports, or change the orientation. Bridging may still succeed on short spans."
+                    f"from horizontal (worst {worst:.0f} degrees), excluding the bed face. {pose} "
+                    "This is a heuristic. Plan supports, or change the print rotation. "
+                    "It does not by itself mean the slicer must enable supports."
                 ),
             )
         else:
             report.add(
                 f"overhang:{prefix}",
                 "pass",
-                "verified",
-                f"No significant unsupported overhang below {warn_angle:.0f} degrees from horizontal in this orientation.",
+                "estimated",
+                (
+                    f"No significant unsupported overhang below {warn_angle:.0f} degrees from horizontal "
+                    f"in the print pose. {pose}"
+                ),
             )
 
+    shapes = {part.name: part.shape for part in design.printable_parts()}
+    if len(shapes) > 1:
+        boxes = [shape.bounding_box() for shape in shapes.values()]
+        span = (
+            max(box.max.X for box in boxes) - min(box.min.X for box in boxes),
+            max(box.max.Y for box in boxes) - min(box.min.Y for box in boxes),
+            max(box.max.Z for box in boxes) - min(box.min.Z for box in boxes),
+        )
+        assembly_fit = fit_on_h2d(span, material_count)
+        report.add(
+            "assembly_fit",
+            "pass" if assembly_fit["ok"] else "fail",
+            "verified",
+            "Combined assembly envelope: " + assembly_fit["detail"],
+        )
+
+    declared = {tuple(sorted(pair)) for pair in design.intentional_contacts}
     names = list(meshes)
     for index, left in enumerate(names):
         for right in names[index + 1 :]:
-            volume_mm3, how = _intersection_volume(meshes[left], meshes[right])
+            pair = tuple(sorted((left, right)))
+            volume_mm3, how = _cad_intersection_volume(shapes[left], shapes[right])
+            kind = "verified"
             if volume_mm3 is None:
-                report.add(f"interference:{left}|{right}", "warn", "verified", how)
-            elif volume_mm3 > 1.0:
+                volume_mm3, how = _intersection_volume(meshes[left], meshes[right])
+                kind = "estimated"
+            if pair in declared:
+                limit = float(design.contact_overlap_mm3)
+                limit_note = f"declared contact allowance {limit:.2f} mm^3"
+            else:
+                limit = _interference_limit(float(shapes[left].volume), float(shapes[right].volume))
+                limit_note = f"scale-aware allowance {limit:.3f} mm^3"
+            if volume_mm3 is None:
+                report.add(
+                    f"interference:{left}|{right}",
+                    "skipped",
+                    "skipped",
+                    how + " This check was not treated as a pass.",
+                    critical=True,
+                )
+            elif volume_mm3 > limit:
                 report.add(
                     f"interference:{left}|{right}",
                     "fail",
-                    "verified",
-                    f"Parts occupy about {volume_mm3:.2f} mm^3 of the same space. {how}",
+                    kind,
+                    f"Parts occupy about {volume_mm3:.2f} mm^3 of the same space ({limit_note}). {how}",
+                    critical=True,
                 )
             else:
+                contact = " Declared intentional contact." if pair in declared else ""
                 report.add(
                     f"interference:{left}|{right}",
                     "pass",
-                    "verified",
-                    f"Intersection volume {volume_mm3:.3f} mm^3 (threshold 1 mm^3). {how}",
+                    kind,
+                    f"Intersection volume {volume_mm3:.3f} mm^3 ({limit_note}). {how}{contact}",
                 )
-            if design.min_clearance_mm is not None and (volume_mm3 is None or volume_mm3 <= 1.0):
+            clearance_limit = limit if volume_mm3 is not None else None
+            if design.min_clearance_mm is not None and clearance_limit is not None and volume_mm3 <= clearance_limit:
                 gap = _min_distance(meshes[left], meshes[right])
+                allowance = max(0.08, mesh_tolerance_mm * 4)
                 if gap is None:
-                    report.add(f"clearance:{left}|{right}", "warn", "verified", "Clearance could not be measured.")
+                    report.add(
+                        f"clearance:{left}|{right}",
+                        "skipped",
+                        "skipped",
+                        "Clearance could not be measured. This check was not treated as a pass.",
+                        critical=True,
+                    )
                 else:
-                    ok = gap + 0.08 >= design.min_clearance_mm
+                    ok = gap + allowance >= design.min_clearance_mm
                     report.add(
                         f"clearance:{left}|{right}",
                         "pass" if ok else "fail",
-                        "verified",
+                        "estimated",
                         (
                             f"Sampled minimum distance {gap:.3f} mm; "
-                            f"design clearance is {design.min_clearance_mm:.3f} mm per side or face."
+                            f"design clearance is {design.min_clearance_mm:.3f} mm. "
+                            f"Sampling allowance {allowance:.2f} mm, from the mesh tolerance."
                         ),
                     )
 
