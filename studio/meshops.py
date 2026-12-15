@@ -263,6 +263,7 @@ def import_and_prepare(
     generation_id: str | None = None,
     allow_review_publish: bool = False,
     dimension_axis: str = "height",
+    cancel_event: Any = None,
 ) -> dict:
     """Copy the source into its own revision, scale to mm, repair, and publish only if it passes.
 
@@ -407,7 +408,10 @@ def import_and_prepare(
         "x": round(float(assessment["stats"]["extents_mm"][0]), 2),
         "y": round(float(assessment["stats"]["extents_mm"][1]), 2),
         "z": round(float(assessment["stats"]["extents_mm"][2]), 2),
-        "height": height_mm,
+        "actual_height_mm": round(float(assessment["stats"]["extents_mm"][2]), 2),
+        "requested_size_mm": height_mm,
+        "dimension_axis": dimension_axis,
+        "height": round(float(assessment["stats"]["extents_mm"][2]), 2),
     }
     record = {
         "original": str(stored),
@@ -450,6 +454,9 @@ def import_and_prepare(
     needs_review = design_fidelity_status == "REVIEW_REQUIRED" and not allow_review_publish
     publishable = mfg_ok and fidelity_ok and not needs_review
 
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Generation cancelled before publication.")
+
     if publishable:
         stl_checksum = file_sha256(export_path)
         manifest_fields = _mesh_manifest_fields(
@@ -467,6 +474,7 @@ def import_and_prepare(
             input_relative=stored.relative_to(project).as_posix(),
             input_hash=source_hash,
             requested_height_mm=height_mm,
+            dimension_axis=dimension_axis,
             candidate_dims=candidate_dims,
             generation_id=source_meta["generation_id"],
             mfg_fp=manufacturing_fingerprint(),
@@ -595,6 +603,7 @@ def _mesh_manifest_fields(
     input_relative: str | None = None,
     input_hash: str | None = None,
     requested_height_mm: float | None = None,
+    dimension_axis: str = "height",
     candidate_dims: dict | None = None,
     generation_id: str | None = None,
     mfg_fp: str | None = None,
@@ -610,7 +619,8 @@ def _mesh_manifest_fields(
         "repair_outcome": repair_outcome,
         "latest_design_fidelity_status": design_fidelity_status,
         "backend": previous.get("backend") or "mesh",
-        "requested_dimensions_mm": {"height": requested_height_mm} if requested_height_mm else None,
+        "requested_dimensions_mm": {dimension_axis: requested_height_mm} if requested_height_mm else None,
+        "dimension_axis": dimension_axis,
         "candidate_dimensions_mm": candidate_dims,
         "review_revision": review_revision,
     }

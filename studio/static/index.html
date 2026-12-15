@@ -23,11 +23,15 @@
       <select id="projectSelect"></select>
       <div id="statusBadge" class="badge muted">Connecting to studio...</div>
       <div id="dimsText" class="meta"></div>
+      <div id="mfgFlags" class="meta"></div>
     </section>
 
     <section class="card actions">
       <button id="sliceBtn" class="btn primary">Estimate Print (Slice)</button>
-      <button id="openBambuBtn" class="btn">Open in Bambu Studio</button>
+      <div class="row">
+        <button id="openBambuBtn" class="btn">Open Prepared</button>
+        <button id="openGeomBtn" class="btn">Open Geometry</button>
+      </div>
       <div id="sliceSummary" class="meta"></div>
     </section>
 

@@ -8,6 +8,7 @@ const clip = document.getElementById("clip");
 const projectSelect = document.getElementById("projectSelect");
 const statusBadge = document.getElementById("statusBadge");
 const dimsText = document.getElementById("dimsText");
+const mfgFlags = document.getElementById("mfgFlags");
 const sliceSummary = document.getElementById("sliceSummary");
 const diagJson = document.getElementById("diagJson");
 const candidatesCard = document.getElementById("candidatesCard");
@@ -22,6 +23,7 @@ const errorText = document.getElementById("errorText");
 const genBtn = document.getElementById("genBtn");
 const sliceBtn = document.getElementById("sliceBtn");
 const openBambuBtn = document.getElementById("openBambuBtn");
+const openGeomBtn = document.getElementById("openGeomBtn");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -187,8 +189,29 @@ function parseSTL(buffer) {
 }
 
 function clearParts() {
-  parts.forEach((p) => scene.remove(p.mesh));
+  parts.forEach((p) => {
+    scene.remove(p.mesh);
+    if (p.mesh.geometry) p.mesh.geometry.dispose();
+    if (p.mesh.material) p.mesh.material.dispose();
+  });
   parts.length = 0;
+}
+
+async function loadCandidatePreview(candidateId) {
+  const url = `/api/candidate-preview?candidate_id=${encodeURIComponent(candidateId)}`;
+  const meshResponse = await fetch(url, { cache: "no-store" });
+  if (!meshResponse.ok) throw new Error(`Failed to load candidate preview (HTTP ${meshResponse.status})`);
+  const geometry = parseSTL(await meshResponse.arrayBuffer());
+  clearParts();
+  const material = new THREE.MeshPhongMaterial({
+    color: "#9fc5e8", specular: 0x555555, shininess: 26, clippingPlanes: [clipPlane], side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+  parts.push({ mesh, origColor: "#9fc5e8", base: [0, 0, 0], shift: [0, 0, 0] });
+  applyShading();
+  fit();
+  statusEl.textContent = `Previewing candidate ${candidateId} (not yet published)`;
 }
 
 async function loadManifest(shouldFit) {
@@ -234,10 +257,12 @@ async function refreshState() {
   statusBadge.textContent = state.plain_status || "Ready";
   sliceBtn.disabled = !state.active;
   openBambuBtn.disabled = !state.active;
+  openGeomBtn.disabled = !state.active;
 
   if (!state.active) {
     clearParts();
     dimsText.textContent = "";
+    mfgFlags.textContent = "";
     sliceSummary.textContent = "Select a project or create a new design.";
     previewCard.style.display = "none";
     refCard.style.display = "none";
@@ -249,6 +274,11 @@ async function refreshState() {
 
   const dims = state.manifest.published_dimensions_mm || state.manifest.physical_dimensions_mm;
   dimsText.textContent = dims ? `Size: ${dims.x || "?"} × ${dims.y || "?"} × ${dims.z || dims.height || "?"} mm` : "";
+  const live = state.live_status || {};
+  const geomLabel = live.published_readiness || state.manifest.published_readiness || "DRAFT";
+  const fidLabel = live.design_fidelity_status || state.manifest.design_fidelity_status || "N/A";
+  const sliceLabel = live.slice_verified_live ? "SLICE_VERIFIED" : "Not sliced";
+  mfgFlags.textContent = `Geometry: ${geomLabel} · Fidelity: ${fidLabel} · Slice: ${sliceLabel}`;
   if (state.slice && state.slice.stats) {
     const st = state.slice.stats;
     sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers`;
@@ -279,6 +309,18 @@ async function refreshState() {
       const label = document.createElement("span");
       label.textContent = `${c.model} s${c.seed} (${c.readiness})`;
       row.appendChild(label);
+      const btns = document.createElement("div");
+      btns.className = "grp";
+      const pv = document.createElement("button");
+      pv.className = "btn";
+      pv.textContent = "Preview";
+      pv.onclick = async () => {
+        try {
+          await loadCandidatePreview(c.candidate_id);
+        } catch (err) {
+          showError(err.message);
+        }
+      };
       const b = document.createElement("button");
       b.className = "btn";
       b.textContent = "Use";
@@ -287,7 +329,7 @@ async function refreshState() {
           await apiFetch("/api/select-candidate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ candidate_id: c.candidate_id }),
+            body: JSON.stringify({ candidate_id: c.candidate_id, approved_sha256: c.stl_sha256 }),
           });
           stamp = "";
           await refreshAll(true);
@@ -295,7 +337,9 @@ async function refreshState() {
           showError(err.message);
         }
       };
-      row.appendChild(b);
+      btns.appendChild(pv);
+      btns.appendChild(b);
+      row.appendChild(btns);
       candidatesList.appendChild(row);
     }
   } else {
@@ -333,10 +377,14 @@ async function refreshAll(forceFit = false) {
 async function pollJobStatus() {
   try {
     const j = await apiFetch("/api/job-status");
-    const running = j.state === "running";
-    genBtn.disabled = running;
-    if (running) {
+    const busy = j.state === "running" || j.state === "cancelling";
+    genBtn.disabled = busy;
+    if (j.state === "running") {
       jobStatus.textContent = `${j.stage}: ${j.detail}`;
+    } else if (j.state === "cancelling") {
+      jobStatus.textContent = `Cancelling: ${j.detail}`;
+    } else if (j.state === "needs_cad_agent") {
+      jobStatus.textContent = `CAD Agent Needed: ${j.detail}`;
     } else if (j.state === "completed") {
       jobStatus.textContent = `${j.stage}: ${j.detail}`;
       if (j.project && j.project !== activePath) {
@@ -394,7 +442,20 @@ openBambuBtn.addEventListener("click", async () => {
     const data = await apiFetch("/api/open-bambu", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: "{}",
+      body: JSON.stringify({ mode: "auto" }),
+    });
+    sliceSummary.textContent = data.note;
+  } catch (err) {
+    showError(err.message);
+  }
+});
+
+openGeomBtn.addEventListener("click", async () => {
+  try {
+    const data = await apiFetch("/api/open-bambu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "geometry" }),
     });
     sliceSummary.textContent = data.note;
   } catch (err) {

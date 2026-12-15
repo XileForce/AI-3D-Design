@@ -167,7 +167,7 @@ def open_model(path: Path) -> Path:
     return model
 
 
-def open_project(project: Path, *, diagnostic: bool = False) -> Path:
+def open_project(project: Path, *, diagnostic: bool = False, mode: str = "auto") -> Path:
     """Open the manufacturing file named by the current manifest.
 
     Readiness and staleness are recomputed. A saved stale flag is not trusted.
@@ -175,7 +175,7 @@ def open_project(project: Path, *, diagnostic: bool = False) -> Path:
     """
     from studio.manifest import open_decision
 
-    decision = open_decision(project)
+    decision = open_decision(project, mode=mode)
     path = decision["path"]
     if path is None or not path.is_file():
         raise FileNotFoundError(

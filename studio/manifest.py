@@ -91,6 +91,21 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
 
     fid_status = manifest.get("design_fidelity_status")
     fidelity_blocked = fid_status == "UNACCEPTABLE_RECONSTRUCTION"
+    overall_stale = source_stale or input_stale or mfg_stale or not artifact_ok or not report_ok or fidelity_blocked
+
+    slice_ok = False
+    slice_rel = manifest.get("slice_artifact") or ""
+    if manifest.get("slice_verified") and slice_rel and not overall_stale:
+        slice_path = _resolve_inside(project, slice_rel)
+        slice_sha = manifest.get("slice_artifact_checksum") or ""
+        slice_src_sha = manifest.get("slice_source_checksum") or ""
+        current_art_sha = checksum or (file_sha256(path) if (artifact and (path := _resolve_inside(project, artifact)) and path.is_file()) else "")
+        slice_ok = (
+            slice_path is not None
+            and slice_path.is_file()
+            and (not slice_sha or file_sha256(slice_path) == slice_sha)
+            and (not slice_src_sha or not current_art_sha or slice_src_sha == current_art_sha)
+        )
 
     return {
         "published_readiness": manifest.get("published_readiness"),
@@ -98,12 +113,14 @@ def live_status(project: Path, manifest: dict | None = None) -> dict:
         "published_revision": manifest.get("published_revision"),
         "latest_revision": manifest.get("latest_revision"),
         "design_fidelity_status": fid_status,
-        "stale": source_stale or input_stale or mfg_stale or not artifact_ok or not report_ok or fidelity_blocked,
+        "stale": overall_stale,
         "artifact_ok": artifact_ok,
         "report_ok": report_ok,
         "manufacturing_stale": mfg_stale,
         "fidelity_blocked": fidelity_blocked,
         "manufacturing_artifact": artifact,
+        "slice_verified_live": slice_ok,
+        "slice_artifact": slice_rel if slice_ok else None,
     }
 
 
@@ -126,20 +143,37 @@ def select_manufacturing_artifact(project: Path) -> tuple[Path | None, str]:
     return None, ""
 
 
-def open_decision(project: Path) -> dict:
+def open_decision(project: Path, *, mode: str = "auto") -> dict:
     status = live_status(project)
     state = status["published_readiness"]
-    path, relative = select_manufacturing_artifact(project)
+    geom_path, geom_rel = select_manufacturing_artifact(project)
+    slice_rel = status.get("slice_artifact") or ""
+    slice_path = _resolve_inside(project, slice_rel) if (status.get("slice_verified_live") and slice_rel) else None
+
+    if mode == "sliced":
+        path, relative, kind = slice_path, slice_rel, "sliced"
+    elif mode == "geometry":
+        path, relative, kind = geom_path, geom_rel, "geometry"
+    elif slice_path is not None and slice_path.is_file():
+        path, relative, kind = slice_path, slice_rel, "sliced"
+    else:
+        path, relative, kind = geom_path, geom_rel, "geometry"
+
     allowed = state in OPENABLE and not status["stale"] and path is not None and path.is_file()
+    if mode == "sliced" and not status.get("slice_verified_live"):
+        allowed = False
     detail = meaning(state) if state else "No manufacturing file has been published."
     if status["fidelity_blocked"]:
         detail += " Design fidelity was unacceptable."
     elif status["stale"]:
         detail += " The published file does not match the current source, input, report, or checksum."
+    elif mode == "sliced" and not status.get("slice_verified_live"):
+        detail += " No current verified sliced project exists; slice the model first."
     return {
         "allowed": allowed,
         "path": path,
         "relative": relative,
+        "artifact_kind": kind,
         "detail": detail,
         **status,
     }

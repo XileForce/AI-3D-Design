@@ -10,7 +10,9 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -28,30 +30,72 @@ CAPABILITIES = [
     "slice",
     "open_bambu",
     "candidates",
+    "candidate_preview",
     "length_axis",
     "shutdown",
 ]
 
 _JOB_LOCK = threading.Lock()
 _CANCEL_EVENT = threading.Event()
+_JOBS: dict[str, dict[str, Any]] = {}
+_JOB_TOKENS: dict[str, threading.Event] = {}
+_ACTIVE_JOB_ID: str | None = None
+_ACTIVE_SLICES = 0
 _CURRENT_JOB: dict[str, Any] = {
+    "job_id": None,
     "state": "idle",
     "stage": "",
     "detail": "",
     "project": None,
     "prompt_id": None,
+    "started_at": None,
     "error": None,
 }
 _ACTIVE_SERVER: ThreadingHTTPServer | None = None
 
 
 def server_fingerprint() -> str:
-    """Hash of the server and frontend entrypoints so outdated background servers are detected."""
+    """Hash of the studio server, backend modules, and frontend entrypoints."""
     digest = hashlib.sha256()
-    for path in (Path(__file__), static_dir() / "viewer.js", static_dir() / "index.html"):
+    studio_dir = Path(__file__).resolve().parent
+    tracked = [
+        studio_dir / "serve.py",
+        studio_dir / "orchestrator.py",
+        studio_dir / "intent.py",
+        studio_dir / "slicer.py",
+        studio_dir / "candidates.py",
+        studio_dir / "meshops.py",
+        studio_dir / "repair.py",
+        studio_dir / "generate.py",
+        studio_dir / "image_gen.py",
+        studio_dir / "manifest.py",
+        studio_dir / "bambu.py",
+        static_dir() / "viewer.js",
+        static_dir() / "index.html",
+        static_dir() / "viewer.css",
+    ]
+    for path in tracked:
         if path.is_file():
+            digest.update(path.name.encode("utf-8"))
             digest.update(path.read_bytes())
     return digest.hexdigest()[:16]
+
+
+_STARTUP_FINGERPRINT = server_fingerprint()
+_STARTUP_TIME = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _persist_job(job: dict[str, Any]) -> None:
+    proj_name = job.get("project")
+    job_id = job.get("job_id")
+    if not proj_name or not job_id:
+        return
+    try:
+        jdir = resolve_project(str(proj_name)) / ".cache" / "jobs"
+        jdir.mkdir(parents=True, exist_ok=True)
+        (jdir / f"{job_id}.json").write_text(json.dumps(job, indent=2), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _set_job(
@@ -61,28 +105,41 @@ def _set_job(
     project: str | None = None,
     prompt_id: str | None = None,
     error: str | None = None,
+    *,
+    job_id: str | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> None:
     with _JOB_LOCK:
+        target_id = job_id if job_id is not None else _CURRENT_JOB.get("job_id")
+        if state == "idle":
+            target_id = None
         _CURRENT_JOB.update(
             {
+                "job_id": target_id,
                 "state": state,
                 "stage": stage,
                 "detail": detail,
                 "project": project,
-                "prompt_id": prompt_id if prompt_id is not None else _CURRENT_JOB.get("prompt_id"),
+                "prompt_id": prompt_id if prompt_id is not None else (_CURRENT_JOB.get("prompt_id") if target_id else None),
                 "error": error,
             }
         )
+        if extra:
+            _CURRENT_JOB.update(extra)
+        if target_id:
+            snap = dict(_CURRENT_JOB)
+            _JOBS[target_id] = snap
+            _persist_job(snap)
 
 
-def _plain_status(manifest: dict[str, Any]) -> tuple[str, str]:
+def _plain_status(manifest: dict[str, Any], live: dict[str, Any] | None = None) -> tuple[str, str]:
     readiness = manifest.get("published_readiness") or manifest.get("latest_readiness") or "DRAFT"
     fid = manifest.get("design_fidelity_status") or manifest.get("latest_design_fidelity_status")
     if fid == "REVIEW_REQUIRED":
         return "Some details changed during repair — review recommended", "warn"
     if fid == "UNACCEPTABLE_RECONSTRUCTION" or readiness == "VALIDATION_FAILED":
         return "Needs repair or attention before printing", "fail"
-    if readiness == "SLICE_VERIFIED":
+    if (live and live.get("slice_verified_live")) or readiness == "SLICE_VERIFIED":
         return "Sliced & verified for Bambu H2D", "ok"
     if readiness == "GEOMETRY_VALIDATED":
         return "Ready for slicing", "ok"
@@ -151,9 +208,12 @@ def _list_projects() -> list[dict[str, Any]]:
 
 
 def _project_state(project: Path) -> dict[str, Any]:
+    from studio.manifest import live_status
+
     pjson = project / "project.json"
     manifest = json.loads(pjson.read_text(encoding="utf-8")) if pjson.is_file() else {}
-    label, tone = _plain_status(manifest)
+    live = live_status(project, manifest) if manifest else {}
+    label, tone = _plain_status(manifest, live)
     slice_path = project / "reports" / "slice_report.json"
     slice_report = json.loads(slice_path.read_text(encoding="utf-8")) if slice_path.is_file() else None
     candidates: list[dict[str, Any]] = []
@@ -170,6 +230,7 @@ def _project_state(project: Path) -> dict[str, Any]:
         "path": project.relative_to(projects_dir()).as_posix() if _is_inside(project, projects_dir()) else project.name,
         "plain_status": label,
         "tone": tone,
+        "live_status": live,
         "manifest": manifest,
         "slice": slice_report,
         "candidates": candidates,
@@ -209,16 +270,19 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             with _JOB_LOCK:
                 job_state = _CURRENT_JOB["state"]
+                active_slices = _ACTIVE_SLICES
             self._send_json(
                 {
                     "ok": True,
                     "service": SERVER_SERVICE_ID,
                     "api_version": SERVER_API_VERSION,
-                    "fingerprint": server_fingerprint(),
+                    "fingerprint": _STARTUP_FINGERPRINT,
+                    "startup_time": _STARTUP_TIME,
                     "pid": os.getpid(),
                     "workspace": str(workspace_root().resolve()),
                     "capabilities": CAPABILITIES,
                     "job_state": job_state,
+                    "active_slices": active_slices,
                 }
             )
             return
@@ -279,6 +343,16 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             target = (preview / path[len("/previews/") :]).resolve()
         elif path.startswith("/references/"):
             target = (refs / path[len("/references/") :]).resolve()
+        elif path == "/api/candidate-preview":
+            qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            cid = (qs.get("candidate_id") or [""])[0]
+            cdir = (project / "candidates" / cid).resolve()
+            cands_root = (project / "candidates").resolve()
+            if not cid or cdir.parent != cands_root or not (cdir / "candidate.stl").is_file():
+                self.send_error(404, "Candidate STL not found")
+                return
+            self._serve_file(cdir / "candidate.stl", cands_root)
+            return
         else:
             self.send_error(404)
             return
@@ -306,16 +380,31 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _check_localhost_origin(self) -> bool:
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        if host and host not in {"127.0.0.1", "localhost", "[::1]"}:
+            return False
+        origin = self.headers.get("Origin")
+        if origin:
+            parsed = urllib.parse.urlsplit(origin)
+            if (parsed.hostname or "").lower() not in {"127.0.0.1", "localhost", "::1"}:
+                return False
+        return True
+
     def do_POST(self) -> None:  # noqa: N802
+        global _ACTIVE_JOB_ID, _ACTIVE_SLICES
+        if not self._check_localhost_origin():
+            self._send_json({"error": "Forbidden: cross-origin or non-localhost request rejected."}, status=403)
+            return
         path = self.path.split("?", 1)[0]
         try:
             body = self._read_json_body()
             if path == "/api/shutdown":
                 force = bool(body.get("force", False))
                 with _JOB_LOCK:
-                    busy = _CURRENT_JOB["state"] == "running"
+                    busy = _CURRENT_JOB["state"] in {"running", "cancelling"} or _ACTIVE_SLICES > 0
                 if busy and not force:
-                    self._send_json({"error": "A generation job is currently running."}, status=409)
+                    self._send_json({"error": "A generation or slicing job is currently running."}, status=409)
                     return
                 self._send_json({"shutting_down": True, "pid": os.getpid()})
                 if _ACTIVE_SERVER is not None:
@@ -331,9 +420,13 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
             if path == "/api/generate":
                 with _JOB_LOCK:
-                    if _CURRENT_JOB["state"] == "running":
-                        self._send_json({"error": "A generation job is already running."}, status=409)
+                    if _CURRENT_JOB["state"] in {"running", "cancelling"}:
+                        self._send_json({"error": "A generation job is already running or cancelling."}, status=409)
                         return
+                    job_id = uuid.uuid4().hex[:12]
+                    token = threading.Event()
+                    _JOB_TOKENS[job_id] = token
+                    _ACTIVE_JOB_ID = job_id
                 raw_name = str(body.get("project") or "custom-design").strip()
                 name = _slugify_project(raw_name)
                 desc = str(body.get("description") or "").strip()
@@ -343,66 +436,115 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     dim_axis = "height"
                 mode = str(body.get("quality_mode") or "standard").lower()
                 if not desc:
+                    with _JOB_LOCK:
+                        _JOB_TOKENS.pop(job_id, None)
+                        _ACTIVE_JOB_ID = None
                     self._send_json({"error": "Please enter a design description."}, status=400)
                     return
 
                 _CANCEL_EVENT.clear()
-                _set_job("running", "Preparing design", f"Starting {mode} workflow for {name}...", name, None, None)
+                started_at = time.time()
+                _set_job(
+                    "running",
+                    "Preparing design",
+                    f"Starting {mode} workflow for {name}...",
+                    name,
+                    None,
+                    None,
+                    job_id=job_id,
+                    extra={"started_at": started_at, "needs_cad_agent": False, "routing": None},
+                )
 
                 def _bg() -> None:
                     try:
-                        from studio.intent import DesignBrief, quality_mode_config, route_design
-                        from studio.orchestrator import run_text_to_3d
+                        from studio.intent import DesignBrief, DesignRequest, quality_mode_config, route_design
+                        from studio.orchestrator import execute_design_request
 
                         cfg = quality_mode_config(mode)
                         brief = DesignBrief(description=desc, quality_mode=mode)
                         routing = route_design(brief)
 
                         def _on_stage(st: str, det: str) -> None:
-                            _set_job("running", st, det, name, None, None)
+                            if token.is_set():
+                                _set_job("cancelling", "Cancelling", det, name, None, None, job_id=job_id)
+                            else:
+                                _set_job("running", st, det, name, None, None, job_id=job_id)
 
                         def _on_pid(pid: str) -> None:
                             with _JOB_LOCK:
-                                _CURRENT_JOB["prompt_id"] = pid
+                                if _CURRENT_JOB.get("job_id") == job_id:
+                                    _CURRENT_JOB["prompt_id"] = pid
+                                if job_id in _JOBS:
+                                    _JOBS[job_id]["prompt_id"] = pid
 
-                        res = run_text_to_3d(
-                            name,
-                            desc,
-                            quality=cfg["gen_quality"],
-                            height_mm=size_mm,
+                        req = DesignRequest(
+                            project_name=name,
+                            description=desc,
+                            quality_mode=mode,
+                            size_mm=size_mm,
                             dimension_axis=dim_axis,
-                            cancel_event=_CANCEL_EVENT,
+                            quality=cfg["gen_quality"],
+                        )
+                        res = execute_design_request(
+                            req,
+                            cancel_event=token,
                             on_stage=_on_stage,
                             on_prompt_id=_on_pid,
                         )
-                        if _CANCEL_EVENT.is_set():
-                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None)
+                        if token.is_set() or _CANCEL_EVENT.is_set():
+                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
+                            return
+                        if res.get("status") == "needs_cad_agent":
+                            _set_job(
+                                "needs_cad_agent",
+                                "CAD design required",
+                                res.get("message", "Use the Cursor agent to build this parametric CAD design."),
+                                name,
+                                None,
+                                None,
+                                job_id=job_id,
+                                extra={"needs_cad_agent": True, "routing": res.get("routing")},
+                            )
                             return
                         gen = res["generation"]
                         mesh_info = gen.get("mesh") or {}
                         if gen.get("readiness") == "VALIDATION_FAILED" or not mesh_info.get("published"):
                             reason = mesh_info.get("note") or gen.get("readiness_meaning") or "Validation or fidelity failed."
-                            _set_job("failed", "Validation failed", reason, name, gen.get("prompt_id"), reason)
+                            _set_job("failed", "Validation failed", reason, name, gen.get("prompt_id"), reason, job_id=job_id)
                             return
                         _pointer().parent.mkdir(parents=True, exist_ok=True)
                         _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
-                        _set_job("completed", "Design ready", f"Created {name} ({routing['method']}).", name, gen.get("prompt_id"), None)
+                        _set_job(
+                            "completed",
+                            "Design ready",
+                            f"Created {name} ({routing['method']}).",
+                            name,
+                            gen.get("prompt_id"),
+                            None,
+                            job_id=job_id,
+                            extra={"routing": res.get("routing")},
+                        )
                     except Exception as exc:
-                        if _CANCEL_EVENT.is_set():
-                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None)
+                        if token.is_set() or _CANCEL_EVENT.is_set():
+                            _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
                         else:
-                            _set_job("failed", "Generation failed", str(exc), name, None, str(exc))
+                            _set_job("failed", "Generation failed", str(exc), name, None, str(exc), job_id=job_id)
 
                 threading.Thread(target=_bg, daemon=True).start()
-                self._send_json({"started": True, "project": name, "quality_mode": mode, "dimension_axis": dim_axis})
+                self._send_json(
+                    {"started": True, "job_id": job_id, "project": name, "quality_mode": mode, "dimension_axis": dim_axis}
+                )
                 return
 
             if path == "/api/cancel":
                 _CANCEL_EVENT.set()
                 with _JOB_LOCK:
+                    jid = _CURRENT_JOB.get("job_id")
+                    if jid and jid in _JOB_TOKENS:
+                        _JOB_TOKENS[jid].set()
                     pid = _CURRENT_JOB.get("prompt_id")
                     proj = _CURRENT_JOB.get("project")
-                    was_running = _CURRENT_JOB.get("state") == "running"
+                    was_running = _CURRENT_JOB.get("state") in {"running", "cancelling"}
                 interrupted = False
                 if pid:
                     try:
@@ -412,34 +554,56 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
                 if was_running:
-                    _set_job("cancelled", "Cancelled", "Cancellation requested; ComfyUI interrupted." if interrupted else "Cancellation requested.", proj, pid, None)
-                self._send_json({"cancelled": True, "interrupted_comfy": interrupted})
+                    _set_job(
+                        "cancelling",
+                        "Cancelling",
+                        "Cancellation requested; waiting for active step to stop cleanly...",
+                        proj,
+                        pid,
+                        None,
+                        job_id=jid,
+                    )
+                self._send_json({"cancelled": True, "cancelling": was_running, "interrupted_comfy": interrupted, "job_id": jid})
                 return
 
             project = active_project()
             if path == "/api/open-bambu":
                 from studio.bambu import open_project
 
-                opened = open_project(project)
-                self._send_json({"opened": str(opened), "note": "Bambu Studio opened. No print job was started."})
+                mode = str(body.get("mode") or "auto").lower()
+                if mode not in {"auto", "geometry", "sliced"}:
+                    mode = "auto"
+                opened = open_project(project, mode=mode)
+                self._send_json({"opened": str(opened), "mode": mode, "note": "Bambu Studio opened. No print job was started."})
                 return
             if path == "/api/slice":
                 from studio.slicer import slice_artifact
 
-                rep = slice_artifact(
-                    project,
-                    nozzle_mm=float(body.get("nozzle_mm", 0.4)),
-                    layer_height=float(body.get("layer_height", 0.20)),
-                    material=str(body.get("material", "pla")),
-                    supports=bool(body.get("supports", True)),
-                )
-                self._send_json(rep)
+                with _JOB_LOCK:
+                    _ACTIVE_SLICES += 1
+                try:
+                    rep = slice_artifact(
+                        project,
+                        nozzle_mm=float(body.get("nozzle_mm", 0.4)),
+                        layer_height=float(body.get("layer_height", 0.20)),
+                        material=str(body.get("material", "pla")),
+                        supports=bool(body.get("supports", True)),
+                    )
+                    self._send_json(rep)
+                finally:
+                    with _JOB_LOCK:
+                        _ACTIVE_SLICES = max(0, _ACTIVE_SLICES - 1)
                 return
             if path == "/api/select-candidate":
                 from studio.candidates import publish_candidate
 
                 cid = str(body.get("candidate_id", ""))
-                res = publish_candidate(project, cid, allow_review=bool(body.get("allow_review", False)))
+                res = publish_candidate(
+                    project,
+                    cid,
+                    allow_review=bool(body.get("allow_review", False)),
+                    approved_sha256=body.get("approved_sha256"),
+                )
                 self._send_json(res)
                 return
 

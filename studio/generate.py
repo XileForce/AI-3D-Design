@@ -114,6 +114,7 @@ def build_geometry_prompt(
     save_intermediates: bool = False,
     dimension_axis: str = "height",
     on_submitted: Any = None,
+    cancel_event: Any = None,
 ) -> dict:
     if model not in MODELS:
         raise ValueError(f"Model must be one of: {', '.join(MODELS)}.")
@@ -387,7 +388,10 @@ def _finalize_generation(
     elapsed_wait_s: float,
     gpu_before: dict,
     dimension_axis: str = "height",
+    cancel_event: Any = None,
 ) -> dict:
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Generation cancelled before finalization.")
     t_dl0 = time.perf_counter()
     files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
     if not files:
@@ -417,6 +421,7 @@ def _finalize_generation(
         y_up_to_z_up=True,
         generation_id=generation_id,
         dimension_axis=dimension_axis,
+        cancel_event=cancel_event,
     )
     prepare_s = round(time.perf_counter() - t_prep0, 3)
 
@@ -500,6 +505,7 @@ def generate_from_image(
     save_intermediates: bool = False,
     dimension_axis: str = "height",
     on_submitted: Any = None,
+    cancel_event: Any = None,
 ) -> dict:
     quality = normalize_quality(quality)
     project = resolve_project(project_name) if _exists(project_name) else _create_generative_project(project_name)
@@ -549,6 +555,8 @@ def generate_from_image(
         encoding="utf-8",
     )
     entry = client.wait(prompt_id, timeout=timeout)
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Generation cancelled after ComfyUI wait.")
     elapsed_wait = time.perf_counter() - started
     return _finalize_generation(
         client,
@@ -568,6 +576,7 @@ def generate_from_image(
         elapsed_wait_s=elapsed_wait,
         gpu_before=gpu_before,
         dimension_axis=dimension_axis,
+        cancel_event=cancel_event,
     )
 
 

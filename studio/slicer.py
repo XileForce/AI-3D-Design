@@ -104,6 +104,7 @@ def resolve_h2d_profiles(
     nozzle_mm: float = 0.4,
     layer_height: float = 0.20,
     material: str = "pla",
+    materials: list[str] | None = None,
     supports: bool = False,
     infill_pct: int | None = None,
     wall_loops: int | None = None,
@@ -140,26 +141,35 @@ def resolve_h2d_profiles(
     if overrides:
         process.update({k: str(v) if not isinstance(v, (list, dict)) else v for k, v in overrides.items()})
 
-    mat_key = material.lower().strip()
-    fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
-    if not (sdir / "filament" / fil_file).is_file():
-        # Fallback to PLA Basic H2D only if specific filament JSON is absent, and record it.
-        fil_file = "Bambu PLA Basic @BBL H2D.json"
-    filament, filament_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
+    mat_list = [m.lower().strip() for m in (materials or [material]) if str(m).strip()]
+    if not mat_list:
+        mat_list = ["pla"]
+    filaments: list[dict[str, Any]] = []
+    filament_chains: list[list[str]] = []
+    for mat_key in mat_list:
+        fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
+        if not (sdir / "filament" / fil_file).is_file():
+            fil_file = "Bambu PLA Basic @BBL H2D.json"
+        fil_data, fil_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
+        filaments.append(fil_data)
+        filament_chains.append(fil_chain)
 
-    payload = {"machine": machine, "process": process, "filament": filament}
+    payload = {"machine": machine, "process": process, "filament": filaments[0], "filaments": filaments}
     fp = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
     return {
         "machine": machine,
         "process": process,
-        "filament": filament,
+        "filament": filaments[0],
+        "filaments": filaments,
         "provenance": {
             "machine_chain": machine_chain,
             "process_chain": process_chain,
-            "filament_chain": filament_chain,
+            "filament_chain": filament_chains[0],
+            "filament_chains": filament_chains,
             "nozzle_mm": nozzle_key,
             "layer_height_mm": best_lh,
-            "material": mat_key,
+            "material": mat_list[0],
+            "materials": mat_list,
             "supports": bool(supports),
         },
         "settings_fingerprint": fp,
@@ -175,57 +185,73 @@ def parse_sliced_3mf(threemf_path: Path) -> dict[str, Any]:
         gcode_files = sorted(n for n in names if n.lower().startswith("metadata/plate_") and n.lower().endswith(".gcode"))
         if not gcode_files:
             raise ValueError("Sliced 3MF does not contain any Metadata/plate_*.gcode toolpaths.")
-        gcode_bytes = zf.read(gcode_files[0])
-        if len(gcode_bytes) < 100:
-            raise ValueError(f"Generated G-code {gcode_files[0]} is unexpectedly empty ({len(gcode_bytes)} bytes).")
-        gcode_text = gcode_bytes.decode("utf-8", errors="replace")
-
-        # Count layers from Bambu G-code comments
-        layer_matches = re.findall(r"^; layer num/total_layer_count:\s*\d+/(\d+)", gcode_text, flags=re.MULTILINE)
-        total_layers = int(layer_matches[-1]) if layer_matches else len(re.findall(r"^; CHANGE_LAYER", gcode_text, flags=re.MULTILINE))
-        if total_layers <= 0:
-            # Fallback: count G0/G1 Z moves
-            total_layers = len(set(re.findall(r"^G[01]\s+[^\n]*Z([0-9.]+)", gcode_text, flags=re.MULTILINE)))
-        if total_layers <= 0:
-            raise ValueError("Sliced G-code contains zero printable layers.")
-
-        len_match = re.search(r";\s*total filament length \[mm\]\s*:\s*([0-9.,\s]+)", gcode_text)
-        filament_mm = sum(float(x) for x in len_match.group(1).split(",") if x.strip()) if len_match else None
-
         slice_info: dict[str, Any] = {}
         slicer_version = None
+        plates_meta: list[dict[str, Any]] = []
         if "Metadata/slice_info.config" in names:
             root = ET.fromstring(zf.read("Metadata/slice_info.config"))
             for item in root.findall("./header/header_item"):
                 if item.attrib.get("key") == "X-BBL-Client-Version":
                     slicer_version = item.attrib.get("value")
-            plate = root.find("./plate")
-            if plate is not None:
+            for plate in root.findall("./plate"):
+                pmeta: dict[str, Any] = {}
                 for meta in plate.findall("./metadata"):
                     k = meta.attrib.get("key")
                     v = meta.attrib.get("value")
                     if k:
-                        slice_info[k] = v
+                        pmeta[k] = v
+                if str(pmeta.get("outside", "false")).lower() == "true":
+                    raise ValueError("Slicer reported object outside the H2D printable plate (outside=true).")
+                plates_meta.append(pmeta)
+            if plates_meta:
+                slice_info = plates_meta[0]
 
-        outside = str(slice_info.get("outside", "false")).lower() == "true"
-        if outside:
-            raise ValueError("Slicer reported object outside the H2D printable plate (outside=true).")
+        total_layers = 0
+        total_gcode_bytes = 0
+        filament_mm = 0.0
+        has_filament_len = False
+        for gf in gcode_files:
+            gcode_bytes = zf.read(gf)
+            if len(gcode_bytes) < 100:
+                raise ValueError(f"Generated G-code {gf} is unexpectedly empty ({len(gcode_bytes)} bytes).")
+            total_gcode_bytes += len(gcode_bytes)
+            gcode_text = gcode_bytes.decode("utf-8", errors="replace")
+            if not re.search(r"^G1\s+[^\n]*E[0-9.-]+", gcode_text, flags=re.MULTILINE):
+                raise ValueError(f"Generated G-code {gf} contains no extrusion toolpaths.")
 
-        prediction_s = int(float(slice_info["prediction"])) if "prediction" in slice_info else None
-        weight_g = float(slice_info["weight"]) if "weight" in slice_info else None
-        support_used = str(slice_info.get("support_used", "false")).lower() == "true"
+            layer_matches = re.findall(r"^; layer num/total_layer_count:\s*\d+/(\d+)", gcode_text, flags=re.MULTILINE)
+            plate_layers = int(layer_matches[-1]) if layer_matches else len(re.findall(r"^; CHANGE_LAYER", gcode_text, flags=re.MULTILINE))
+            if plate_layers <= 0:
+                plate_layers = len(set(re.findall(r"^G[01]\s+[^\n]*Z([0-9.]+)", gcode_text, flags=re.MULTILINE)))
+            if plate_layers <= 0:
+                raise ValueError(f"Sliced G-code {gf} contains zero printable layers.")
+            total_layers += plate_layers
+
+            len_match = re.search(r";\s*total filament length \[mm\]\s*:\s*([0-9.,\s]+)", gcode_text)
+            if len_match:
+                has_filament_len = True
+                filament_mm += sum(float(x) for x in len_match.group(1).split(",") if x.strip())
+
+        outside = any(str(pm.get("outside", "false")).lower() == "true" for pm in plates_meta)
+        prediction_vals = [int(float(pm["prediction"])) for pm in plates_meta if "prediction" in pm]
+        weight_vals = [float(pm["weight"]) for pm in plates_meta if "weight" in pm]
+        prediction_s = sum(prediction_vals) if prediction_vals else None
+        weight_g = round(sum(weight_vals), 2) if weight_vals else None
+        support_used = any(str(pm.get("support_used", "false")).lower() == "true" for pm in plates_meta)
         nozzle_diameters = slice_info.get("nozzle_diameters")
 
         return {
             "verified": True,
             "slicer_version": slicer_version,
+            "plate_count": len(gcode_files),
             "gcode_file": gcode_files[0],
-            "gcode_bytes": len(gcode_bytes),
+            "gcode_files": gcode_files,
+            "gcode_bytes": total_gcode_bytes,
             "layer_count": total_layers,
             "prediction_seconds": prediction_s,
             "prediction_human": _format_duration(prediction_s) if prediction_s is not None else None,
             "filament_grams": weight_g,
-            "filament_meters": round(filament_mm / 1000.0, 2) if filament_mm is not None else None,
+            "filament_meters": round(filament_mm / 1000.0, 2) if has_filament_len else None,
             "support_used": support_used,
             "nozzle_diameters": nozzle_diameters,
             "outside": outside,
@@ -243,6 +269,56 @@ def _format_duration(seconds: int) -> str:
     return f"{s}s"
 
 
+def _publish_slice_result(
+    project: Path,
+    cached_3mf: Path,
+    report: dict[str, Any],
+    *,
+    artifact_sha: str,
+    settings_fp: str,
+    check_published_sha: bool,
+) -> dict[str, Any]:
+    from studio.manifest import read_manifest, update_manifest
+    from studio.revisions import project_lock
+
+    with project_lock(project):
+        manifest = read_manifest(project)
+        published_sha = manifest.get("manufacturing_checksum")
+        if check_published_sha and published_sha and published_sha != artifact_sha:
+            raise RuntimeError(
+                "Published geometry changed while slicing was running; refusing to publish stale slice results."
+            )
+        sliced_export = project / "exports" / "3mf" / f"{project.name}_sliced.3mf"
+        sliced_export.parent.mkdir(parents=True, exist_ok=True)
+        tmp_3mf = sliced_export.with_suffix(".3mf.tmp")
+        shutil.copy2(cached_3mf, tmp_3mf)
+        os.replace(tmp_3mf, sliced_export)
+
+        pub_report = dict(report)
+        pub_report["published_sliced_3mf"] = str(sliced_export)
+        reports_dir = project / "reports"
+        reports_dir.mkdir(parents=True, exist_ok=True)
+        rep_path = reports_dir / "slice_report.json"
+        tmp_rep = rep_path.with_suffix(".json.tmp")
+        tmp_rep.write_text(json.dumps(pub_report, indent=2), encoding="utf-8")
+        os.replace(tmp_rep, rep_path)
+
+        update_manifest(
+            project,
+            {
+                "slice_verified": True,
+                "slice_report": "reports/slice_report.json",
+                "slice_artifact": sliced_export.relative_to(project).as_posix(),
+                "slice_artifact_checksum": file_sha256(sliced_export),
+                "slice_settings_fingerprint": settings_fp,
+                "slice_source_checksum": artifact_sha,
+                "slice_revision": manifest.get("published_revision"),
+                "slicer_version": pub_report.get("slicer_version"),
+            },
+        )
+        return pub_report
+
+
 def slice_artifact(
     project: Path,
     *,
@@ -250,6 +326,7 @@ def slice_artifact(
     nozzle_mm: float = 0.4,
     layer_height: float = 0.20,
     material: str = "pla",
+    materials: list[str] | None = None,
     supports: bool = False,
     infill_pct: int | None = None,
     wall_loops: int | None = None,
@@ -259,15 +336,16 @@ def slice_artifact(
     update_project: bool = True,
 ) -> dict[str, Any]:
     """Slice a validated project artifact headlessly in Bambu Studio and verify the output 3MF."""
-    from studio.manifest import open_decision, read_manifest, update_manifest
+    from studio.manifest import open_decision
 
     studio_info = discover_studio()
     exe = studio_info.get("executable")
     if not exe or not Path(exe).is_file():
         raise FileNotFoundError("Bambu Studio executable not found.")
 
+    explicit_artifact = artifact_path is not None
     if artifact_path is None:
-        decision = open_decision(project)
+        decision = open_decision(project, mode="geometry")
         if not decision["allowed"] or decision["path"] is None:
             raise PermissionError(f"Refusing to slice unvalidated or stale project: {decision['detail']}")
         artifact_path = decision["path"]
@@ -281,6 +359,7 @@ def slice_artifact(
         nozzle_mm=nozzle_mm,
         layer_height=layer_height,
         material=material,
+        materials=materials,
         supports=supports,
         infill_pct=infill_pct,
         wall_loops=wall_loops,
@@ -294,8 +373,23 @@ def slice_artifact(
 
     if not force and cached_json.is_file() and cached_3mf.is_file():
         report = json.loads(cached_json.read_text(encoding="utf-8"))
-        if report.get("artifact_sha256") == artifact_sha and report.get("settings_fingerprint") == settings_fp:
+        cached_sha = file_sha256(cached_3mf)
+        if (
+            report.get("artifact_sha256") == artifact_sha
+            and report.get("settings_fingerprint") == settings_fp
+            and report.get("sliced_3mf_sha256") == cached_sha
+        ):
             report["cached"] = True
+            report["sliced_3mf"] = str(cached_3mf)
+            if update_project:
+                return _publish_slice_result(
+                    project,
+                    cached_3mf,
+                    report,
+                    artifact_sha=artifact_sha,
+                    settings_fp=settings_fp,
+                    check_published_sha=not explicit_artifact,
+                )
             return report
 
     started = time.perf_counter()
@@ -303,10 +397,13 @@ def slice_artifact(
         tdir = Path(tmp)
         m_json = tdir / "machine.json"
         p_json = tdir / "process.json"
-        f_json = tdir / "filament.json"
         m_json.write_text(json.dumps(profiles["machine"], indent=2), encoding="utf-8")
         p_json.write_text(json.dumps(profiles["process"], indent=2), encoding="utf-8")
-        f_json.write_text(json.dumps(profiles["filament"], indent=2), encoding="utf-8")
+        fil_paths: list[str] = []
+        for idx, fil_data in enumerate(profiles["filaments"]):
+            fj = tdir / f"filament_{idx}.json"
+            fj.write_text(json.dumps(fil_data, indent=2), encoding="utf-8")
+            fil_paths.append(str(fj))
 
         out_3mf = tdir / f"{artifact_path.stem}_sliced.3mf"
         cmd = [
@@ -314,7 +411,7 @@ def slice_artifact(
             "--load-settings",
             f"{m_json};{p_json}",
             "--load-filaments",
-            str(f_json),
+            ";".join(fil_paths),
         ]
         if arrange:
             cmd.extend(["--arrange", "1"])
@@ -335,19 +432,17 @@ def slice_artifact(
 
         cache_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out_3mf, cached_3mf)
-        sliced_export = project / "exports" / "3mf" / f"{project.name}_sliced.3mf"
-        sliced_export.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(out_3mf, sliced_export)
 
     elapsed = round(time.perf_counter() - started, 2)
-    sliced_sha = file_sha256(sliced_export)
+    sliced_sha = file_sha256(cached_3mf)
     report = {
         "verified": True,
         "cached": False,
+        "isolated": not update_project,
         "project": project.name,
         "artifact": str(artifact_path),
         "artifact_sha256": artifact_sha,
-        "sliced_3mf": str(sliced_export),
+        "sliced_3mf": str(cached_3mf),
         "sliced_3mf_sha256": sliced_sha,
         "settings_fingerprint": settings_fp,
         "provenance": profiles["provenance"],
@@ -358,21 +453,13 @@ def slice_artifact(
     cached_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     if update_project:
-        reports_dir = project / "reports"
-        reports_dir.mkdir(parents=True, exist_ok=True)
-        (reports_dir / "slice_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-        manifest = read_manifest(project)
-        update_manifest(
+        return _publish_slice_result(
             project,
-            {
-                "slice_verified": True,
-                "slice_report": "reports/slice_report.json",
-                "slice_artifact": sliced_export.relative_to(project).as_posix(),
-                "slice_artifact_checksum": sliced_sha,
-                "slice_settings_fingerprint": settings_fp,
-                "slice_source_checksum": artifact_sha,
-                "published_readiness": "SLICE_VERIFIED" if manifest.get("published_readiness") else None,
-            },
+            cached_3mf,
+            report,
+            artifact_sha=artifact_sha,
+            settings_fp=settings_fp,
+            check_published_sha=not explicit_artifact,
         )
     return report
 

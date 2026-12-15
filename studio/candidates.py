@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 from studio.fingerprint import file_sha256, manufacturing_fingerprint
-from studio.meshops import assess_print_mesh, center_on_bed, load_manufacturing_mesh, scale_to_height
+from studio.meshops import assess_print_mesh, center_on_bed, load_manufacturing_mesh, scale_to_dimension
 from studio.paths import ensure_project_dirs, resolve_project
 from studio.preview import render_mesh_contact_sheet
 from studio.repair import repair_progressive
@@ -58,9 +58,14 @@ def evaluate_reference_fidelity(ref_image: Path, candidate_stl: Path) -> dict[st
             return np.zeros((size, size), dtype=bool), 1.0
         y0, y1 = int(ys.min()), int(ys.max()) + 1
         x0, x1 = int(xs.min()), int(xs.max()) + 1
-        aspect = (x1 - x0) / max(y1 - y0, 1)
-        cropped = Image.fromarray((mask[y0:y1, x0:x1].astype(np.uint8) * 255))
-        resized = cropped.resize((size, size), Image.Resampling.NEAREST)
+        h, w = y1 - y0, x1 - x0
+        aspect = w / max(h, 1)
+        side = max(h, w)
+        padded = np.zeros((side, side), dtype=np.uint8)
+        y_off = (side - h) // 2
+        x_off = (side - w) // 2
+        padded[y_off : y_off + h, x_off : x_off + w] = mask[y0:y1, x0:x1].astype(np.uint8) * 255
+        resized = Image.fromarray(padded).resize((size, size), Image.Resampling.NEAREST)
         return np.asarray(resized) > 127, aspect
 
     rm, r_aspect = _crop_resize(ref_mask)
@@ -85,6 +90,7 @@ def store_candidate_from_mesh(
     seed: int,
     quality: str,
     height_mm: float,
+    dimension_axis: str = "height",
     ref_image: Path | None = None,
     y_up_to_z_up: bool = True,
     resources: dict[str, Any] | None = None,
@@ -100,15 +106,17 @@ def store_candidate_from_mesh(
         shutil.copy2(source_mesh, stored_src)
 
     raw_mesh, load_report = load_manufacturing_mesh(stored_src, y_up_to_z_up=y_up_to_z_up)
-    scaled = center_on_bed(scale_to_height(raw_mesh, height_mm))
+    scaled = center_on_bed(scale_to_dimension(raw_mesh, height_mm, axis=dimension_axis))
     repaired, repair_report = repair_progressive(scaled, physical_mm=True)
     seated = center_on_bed(repaired)
-    if abs(float(seated.extents[2]) - height_mm) > max(0.25, height_mm * 0.005):
-        seated = center_on_bed(scale_to_height(seated, height_mm))
+    measured = float(max(seated.extents[0], seated.extents[1])) if dimension_axis == "length" else float(seated.extents[2])
+    if abs(measured - height_mm) > max(0.25, height_mm * 0.005):
+        seated = center_on_bed(scale_to_dimension(seated, height_mm, axis=dimension_axis))
 
     stl_path = cdir / "candidate.stl"
     seated.export(stl_path)
-    assessment = assess_print_mesh(stl_path, requested_height_mm=height_mm)
+    stl_sha = file_sha256(stl_path)
+    assessment = assess_print_mesh(stl_path, requested_height_mm=height_mm, dimension_axis=dimension_axis)
     design_fidelity = repair_report.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED")
     render_mesh_contact_sheet(stl_path, cdir / "previews", cand_id, image_size=(640, 480))
 
@@ -124,6 +132,7 @@ def store_candidate_from_mesh(
         "seed": seed,
         "quality": quality,
         "height_mm": height_mm,
+        "dimension_axis": dimension_axis,
         "eligible": eligible,
         "readiness": assessment["readiness"],
         "design_fidelity_status": design_fidelity,
@@ -135,9 +144,12 @@ def store_candidate_from_mesh(
         "resources": resources,
         "server_execution_ms": server_ms,
         "stl": str(stl_path),
+        "stl_sha256": stl_sha,
         "raw": str(stored_src),
+        "raw_sha256": file_sha256(stored_src),
         "preview": str(cdir / "previews" / "contact_sheet.png"),
         "reference_image": str(ref_image) if ref_image else None,
+        "reference_sha256": file_sha256(ref_image) if (ref_image and ref_image.is_file()) else None,
     }
     (cdir / "candidate.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
@@ -150,7 +162,11 @@ def generate_candidates(
     specs: list[tuple[str, int]] | None = None,
     quality: str = "balanced",
     height_mm: float = 180.0,
+    dimension_axis: str = "height",
     base_url: str = "http://127.0.0.1:8188",
+    cancel_event: Any = None,
+    on_stage: Any = None,
+    on_prompt_id: Any = None,
 ) -> dict[str, Any]:
     """Generate independent Best-of-N candidates across models/seeds and rank them."""
     from studio.comfy_client import ComfyClient, ensure_comfy_running, execution_timings, output_files
@@ -164,50 +180,85 @@ def generate_candidates(
     uploaded = client.upload_image(ref_image)
 
     records: list[dict[str, Any]] = []
-    for model, seed in plan:
+    for idx, (model, seed) in enumerate(plan, start=1):
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError("Candidate generation cancelled by user.")
+        if on_stage is not None:
+            on_stage(
+                f"Generating candidate {idx}/{len(plan)}",
+                f"Running {model.upper()} (seed {seed}, {quality}) on GPU...",
+            )
         gid = time.strftime("%Y%m%dT%H%M%S") + f"-{model}-s{seed}"
-        prompt = build_geometry_prompt(
-            model=model,
-            image_name=uploaded,
-            seed=seed,
-            quality=quality,
-            generation_id=gid,
-            workflow_mode="native",
-        )
-        _require_nodes(client, prompt)
-        with ResourceMonitor() as mon:
-            pid = client.submit(prompt)
-            entry = client.wait(pid, timeout=1800)
-        files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
-        if not files:
-            continue
-        tmp_glb = project / ".cache" / f"{gid}.glb"
-        tmp_glb.parent.mkdir(parents=True, exist_ok=True)
-        client.download_output(files[-1], tmp_glb)
-        timings = execution_timings(entry)
-        rec = store_candidate_from_mesh(
-            project,
-            tmp_glb,
-            model=model,
-            seed=seed,
-            quality=quality,
-            height_mm=height_mm,
-            ref_image=ref_image,
-            y_up_to_z_up=True,
-            resources=mon.summary(),
-            server_ms=timings.get("server_execution_ms"),
-        )
-        tmp_glb.unlink(missing_ok=True)
-        records.append(rec)
+        try:
+            prompt = build_geometry_prompt(
+                model=model,
+                image_name=uploaded,
+                seed=seed,
+                quality=quality,
+                generation_id=gid,
+                workflow_mode="native",
+            )
+            _require_nodes(client, prompt)
+            with ResourceMonitor() as mon:
+                pid = client.submit(prompt)
+                if on_prompt_id is not None:
+                    on_prompt_id(pid)
+                entry = client.wait(pid, timeout=1800)
+            if cancel_event is not None and cancel_event.is_set():
+                raise RuntimeError("Candidate generation cancelled by user.")
+            files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
+            if not files:
+                raise RuntimeError("Generation completed without a GLB artifact.")
+            tmp_glb = project / ".cache" / f"{gid}.glb"
+            tmp_glb.parent.mkdir(parents=True, exist_ok=True)
+            client.download_output(files[-1], tmp_glb)
+            timings = execution_timings(entry)
+            rec = store_candidate_from_mesh(
+                project,
+                tmp_glb,
+                model=model,
+                seed=seed,
+                quality=quality,
+                height_mm=height_mm,
+                dimension_axis=dimension_axis,
+                ref_image=ref_image,
+                y_up_to_z_up=True,
+                resources=mon.summary(),
+                server_ms=timings.get("server_execution_ms"),
+            )
+            rec["prompt_id"] = pid
+            tmp_glb.unlink(missing_ok=True)
+            records.append(rec)
+        except Exception as exc:
+            if cancel_event is not None and cancel_event.is_set():
+                raise
+            records.append(
+                {
+                    "candidate_id": f"failed-{gid}",
+                    "model": model,
+                    "seed": seed,
+                    "quality": quality,
+                    "height_mm": height_mm,
+                    "dimension_axis": dimension_axis,
+                    "eligible": False,
+                    "readiness": "GENERATION_FAILED",
+                    "design_fidelity_status": "FIDELITY_NOT_ASSESSED",
+                    "error": str(exc),
+                }
+            )
 
     selection = select_best_candidate(records)
     return {"project": str(project), "candidates": records, "selection": selection}
 
 
-def select_best_candidate(candidates: list[dict[str, Any]]) -> dict[str, Any]:
+def select_best_candidate(candidates: list[dict[str, Any]], *, allow_review: bool = False) -> dict[str, Any]:
     """Hierarchical multi-objective selection: hard gates -> fidelity -> geometry -> manufacturing."""
-    eligible = [c for c in candidates if c.get("eligible")]
-    rejected = [c for c in candidates if not c.get("eligible")]
+    eligible = [
+        c
+        for c in candidates
+        if c.get("eligible") and (allow_review or c.get("design_fidelity_status") != "REVIEW_REQUIRED")
+    ]
+    rejected = [c for c in candidates if c not in eligible]
     if not eligible:
         return {"selected": None, "ranked": [], "rejected": [c["candidate_id"] for c in rejected], "reason": "No candidate passed hard eligibility gates."}
 
@@ -239,17 +290,40 @@ def select_best_candidate(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def publish_candidate(project: Path, candidate_id: str, *, allow_review: bool = False) -> dict[str, Any]:
-    """Promote an evaluated candidate to the active published design without rerunning inference."""
-    cdir = project / "candidates" / candidate_id
+def publish_candidate(
+    project: Path,
+    candidate_id: str,
+    *,
+    allow_review: bool = False,
+    approved_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Promote an evaluated candidate to the active published design after live integrity & geometry checks."""
+    cands_root = (project / "candidates").resolve()
+    cdir = (cands_root / candidate_id).resolve()
+    if not candidate_id or cdir.parent != cands_root:
+        raise ValueError(f"Invalid candidate path: {candidate_id}")
     cjson = cdir / "candidate.json"
     if not cjson.is_file():
         raise FileNotFoundError(f"Candidate not found: {cjson}")
     rec = json.loads(cjson.read_text(encoding="utf-8"))
     if not rec.get("eligible"):
         raise ValueError(f"Refusing to publish ineligible candidate {candidate_id}.")
-    if rec.get("design_fidelity_status") == "REVIEW_REQUIRED" and not allow_review:
-        raise PermissionError(f"Candidate {candidate_id} requires fidelity review; pass allow_review=True to publish.")
+    stl_src = (cdir / "candidate.stl").resolve()
+    if not stl_src.is_file():
+        raise FileNotFoundError(f"Candidate STL missing: {stl_src}")
+    live_stl_sha = file_sha256(stl_src)
+    if rec.get("stl_sha256") and live_stl_sha != rec["stl_sha256"]:
+        raise ValueError(f"Candidate STL checksum mismatch for {candidate_id}; refusing to publish tampered artifact.")
+    if rec.get("design_fidelity_status") == "REVIEW_REQUIRED":
+        if not allow_review:
+            raise PermissionError(f"Candidate {candidate_id} requires fidelity review; pass allow_review=True to publish.")
+        if approved_sha256 and approved_sha256 != live_stl_sha:
+            raise PermissionError(f"Candidate {candidate_id} changed since review approval; re-approval required.")
+
+    dim_axis = str(rec.get("dimension_axis") or "height")
+    live_assessment = assess_print_mesh(stl_src, requested_height_mm=rec.get("height_mm"), dimension_axis=dim_axis)
+    if live_assessment["readiness"] not in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}:
+        raise ValueError(f"Live geometry revalidation failed for {candidate_id}: {live_assessment['readiness']}")
 
     revision = new_revision_id(candidate_id)
     staging = project / ".cache" / "staging" / revision
@@ -260,16 +334,16 @@ def publish_candidate(project: Path, candidate_id: str, *, allow_review: bool = 
     (staging / "previews").mkdir(parents=True, exist_ok=True)
 
     stl_dest = staging / "exports" / "stl" / "mesh.stl"
-    shutil.copy2(Path(rec["stl"]), stl_dest)
+    shutil.copy2(stl_src, stl_dest)
     for png in (cdir / "previews").glob("*.png"):
         shutil.copy2(png, staging / "previews" / png.name)
 
     assessment = {
         "revision": revision,
-        "readiness": rec["readiness"],
+        "readiness": live_assessment["readiness"],
         "design_fidelity_status": rec["design_fidelity_status"],
-        "stats": rec["stats"],
-        "checks": rec["checks"],
+        "stats": live_assessment["stats"],
+        "checks": live_assessment["checks"],
     }
     val_path = staging / "reports" / "mesh_validation.json"
     val_path.write_text(json.dumps(assessment, indent=2), encoding="utf-8")
@@ -279,30 +353,36 @@ def publish_candidate(project: Path, candidate_id: str, *, allow_review: bool = 
         {
             "name": project.name,
             "stamp": revision,
-            "readiness": rec["readiness"],
+            "readiness": live_assessment["readiness"],
             "design_fidelity_status": rec["design_fidelity_status"],
             "parts": [{"name": "mesh", "stl": "/models/mesh.stl", "color": "#C8C2B8", "material": "", "explode": [0, 0, 0]}],
         },
         revision,
     )
 
+    ext = live_assessment["stats"]["extents_mm"]
     dims = {
-        "x": round(float(rec["stats"]["extents_mm"][0]), 2),
-        "y": round(float(rec["stats"]["extents_mm"][1]), 2),
-        "z": round(float(rec["stats"]["extents_mm"][2]), 2),
-        "height": rec["height_mm"],
+        "x": round(float(ext[0]), 2),
+        "y": round(float(ext[1]), 2),
+        "z": round(float(ext[2]), 2),
+        "actual_height_mm": round(float(ext[2]), 2),
+        "requested_size_mm": rec.get("height_mm"),
+        "dimension_axis": dim_axis,
+        "height": round(float(ext[2]), 2),
     }
     manifest_updates = {
         "project_type": "generative",
         "name": project.name,
         "backend": rec["model"],
         "quality": rec["quality"],
-        "latest_readiness": rec["readiness"],
-        "published_readiness": rec["readiness"],
+        "latest_readiness": live_assessment["readiness"],
+        "published_readiness": live_assessment["readiness"],
         "latest_revision": revision,
         "published_revision": revision,
         "published_candidate_id": candidate_id,
         "design_fidelity_status": rec["design_fidelity_status"],
+        "requested_dimensions_mm": {dim_axis: rec.get("height_mm")} if rec.get("height_mm") else None,
+        "dimension_axis": dim_axis,
         "published_dimensions_mm": dims,
         "physical_dimensions_mm": dims,
         "manufacturing_artifact": "exports/stl/mesh.stl",
@@ -311,6 +391,7 @@ def publish_candidate(project: Path, candidate_id: str, *, allow_review: bool = 
         "validation_checksum": file_sha256(val_path),
         "published_manufacturing_fingerprint": manufacturing_fingerprint(),
         "failed_revision": None,
+        "slice_verified": False,
     }
     publish_staging(staging, project, manifest_updates=manifest_updates)
     archive_published(project, revision, summary=f"Published candidate {candidate_id}.", manifest_snapshot=manifest_updates)
