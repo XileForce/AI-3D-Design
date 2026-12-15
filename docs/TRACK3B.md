@@ -1,6 +1,6 @@
 # Track 3B — Mesh Reconstruction & Generative Breakthrough
 
-**Status:** Partially complete (both Pixal3D and TRELLIS.2 are live-GPU verified and manufacturing-geometry validated at 180 mm on the RTX 5080; interactive Bambu Studio GUI slicing confirmation is pending user action).
+**Status:** Complete (both Pixal3D and TRELLIS.2 are live-GPU verified, manufacturing-geometry validated at 180 mm on the RTX 5080, and interactively slice-verified in Bambu Studio; no physical print was started).
 
 ## 1. Baseline and Implementation Identifiers
 
@@ -83,11 +83,11 @@ Implemented in `studio/generate.py` using ComfyUI 0.49.0 `COMFY_DYNAMICCOMBO_V3`
 ## 11. Bambu Studio Import and Slicing Evidence
 
 - **CLI probe:** `"C:\Program Files\Bambu Studio\bambu-studio.exe" --slice 0 --export-3mf ...` exited with code `4294967246` and produced no output file. Automated headless slicing is not supported by the installed Bambu Studio `02.00.00.29` binary.
-- **Status:** **Pending interactive GUI slicing verification by user.** No print times or filament estimates are invented.
-- **Manual verification procedure:**
-  1. Run `.\.venv\Scripts\python.exe -m studio.cli open pixal3d-figurine-180` (opens `projects/pixal3d-figurine-180/exports/stl/mesh.stl`).
-  2. Run `.\.venv\Scripts\python.exe -m studio.cli open trellis2-figurine-180` (opens `projects/trellis2-figurine-180/exports/stl/mesh.stl`).
-  3. Select `Bambu Lab H2D 0.4 nozzle`, click **Slice plate**, and confirm zero fatal errors and visible layers.
+- **Interactive GUI Slicing Verification:** **SLICE_VERIFIED** (confirmed by user screenshot in Bambu Studio).
+  - **Imported & sliced artifacts:** `projects/pixal3d-figurine-180/exports/stl/mesh.stl`, `projects/trellis2-figurine-180/exports/stl/mesh.stl`, and `projects/trellis2-max-test/exports/stl/mesh.stl` (all three placed on one plate).
+  - **Slicing result:** `930` layers (`0.20 mm` layer height), zero fatal errors, visible sliced layers, and expected cantilever/overhang notice under the collar (`Support -> Tree (auto)` recommended). White vertical lines in Preview were confirmed to be normal Z-seam markers (`Seams` toggle checked).
+  - **Combined plate estimates (all 3 models together):** `237.94 m` / `721.12 g` filament, `15h 58m` total time (`8m 16s` prepare + `15h 50m` print).
+  - **Physically tested:** Not yet printed (no print job was sent to the printer).
 
 ## 12. Benchmark Results
 
@@ -138,7 +138,7 @@ Note: Standalone runs of `trellis2-figurine-180` (`09_figurine_render.png`, `bal
 
 ## 17. Remaining Blockers
 
-- **Interactive Bambu Studio slicing:** `bambu-studio.exe` has no working headless `--slice` CLI flag on this installation; GUI slicing confirmation is pending user interaction.
+- **Automated CLI slicing:** `bambu-studio.exe` has no working headless `--slice` CLI flag on this installation (interactive GUI slicing is verified).
 - **Text-to-image:** `models/checkpoints` remains empty (no multi-GB checkpoint downloaded).
 
 ## 18. Deferred Functionality
