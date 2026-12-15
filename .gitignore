@@ -11,13 +11,15 @@ __pycache__/
 tools/*.vsix
 *.log
 .ocpvscode_standalone
-projects/bench-*/
-projects/pixal3d-*/
-projects/trellis2-*/
-projects/best-of-n-*/
-projects/medieval-dragon/
-projects/1967-camaro/
+# Ignore all local/generated projects by default; keep curated samples & demos
+projects/*
+!projects/samples/
+!projects/demos/
 projects/samples/*/archive/
+projects/samples/*/exports/
+projects/samples/*/previews/
+projects/samples/*/reports/
+projects/samples/*/project.json
 projects/demos/*/archive/
 projects/demos/*/exports/
 projects/demos/*/previews/
