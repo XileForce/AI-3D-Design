@@ -332,3 +332,27 @@ def test_gpu_handoff_requires_comfy_inference_between_vision_calls(tmp_path: Pat
     assert blocked["status"] == "blocked"
     assert order == ["vision", "comfy"]
     assert blocked["executed"] is False
+
+
+def test_specific_defect_scoring_rejects_unrelated_findings() -> None:
+    from benchmarks.workstation_validation import score_visual_benchmark
+
+    scored = score_visual_benchmark(
+        [
+            {"construction_ok": True, "has_defect": True, "expected_feature": "connector_pin", "predicted_major_defect": True, "predicted_feature_labels": ["surface_scratch"]},
+            {"construction_ok": True, "has_defect": True, "expected_feature": "connector_pin", "predicted_major_defect": True, "predicted_feature_labels": ["connector_pin"], "preference_correct": True},
+            {"construction_ok": True, "has_defect": False, "predicted_major_defect": False, "predicted_cosmetic": True, "predicted_feature_labels": ["seam"]},
+            {"construction_ok": True, "has_defect": False, "abstained": True},
+            {"construction_ok": False, "has_defect": True},
+        ]
+    )
+    assert scored["true_positives"] == 1
+    assert scored["false_negatives"] == 1
+    assert scored["unrelated_major_findings"] == 1
+    assert scored["true_negatives"] == 1
+    assert scored["cosmetic_findings_on_valid"] == 1
+    assert scored["abstentions"] == 1
+    assert scored["construction_failed"] == 1
+    assert scored["status"] == "failed"
+    assert scored["paired_preference_count"] == 1
+    assert scored["paired_preference_agreement"] == 1.0

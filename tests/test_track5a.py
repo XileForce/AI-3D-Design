@@ -301,7 +301,10 @@ def test_expanded_dataset_and_resumable_workstation_runner(tmp_path: Path) -> No
     assert "cad_mounting_bracket_valid" in ids
     assert all("eval_views" in entry for entry in entries)
     assert all(entry.get("intended_description") for entry in entries)
-    assert len(entries) == 13
+    assert len(entries) == 24
+    assert sum(1 for entry in entries if entry["has_defect"]) >= 12
+    assert sum(1 for entry in entries if not entry["has_defect"]) >= 12
+    assert {entry["split"] for entry in entries} == {"development", "held_out"}
 
     from benchmarks.workstation_validation import parse_args
 

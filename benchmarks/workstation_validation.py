@@ -195,10 +195,23 @@ def acceptance_criteria_for_case(item: dict[str, Any]) -> dict[str, Any]:
     return build_acceptance_criteria(str(item.get("intended_description") or item["id"]), routing_method="parametric_cad")
 
 
+def _feature_labels(row: dict[str, Any]) -> set[str]:
+    return {str(label).strip().lower() for label in (row.get("predicted_feature_labels") or []) if str(label).strip()}
+
+
 def score_visual_benchmark(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Score evaluator outputs. Abstentions and construction failures are not true negatives."""
+    """Score evaluator outputs. Abstentions and construction failures are not true negatives.
+
+    A defective example counts as a true positive only when the predicted major
+    finding names that example's expected feature. Any other major finding is a
+    false-positive finding and does not satisfy the specific defect.
+    """
     tp = fn = fp = tn = abstain = construction_failed = localized = 0
+    unrelated = cosmetic = preference_hits = preference_total = 0
     for row in rows:
+        if row.get("preference_correct") is not None and row.get("construction_ok", True):
+            preference_total += 1
+            preference_hits += 1 if row.get("preference_correct") else 0
         if not row.get("construction_ok", True):
             construction_failed += 1
             continue
@@ -206,17 +219,24 @@ def score_visual_benchmark(rows: list[dict[str, Any]]) -> dict[str, Any]:
             abstain += 1
             continue
         actual = bool(row["has_defect"])
-        predicted = bool(row["predicted_major_defect"])
-        if actual and predicted:
+        predicted = bool(row.get("predicted_major_defect"))
+        labels = _feature_labels(row)
+        expected = str(row.get("expected_feature") or "").strip().lower()
+        specific = bool(expected) and expected in labels and predicted
+        if actual and (specific or (predicted and not expected)):
             tp += 1
-            if row.get("localized"):
+            if specific or row.get("localized"):
                 localized += 1
-        elif actual and not predicted:
+        elif actual:
             fn += 1
-        elif not actual and predicted:
+            if predicted or labels:
+                unrelated += 1
+        elif predicted:
             fp += 1
         else:
             tn += 1
+            if row.get("predicted_cosmetic"):
+                cosmetic += 1
     defective = tp + fn
     controls = fp + tn
     recall = (tp / defective) if defective else None
@@ -252,6 +272,10 @@ def score_visual_benchmark(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "major_defect_recall": recall,
         "false_positive_rate": fpr,
         "localization_accuracy": localization,
+        "unrelated_major_findings": unrelated,
+        "cosmetic_findings_on_valid": cosmetic,
+        "paired_preference_agreement": (preference_hits / preference_total) if preference_total else None,
+        "paired_preference_count": preference_total,
         "evaluation_coverage": round((tp + fn + fp + tn) / len(rows), 3) if rows else 0.0,
         "thresholds": {
             "min_defective": MIN_DEFECTIVE_SAMPLES,
@@ -433,7 +457,10 @@ def _step_vision_accuracy(work_dir: Path) -> dict[str, Any]:
             rows.append({"construction_ok": False, "has_defect": item["has_defect"]})
             continue
         criteria = acceptance_criteria_for_case(item)
-        if item.get("expected_defect") and str(item["expected_defect"]) in json.dumps(criteria):
+        leaked = json.dumps(criteria).lower()
+        secret = str(item.get("expected_defect") or "")
+        feature = str(item.get("expected_feature") or "")
+        if (secret and secret.lower() in leaked) or (feature and feature.lower() in leaked):
             return {"status": "failed", "reason": "Ground-truth defect label leaked into acceptance criteria."}
         result = evaluate_candidate_visually(
             Path(item["stl"]),
@@ -444,16 +471,20 @@ def _step_vision_accuracy(work_dir: Path) -> dict[str, Any]:
         )
         abstained = (not result.get("available")) or result.get("review_status") in {"unavailable", "incomplete"}
         findings = list(result.get("confirmed_findings") or [])
-        predicted = (not abstained) and (bool(findings) or str(result.get("severity")) in {"major", "critical"})
-        label = str(item.get("expected_defect") or "")
-        localized = bool(label) and any(label.split()[0].lower() in json.dumps(finding).lower() for finding in findings)
+        labels = [str(finding.get("feature") or "") for finding in findings if isinstance(finding, dict)]
+        severity = str(result.get("severity") or "none").lower()
+        predicted = (not abstained) and severity in {"major", "critical"} and bool(labels or findings)
         rows.append(
             {
                 "construction_ok": True,
                 "has_defect": item["has_defect"],
                 "abstained": abstained,
                 "predicted_major_defect": predicted,
-                "localized": localized,
+                "predicted_cosmetic": (not abstained) and severity == "minor",
+                "predicted_feature_labels": labels,
+                "expected_feature": item.get("expected_feature"),
+                "split": item.get("split"),
+                "pair_id": item.get("pair_id"),
             }
         )
     scored = score_visual_benchmark(rows)
