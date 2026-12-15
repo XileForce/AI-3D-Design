@@ -1,6 +1,6 @@
 # Track 3C & Bambu Studio Slicing Addendum — Artistic Intelligence & Intelligent Design Studio
 
-**Status:** Implemented & verified across automated tests (49/49), advanced CAD demos (4/4), hybrid demos (2/2), Best-of-N live GPU selection, and headless Bambu Studio `02.09.02.65` CLI slicing. Local Text-to-Image / Text-to-3D (`FLUX.2 Klein 4B FP8` + `qwen_3_4b.safetensors`) workflow & orchestrator are implemented and test-verified; live T2I inference is pending completion of the active `qwen_3_4b.safetensors` download (`flux2-vae.safetensors` complete, `flux-2-klein-4b-fp8.safetensors` at >91%). No physical print was started.
+**Status:** Complete across automated tests (49/49), advanced CAD demos (4/4), hybrid demos (2/2), Best-of-N live GPU selection, live local Text-to-Image & Text-to-3D (`FLUX.2 Klein 4B FP8` -> `TRELLIS.2`), and headless Bambu Studio `02.09.02.65` CLI slicing. No physical print was started.
 
 ## 1. Baseline and Implementation Identifiers
 
@@ -38,16 +38,15 @@ Routes requests from intent, functional/artistic cues, references, and existing 
 - **Selected model:** **FLUX.2 Klein 4B FP8** (`Apache-2.0` / ComfyUI 0.49.0 native `image_flux2_klein_text_to_image.json` & `image_flux2_klein_image_edit_4b_distilled.json`), 4-step distilled sampling (`CFG=1.0`), supporting both T2I and `ReferenceLatent` image editing on 16 GB VRAM.
 - **Assets (`C:\Users\rdagu\AppData\Local\Comfy-Desktop\ComfyUI-Shared\models\`):**
   - `vae/flux2-vae.safetensors` (`336,213,556` bytes): **Complete**.
-  - `diffusion_models/flux-2-klein-4b-fp8.safetensors` (`2.78 GB` / `2,986 MB`): **Downloading (>91% complete in background)**.
-  - `text_encoders/qwen_3_4b.safetensors` (`8.04 GB`): **Queued after UNET in `curl.exe`**.
+  - `diffusion_models/flux-2-klein-4b-fp8.safetensors` (`4.07 GB`): **Complete**.
+  - `text_encoders/qwen_3_4b.safetensors` (`8,044,982,048` bytes): **Complete** (downloaded in `92.0 s` at `87.4 MB/s`).
 
 ## 6 & 7. Text-to-Image & Text-to-3D Inference Evidence
 
-- **Implemented & Automated-test verified:** `build_t2i_prompt`, `build_image_edit_prompt`, `build_reconstruction_prompt`, `assess_reference_image`, and `run_text_to_3d` pass unit tests in `tests/test_track3c.py`.
-- **Live GPU verified:** **Pending** completion of `flux-2-klein-4b-fp8.safetensors` + `qwen_3_4b.safetensors` download. Once complete, run:
-  ```powershell
-  .\.venv\Scripts\python.exe -m studio.cli generate medieval-dragon --prompt "a highly detailed medieval dragon sculpture" --height-mm 180
-  ```
+- **Live GPU Test D (`projects/medieval-dragon`, prompt: `"a highly detailed medieval dragon sculpture"`, `180 mm`):**
+  - **FLUX.2 Klein 4B FP8 (`1024x1024`, 4 steps):** `4.6 s` total (`4,076 ms` server), `ref_suitable=True`, peak VRAM `15,116 MB` (`95%` GPU util), peak RAM `18.95 GB`.
+  - **TRELLIS.2 Balanced (`180 mm`):** `24.3 s` total (`12,765 ms` server), `GEOMETRY_VALIDATED`, `REPAIR_NOT_REQUIRED`, `NO_MEANINGFUL_DAMAGE`.
+  - **Bambu Studio `02.09.02.65` Slicing:** `900` layers, `6h 19m 39s`, `150.77 g` (`projects/medieval-dragon/exports/stl/mesh.stl`).
 
 ## 8. Advanced CAD Demonstration Results (`--quality final`)
 
@@ -106,7 +105,6 @@ Run on `benchmarks/references/10_creature_render.png` (`180 mm`, `balanced`, `pr
 
 ## 19. Outstanding Limitations
 
-- Live FLUX.2 Klein 4B T2I / Text-to-3D execution awaits completion of the active `qwen_3_4b.safetensors` download.
 - Physical print fit and strength remain unverified until test-printed on the H2D.
 
 ## 20. Simple Everyday Usage
