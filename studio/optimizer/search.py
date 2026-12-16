@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 from typing import Any, Callable
 
+from studio.optimizer.cache import load_report, store_report
 from studio.optimizer.compiler import compile_configuration
 from studio.optimizer.constraints import post_slice_constraints, pre_slice_constraints, summarize_constraints
 from studio.optimizer.contract import fingerprint
@@ -249,22 +250,6 @@ def run_apms(
             seen_keys.add(keys[0])
     rest = _maximin([cand for cand in pool if cand not in covered], [baseline, *covered], domains, max(0, len(pool)))
     diverse_pool = covered + rest
-    queue: list[tuple[str, dict[str, Any]]] = [("baseline", baseline)]
-    if not ablate.get("disable_diverse"):
-        queue.extend(("diverse", row) for row in diverse_pool[: allocation["diverse"] + allocation["neighborhood"] + allocation["interaction"]])
-    rows: list[dict[str, Any]] = []
-    seen = set(journal.get("evaluations") or {})
-    new_trials = 0
-    reused = 0
-    screened = 0
-    family_misses: dict[str, int] = {}
-    phase_counts = {name: 0 for name in phases}
-    stopping = "candidates_exhausted"
-    made_interaction = False
-    made_neighborhood = False
-
-    def elapsed() -> float:
-        return time.perf_counter() - started
 
     def register(config: dict[str, Any]) -> str:
         fp = str(config.get("configuration_fingerprint") or fingerprint(config))
@@ -272,14 +257,78 @@ def run_apms(
         registry[fp] = config
         return fp
 
+    resuming = bool(
+        journal.get("search_state")
+        and journal.get("stopping_reason") in {None, "cancelled", "discretionary_time_exhausted", "remaining_budget_too_small"}
+    )
+    if resuming:
+        state = dict(journal["search_state"])
+        phase_counts = {name: int((state.get("phase_counts") or {}).get(name, 0)) for name in phases}
+        family_misses = {str(k): int(v) for k, v in (state.get("family_misses") or {}).items()}
+        made_interaction = bool(state.get("made_interaction", False))
+        made_neighborhood = bool(state.get("made_neighborhood", False))
+        new_trials = int(state.get("new_trials", 0))
+        reused = int(state.get("reused", 0))
+        screened = int(state.get("screened", 0))
+        rows = []
+        for item in journal.get("rows_state") or []:
+            row = dict(item)
+            fp_item = row.get("fingerprint")
+            if fp_item and fp_item in registry:
+                row["full_config"] = registry[fp_item]
+            if fp_item and project is not None and row.get("counts_as_trial"):
+                cached_rep = load_report(project, str(fp_item))
+                if cached_rep is not None:
+                    row["report"] = cached_rep
+            rows.append(row)
+        queue = []
+        for entry in journal.get("pending") or []:
+            if isinstance(entry, dict):
+                e_fp = entry.get("fingerprint")
+                e_phase = str(entry.get("phase") or "diverse")
+                if e_fp and e_fp in registry:
+                    queue.append((e_phase, registry[e_fp]))
+            elif isinstance(entry, str) and entry in registry:
+                queue.append(("diverse", registry[entry]))
+    else:
+        queue = [("baseline", baseline)]
+        if not ablate.get("disable_diverse"):
+            queue.extend(("diverse", row) for row in diverse_pool[: allocation["diverse"] + allocation["neighborhood"] + allocation["interaction"]])
+        rows = []
+        new_trials = 0
+        reused = 0
+        screened = 0
+        family_misses = {}
+        phase_counts = {name: 0 for name in phases}
+        made_interaction = False
+        made_neighborhood = False
+
+    stopping = "candidates_exhausted"
+
+    def elapsed() -> float:
+        return time.perf_counter() - started
+
+    def _persist_journal() -> None:
+        if project is None or not context_fingerprint:
+            return
+        for _, q_row in queue:
+            register(q_row)
+        journal["registry"] = dict(registry)
+        journal["pending"] = [{"phase": q_phase, "fingerprint": register(q_row)} for q_phase, q_row in queue]
+        journal["rows_state"] = [{k: v for k, v in r.items() if k not in {"full_config", "report"}} for r in rows]
+        journal["search_state"] = {
+            "phase_counts": dict(phase_counts),
+            "family_misses": dict(family_misses),
+            "made_interaction": made_interaction,
+            "made_neighborhood": made_neighborhood,
+            "new_trials": new_trials,
+            "reused": reused,
+            "screened": screened,
+        }
+        journal["algorithm"] = APMS_VERSION
+        save_journal(project, journal)
+
     while queue:
-        phase, config = queue.pop(0)
-        family = str(config.get("family") or phase)
-        if family_misses.get(family, 0) >= 2 and phase == "neighborhood":
-            continue
-        fp = register(config)
-        if fp in {row.get("fingerprint") for row in rows}:
-            continue
         if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
             stopping = "cancelled"
             break
@@ -295,10 +344,17 @@ def run_apms(
         if new_trials > 0 and estimate_seconds and (float(budget["discretionary_seconds"]) - elapsed()) < float(estimate_seconds):
             stopping = "remaining_budget_too_small"
             break
-        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
-            stopping = "cancelled"
-            break
+        phase, config = queue.pop(0)
+        family = str(config.get("family") or phase)
+        if family_misses.get(family, 0) >= 2 and phase == "neighborhood":
+            _persist_journal()
+            continue
+        fp = register(config)
+        if fp in {row.get("fingerprint") for row in rows}:
+            _persist_journal()
+            continue
         if phase_counts[phase] >= allocation.get(phase, 0) and phase != "baseline":
+            _persist_journal()
             continue
         pre = summarize_constraints(pre_slice_constraints(config, brief, geometry=features, printer=printer))
         screened += 1
@@ -306,12 +362,21 @@ def run_apms(
             journal.setdefault("rejected", []).append({"fingerprint": fp, "reason": pre["status"]})
             rows.append({"fingerprint": fp, "family": family, "name": config.get("name"), "verified": False, "fidelity": "screen", "constraints": pre, "objectives": {}, "config": _public_config(config), "full_config": config, "counts_as_trial": False})
             phase_counts[phase] += 1
+            _persist_journal()
             continue
         cached = (journal.get("evaluations") or {}).get(fp)
         cached_raw = cache_load(fp) if cache_load is not None else None
         if cached and cached.get("fidelity") == "verified":
             reused += 1
-            rows.append(cached)
+            restored = dict(cached)
+            restored["full_config"] = registry.get(fp, config)
+            if project is not None:
+                cached_rep = load_report(project, fp)
+                if cached_rep is not None:
+                    restored["report"] = cached_rep
+            rows.append(restored)
+            phase_counts[phase] += 1
+            _persist_journal()
             continue
         if cached_raw is not None:
             raw = cached_raw
@@ -326,6 +391,8 @@ def run_apms(
             new_trials += 1
             if cache_store is not None:
                 cache_store(fp, {key: value for key, value in raw.items() if key != "report"})
+        if project is not None and isinstance(raw.get("report"), dict):
+            store_report(project, fp, raw["report"])
         report = _evidence_report(raw)
         post = summarize_constraints(pre["results"] + post_slice_constraints(config, brief, report))
         record = {
@@ -360,16 +427,18 @@ def run_apms(
             family_misses[family] = 0
         if not made_neighborhood and not ablate.get("disable_neighborhood") and phase_counts["diverse"] >= allocation.get("diverse", 0) and allocation["neighborhood"]:
             incumbent = _best_verified(rows) or baseline
-            queue = [("neighborhood", row) for row in _neighbors(baseline, incumbent, pool, allocation["neighborhood"])] + queue
+            neighbors = _neighbors(baseline, incumbent, pool, allocation["neighborhood"])
+            for nrow in neighbors:
+                register(nrow)
+            queue = [("neighborhood", row) for row in neighbors] + queue
             made_neighborhood = True
         if not made_interaction and not ablate.get("disable_interaction") and allocation["interaction"] and phase_counts["diverse"] >= allocation.get("diverse", 0):
-            queue.extend(("interaction", row) for row in _interactions(baseline, rows, allocation["interaction"]))
+            interactions = _interactions(baseline, rows, allocation["interaction"])
+            for irow in interactions:
+                register(irow)
+            queue.extend(("interaction", row) for row in interactions)
             made_interaction = True
-        if project is not None and context_fingerprint:
-            journal["registry"] = {key: _public_config(value) for key, value in registry.items()}
-            journal["pending"] = [row.get("configuration_fingerprint") for _, row in queue]
-            journal["algorithm"] = APMS_VERSION
-            save_journal(project, journal)
+        _persist_journal()
 
     if new_trials >= int(budget["max_trials"]):
         stopping = "trial_budget_exhausted"
@@ -392,9 +461,7 @@ def run_apms(
     }
     journal["stopping_reason"] = stopping
     journal["algorithm"] = APMS_VERSION
-    journal["registry"] = {key: _public_config(value) for key, value in registry.items()}
-    if project is not None and context_fingerprint:
-        save_journal(project, journal)
+    _persist_journal()
     return {
         "engine": "apms",
         "algorithm": APMS_VERSION,

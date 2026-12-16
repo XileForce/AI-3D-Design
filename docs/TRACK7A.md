@@ -58,6 +58,18 @@ Ablation on the dominated-pair case, seed 100: full search regret 0 after the ne
 - VTK preview tests still crash in this VM.
 - Production promotion stays pending Track 7B.
 
+## Track 7A.1 Corrective Hardening
+
+Track 7A.1 resolved the five remaining pre-workstation gaps:
+
+1. **Real workstation slicing & resume (`studio/workstation.py`)**: `smoke` and `full` modes now execute actual comparative slicing (`track6c` vs `apms_quick` / `apms_standard` / `apms_exceptional`) via `slice_artifact`, record cold/warm cache timings, config fingerprints, geometry checksums, `applied_settings`, and toolpath support counts, write JSON + Markdown reports, persist per-step checkpoints for `--resume`, and strictly separate `MOCK_VERIFIED` (injected mock) from `REAL_SLICER_VERIFIED` / `REAL_SLICER_FAILED` (real Bambu Studio) and `BLOCKED_DEPENDENCY` (exit 2 when absent).
+2. **Genuine procedural fixtures (`studio/qualification/fixtures.py`)**: Replaced placeholder boxes with watertight `trimesh` + `manifold3d` procedural geometry for `functional_bracket` (L-bracket with gusset + 3 holes), `thin_wall_enclosure` (1.8 mm hollow shell), `bridge` (2-pillar 26 mm clear span), `overhang` (inverted frustum with downward-facing sloped faces), `support_required` vs `support_free_corrected`, `multi_part_assembly` (2-part base + cap STLs), and `mixed_plate`.
+3. **Benchmark methodology (`studio/optimizer/track7a_bench.py`)**: Computed `_optimum()` over the exact 432-configuration Cartesian product so regret is strictly `>= 0.0`, varied landscape weights and optimal parameter targets per seed (`_seed_landscape`), and compared `track6c_first_feasible`, `track7_apms`, `track7a_apms`, `seeded_random`, `coordinate`, `maximin`, `nsga2_challenger`, and `mixed_variable_bo` across all 20 scenarios and budgets `(3, 8, 18)`.
+4. **No unbudgeted post-search evaluation (`studio/optimizer/engine.py`)**: Removed the post-search `evaluate(config_row)` fallback in `_apms_prepare` and persisted slice reports in `.cache/optimizer/reports/<fp>.json` so winning reports are never re-sliced outside `max_trials`.
+5. **Exact interrupt/resume (`studio/optimizer/search.py`, `studio/optimizer/journal.py`)**: Persisted full `registry` configs, typed `pending` queue (`phase` + `fingerprint`), `rows_state`, `phase_counts`, `family_misses`, `made_neighborhood`, `made_interaction`, and `new_trials`, and moved cancellation/budget checks before `queue.pop(0)`.
+
+`tests/test_track7.py`, `tests/test_track7a.py`, and `tests/test_track7a_1_acceptance.py` (39 tests) pass in the cloud VM.
+
 ## Track 7B
 
 ```powershell

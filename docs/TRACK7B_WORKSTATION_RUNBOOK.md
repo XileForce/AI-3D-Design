@@ -13,7 +13,7 @@ Run this on the Windows machine that has Bambu Studio 02.09.02.65 and the H2D pr
 
 Preflight checks Python, writes `reports/track7_workstation.json`, and lists portable fixtures plus local projects such as Saturn V. Exit 0 means the report was written. It does not mean a slice ran.
 
-Smoke and Full exit 2 with `BLOCKED_DEPENDENCY` when `bambu-studio.exe` is missing. An installed executable alone is not `REAL_SLICER_VERIFIED`. The harness sets `slicing_performed` only after a real slice, which this cloud build does not do.
+Smoke and Full exit 2 with `BLOCKED_DEPENDENCY` when `bambu-studio.exe` is missing. When Bambu Studio is present, `studio/workstation.py` executes comparative slicing (`track6c` vs `apms_quick` / `apms_standard` / `apms_exceptional`) across the procedural qualification fixtures and available local projects, writes both JSON and Markdown reports, and supports `--resume` via `.state.json` checkpoints. `REAL_SLICER_VERIFIED` is set only when real Bambu Studio ran and all expected outcomes passed.
 
 ## What the Windows agent should add when Studio is present
 

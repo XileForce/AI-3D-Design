@@ -214,12 +214,11 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
         config_row = (result.get("registry") or {}).get(chosen_fp)
         stored = next((item for item in result["alternatives"] if item.get("fingerprint") == chosen_fp), None)
         report = stored.get("report") if isinstance(stored, dict) else None
+        if report is None and project is not None:
+            from studio.optimizer.cache import load_report
+            report = load_report(project, chosen_fp)
         if config_row is not None and report is not None:
             selected = (config_row, report)
-        elif config_row is not None and result.get("stopping_reason") != "cancelled":
-            raw = evaluate(config_row)
-            if raw.get("report") is not None:
-                selected = (config_row, raw["report"])
     info = {
         "engine": "apms",
         "algorithm": APMS_VERSION,

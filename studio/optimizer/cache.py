@@ -67,3 +67,15 @@ def load_decision(project: Path, key: str) -> dict[str, Any] | None:
 
 def store_decision(project: Path, key: str, body: dict[str, Any]) -> None:
     _write(project / ".cache" / "optimizer" / "decisions" / f"{key}.json", {"key": key, **body})
+
+
+def load_report(project: Path, fp: str) -> dict[str, Any] | None:
+    data = _read(project / ".cache" / "optimizer" / "reports" / f"{fp}.json")
+    if data and data.get("fingerprint") == fp and isinstance(data.get("report"), dict):
+        return data["report"]
+    return None
+
+
+def store_report(project: Path, fp: str, report: dict[str, Any]) -> None:
+    _write(project / ".cache" / "optimizer" / "reports" / f"{fp}.json", {"fingerprint": fp, "report": report})
+
