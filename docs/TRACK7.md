@@ -1,6 +1,6 @@
 # Track 7 — Adaptive manufacturing intelligence
 
-Starting commit: `180ce3799cdd9519a66a6115453b6d62b719fd97` (Track 6C). The ending commit is the Track 7 commit on `main`.
+Starting commit: `180ce3799cdd9519a66a6115453b6d62b719fd97` (Track 6C). Implementation commit: `fd25ce6ac0972b757d8655d94344510d201ed7be`.
 
 The cloud run did not use the H2D, Bambu Studio, a GPU, live telemetry, or a physical print. Those items stay unverified.
 
