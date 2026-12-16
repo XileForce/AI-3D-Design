@@ -187,11 +187,10 @@ def review_failed_build(build, brief=None, *, cancel_event=None):
     return result
 
 
-def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, **overrides):
+def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, **overrides):
     """Prepare an accepted model. All alternatives remain isolated until selected."""
     from copy import deepcopy
-    from studio.slicer import slice_artifact, _publish_slice_result
-    from studio.planner import _feasible
+    from studio.slicer import _publish_slice_result
 
     if on_stage:
         on_stage("Planning manufacturing", "Checking bed contact, walls, overhangs and print orientations")
@@ -217,7 +216,7 @@ def prepare_project(project, brief=None, *, force=False, allow_correction=True, 
             if key in params.keys() and params[key] < minimum and key not in brief.required_dimensions_mm:
                 staged = stage_cad_update(project, {key:minimum}, brief, quality="final", overrides=overrides)
                 if staged.get("published"):
-                    report = prepare_project(project, brief, allow_correction=False, **overrides)
+                    report = prepare_project(project, brief, allow_correction=False, manufacturing_engine=manufacturing_engine, manufacturing_effort=manufacturing_effort, **overrides)
                     report["correction"] = staged
                     return report
     candidates = [config]
@@ -234,42 +233,20 @@ def prepare_project(project, brief=None, *, force=False, allow_correction=True, 
             if layout["plate_count"] == 1 and not layout["unplaceable"] and all(
                     o["reach_check"]["fits"] for o in layout["plates"][0]["objects"]):
                 candidates.append(dict(config, fixed_layout=layout, quarter_turn=bool(i)))
-    comparisons = []
-    selected = None
-    for index, candidate in enumerate(candidates, 1):
-        mode = ("rotated" if candidate.get("quarter_turn") else "shelf") if "fixed_layout" in candidate else "native"
-        ironing = candidate["advanced_settings"]["overrides"]["ironing_type"]
-        if on_stage:
-            on_stage(f"Checking slice {index}/{len(candidates)}", f"{mode} layout, {ironing}, {brief.support_policy}")
-        try:
-            report = slice_artifact(project, artifact_path=artifact_path, manufacturing_config=candidate, force=force,
-                                    arrange=mode=="native", update_project=False)
-            stats = report["stats"]
-            ok, reason = _feasible(brief, dict(stats, verified=report.get("verified")))
-            spool = config["material_recommendation"].get("assigned_spool") or {}
-            remaining = spool.get("estimated_remaining_grams")
-            if brief.use_loaded_only and (remaining is None or float(remaining) < float(stats.get("filament_grams") or 0)):
-                ok, reason = False, "Insufficient or unverified remaining filament."
-            comparisons.append(dict(ironing=ironing, layout=mode, plates=stats.get("plate_count"),
-                                    travel_mm=report.get("toolpath_inspection", {}).get("travel_mm"), seconds=stats.get("prediction_seconds"),
-                                    grams=stats.get("filament_grams"), feasible=ok, reason=reason,
-                                    ironing_moves=report.get("toolpath_inspection", {}).get("ironing_extrusion_segments")))
-            if ok and selected and mode != "native":
-                baseline = selected[1]["stats"]
-                if (stats["plate_count"] < baseline["plate_count"] or
-                    (stats["plate_count"] == baseline["plate_count"] and
-                     stats["prediction_seconds"] < .98 * baseline["prediction_seconds"] and
-                     stats["filament_grams"] <= baseline["filament_grams"])):
-                    selected = candidate, report
-            if ok and selected is None:
-                selected = candidate, report
-        except (ValueError, RuntimeError, TimeoutError) as exc:
-            comparisons.append(dict(layout=mode, ironing=ironing, error=str(exc)))
+    from studio.optimizer.engine import prepare_with_engine
+
+    selected, comparisons, search_info = prepare_with_engine(
+        project, brief, plan, candidates,
+        engine=manufacturing_engine, effort=manufacturing_effort,
+        artifact_path=artifact_path, force=force, on_stage=on_stage,
+        max_trials=max_trials, max_seconds=max_seconds,
+    )
     if not selected:
         raise RuntimeError(f"Manufacturing review required. {comparisons}. See reports/manufacturing_plan.json")
     config, report = selected
     report["alternatives"] = comparisons
     report["planning_seconds"] = plan["planning_seconds"]
+    report["optimization"] = search_info
     if artifact_path is not None:
         return report
     from studio.intent import load_persisted_brief
@@ -508,7 +485,8 @@ def open_prepared_with_recheck(project: Path, opener: Callable[[Path], Any]) -> 
     check = recheck_prepared_project(record, load_printer_config())
     config = record.get("selected_configuration") or {}
     if config.get("algorithm"):
-        if config["algorithm"] != VERSION or record.get("slicer_version") != discover_studio().get("version"):
+        from studio.optimizer.flags import accepted_algorithms
+        if config["algorithm"] not in accepted_algorithms() or record.get("slicer_version") != discover_studio().get("version"):
             check["mismatches"].append("Manufacturing algorithm or Bambu Studio version changed.")
         if record.get("geometry_checksum") != manifest.get("manufacturing_checksum") or record.get("geometry_revision") != manifest.get("published_revision"):
             check["mismatches"].append("Published geometry changed.")

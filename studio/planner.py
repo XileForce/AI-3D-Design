@@ -68,6 +68,17 @@ def resolve_manufacturing_objective(brief: DesignBrief, requested: str | None = 
     key = normalize_manufacturing_objective(requested if requested is not None else brief.manufacturing_objective)
     if key != "automatic":
         return key
+    text = f"{brief.description} {brief.intended_use} {brief.revision_instructions}".lower()
+    if "minimize material" in text or "minimum material" in text:
+        return "minimum_material"
+    if "reduce printing time" in text or "print faster" in text:
+        return "fastest"
+    if "visible finish" in text or "surface finish" in text:
+        return "visual_quality"
+    if "dimensional precision" in text:
+        return "precision"
+    if any(phrase in text for phrase in ("for strength", "maximize strength", "optimize for strength")):
+        return "strength"
     purpose = infer_purpose_kind(brief)
     if purpose == "precision" or brief.dimensional_accuracy in {"tight", "precision"}:
         return "precision"
@@ -689,81 +700,22 @@ def optimize_slicing_configurations(
     slice_runner: SliceRunner | None = None,
     plan: dict[str, Any] | None = None,
     objective: str | None = None,
+    engine: str | None = None,
+    manufacturing_effort: str | None = None,
 ) -> dict[str, Any]:
-    """Score a bounded, objective-specific set. Infeasible rows are not promoted."""
-    cfg = printer_config or default_printer_config()
-    base = plan or plan_purpose_driven_manufacturing(brief, cfg, objective=objective)
-    config = base["manufacturing_configuration"]
-    evaluated: list[dict[str, Any]] = []
-    for cand in _candidates_for(config):
-        if not _layer_supported(cand["nozzle_mm"], cand["layer_height_mm"]):
-            evaluated.append(
-                {
-                    "config": cand,
-                    "metrics": {"verified": False, "source": "unsupported_layer_height"},
-                    "feasible": False,
-                    "slicer_verified": False,
-                    "rejection_reason": "Layer height is not supported on the selected nozzle.",
-                }
-            )
-            continue
-        if slice_runner is not None:
-            metrics = dict(slice_runner(project, cand) or {})
-            metrics.setdefault("source", "slicer")
-        else:
-            estimate = None
-            stl_files = list((project / "exports" / "stl").glob("*.stl")) if project else []
-            if stl_files:
-                estimate = geometry_consumption_estimate(stl_files[0], cand)
-            metrics = estimate or {
-                "estimated_time_minutes": None,
-                "estimated_filament_grams": None,
-                "verified": False,
-                "authoritative": False,
-                "source": "unavailable",
-                "reason": "Print time and filament consumption require a verified Bambu Studio slice.",
-            }
-        ok, reason = _feasible(brief, metrics)
-        evaluated.append(
-            {
-                "config": cand,
-                "metrics": metrics,
-                "feasible": ok,
-                "slicer_verified": bool(metrics.get("verified")),
-                "rejection_reason": None if ok else reason,
-            }
-        )
-    feasible = [row for row in evaluated if row["feasible"] and row["slicer_verified"]]
-    if not feasible:
-        unverified = all(not row["slicer_verified"] for row in evaluated)
-        return {
-            "status": "verification_unavailable" if unverified else "constraints_unmet",
-            "resolved_objective": base["resolved_objective"],
-            "selected": None,
-            "alternatives": evaluated,
-            "preserved_calibration_profile": base["preserved_calibration_profile"],
-            "reason": (
-                "No verified slicer statistics are available, so no configuration is recommended as successful."
-                if unverified
-                else "No candidate satisfies the hard time, material, and verification constraints."
-            ),
-        }
-    preferred = next((row for row in feasible if row["config"]["name"].startswith(base["resolved_objective"]) or row["config"]["name"].startswith("balanced") or row["config"]["name"].startswith("visual") or row["config"]["name"].startswith("precision") or row["config"]["name"].startswith("fastest") or row["config"]["name"].startswith("minimum") or row["config"]["name"].startswith("strength")), feasible[0])
-    # Prefer the candidate whose name matches the objective family and keeps structural locks.
-    family = [row for row in feasible if row["config"]["name"].split("_")[0] == base["resolved_objective"] or row["config"]["name"].startswith(base["resolved_objective"])]
-    if not family and base["resolved_objective"] == "visual_quality":
-        family = [row for row in feasible if row["config"]["name"].startswith("visual")]
-    if not family and base["resolved_objective"] == "minimum_material":
-        family = [row for row in feasible if row["config"]["name"].startswith("minimum")]
-    selected = (family or feasible)[0]
-    return {
-        "status": "selected",
-        "resolved_objective": base["resolved_objective"],
-        "selected": selected,
-        "alternatives": evaluated,
-        "preserved_calibration_profile": base["preserved_calibration_profile"],
-        "reason": "Selected from verified candidates that satisfy the hard constraints.",
-    }
+    """Delegate to the shared optimizer. Track 6C remains the default strategy."""
+    from studio.optimizer.engine import optimize_planner_screen
+
+    return optimize_planner_screen(
+        project,
+        brief,
+        printer_config,
+        slice_runner=slice_runner,
+        plan=plan,
+        objective=objective,
+        engine=engine,
+        manufacturing_effort=manufacturing_effort,
+    )
 
 
 def write_plan(project: Path, plan: dict[str, Any]) -> None:

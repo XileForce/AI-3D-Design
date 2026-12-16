@@ -108,6 +108,8 @@ class DesignRequest:
     reference_views: list[dict[str, Any]] = field(default_factory=list)
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
     support_policy: str | None = None
+    manufacturing_effort: str = "standard"
+    manufacturing_engine: str = "track6c"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -152,6 +154,8 @@ class DesignBrief:
     reference_views: list[dict[str, Any]] = field(default_factory=list)
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
     support_policy: str = "automatic"
+    manufacturing_effort: str = "standard"
+    manufacturing_engine: str = "track6c"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -207,6 +211,8 @@ def brief_from_request(request: DesignRequest) -> DesignBrief:
         reference_views=list(request.reference_views),
         known_dimensions_mm=known,
         support_policy=normalize_support_policy(request.support_policy, f"{request.description} {request.manufacturing_objectives}"),
+        manufacturing_effort=normalize_manufacturing_effort(request.manufacturing_effort, f"{request.description} {request.manufacturing_objectives}"),
+        manufacturing_engine=normalize_manufacturing_engine(request.manufacturing_engine, f"{request.description} {request.manufacturing_objectives}"),
     )
 
 
@@ -323,6 +329,29 @@ _OBJECTIVE_ALIASES = {
     "minimum_material_consumption": "minimum_material",
     "min_material": "minimum_material",
 }
+
+
+def normalize_manufacturing_effort(value: str | None = None, text: str = "") -> str:
+    """A phrase in the request wins over the default standard effort."""
+    low = (text or "").lower()
+    if "exceptional manufacturing" in low:
+        return "exceptional"
+    if "quick manufacturing" in low:
+        return "quick"
+    raw = str(value or "").strip().lower()
+    if raw in {"quick", "standard", "exceptional"}:
+        return raw
+    return "standard"
+
+
+def normalize_manufacturing_engine(value: str | None = None, text: str = "") -> str:
+    raw = str(value or "").strip().lower().replace("-", "_")
+    if raw in {"apms", "adaptive", "adaptive_pareto"}:
+        return "apms"
+    low = (text or "").lower()
+    if "adaptive pareto" in low or "adaptive manufacturing" in low:
+        return "apms"
+    return "track6c"
 
 
 def normalize_manufacturing_objective(value: str | None) -> str:

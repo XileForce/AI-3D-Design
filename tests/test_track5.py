@@ -444,10 +444,10 @@ def test_multi_material_diagnostics_and_multicolor_3mf_and_outcomes(tmp_path: Pa
     # 4. Print outcomes: refuse to generalize from 1 print, aggregate at >= 3.
     proj = tmp_path / "outproj"
     proj.mkdir()
-    record_print_outcome(proj, fit_accuracy="tight", notes="test 1")
+    record_print_outcome(proj, fit_accuracy="tight", notes="test 1", material="pla", nozzle_mm=0.4)
     assert recommend_from_outcomes(list_print_outcomes(proj), material="pla", nozzle_mm=0.4)["sufficient_evidence"] is False
-    record_print_outcome(proj, fit_accuracy="tight", notes="test 2")
-    record_print_outcome(proj, fit_accuracy="good", notes="test 3")
+    record_print_outcome(proj, fit_accuracy="tight", notes="test 2", material="pla", nozzle_mm=0.4)
+    record_print_outcome(proj, fit_accuracy="good", notes="test 3", material="pla", nozzle_mm=0.4)
     rec3 = recommend_from_outcomes(list_print_outcomes(proj), material="pla", nozzle_mm=0.4)
     assert rec3["sufficient_evidence"] is True
     assert any("clearance" in r.lower() for r in rec3["recommendations"])

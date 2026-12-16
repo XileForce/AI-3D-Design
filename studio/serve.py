@@ -261,6 +261,26 @@ def _parameter_payload(project: Path) -> dict[str, Any] | None:
         return {"has_parameters": False, "error": str(exc)}
 
 
+def _optimization_summary(project: Path) -> dict[str, Any] | None:
+    from studio.optimizer.journal import journal_path
+
+    path = journal_path(project)
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"status": "corrupt"}
+    budget = raw.get("budget") or {}
+    return {
+        "algorithm": raw.get("algorithm"),
+        "stopping_reason": raw.get("stopping_reason"),
+        "trials": budget.get("new_trials"),
+        "budget": budget,
+        "frontier_count": len(raw.get("frontier") or []),
+    }
+
+
 def _project_state(project: Path) -> dict[str, Any]:
     from studio.manifest import live_status
     from studio.outcomes import list_print_outcomes
@@ -344,6 +364,7 @@ def _project_state(project: Path) -> dict[str, Any]:
         "revisions": _list_revisions(project),
         "correction_history": correction_history,
         "print_outcomes": list_print_outcomes(project),
+        "optimization": _optimization_summary(project),
         "candidates": candidates,
         "has_contact_sheet": (project / "previews" / "contact_sheet.png").is_file(),
         "has_reference": (project / "references" / "latest_reference.png").is_file(),
@@ -457,6 +478,24 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             from studio.outcomes import list_print_outcomes
 
             self._send_json({"outcomes": list_print_outcomes(project)})
+            return
+        if path == "/api/optimization":
+            from studio.optimizer.journal import journal_path
+
+            path_journal = journal_path(project)
+            journal = None
+            if path_journal.is_file():
+                try:
+                    raw = json.loads(path_journal.read_text(encoding="utf-8"))
+                    journal = {key: raw.get(key) for key in ("algorithm", "stopping_reason", "budget", "frontier", "context_fingerprint")}
+                except (OSError, json.JSONDecodeError):
+                    journal = {"status": "corrupt"}
+            self._send_json({"journal": journal, "engine_default": "track6c"})
+            return
+        if path == "/api/knowledge":
+            from studio.knowledge import knowledge_status
+
+            self._send_json(knowledge_status())
             return
         if path == "/api/printer":
             from studio.printer_intelligence import load_printer_config
@@ -874,7 +913,10 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     if body.get("manufacturing_objective"):
                         brief.manufacturing_objective = normalize_manufacturing_objective(body["manufacturing_objective"])
                     rep = prepare_project(project, brief, layer_height_mm=body.get("layer_height"),
-                                          nozzle_mm=body.get("nozzle_mm"), supports=body.get("supports"))
+                                          nozzle_mm=body.get("nozzle_mm"), supports=body.get("supports"),
+                                          manufacturing_engine=body.get("manufacturing_engine"),
+                                          manufacturing_effort=body.get("manufacturing_effort"),
+                                          max_trials=body.get("max_trials"), max_seconds=body.get("max_seconds"))
                     self._send_json(rep)
                 finally:
                     with _JOB_LOCK:
@@ -1075,14 +1117,22 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 rec = record_print_outcome(
                     project,
                     actual_duration_min=float(body["actual_duration_min"]) if body.get("actual_duration_min") is not None else None,
-                    surface_quality=str(body.get("surface_quality") or "good"),
-                    fragile_features=str(body.get("fragile_features") or ""),
-                    support_removal=str(body.get("support_removal") or "clean"),
-                    fit_accuracy=str(body.get("fit_accuracy") or "good"),
-                    assembly_difficulty=str(body.get("assembly_difficulty") or "easy"),
-                    material_behavior=str(body.get("material_behavior") or ""),
-                    unexpected_failures=str(body.get("unexpected_failures") or ""),
+                    surface_quality=body.get("surface_quality") or None,
+                    fragile_features=body.get("fragile_features") or None,
+                    support_removal=body.get("support_removal") or None,
+                    fit_accuracy=body.get("fit_accuracy") or None,
+                    assembly_difficulty=body.get("assembly_difficulty") or None,
+                    material_behavior=body.get("material_behavior") or None,
+                    unexpected_failures=body.get("unexpected_failures") or None,
                     notes=str(body.get("notes") or ""),
+                    material=body.get("material") or None,
+                    nozzle_mm=body.get("nozzle_mm"),
+                    filament_variant=body.get("filament_variant") or None,
+                    geometry_revision=body.get("geometry_revision") or None,
+                    geometry_checksum=body.get("geometry_checksum") or None,
+                    slice_artifact_checksum=body.get("slice_artifact_checksum") or None,
+                    configuration_fingerprint=body.get("configuration_fingerprint") or None,
+                    status=body.get("status") or None,
                 )
                 self._send_json({"recorded": True, "outcome": rec})
                 return
@@ -1133,6 +1183,12 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 saved = save_printer_config(cfg)
                 public = {key: value for key, value in saved.items() if "access_code" not in key and "token" not in key and "password" not in key}
                 self._send_json({"synced": True, "printer": public, "connection_verified": bool(public.get("connection_verified"))})
+                return
+
+            if path == "/api/optimization/cancel":
+                from studio.optimizer.journal import request_cancel
+
+                self._send_json({"cancelled": True, "path": str(request_cancel(project))})
                 return
 
             if path == "/api/printer/plan":

@@ -10,6 +10,19 @@ For ordinary requests use `studio.orchestrator.execute_design_request` with the 
 
 Check the current slice source checksum, effective settings, warnings, layout and toolpaths. Resolve review findings in `reports/manufacturing_plan.json` before describing strict support-free eligibility. Recheck the prepared project against current hardware and inventory. Never send a print job. See [Track 6C](docs/TRACK6C.md) for the tested scope and limitations.
 
+## Track 7 adaptive preparation
+
+The shared optimizer is `studio.optimizer`. Track 6C remains the engine used by an ordinary slice. Ask for adaptive search only when you want it:
+
+```powershell
+.\.venv\Scripts\python.exe -m studio.cli optimize dragon --engine apms --effort standard --objective fastest
+.\.venv\Scripts\python.exe -m studio.cli optimize-cancel dragon
+.\.venv\Scripts\python.exe -m studio.cli knowledge show PETG
+.\scripts\Validate-Track7.ps1
+```
+
+Adaptive search is not promoted for everyday printing until the workstation harness has been run against the installed Bambu Studio. It does not start a print. See [Track 7](docs/TRACK7.md).
+
 ## What is on this computer
 
 The studio was set up on Windows 11 with an NVIDIA RTX 5080 (16 GB), a local ComfyUI Desktop, and Bambu Studio. ComfyUI 0.49.0 is already installed and is reused. Model weights stay in ComfyUI's own folder. They are not copied into this repository.

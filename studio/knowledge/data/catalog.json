@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "fingerprint": "26498c56170687988a5234f6a92137235abb0be2215a27a771aa68d2cce51ea6",
+  "entries": [
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": 350,
+      "unit": "C",
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "printer": "Bambu Lab H2D"
+      },
+      "limitations": [
+        "Local H2D design guidelines and printer profile notes. Not a measured part test.",
+        "A filament that asks for more than the machine allows cannot be printed by raising this cap."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "h2d-nozzle-temperature-cap",
+      "material_family": null,
+      "claim": "maximum_nozzle_temperature",
+      "evidence_class": "hardware_restriction"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": 120,
+      "unit": "C",
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "printer": "Bambu Lab H2D"
+      },
+      "limitations": [
+        "Local H2D design guidelines and printer profile notes. Not a measured part test."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "h2d-bed-temperature-cap",
+      "material_family": null,
+      "claim": "maximum_bed_temperature",
+      "evidence_class": "hardware_restriction"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": 65,
+      "unit": "C",
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "printer": "Bambu Lab H2D"
+      },
+      "limitations": [
+        "Local H2D design guidelines and printer profile notes. Not a measured part test."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "h2d-chamber-temperature-cap",
+      "material_family": null,
+      "claim": "maximum_chamber_temperature",
+      "evidence_class": "hardware_restriction"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": "hardened_steel_or_harder",
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "printer": "Bambu Lab H2D",
+        "filament_class": "fiber_filled",
+        "required_nozzle_hrc": 40
+      },
+      "limitations": [
+        "Applies to profiles that declare required_nozzle_HRC of 40. The H2D includes a hardened nozzle. This does not certify every fiber-filled brand."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "h2d-hardened-nozzle-for-fiber",
+      "material_family": null,
+      "claim": "abrasive_nozzle_requirement",
+      "evidence_class": "hardware_restriction"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://www.oaepublish.com/articles/ss.2022.08",
+      "source_revision": "Soft Sci 2022;2:11, published 2022-07-12",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "process": "FDM",
+        "transfer": "directional"
+      },
+      "limitations": [
+        "Ahmad, Wong and Ghazali review desktop FDM studies, largely PLA and ABS, on printers other than the H2D.",
+        "The review does not supply an H2D tensile allowables number.",
+        "A layer-orientation indicator is not a strength prediction for an arbitrary part."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pla-family-anisotropy",
+      "material_family": "PLA",
+      "claim": "layer_bond_is_the_weak_direction",
+      "evidence_class": "research_directional"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://www.oaepublish.com/articles/ss.2022.08",
+      "source_revision": "Soft Sci 2022;2:11, published 2022-07-12",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "process": "FDM",
+        "transfer": "directional"
+      },
+      "limitations": [
+        "Cited experiments differ in printer, nozzle, layer height and measurement method.",
+        "The studio stair-step value is a geometric proxy, not a measured roughness."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pla-family-layer-height-surface",
+      "material_family": "PLA",
+      "claim": "finer_layers_reduce_stair_stepping",
+      "evidence_class": "research_directional"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://www.oaepublish.com/articles/ss.2022.08",
+      "source_revision": "Soft Sci 2022;2:11, published 2022-07-12",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "process": "FDM",
+        "transfer": "directional"
+      },
+      "limitations": [
+        "Shell count, raster direction and geometry often matter as much as the infill percentage. Do not treat a density step as a known strength gain."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pla-family-infill-not-proportional",
+      "material_family": "PLA",
+      "claim": "infill_density_is_not_a_proportional_strength_model",
+      "evidence_class": "research_directional"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": null,
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "No generic PLA technical data sheet is bundled. Temperature, flow and cooling stay on the installed profile or an explicit user calibration."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pla-family-process-unknowns",
+      "material_family": "PLA",
+      "claim": "generic_pla_process_window",
+      "evidence_class": "unknown"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "Bambu PETG HF Technical Data Sheet V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "filament_variant": null
+      },
+      "limitations": [
+        "Generic PETG is not Bambu PETG HF. HF temperatures, speeds and specimen strengths are not copied onto an unidentified spool."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "petg-family-not-petg-hf",
+      "material_family": "PETG",
+      "claim": "variant_identity_required",
+      "evidence_class": "material_family"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": null,
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "PETG is commonly moisture sensitive. The required oven time for an unidentified spool is unknown. Do not copy the Bambu PETG HF drying schedule onto it."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "petg-family-moisture",
+      "material_family": "PETG",
+      "claim": "drying_often_required",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": "Bambu PETG HF",
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF",
+        "diameter_mm": 1.75
+      },
+      "limitations": [
+        "Identity applies only when the spool is actually Bambu PETG HF."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-identity",
+      "material_family": "PETG",
+      "claim": "filament_identity",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": {
+        "minimum": 230,
+        "maximum": 260
+      },
+      "unit": "C",
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF",
+        "nozzle_sizes_mm": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ]
+      },
+      "limitations": [
+        "Manufacturer range for this variant. Ordinary optimization does not overwrite a calibrated profile temperature.",
+        "The H2D nozzle cap is 350 C, so this range is inside the machine cap. That does not make 260 C the right setpoint."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-nozzle-temperature",
+      "material_family": "PETG",
+      "claim": "recommended_nozzle_temperature",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": {
+        "minimum": 65,
+        "maximum": 75
+      },
+      "unit": "C",
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF",
+        "bed_types": [
+          "Engineering Plate",
+          "High Temperature Plate",
+          "Textured PEI Plate"
+        ]
+      },
+      "limitations": [
+        "The TDS also says to use glue. Bed adhesion on the user's plate is untested."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-bed-temperature",
+      "material_family": "PETG",
+      "claim": "recommended_bed_temperature",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": {
+        "blast_drying_oven_c": 65,
+        "blast_drying_oven_h": 8,
+        "storage_humidity_rh_below": 20
+      },
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF"
+      },
+      "limitations": [
+        "The heatbed drying alternative in the TDS is for an X1 series printer, not demonstrated here on the H2D. A kitchen oven is explicitly incompatible in the TDS."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-drying",
+      "material_family": "PETG",
+      "claim": "drying_schedule",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": "fan_on",
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF"
+      },
+      "limitations": [
+        "The TDS does not give a fan percentage. Do not invent one."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-cooling",
+      "material_family": "PETG",
+      "claim": "part_cooling",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": 300,
+      "unit": "mm/s",
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF"
+      },
+      "limitations": [
+        "A manufacturer speed cap is not a volumetric-flow calibration. Ordinary optimization leaves profile speeds locked."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-speed-cap",
+      "material_family": "PETG",
+      "claim": "printing_speed_upper_guidance",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": {
+        "max_overhang_angle_deg": 70,
+        "max_bridging_length_mm": 30
+      },
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF"
+      },
+      "limitations": [
+        "The TDS writes '~ 70\u00b0' and does not say whether the angle is measured from horizontal or from vertical.",
+        "Do not convert that figure into the studio's from-horizontal overhang threshold.",
+        "The bridge length is a manufacturer illustration, not a guarantee for every span on the H2D."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-overhang-bridge",
+      "material_family": "PETG",
+      "claim": "manufacturer_overhang_and_bridge",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": "Support for PETG",
+      "unit": null,
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF"
+      },
+      "limitations": [
+        "Naming a support material does not verify that it is loaded or that the slicer assigned it. Dual-material preparation stays manual."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-support",
+      "material_family": "PETG",
+      "claim": "compatible_support_material",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": "Bambu Lab",
+      "filament_variant": "Bambu PETG HF",
+      "value": {
+        "xy_mpa": "34 \u00b1 4",
+        "z_mpa": "23 \u00b1 4",
+        "method": "ISO 527, GB/T 1040"
+      },
+      "unit": "MPa",
+      "source_url": "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+      "source_revision": "TDS V1.0, retrieved 2026-12-16",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "manufacturer": "Bambu Lab",
+        "filament_variant": "Bambu PETG HF",
+        "specimen": "100% infill, 255 C nozzle, 70 C bed, 200 mm/s, annealed and dried at 75 C for 8 h"
+      },
+      "limitations": [
+        "The TDS says these are standard-sample values for design reference and comparison only.",
+        "They are not the strength of an arbitrary H2D part.",
+        "The TDS does not recommend annealing general PETG HF prints because they can deform.",
+        "XY versus Z is evidence of anisotropy for those specimens, not a load rating."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "bambu-petg-hf-specimen-tensile",
+      "material_family": "PETG",
+      "claim": "specimen_tensile_strength",
+      "evidence_class": "manufacturer_guidance"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "printer": "Bambu Lab H2D",
+        "transfer": "profile_heuristic"
+      },
+      "limitations": [
+        "Installed ABS profiles in the guidelines turn the chamber on. An unidentified ABS brand still has unknown temperatures. Warping is not predicted from the profile name."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "abs-family-chamber",
+      "material_family": "ABS",
+      "claim": "enclosed_printing_usual",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "Same boundary as ABS. Outdoor durability is not certified by selecting ASA."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "asa-family-chamber",
+      "material_family": "ASA",
+      "claim": "enclosed_printing_usual",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "TPU volumetric limits in the installed profiles are low. A bond to a rigid plastic is unproven. Ironing is not treated as compatible."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "tpu-family-speed",
+      "material_family": "TPU",
+      "claim": "flexible_filament_limits_speed",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": null,
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "Nylon is moisture sensitive and usually wants an enclosure. No generic PA process window is stored. Do not copy another family's temperatures."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pa-family-unknown",
+      "material_family": "PA",
+      "claim": "generic_nylon_process_window",
+      "evidence_class": "unknown"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": null,
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "Polycarbonate process windows are brand specific and often near machine limits. No generic setpoint is stored."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pc-family-unknown",
+      "material_family": "PC",
+      "claim": "generic_polycarbonate_process_window",
+      "evidence_class": "unknown"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "filament_class": "fiber_filled"
+      },
+      "limitations": [
+        "Carbon-fiber grades differ. A hardened nozzle is necessary when the profile requires it and is not a strength certification. Do not use a fiber-filled grade for a clip that must bend."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "cf-family-abrasive",
+      "material_family": "CF",
+      "claim": "fiber_filled_is_abrasive_and_brittle",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "Support for PLA, Support for ABS, Support for PETG and PVA are support materials. PVA is soluble. Recommending one does not assign it in the slicer."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "support-family-not-structural",
+      "material_family": "SUPPORT",
+      "claim": "dedicated_support_is_not_structural",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": null,
+      "source_revision": "printer/DESIGN_GUIDELINES.md",
+      "retrieved_at": "2026-12-16",
+      "applicability": {},
+      "limitations": [
+        "Solubility and removal still depend on geometry, interfaces and water conditions. None of that is verified here."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "pva-soluble-support",
+      "material_family": "PVA",
+      "claim": "soluble_support_not_structural",
+      "evidence_class": "engineering_heuristic"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://www.nist.gov/publications/optimization-fused-filament-fabrication-process-parameters-under-uncertainty-maximize",
+      "source_revision": "Nath, Olson, Mahadevan and Lee, Additive Manufacturing 35, published 2020-06-09",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "transfer": "methodological"
+      },
+      "limitations": [
+        "The NIST paper optimizes extrusion temperature, velocity and layer thickness for geometry accuracy with a calibrated thermo-mechanical model.",
+        "The abstract does not publish an H2D setpoint. Temperature and speed remain locked in ordinary optimization.",
+        "Slicer estimates are not a substitute for their physical verification experiments."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "uncertainty-nath-2020",
+      "material_family": null,
+      "claim": "process_optimization_under_uncertainty",
+      "evidence_class": "research_directional"
+    },
+    {
+      "schema_version": 1,
+      "manufacturer": null,
+      "filament_variant": null,
+      "value": null,
+      "unit": null,
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10744508/",
+      "source_revision": "Gkartzou et al., Materials 2023, 16(24):7530, published 2023-12-06",
+      "retrieved_at": "2026-12-16",
+      "applicability": {
+        "transfer": "methodological"
+      },
+      "limitations": [
+        "The study is a methodology for strand stability and functional performance, including conductive filament and electrical resistance.",
+        "Its quantitative deviations are not transferred to PLA or PETG on the H2D."
+      ],
+      "review_status": "reviewed",
+      "knowledge_id": "strand-stability-gkartzou-2023",
+      "material_family": null,
+      "claim": "strand_geometry_depends_on_local_flow",
+      "evidence_class": "research_directional"
+    }
+  ]
+}

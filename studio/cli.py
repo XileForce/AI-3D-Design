@@ -383,7 +383,11 @@ def command_slice(args: argparse.Namespace) -> int:
         brief.support_policy = "automatic"
     report = prepare_project(project, brief, force=args.force, nozzle_mm=args.nozzle,
                              layer_height_mm=args.layer_height, wall_loops=args.walls,
-                             infill_density_pct=args.infill, supports=args.supports or None)
+                             infill_density_pct=args.infill, supports=args.supports or None,
+                             manufacturing_engine=getattr(args, "engine", None),
+                             manufacturing_effort=getattr(args, "effort", None),
+                             max_trials=getattr(args, "max_trials", None),
+                             max_seconds=getattr(args, "max_seconds", None))
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -478,6 +482,40 @@ def main(argv: list[str] | None = None) -> int:
     slice_cmd.add_argument("--force", action="store_true")
     slice_cmd.add_argument("--ignore-plan", action="store_true")
     slice_cmd.add_argument("--json", action="store_true")
+    slice_cmd.add_argument("--effort", choices=("quick", "standard", "exceptional"), default=None)
+    slice_cmd.add_argument("--engine", choices=("track6c", "apms"), default=None)
+    slice_cmd.add_argument("--objective", default=None)
+    slice_cmd.add_argument("--max-trials", type=int, default=None)
+    slice_cmd.add_argument("--max-seconds", type=float, default=None)
+    optimize = sub.add_parser("optimize", help="Prepare with the shared manufacturing optimizer.")
+    optimize.add_argument("project")
+    optimize.add_argument("--effort", choices=("quick", "standard", "exceptional"), default="standard")
+    optimize.add_argument("--engine", choices=("track6c", "apms"), default="apms")
+    optimize.add_argument("--objective", default=None)
+    optimize.add_argument("--max-trials", type=int, default=None)
+    optimize.add_argument("--max-seconds", type=float, default=None)
+    optimize.add_argument("--json", action="store_true")
+    opt_cancel = sub.add_parser("optimize-cancel", help="Ask a running optimization to stop after the current trial.")
+    opt_cancel.add_argument("project")
+    opt_resume = sub.add_parser("optimize-resume", help="Resume a compatible optimization journal.")
+    opt_resume.add_argument("project")
+    opt_resume.add_argument("--effort", choices=("quick", "standard", "exceptional"), default="standard")
+    opt_resume.add_argument("--engine", choices=("track6c", "apms"), default="apms")
+    opt_resume.add_argument("--json", action="store_true")
+    outcome = sub.add_parser("outcome", help="Record a physical print outcome for a prepared artifact.")
+    outcome.add_argument("project")
+    outcome.add_argument("--notes", default="")
+    outcome.add_argument("--status", default=None)
+    outcome.add_argument("--material", default=None)
+    outcome.add_argument("--nozzle", type=float, default=None)
+    outcome.add_argument("--fit", default=None)
+    outcome.add_argument("--geometry-checksum", default=None)
+    outcome.add_argument("--slice-checksum", default=None)
+    knowledge = sub.add_parser("knowledge", help="Show manufacturing knowledge or write a research request.")
+    knowledge.add_argument("action", choices=("show", "request"))
+    knowledge.add_argument("topic", nargs="?", default="")
+    bench_mfg = sub.add_parser("manufacturing-benchmark", help="Run the synthetic manufacturing optimizer benchmark.")
+    bench_mfg.add_argument("--budget", type=int, default=8)
     compare = sub.add_parser("compare", help="List archived revisions")
     compare.add_argument("project")
     export_cmd = sub.add_parser("export", help="Print the published export paths")
@@ -552,7 +590,54 @@ def main(argv: list[str] | None = None) -> int:
                             print(path)
             return 0
         if args.command == "slice":
+            if args.objective:
+                from studio.intent import normalize_manufacturing_objective
+                brief_objective = normalize_manufacturing_objective(args.objective)
+            else:
+                brief_objective = None
+            if brief_objective:
+                project = resolve_project(args.project)
+                from studio.manufacturing import project_brief
+                saved = project_brief(project)
+                saved.manufacturing_objective = brief_objective
+                from studio.intent import persist_design_brief
+                persist_design_brief(project, saved)
             return command_slice(args)
+        if args.command in {"optimize", "optimize-resume"}:
+            args.force = False
+            args.ignore_plan = False
+            args.nozzle = None
+            args.layer_height = None
+            args.material = None
+            args.support_policy = None
+            args.supports = False
+            args.infill = None
+            args.walls = None
+            return command_slice(args)
+        if args.command == "optimize-cancel":
+            from studio.optimizer.journal import request_cancel
+            print(request_cancel(resolve_project(args.project)))
+            return 0
+        if args.command == "outcome":
+            from studio.outcomes import record_print_outcome
+            record = record_print_outcome(
+                resolve_project(args.project), notes=args.notes, status=args.status, material=args.material,
+                nozzle_mm=args.nozzle, fit_accuracy=args.fit, geometry_checksum=args.geometry_checksum,
+                slice_artifact_checksum=args.slice_checksum,
+            )
+            print(record["outcome_id"])
+            return 0
+        if args.command == "knowledge":
+            from studio.knowledge import knowledge_status, resolve_claims, write_research_request
+            if args.action == "request":
+                print(write_research_request(args.topic or "unresolved material knowledge")["path"])
+                return 0
+            print(json.dumps({"status": knowledge_status(), "resolution": resolve_claims({"material_family": (args.topic or "PLA").upper()})}, indent=2, default=str))
+            return 0
+        if args.command == "manufacturing-benchmark":
+            from studio.optimizer.benchmark import run_benchmark_suite
+            print(json.dumps(run_benchmark_suite(args.budget), indent=2, default=str))
+            return 0
         if args.command == "benchmark":
             return command_benchmark(args)
         if args.command == "viewer":

@@ -625,6 +625,18 @@ async function refreshState() {
     const ps = st.prepared_slice && st.prepared_slice.verified ? "SLICE_VERIFIED" : "not prepared";
     stagesEl.textContent = `Stages — Design: ${dg} · Manufacturing: ${mg} · Prepared Slice: ${ps}`;
   }
+  const optProgress = document.getElementById("optProgress");
+  const optAlternatives = document.getElementById("optAlternatives");
+  if (optProgress) {
+    const opt = state.optimization;
+    optProgress.textContent = opt
+      ? `Search: ${opt.algorithm || "optimizer"} · trials ${opt.trials ?? "?"} · frontier ${opt.frontier_count ?? 0} · ${opt.stopping_reason || "in progress"}`
+      : "No adaptive search has been run. Track 6C remains the safe default.";
+  }
+  if (optAlternatives && state.slice && state.slice.optimization) {
+    const info = state.slice.optimization;
+    optAlternatives.textContent = info.reason ? `Selection: ${info.reason}` : "";
+  }
   renderParameterEditor(state.parameters);
   renderRevisions(state.revisions);
 
@@ -849,17 +861,32 @@ document.getElementById("printerLoadedOnly")?.addEventListener("change", event =
 });
 policySelector?.addEventListener("change", () => { explicitPolicy = policySelector.value || undefined; });
 
+document.getElementById("optCancelBtn")?.addEventListener("click", async () => {
+  try {
+    await apiFetch("/api/optimization/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const optProgress = document.getElementById("optProgress");
+    if (optProgress) optProgress.textContent = "Cancellation requested. The current trial will finish.";
+  } catch (err) {
+    showError(err.message);
+  }
+});
+
 sliceBtn.addEventListener("click", async () => {
   sliceSummary.textContent = "Slicing in Bambu Studio...";
   sliceBtn.disabled = true;
   try {
+    const effort = document.getElementById("sliceEffort");
+    const engine = document.getElementById("sliceEngine");
+    const objective = document.getElementById("sliceObjective");
     await apiFetch("/api/slice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         support_policy: explicitPolicy,
-        manufacturing_objective: explicitObjective,
+        manufacturing_objective: (objective && objective.value) || explicitObjective,
         use_loaded_only: explicitLoadedOnly,
+        manufacturing_effort: effort ? effort.value : "standard",
+        manufacturing_engine: engine ? engine.value : "track6c",
       }),
     });
     await refreshAll(false);
@@ -1031,8 +1058,8 @@ if (recordOutcomeBtn) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          surface_quality: document.getElementById("outSurface").value,
-          fit_accuracy: document.getElementById("outFit").value,
+          surface_quality: document.getElementById("outSurface").value || null,
+          fit_accuracy: document.getElementById("outFit").value || null,
           notes: document.getElementById("outNotes").value,
         }),
       });

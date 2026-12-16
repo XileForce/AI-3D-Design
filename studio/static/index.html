@@ -45,6 +45,27 @@
 
     <section class="card actions">
       <button id="sliceBtn" class="btn primary">Estimate Print (Slice)</button>
+      <select id="sliceEffort">
+        <option value="quick">Manufacturing effort: Quick</option>
+        <option value="standard" selected>Manufacturing effort: Standard</option>
+        <option value="exceptional">Manufacturing effort: Exceptional</option>
+      </select>
+      <select id="sliceEngine">
+        <option value="track6c" selected>Engine: Track 6C safe default</option>
+        <option value="apms">Engine: Adaptive search</option>
+      </select>
+      <select id="sliceObjective">
+        <option value="">Objective: saved or automatic</option>
+        <option value="strength">Objective: strength</option>
+        <option value="visual_quality">Objective: visible finish</option>
+        <option value="precision">Objective: precision</option>
+        <option value="balanced">Objective: balanced</option>
+        <option value="fastest">Objective: fastest</option>
+        <option value="minimum_material">Objective: minimum material</option>
+      </select>
+      <div id="optProgress" class="meta"></div>
+      <div id="optAlternatives" class="meta"></div>
+      <button id="optCancelBtn" class="btn" type="button">Cancel optimization</button>
       <div class="row">
         <button id="openBambuBtn" class="btn">Open Prepared</button>
         <button id="openGeomBtn" class="btn">Open Geometry</button>
@@ -188,11 +209,13 @@
         <div class="form-stack">
           <div class="row">
             <select id="outSurface">
+              <option value="">Surface: Not reported</option>
               <option value="good">Surface: Good</option>
               <option value="rough">Surface: Rough</option>
               <option value="stringing">Surface: Stringing</option>
             </select>
             <select id="outFit">
+              <option value="">Fit: Not reported</option>
               <option value="good">Fit: Good</option>
               <option value="tight">Fit: Tight</option>
               <option value="loose">Fit: Loose</option>

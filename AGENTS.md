@@ -90,3 +90,9 @@ Present completed designs concisely for non-CAD users: preview, short descriptio
 For ordinary requests use `studio.orchestrator.execute_design_request` with the complete brief and default preparation enabled. For existing CAD or hybrid source run `studio.cli build NAME --quality final`. For a manufacturing-only change use `studio.cli slice NAME --support-policy prefer_support_free` with the requested material, policy and nozzle. Keep accepted geometry through manufacturing-only changes. The WebViewer plan is an estimate until Slice or candidate approval completes.
 
 Check the current slice source checksum, effective settings, warnings, layout and toolpaths. Resolve review findings in `reports/manufacturing_plan.json` before describing strict support-free eligibility. Recheck the prepared project against current hardware and inventory. Never send a print job. See [Track 6C](docs/TRACK6C.md) for the tested scope and limitations.
+
+## Track 7 manufacturing optimization
+
+Ordinary preparation still uses the Track 6C strategy. That is the safe default until `scripts/Validate-Track7.ps1` has been run on the H2D workstation. Adaptive Pareto Manufacturing Search is available with `studio.cli optimize NAME --engine apms` or the viewer engine selector. It does not replace the Track 6C strategy, and it does not claim a global optimum or a measured material property.
+
+Do not write speculative process overrides. Temperature, flow, pressure advance and shrinkage stay on the profile or an explicit calibration. Manufacturing effort (`quick`, `standard`, `exceptional`) is independent of artistic `quality_mode`. See [Track 7](docs/TRACK7.md).
