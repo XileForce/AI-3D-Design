@@ -47,6 +47,8 @@ class ValidationReport:
     units: str
     checks: list[Check] = field(default_factory=list)
     part_sizes_mm: dict[str, list[float]] = field(default_factory=dict)
+    printable_dimensions_mm: dict[str, list[float]] = field(default_factory=dict)
+    assembled_dimensions_mm: list[float] | None = None
     warnings_from_model: list[str] = field(default_factory=list)
 
     @property
@@ -79,6 +81,8 @@ class ValidationReport:
             "readiness": readiness,
             "checks": [check.to_dict() for check in self.checks],
             "part_sizes_mm": self.part_sizes_mm,
+            "printable_dimensions_mm": self.printable_dimensions_mm,
+            "assembled_dimensions_mm": self.assembled_dimensions_mm,
             "modeling_warnings": self.warnings_from_model,
             "note": (
                 "A passing geometry report is not a structural rating and does not "
@@ -383,6 +387,7 @@ def validate_design(
         meshes[part.name] = mesh
         print_mesh = _orient_mesh(mesh, part.print_rotation_deg)
         print_size = tuple(float(value) for value in print_mesh.extents)
+        report.printable_dimensions_mm[part.name] = [round(value, 3) for value in print_size]
         fit = fit_on_h2d(print_size, material_count)
         rotation = tuple(float(value) for value in part.print_rotation_deg)
         pose = (
@@ -495,20 +500,49 @@ def validate_design(
             )
 
     shapes = {part.name: part.shape for part in design.printable_parts()}
-    if len(shapes) > 1:
+    if len(shapes) == 1:
+        only = next(iter(shapes.values())).bounding_box()
+        report.assembled_dimensions_mm = [
+            round(float(only.max.X - only.min.X), 3),
+            round(float(only.max.Y - only.min.Y), 3),
+            round(float(only.max.Z - only.min.Z), 3),
+        ]
+    elif len(shapes) > 1:
         boxes = [shape.bounding_box() for shape in shapes.values()]
         span = (
             max(box.max.X for box in boxes) - min(box.min.X for box in boxes),
             max(box.max.Y for box in boxes) - min(box.min.Y for box in boxes),
             max(box.max.Z for box in boxes) - min(box.min.Z for box in boxes),
         )
+        report.assembled_dimensions_mm = [round(float(v), 3) for v in span]
         assembly_fit = fit_on_h2d(span, material_count)
-        report.add(
-            "assembly_fit",
-            "pass" if assembly_fit["ok"] else "fail",
-            "verified",
-            "Combined assembly envelope: " + assembly_fit["detail"],
+        parts_fit = all(
+            check.status == "pass" for check in report.checks if check.name.startswith("print_volume:")
         )
+        if assembly_fit["ok"]:
+            report.add(
+                "assembly_fit",
+                "pass",
+                "verified",
+                "Combined assembly envelope: " + assembly_fit["detail"],
+            )
+        elif parts_fit:
+            report.add(
+                "assembly_fit",
+                "pass",
+                "verified",
+                (
+                    f"Assembled envelope ({span[0]:.1f} x {span[1]:.1f} x {span[2]:.1f} mm) exceeds a single H2D build volume, "
+                    "but every component is independently printable within the H2D volume."
+                ),
+            )
+        else:
+            report.add(
+                "assembly_fit",
+                "fail",
+                "verified",
+                "Combined assembly envelope: " + assembly_fit["detail"],
+            )
 
     declared = {tuple(sorted(pair)) for pair in design.intentional_contacts}
     names = list(meshes)

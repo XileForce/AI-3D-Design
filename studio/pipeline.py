@@ -10,6 +10,7 @@ import traceback
 from pathlib import Path
 from typing import Any
 
+from studio.assembly import export_print_oriented_stls, record_component_revisions, write_assembly_manifest
 from studio.design import Design
 from studio.exporting import export_all
 from studio.fingerprint import (
@@ -23,7 +24,7 @@ from studio.fingerprint import (
 from studio.paths import ensure_project_dirs, resolve_project, workspace_root
 from studio.preview import render_design
 from studio.readiness import meaning
-from studio.reports import write_dimensions, write_print_sheet
+from studio.reports import write_assembly_instructions, write_dimensions, write_print_sheet
 from studio.revisions import archive_published, keep_failed_staging, new_revision_id, publish_staging
 from studio.serve import write_viewer_files
 from studio.validate import validate_design, write_report
@@ -112,11 +113,13 @@ def _manifest(design: Design, stamp: str, readiness: str) -> dict[str, Any]:
         shift = design.exploded_mm.get(part.name, (0.0, 0.0, 0.0))
         parts.append(
             {
+                "component_id": part.component_id,
                 "name": part.name,
                 "stl": f"/models/{part.name}.stl",
                 "color": part.color,
                 "material": part.material,
                 "explode": list(shift),
+                "print_rotation_deg": [float(v) for v in part.print_rotation_deg],
             }
         )
     return {
@@ -147,6 +150,9 @@ def _write_project_manifest(
     published_source_fp: str | None,
     geometry_fp: str,
     manufacturing_fp: str | None = None,
+    component_revisions: dict[str, Any] | None = None,
+    assembled_dimensions_mm: list[float] | None = None,
+    printable_dimensions_mm: dict[str, list[float]] | None = None,
 ) -> None:
     published_source = published_source_fp or ""
     existing = _read_json(project / "project.json") or {}
@@ -173,6 +179,13 @@ def _write_project_manifest(
         "backend": "build123d",
         "validation": "reports/validation.json",
         "failed_revision": existing.get("failed_revision") if readiness == "VALIDATION_FAILED" else None,
+        "component_revisions": component_revisions if component_revisions is not None else existing.get("component_revisions"),
+        "assembled_dimensions_mm": (
+            assembled_dimensions_mm if assembled_dimensions_mm is not None else existing.get("assembled_dimensions_mm")
+        ),
+        "printable_dimensions_mm": (
+            printable_dimensions_mm if printable_dimensions_mm is not None else existing.get("printable_dimensions_mm")
+        ),
     }
     artifact = project / "exports" / "3mf" / f"{design.name}.3mf"
     same_publication = published_revision and published_revision == existing.get("published_revision")
@@ -382,8 +395,11 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
         shutil.rmtree(staging)
     ensure_project_dirs(staging)
     previous = cached or {}
+    existing_manifest = _read_json(project / "project.json") or {}
+    comp_revs: dict[str, Any] = {}
     try:
         stl_paths = export_all(design, staging, linear=settings["linear"], angular=settings["angular"])
+        export_print_oriented_stls(design, staging / "exports" / "stl", linear=settings["linear"], angular=settings["angular"])
         report = validate_design(
             design,
             stl_paths,
@@ -391,9 +407,25 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             samples=settings["samples"],
             mesh_tolerance_mm=settings["linear"],
         )
+        comp_revs = record_component_revisions(
+            project,
+            design,
+            revision,
+            stl_paths=stl_paths,
+            previous=existing_manifest.get("component_revisions"),
+        )
         write_report(report, staging / "reports" / "validation.json")
         write_dimensions(design, report, staging / "reports" / "dimensions.md")
         write_print_sheet(design, report, staging / "reports" / "print_sheet.md")
+        write_assembly_instructions(design, report, staging / "reports" / "assembly_instructions.md")
+        write_assembly_manifest(
+            staging,
+            design,
+            assembled_dimensions_mm=report.assembled_dimensions_mm,
+            printable_dimensions_mm=report.printable_dimensions_mm,
+            component_revisions=comp_revs,
+            artistic_mesh_sha256=existing_manifest.get("artistic_mesh_sha256"),
+        )
         render_design(
             design,
             stl_paths,
@@ -463,8 +495,14 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             published_source_fp=source_fp,
             geometry_fp=geometry_fp,
             manufacturing_fp=manufacturing_fp,
+            component_revisions=comp_revs,
+            assembled_dimensions_mm=report.assembled_dimensions_mm,
+            printable_dimensions_mm=report.printable_dimensions_mm,
         )
         summary["report"] = report
+        summary["component_revisions"] = comp_revs
+        summary["assembled_dimensions_mm"] = report.assembled_dimensions_mm
+        summary["printable_dimensions_mm"] = report.printable_dimensions_mm
         return summary
 
     failure_note = (

@@ -24,8 +24,12 @@ def write_dimensions(design: Design, report: ValidationReport, path: Path) -> No
     ]
     for key in sorted(design.parameters):
         lines.append(f"| {key} | {design.parameters[key]} |")
-    lines.extend(["", "## Measured overall size", ""])
-    for name, size in report.part_sizes_mm.items():
+    if report.assembled_dimensions_mm:
+        asm = report.assembled_dimensions_mm
+        lines.extend(["", "## Assembled dimensions", "", f"- **Overall envelope**: {asm[0]:.2f} x {asm[1]:.2f} x {asm[2]:.2f} mm"])
+    lines.extend(["", "## Per-component printable dimensions", ""])
+    sizes = report.printable_dimensions_mm or report.part_sizes_mm
+    for name, size in sizes.items():
         lines.append(f"- **{name}**: {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} mm")
     lines.extend(["", "## Print orientation", "", design.print_orientation, ""])
     if design.usage:
@@ -101,4 +105,36 @@ def write_print_sheet(design: Design, report: ValidationReport, path: Path) -> N
             lines.append(f"- {check.name}: {check.detail}")
         lines.append("")
     lines.append("Open the 3MF in Bambu Studio and confirm the nozzle assignment before printing.")
+    path.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
+
+
+def write_assembly_instructions(design: Design, report: ValidationReport, path: Path) -> None:
+    lines = [
+        f"# Assembly instructions: {design.name}",
+        "",
+        "Per-component material and nozzle assignments below are design metadata only. "
+        "Bambu Studio material/nozzle assignment is not verified until sliced in Bambu Studio.",
+        "",
+    ]
+    if report.assembled_dimensions_mm:
+        asm = report.assembled_dimensions_mm
+        lines.append(f"- **Assembled envelope**: {asm[0]:.2f} x {asm[1]:.2f} x {asm[2]:.2f} mm")
+        lines.append("")
+    lines.extend(["## Components", ""])
+    for part in design.parts:
+        psize = (report.printable_dimensions_mm or report.part_sizes_mm).get(part.name)
+        size_txt = f"{psize[0]:.2f} x {psize[1]:.2f} x {psize[2]:.2f} mm" if psize else "unmeasured"
+        orient = part.print_orientation or design.print_orientation
+        lines.append(
+            f"- **{part.name}** (`{part.component_id}`): material `{part.material}`, color `{part.color}`, "
+            f"printable size {size_txt}, print rotation {tuple(part.print_rotation_deg)}, orientation: {orient}"
+        )
+    if design.assembly_instructions:
+        lines.extend(["", "## Assembly steps", ""])
+        for idx, step in enumerate(design.assembly_instructions, start=1):
+            lines.append(f"{idx}. {step}")
+    if design.intentional_contacts:
+        lines.extend(["", "## Declared mating contacts", ""])
+        for left, right in design.intentional_contacts:
+            lines.append(f"- `{left}` <-> `{right}`")
     path.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")

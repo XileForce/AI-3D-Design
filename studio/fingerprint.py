@@ -71,7 +71,7 @@ def source_fingerprint(project: Path) -> str:
     digest.update(b"source\0")
     digest.update(STUDIO_VERSION.encode())
     src = project / "src"
-    _hash_tree(digest, src, "*.py")
+    _hash_tree(digest, src, "**/*.py")
     # project.json is written by the pipeline. Hashing it would make every
     # successful publish look stale on the next build.
     _hash_tree(digest, project / "references", "**/*")
