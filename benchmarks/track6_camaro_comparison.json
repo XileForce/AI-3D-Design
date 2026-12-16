@@ -1,0 +1,202 @@
+{
+  "multiview_mte": {
+    "model": "pixal3d_multiview",
+    "readiness": "VALIDATED_WITH_WARNINGS",
+    "design_fidelity_status": "NO_MEANINGFUL_DAMAGE",
+    "reference_fidelity": {
+      "observed_view_silhouette_iou": 0.7144,
+      "aspect_agreement": 0.8664,
+      "aligned_view": "elevated_3q",
+      "aligned_azimuth_deg": 35.0,
+      "alignment_uncertainty": "low",
+      "canonical_scores": [
+        {
+          "view": "elevated_3q",
+          "azimuth_deg": 35.0,
+          "iou": 0.7144,
+          "aspect_agreement": 0.8664,
+          "combined": 0.6667
+        },
+        {
+          "view": "front",
+          "azimuth_deg": 0.0,
+          "iou": 0.6721,
+          "aspect_agreement": 0.7079,
+          "combined": 0.5739
+        },
+        {
+          "view": "front_right_3q",
+          "azimuth_deg": 35.0,
+          "iou": 0.6181,
+          "aspect_agreement": 0.6872,
+          "combined": 0.5214
+        }
+      ],
+      "aligned_render": null,
+      "kind": "observed_view_only",
+      "note": "Aligned to canonical 'elevated_3q' (+35 deg, uncertainty=low); unseen rear surfaces are not directly observed in a single reference."
+    },
+    "resources": {
+      "samples": 42,
+      "interval_s": 0.5,
+      "peak_vram_mb": 9655,
+      "vram_total_mb": 16303,
+      "peak_gpu_util_pct": 98,
+      "peak_sys_ram_gb": 16.97,
+      "sys_ram_total_gb": 31.91
+    },
+    "stats": {
+      "triangles": 299962,
+      "vertices": 149915,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume": 1043790.7605978493,
+      "area": 98547.72297823025,
+      "components": 4,
+      "vertex_components": 4,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "units": "mm",
+      "extents_mm": [
+        174.0487,
+        180.0,
+        77.1017
+      ]
+    }
+  },
+  "single_view": [
+    {
+      "model": "trellis2",
+      "readiness": "VALIDATED_WITH_WARNINGS",
+      "design_fidelity_status": "NO_MEANINGFUL_DAMAGE",
+      "reference_fidelity": {
+        "observed_view_silhouette_iou": 0.8473,
+        "aspect_agreement": 0.9408,
+        "aligned_view": "front",
+        "aligned_azimuth_deg": 0.0,
+        "alignment_uncertainty": "low",
+        "canonical_scores": [
+          {
+            "view": "front",
+            "azimuth_deg": 0.0,
+            "iou": 0.8473,
+            "aspect_agreement": 0.9408,
+            "combined": 0.8222
+          },
+          {
+            "view": "elevated_3q",
+            "azimuth_deg": 35.0,
+            "iou": 0.7727,
+            "aspect_agreement": 0.9651,
+            "combined": 0.7592
+          },
+          {
+            "view": "front_right_3q",
+            "azimuth_deg": 35.0,
+            "iou": 0.7433,
+            "aspect_agreement": 0.8764,
+            "combined": 0.6974
+          }
+        ],
+        "aligned_render": null,
+        "kind": "observed_view_only",
+        "note": "Aligned to canonical 'front' (+0 deg, uncertainty=low); unseen rear surfaces are not directly observed in a single reference."
+      },
+      "resources": {
+        "samples": 37,
+        "interval_s": 0.5,
+        "peak_vram_mb": 9517,
+        "vram_total_mb": 16303,
+        "peak_gpu_util_pct": 98,
+        "peak_sys_ram_gb": 11.8,
+        "sys_ram_total_gb": 31.91
+      },
+      "stats": {
+        "triangles": 299972,
+        "vertices": 149764,
+        "watertight": true,
+        "winding_consistent": true,
+        "volume": 1043982.1157984436,
+        "area": 107428.92483749983,
+        "components": 1,
+        "vertex_components": 1,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "units": "mm",
+        "extents_mm": [
+          139.9003,
+          180.0,
+          94.0919
+        ]
+      }
+    },
+    {
+      "model": "pixal3d",
+      "readiness": "VALIDATED_WITH_WARNINGS",
+      "design_fidelity_status": "NO_MEANINGFUL_DAMAGE",
+      "reference_fidelity": {
+        "observed_view_silhouette_iou": 0.7541,
+        "aspect_agreement": 0.9375,
+        "aligned_view": "front_left_3q",
+        "aligned_azimuth_deg": -35.0,
+        "alignment_uncertainty": "medium",
+        "canonical_scores": [
+          {
+            "view": "front_left_3q",
+            "azimuth_deg": -35.0,
+            "iou": 0.7541,
+            "aspect_agreement": 0.9375,
+            "combined": 0.7305
+          },
+          {
+            "view": "front_right_3q",
+            "azimuth_deg": 35.0,
+            "iou": 0.7496,
+            "aspect_agreement": 0.9283,
+            "combined": 0.7227
+          },
+          {
+            "view": "elevated_3q",
+            "azimuth_deg": 35.0,
+            "iou": 0.7116,
+            "aspect_agreement": 0.9247,
+            "combined": 0.6848
+          }
+        ],
+        "aligned_render": null,
+        "kind": "observed_view_only",
+        "note": "Aligned to canonical 'front_left_3q' (-35 deg, uncertainty=medium); unseen rear surfaces are not directly observed in a single reference."
+      },
+      "resources": {
+        "samples": 36,
+        "interval_s": 0.5,
+        "peak_vram_mb": 10223,
+        "vram_total_mb": 16303,
+        "peak_gpu_util_pct": 98,
+        "peak_sys_ram_gb": 19.45,
+        "sys_ram_total_gb": 31.91
+      },
+      "stats": {
+        "triangles": 299986,
+        "vertices": 149895,
+        "watertight": true,
+        "winding_consistent": true,
+        "volume": 703020.4193581119,
+        "area": 78767.97830923236,
+        "components": 3,
+        "vertex_components": 3,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "units": "mm",
+        "extents_mm": [
+          109.7172,
+          180.0,
+          87.8275
+        ]
+      }
+    }
+  ]
+}

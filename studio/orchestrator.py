@@ -881,6 +881,16 @@ def execute_design_request(
         from studio.critic import build_acceptance_criteria, compare_candidates_visually, evaluate_candidate_visually
         from studio.vision import unload_vision_model
 
+        from studio.multiview import (
+            CARDINAL_VIEWS,
+            assess_multiview_capability,
+            canonical_view,
+            generate_multiview_mesh,
+            generate_multiview_references,
+            select_reconstruction_workflow,
+        )
+        from studio.comfy_client import ComfyClient
+
         project = resolve_project(request.project_name) if _exists(request.project_name) else _create_generative_project(request.project_name)
         ensure_project_dirs(project)
         if on_stage is not None:
@@ -894,22 +904,73 @@ def execute_design_request(
         (project / "reports").mkdir(parents=True, exist_ok=True)
         (project / "reports" / "acceptance_criteria.json").write_text(json.dumps(criteria, indent=2), encoding="utf-8")
 
+        mv_view_paths: dict[str, Path] = {}
+        try:
+            client_mv = ComfyClient(base_url)
+            oi = client_mv.object_info()
+            unets = (
+                oi.get("UNETLoader", {}).get("input", {}).get("required", {}).get("unet_name", [[]])[0]
+                if isinstance(oi, dict)
+                else []
+            )
+            mv_cap = assess_multiview_capability(oi, unets if isinstance(unets, list) else [])
+        except Exception:
+            mv_cap = assess_multiview_capability(None, None)
+
         if request.references:
             ref_meta = _stage_supplied_references(project, list(request.references))
+            supplied_labels = [canonical_view(p.stem) or "unlabeled" for p in [Path(x) for x in request.references]]
+            for p_str in request.references:
+                lbl = canonical_view(Path(p_str).stem)
+                if lbl in CARDINAL_VIEWS:
+                    mv_view_paths[lbl] = Path(p_str)
+            wf_choice = select_reconstruction_workflow(request.quality_mode, request.description, supplied_labels, mv_cap)
         else:
-            if on_stage is not None:
-                on_stage("Preparing reference images", "Running FLUX.2 Klein 4B locally for Exceptional Quality...")
-            ref_meta = generate_reference_image(
-                project,
-                request.description,
-                style=request.style,
-                seed=request.seed,
-                quality=request.quality or cfg["gen_quality"],
-                base_url=base_url,
-                on_submitted=on_prompt_id,
+            wf_choice = select_reconstruction_workflow(
+                request.quality_mode, request.description, list(CARDINAL_VIEWS), mv_cap
             )
-            if not ref_meta.get("assessment", {}).get("suitable", True):
-                raise RuntimeError("Generated reference failed suitability checks; refine the prompt or supply a reference image.")
+            if wf_choice.get("multiview_reconstruction"):
+                import psutil
+
+                avail_gb = psutil.virtual_memory().available / 1e9
+                target_views = ("front", "left") if avail_gb < 12.0 else CARDINAL_VIEWS
+                if on_stage is not None:
+                    on_stage(
+                        "Preparing multi-angle references",
+                        f"Generating {len(target_views)}-view FLUX reference set...",
+                    )
+                mv_refs = generate_multiview_references(
+                    project,
+                    request.description,
+                    style=request.style,
+                    views=target_views,
+                    quality=request.quality or cfg["gen_quality"],
+                    seed=request.seed,
+                    base_url=base_url,
+                    cancel_event=cancel_event,
+                    on_submitted=on_prompt_id,
+                )
+                mv_view_paths = {k: Path(v) for k, v in mv_refs["views"].items()}
+                first_v = next(iter(mv_view_paths.values()))
+                ref_meta = {
+                    "image": str(first_v),
+                    "images": [str(p) for p in mv_view_paths.values()],
+                    "multiview": mv_refs,
+                }
+            else:
+                if on_stage is not None:
+                    on_stage("Preparing reference images", "Running FLUX.2 Klein 4B locally for Exceptional Quality...")
+                ref_meta = generate_reference_image(
+                    project,
+                    request.description,
+                    style=request.style,
+                    seed=request.seed,
+                    quality=request.quality or cfg["gen_quality"],
+                    base_url=base_url,
+                    on_submitted=on_prompt_id,
+                )
+                if not ref_meta.get("assessment", {}).get("suitable", True):
+                    raise RuntimeError("Generated reference failed suitability checks; refine the prompt or supply a reference image.")
 
         ref_images_list = [Path(p) for p in (ref_meta.get("images") or [ref_meta["image"]])]
         seeds = derive_candidate_seeds(request.seed, 2)
@@ -926,6 +987,49 @@ def execute_design_request(
             on_prompt_id=on_prompt_id,
         )
         all_records = list(cand_res.get("candidates") or [])
+        if wf_choice.get("multiview_reconstruction") and len(mv_view_paths) >= 2 and not (cancel_event is not None and cancel_event.is_set()):
+            try:
+                if on_stage is not None:
+                    on_stage("Creating multi-view 3D geometry", f"Running native Pixal3D Multi-View ({len(mv_view_paths)} views)...")
+                mv_res = generate_multiview_mesh(
+                    request.project_name,
+                    mv_view_paths,
+                    quality="balanced",
+                    height_mm=request.size_mm,
+                    dimension_axis=request.dimension_axis,
+                    seed=seeds[0],
+                    base_url=base_url,
+                    cancel_event=cancel_event,
+                    on_submitted=on_prompt_id,
+                    publish=False,
+                )
+                from studio.candidates import store_candidate_from_mesh
+
+                mv_cand = store_candidate_from_mesh(
+                    project,
+                    Path(mv_res["glb"]),
+                    model="pixal3d_multiview",
+                    seed=seeds[0],
+                    quality="balanced",
+                    height_mm=request.size_mm,
+                    dimension_axis=request.dimension_axis,
+                    ref_image=Path(ref_meta["image"]),
+                    y_up_to_z_up=True,
+                    resources=mv_res.get("resources"),
+                    server_ms=mv_res.get("server_execution_ms"),
+                )
+                all_records.append(mv_cand)
+            except Exception as exc:
+                all_records.append(
+                    {
+                        "candidate_id": f"failed-mv-{seeds[0]}",
+                        "model": "pixal3d_multiview",
+                        "seed": seeds[0],
+                        "eligible": False,
+                        "readiness": "GENERATION_FAILED",
+                        "error": str(exc),
+                    }
+                )
         initial_selection = select_best_candidate(all_records)
         initial_winner_id = initial_selection.get("selected")
 
@@ -983,18 +1087,49 @@ def execute_design_request(
                 unload_vision_model()
                 if on_stage is not None:
                     on_stage("Refining important details", f"Running maximum-resolution refinement on {winner_rec['model'].upper()}...")
-                refined = generate_candidates(
-                    request.project_name,
-                    Path(ref_meta["image"]),
-                    specs=[(winner_rec["model"], int(winner_rec["seed"]))],
-                    quality="final",
-                    height_mm=request.size_mm,
-                    dimension_axis=request.dimension_axis,
-                    base_url=base_url,
-                    cancel_event=cancel_event,
-                    on_stage=on_stage,
-                    on_prompt_id=on_prompt_id,
-                )
+                if winner_rec["model"] == "pixal3d_multiview" and len(mv_view_paths) >= 2:
+                    from studio.candidates import store_candidate_from_mesh
+
+                    ComfyClient(base_url).free_memory()
+                    mv_fin = generate_multiview_mesh(
+                        request.project_name,
+                        mv_view_paths,
+                        quality="final",
+                        height_mm=request.size_mm,
+                        dimension_axis=request.dimension_axis,
+                        seed=int(winner_rec["seed"]),
+                        base_url=base_url,
+                        cancel_event=cancel_event,
+                        on_submitted=on_prompt_id,
+                        publish=False,
+                    )
+                    fin_cand = store_candidate_from_mesh(
+                        project,
+                        Path(mv_fin["glb"]),
+                        model="pixal3d_multiview",
+                        seed=int(winner_rec["seed"]),
+                        quality="final",
+                        height_mm=request.size_mm,
+                        dimension_axis=request.dimension_axis,
+                        ref_image=Path(ref_meta["image"]),
+                        y_up_to_z_up=True,
+                        resources=mv_fin.get("resources"),
+                        server_ms=mv_fin.get("server_execution_ms"),
+                    )
+                    refined = {"candidates": [fin_cand]}
+                else:
+                    refined = generate_candidates(
+                        request.project_name,
+                        Path(ref_meta["image"]),
+                        specs=[(winner_rec["model"], int(winner_rec["seed"]))],
+                        quality="final",
+                        height_mm=request.size_mm,
+                        dimension_axis=request.dimension_axis,
+                        base_url=base_url,
+                        cancel_event=cancel_event,
+                        on_stage=on_stage,
+                        on_prompt_id=on_prompt_id,
+                    )
                 ref_cands = list(refined.get("candidates") or [])
                 for rc in ref_cands:
                     if rc.get("eligible") and rc.get("stl"):

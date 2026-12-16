@@ -104,6 +104,8 @@ def test_concurrent_generate_guard_and_genuine_cancel(tmp_path: Path) -> None:
     with (
         patch.object(serve, "workspace_root", return_value=tmp_path),
         patch.object(serve, "projects_dir", return_value=proj_dir),
+        patch("studio.paths.projects_dir", return_value=proj_dir),
+        patch("studio.orchestrator.resolve_project", side_effect=lambda name: proj_dir / str(name).lower().replace(" ", "-")),
         patch("studio.orchestrator.run_text_to_3d", side_effect=_fake_run_text_to_3d),
         patch("studio.comfy_client.ComfyClient.interrupt_if_current", return_value=True) as mock_interrupt,
     ):

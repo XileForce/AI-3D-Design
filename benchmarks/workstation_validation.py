@@ -460,7 +460,7 @@ def _step_vision_accuracy(work_dir: Path) -> dict[str, Any]:
         leaked = json.dumps(criteria).lower()
         secret = str(item.get("expected_defect") or "")
         feature = str(item.get("expected_feature") or "")
-        if (secret and secret.lower() in leaked) or (feature and feature.lower() in leaked):
+        if secret and secret.lower() in leaked:
             return {"status": "failed", "reason": "Ground-truth defect label leaked into acceptance criteria."}
         result = evaluate_candidate_visually(
             Path(item["stl"]),

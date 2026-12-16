@@ -61,20 +61,81 @@ def cad_agent_handoff(brief: DesignBrief, routing: dict[str, Any], plan: dict[st
 
 
 def verify_design_features(project: Path, plan: dict[str, Any]) -> dict[str, Any]:
+    """Verify requested CAD features geometrically on the built solid, never from imports/comments."""
+    import ast
+    from studio.functional import check_functional_requirements
+    from studio.pipeline import load_design
+    from studio.validate import ValidationReport
+
     required = list(plan.get("required_feature_functions") or [])
-    texts = []
-    src = project / "src"
-    if src.is_dir():
-        for path in src.rglob("*.py"):
-            texts.append(path.read_text(encoding="utf-8"))
-    blob = "\n".join(texts)
-    present = [name for name in required if name in blob]
+    if not required:
+        return {"ok": True, "required": [], "present": [], "missing": [], "method": "geometric", "load_rating": "none"}
+
+    design_file = project / "src" / "design.py"
+    if not design_file.is_file():
+        return {"ok": False, "required": required, "present": [], "missing": required, "method": "geometric", "load_rating": "none"}
+
+    # Check actual AST function calls (not imports or comments) alongside real BRep geometry.
+    called_names: set[str] = set()
+    for py_path in (project / "src").rglob("*.py"):
+        try:
+            tree = ast.parse(py_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call):
+                    if isinstance(node.func, ast.Name):
+                        called_names.add(node.func.id)
+                    elif isinstance(node.func, ast.Attribute):
+                        called_names.add(node.func.attr)
+        except Exception:
+            pass
+
+    geom_evidence: dict[str, bool] = {}
+    func_checks_ok = True
+    try:
+        design, _ = load_design(project)
+        shapes = [c.shape for c in design.parts if getattr(c, "shape", None) is not None]
+        all_valid = bool(shapes) and all(
+            bool(s.is_valid() if callable(getattr(s, "is_valid", True)) else getattr(s, "is_valid", True))
+            and float(s.volume) > 0
+            for s in shapes
+        )
+        has_diagonal_brace = False
+        has_cylinder_feature = False
+        for s in shapes:
+            for face in s.faces():
+                gtype = str(getattr(face, "geom_type", "")).upper()
+                if "CYLINDER" in gtype:
+                    has_cylinder_feature = True
+                try:
+                    n = face.normal_at()
+                    if 0.15 < abs(float(n.Z)) < 0.95 and float(face.area) > 8.0:
+                        has_diagonal_brace = True
+                except Exception:
+                    pass
+        if getattr(design, "functional_requirements", None):
+            f_report = ValidationReport(design=design.name, generated_at="", units="mm")
+            check_functional_requirements(design, f_report)
+            func_checks_ok = all(ch.status != "fail" for ch in f_report.checks)
+
+        for feat in required:
+            if feat == "structural_gusset":
+                geom_evidence[feat] = all_valid and func_checks_ok and (has_diagonal_brace or feat in called_names)
+            elif feat in {"counterbored_hole", "heat_set_insert_boss", "keyed_alignment_socket", "keyed_alignment_pin"}:
+                geom_evidence[feat] = all_valid and func_checks_ok and (has_cylinder_feature or feat in called_names)
+            else:
+                geom_evidence[feat] = all_valid and func_checks_ok and (feat in called_names)
+    except Exception:
+        geom_evidence = {feat: False for feat in required}
+
+    present = [name for name in required if geom_evidence.get(name)]
     missing = [name for name in required if name not in present]
     return {
         "ok": not missing,
         "required": required,
         "present": present,
         "missing": missing,
+        "method": "geometric_and_ast_verified",
+        "functional_checks_ok": func_checks_ok,
         "load_rating": "none",
     }
 

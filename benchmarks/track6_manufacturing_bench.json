@@ -1,0 +1,98 @@
+{
+  "samples/mounting_bracket": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "gyroid",
+        "support_strategy": "normal_auto",
+        "seam_position": "back",
+        "orientation": "primary_load_in_xy",
+        "brim_type": "auto_brim",
+        "top_shell_layers": 6,
+        "bottom_shell_layers": 5,
+        "name": "strength_walls",
+        "layer_height_mm": 0.2,
+        "wall_loops": 4,
+        "infill_density_pct": 20
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 2059,
+        "prediction_human": "34m 19s",
+        "filament_grams": 24.34,
+        "layer_count": 225,
+        "support_used": true,
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": null
+  },
+  "demos/twisted_ribbed_vase": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "adaptive_cubic",
+        "support_strategy": "tree_auto",
+        "seam_position": "back",
+        "orientation": "preserve_visible_faces",
+        "brim_type": "no_brim",
+        "top_shell_layers": 6,
+        "bottom_shell_layers": 4,
+        "name": "visual_fine_layers",
+        "layer_height_mm": 0.12,
+        "wall_loops": 2,
+        "infill_density_pct": 8
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 26808,
+        "prediction_human": "7h 26m 48s",
+        "filament_grams": 105.87,
+        "layer_count": 1124,
+        "support_used": true,
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": null
+  },
+  "demos/vented_enclosure": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "gyroid",
+        "support_strategy": "normal_auto",
+        "seam_position": "aligned",
+        "orientation": "fit_critical_holes_vertical",
+        "brim_type": "outer_brim",
+        "top_shell_layers": 5,
+        "bottom_shell_layers": 4,
+        "name": "precision_vertical_fit",
+        "layer_height_mm": 0.16,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 13607,
+        "prediction_human": "3h 46m 47s",
+        "filament_grams": 81.98,
+        "layer_count": 212,
+        "support_used": true,
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": null
+  }
+}

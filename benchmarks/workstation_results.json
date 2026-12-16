@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.1",
+  "steps": {
+    "phase2_environment": {
+      "status": "passed",
+      "reason": "All phase dependencies are present.",
+      "checks": {
+        "nvidia": true,
+        "ollama_vision": true,
+        "comfyui": true,
+        "bambu_studio": true
+      },
+      "nvidia": "NVIDIA GeForce RTX 5080, 16303 MiB, 621.47",
+      "vision": {
+        "available": true,
+        "backend": "ollama",
+        "base_url": "http://127.0.0.1:11434",
+        "model_id": "qwen3.5:9b",
+        "model_version": "56671c2ab9385f9c",
+        "reason": "Ollama local vision model 'qwen3.5:9b' ready.",
+        "gpu_vram_free_mb": 8470
+      },
+      "bambu_studio": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+      "resources": {
+        "vram_used_mb": 7508,
+        "vram_free_mb": 8470,
+        "system_ram_used_mb": 16229
+      },
+      "elapsed_s": 0.71,
+      "phase": "2"
+    },
+    "phase2_vision_inference": {
+      "status": "passed",
+      "model": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "single_elapsed_s": 6.16,
+      "multi_elapsed_s": 3.21,
+      "gpu_placement": {
+        "verified": true,
+        "gpu_fraction": 1.0,
+        "partial_cpu_offload": false,
+        "size_vram": 5606337412,
+        "size_total": 5606337412
+      },
+      "peak_resources": {
+        "peak_vram_used_mb": 13982,
+        "peak_system_ram_used_mb": 18226,
+        "samples": 20
+      },
+      "elapsed_s": 27.26,
+      "phase": "2"
+    },
+    "phase2_gpu_handoff": {
+      "status": "passed",
+      "model": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "peak_resources_before": {
+        "peak_vram_used_mb": 9108,
+        "peak_system_ram_used_mb": 13570,
+        "samples": 3
+      },
+      "peak_resources_after": {
+        "peak_vram_used_mb": 8990,
+        "peak_system_ram_used_mb": 13455,
+        "samples": 10
+      },
+      "vram_released_mb": 6565,
+      "free_vram_mb_before": 6865,
+      "free_vram_mb_after": 13430,
+      "comfy": {
+        "ok": true,
+        "prompt_id": "fd7b6734-6abb-4a91-9d7f-64c32a0c4623",
+        "status": "success"
+      },
+      "first_elapsed_s": 0.32,
+      "second_elapsed_s": 3.89,
+      "placement_before": {
+        "verified": true,
+        "gpu_fraction": 1.0,
+        "partial_cpu_offload": false,
+        "size_vram": 5606337412,
+        "size_total": 5606337412
+      },
+      "placement_after": {
+        "verified": true,
+        "gpu_fraction": 1.0,
+        "partial_cpu_offload": false,
+        "size_vram": 5606337412,
+        "size_total": 5606337412
+      },
+      "elapsed_s": 10.94,
+      "phase": "2"
+    },
+    "phase3_vision_accuracy": {
+      "status": "failed",
+      "total": 24,
+      "construction_failed": 0,
+      "abstentions": 0,
+      "true_positives": 1,
+      "false_positives": 3,
+      "true_negatives": 9,
+      "false_negatives": 11,
+      "major_defect_recall": 0.08333333333333333,
+      "false_positive_rate": 0.25,
+      "localization_accuracy": 1.0,
+      "unrelated_major_findings": 0,
+      "cosmetic_findings_on_valid": 0,
+      "paired_preference_agreement": null,
+      "paired_preference_count": 0,
+      "evaluation_coverage": 1.0,
+      "thresholds": {
+        "min_defective": 8,
+        "min_controls": 8,
+        "min_recall": 0.8,
+        "max_false_positive_rate": 0.1
+      },
+      "model": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "resources": {
+        "vram_used_mb": 9218,
+        "vram_free_mb": 6760,
+        "system_ram_used_mb": 24170
+      },
+      "elapsed_s": 158.76,
+      "phase": "3"
+    },
+    "phase4_standard_vs_exceptional": {
+      "status": "not_executed",
+      "phase": "4"
+    },
+    "phase5_orientation_acceptance": {
+      "status": "not_executed",
+      "phase": "5"
+    },
+    "phase5_dual_material_control": {
+      "status": "not_executed",
+      "phase": "5"
+    },
+    "phase6_browser_acceptance": {
+      "status": "not_executed",
+      "phase": "6"
+    }
+  },
+  "fingerprint": {
+    "commit": "5e16c6b4523fb36a33257f77d94f5ae0e4213ffb",
+    "hardware": "NVIDIA GeForce RTX 5080, 16303 MiB, 621.47",
+    "python": "3.13.5",
+    "dependencies": {
+      "build123d": "0.14.0",
+      "trimesh": "5.2.5",
+      "numpy": "2.5.5",
+      "Pillow": "13.0.0",
+      "ollama": null
+    },
+    "vision_model": "qwen3.5:9b",
+    "vision_digest": "56671c2ab9385f9c",
+    "prompt_version": "track6-critic-v3",
+    "schema_version": "1.1",
+    "dataset_ids": [
+      "valid_vertical_vase",
+      "defective_horizontal_vase",
+      "cad_twisted_ribbed_vase_valid",
+      "cad_defective_horizontal_vase",
+      "cad_xbox_controller_stand_valid",
+      "cad_mounting_bracket_valid",
+      "valid_vehicle",
+      "defective_missing_wheel_vehicle",
+      "defective_squashed_vehicle",
+      "valid_creature",
+      "defective_missing_wing_creature",
+      "valid_bracket",
+      "defective_blocked_bracket",
+      "heldout_asymmetric_creature_valid",
+      "heldout_keyed_connector_valid",
+      "heldout_missing_pin",
+      "heldout_misaligned_connector",
+      "heldout_seated_assembly_valid",
+      "heldout_incorrect_assembly",
+      "heldout_clean_plate_valid",
+      "heldout_missing_boss",
+      "heldout_shifted_mounting_holes",
+      "heldout_asymmetric_bracket_valid",
+      "heldout_excessive_repair"
+    ],
+    "fingerprint": "1cb9d4b339655b21c122"
+  },
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "not_executed": 4
+  },
+  "all_passed": false
+}

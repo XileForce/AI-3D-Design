@@ -75,6 +75,7 @@ LOCAL_NODES = {
     "MoGeInference",
     "MoGeGeometryToFOV",
     "Pixal3DConditioning",
+    "Pixal3DMultiViewConditioning",
     "Trellis2Conditioning",
     "CFGOverride",
     "RescaleCFG",

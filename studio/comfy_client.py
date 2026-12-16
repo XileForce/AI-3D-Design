@@ -183,13 +183,19 @@ class ComfyClient:
             f"--{boundary}--\r\n".encode(),
         ]
         body = b"".join(chunks)
-        request = urllib.request.Request(self.base_url + "/upload/image", data=body, method="POST")
-        request.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
-        try:
-            with _open(request, self.timeout) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except urllib.error.URLError as exc:
-            raise ComfyUnavailable(f"Image upload failed. {exc}") from exc
+        for attempt in range(4):
+            request = urllib.request.Request(self.base_url + "/upload/image", data=body, method="POST")
+            request.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+            request.add_header("Connection", "close")
+            try:
+                with _open(request, self.timeout) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except (urllib.error.URLError, OSError) as exc:
+                if ("10055" in str(exc) or "10048" in str(exc)) and attempt < 3:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise ComfyUnavailable(f"Image upload failed. {exc}") from exc
         name = payload.get("name")
         if not name:
             raise ComfyError(f"ComfyUI did not return an uploaded filename: {payload}")
@@ -283,16 +289,16 @@ class ComfyClient:
 
 
 def handoff_smoke_prompt() -> dict[str, Any]:
-    """Minimal ComfyUI graph for the GPU handoff contract.
-
-    Live acceptance stays pending until this graph completes on the workstation.
-    A rejected or unfinished graph is not a successful handoff.
-    """
+    """Minimal ComfyUI graph with an output node for the GPU handoff contract."""
     return {
         "1": {
-            "class_type": "EmptyLatentImage",
-            "inputs": {"width": 8, "height": 8, "batch_size": 1},
-        }
+            "class_type": "EmptyImage",
+            "inputs": {"width": 64, "height": 64, "batch_size": 1, "color": 0},
+        },
+        "2": {
+            "class_type": "PreviewImage",
+            "inputs": {"images": ["1", 0]},
+        },
     }
 
 

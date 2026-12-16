@@ -296,9 +296,11 @@ def build_multiview_geometry_prompt(
     quality: str,
     generation_id: str,
     fov_deg: float = PIXAL3D_RIG_FOV,
+    workflow_mode: str = "native",
+    remove_background: bool = True,
 ) -> dict[str, dict]:
-    """Build the native multi-view graph. This does not execute it."""
-    from studio.generate import PRESETS, normalize_quality
+    """Build the native Pixal3D multi-view ComfyUI workflow with remeshing & optional upsampling."""
+    from studio.generate import PRESETS, _reject_remote_nodes, normalize_quality
 
     views = {}
     for label, filename in view_images.items():
@@ -315,19 +317,48 @@ def build_multiview_geometry_prompt(
         "4": {"class_type": "VAELoader", "inputs": {"vae_name": "trellis_2_shape_vae_bf16.safetensors"}},
         "10": {"class_type": "EmptyTrellis2LatentStructure", "inputs": {"batch_size": 1}},
     }
+    if remove_background:
+        prompt["1"] = {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}}
+
     conditioning_inputs: dict[str, Any] = {"clip_vision_model": ["2", 0], "fov": float(fov_deg)}
     for index, label in enumerate(CARDINAL_VIEWS):
         if label not in views:
             continue
-        node_id = str(30 + index)
-        prompt[node_id] = {"class_type": "LoadImage", "inputs": {"image": views[label]}}
-        conditioning_inputs[label] = [node_id, 0]
+        load_id = str(130 + index)
+        prompt[load_id] = {"class_type": "LoadImage", "inputs": {"image": views[label]}}
+        if remove_background:
+            bg_id = str(140 + index)
+            crop_id = str(150 + index)
+            prompt[bg_id] = {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["1", 0], "image": [load_id, 0]}}
+            prompt[crop_id] = {
+                "class_type": "ImageCropToMask",
+                "inputs": {
+                    "images": [load_id, 0],
+                    "masks": [bg_id, 0],
+                    "width": preset["crop"],
+                    "height": preset["crop"],
+                    "pad_factor": 1.1,
+                    "grow_mask": 0,
+                    "background": "#000000",
+                },
+            }
+            conditioning_inputs[label] = [crop_id, 0]
+        else:
+            conditioning_inputs[label] = [load_id, 0]
+
     prompt["8"] = {"class_type": MULTIVIEW_NODE, "inputs": conditioning_inputs}
-    prompt["9"] = {"class_type": "ModelSamplingSD3", "inputs": {"model": ["3", 0], "shift": 5.0}}
+    prompt["20"] = {"class_type": "CFGOverride", "inputs": {"model": ["3", 0], "cfg": 1.0, "start_percent": 0.667, "end_percent": 1.0}}
+    prompt["21"] = {"class_type": "RescaleCFG", "inputs": {"model": ["20", 0], "multiplier": 0.7}}
+    prompt["9"] = {"class_type": "ModelSamplingSD3", "inputs": {"model": ["21", 0], "shift": 5.0}}
+    prompt["22"] = {"class_type": "CFGOverride", "inputs": {"model": ["3", 0], "cfg": 1.0, "start_percent": 0.769, "end_percent": 1.0}}
+    prompt["23"] = {"class_type": "RescaleCFG", "inputs": {"model": ["22", 0], "multiplier": 0.5}}
+    struct_model = ["9", 0]
+    shape_model = ["23", 0]
+
     prompt["11"] = {
         "class_type": "KSampler",
         "inputs": {
-            "model": ["9", 0],
+            "model": struct_model,
             "seed": int(seed),
             "steps": preset["structure_steps"],
             "cfg": 7.5,
@@ -344,7 +375,7 @@ def build_multiview_geometry_prompt(
     prompt["14"] = {
         "class_type": "KSampler",
         "inputs": {
-            "model": ["9", 0],
+            "model": shape_model,
             "seed": int(seed),
             "steps": preset["shape_steps"],
             "cfg": 7.5,
@@ -356,9 +387,254 @@ def build_multiview_geometry_prompt(
             "denoise": 1.0,
         },
     }
-    prompt["15"] = {"class_type": "VaeDecodeShapeTrellis", "inputs": {"samples": ["14", 0], "vae": ["4", 0]}}
-    prompt["16"] = {"class_type": "SaveGLB", "inputs": {"mesh": ["15", 0], "filename_prefix": f"studio/{generation_id}_multiview"}}
+    if workflow_mode == "native" and preset.get("upsample"):
+        prompt["27"] = {
+            "class_type": "Trellis2UpsampleStage",
+            "inputs": {
+                "positive": ["13", 0],
+                "negative": ["13", 1],
+                "shape_latent": ["14", 0],
+                "vae": ["4", 0],
+                "target_resolution": preset["upsample_res"],
+            },
+        }
+        prompt["28"] = {
+            "class_type": "KSampler",
+            "inputs": {
+                "model": shape_model,
+                "seed": int(seed),
+                "steps": preset["upsample_steps"],
+                "cfg": 7.5,
+                "sampler_name": "euler",
+                "scheduler": "simple",
+                "positive": ["27", 0],
+                "negative": ["27", 1],
+                "latent_image": ["27", 2],
+                "denoise": 1.0,
+            },
+        }
+        shape_decode_latent = ["28", 0]
+    else:
+        shape_decode_latent = ["14", 0]
+
+    prompt["15"] = {"class_type": "VaeDecodeShapeTrellis", "inputs": {"samples": shape_decode_latent, "vae": ["4", 0]}}
+    prefix = f"studio/{generation_id}_multiview"
+    if workflow_mode == "raw":
+        prompt["16"] = {"class_type": "SaveGLB", "inputs": {"mesh": ["15", 0], "filename_prefix": prefix}}
+    else:
+        prompt["29"] = {
+            "class_type": "RemeshMesh",
+            "inputs": {
+                "mesh": ["15", 0],
+                "resolution": preset["remesh_res"],
+                "sign_mode": "solid",
+                "sign_mode.fill": 20.0,
+                "sign_mode.qef": False,
+                "band": 1.0,
+                "project_back": 0.0,
+                "fix_poles": False,
+                "smooth_iters": 4,
+                "drop_small_components": 0.01,
+                "precluster_max_verts": 20000000,
+            },
+        }
+        prompt["30"] = {
+            "class_type": "DecimateMesh",
+            "inputs": {
+                "mesh": ["29", 0],
+                "target_face_count": preset["decimate_faces"],
+                "placement_mode": "midpoint",
+            },
+        }
+        prompt["31"] = {
+            "class_type": "MeshSmoothNormals",
+            "inputs": {"mesh": ["30", 0], "crease_angle": 180.0},
+        }
+        prompt["16"] = {"class_type": "SaveGLB", "inputs": {"mesh": ["31", 0], "filename_prefix": prefix}}
+    _reject_remote_nodes(prompt)
     return prompt
+
+
+def generate_multiview_references(
+    project: Path,
+    description: str,
+    *,
+    style: str = "neutral clay sculpture",
+    approach: str = "master_then_edit",
+    views: tuple[str, ...] = CARDINAL_VIEWS,
+    quality: str = "balanced",
+    seed: int = 1,
+    base_url: str = "http://127.0.0.1:8188",
+    cancel_event: Any = None,
+    on_submitted: Any = None,
+) -> dict[str, Any]:
+    """Generate a multi-angle reference set via FLUX master-then-edit or turnaround sheet splitting."""
+    import uuid
+    from studio.image_gen import edit_reference_image, generate_reference_image
+
+    target_views = [v for v in views if canonical_view(v) in CARDINAL_VIEWS] or ["front", "left"]
+    records: list[dict[str, Any]] = []
+    view_paths: dict[str, Path] = {}
+
+    if approach == "turnaround_sheet":
+        sheet_meta = generate_reference_image(
+            project,
+            f"Orthographic 4-view turnaround sheet ({', '.join(target_views)}) side-by-side in equal panels of {description}",
+            style=style,
+            seed=seed,
+            quality=quality,
+            base_url=base_url,
+            on_submitted=on_submitted,
+            view_label=target_views[0],
+        )
+        sheet = Image.open(sheet_meta["image"]).convert("RGB")
+        n = len(target_views)
+        pw = sheet.width // max(n, 1)
+        out_dir = project / "references" / "generated" / f"turnaround_{uuid.uuid4().hex[:8]}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for i, label in enumerate(target_views):
+            crop = sheet.crop((i * pw, 0, (i + 1) * pw if i < n - 1 else sheet.width, sheet.height))
+            side = max(crop.width, crop.height)
+            sq = Image.new("RGB", (side, side), crop.getpixel((0, 0)))
+            sq.paste(crop, ((side - crop.width) // 2, (side - crop.height) // 2))
+            vp = out_dir / f"{label}.png"
+            sq.save(vp, format="PNG")
+            view_paths[label] = vp
+            records.append({"path": str(vp), "view_label": label, "origin": "flux_turnaround_sheet", "history": [sheet_meta["ref_id"]]})
+    else:
+        master_label = target_views[0]
+        master = generate_reference_image(
+            project,
+            description,
+            style=style,
+            seed=seed,
+            quality=quality,
+            base_url=base_url,
+            on_submitted=on_submitted,
+            view_label=master_label,
+        )
+        master_path = Path(master["image"])
+        view_paths[master_label] = master_path
+        records.append({"path": str(master_path), "view_label": master_label, "origin": "flux_master", "history": [master["ref_id"]]})
+        for idx, label in enumerate(target_views[1:], start=1):
+            if cancel_event is not None and cancel_event.is_set():
+                raise RuntimeError("Reference generation cancelled.")
+            edited = edit_reference_image(
+                project,
+                master_path,
+                f"Rotate the exact same object to a clean {label} orthographic view on a solid neutral gray background, matching scale and proportions.",
+                seed=seed + idx,
+                quality=quality,
+                base_url=base_url,
+                on_submitted=on_submitted,
+            )
+            ep = Path(edited["image"])
+            view_paths[label] = ep
+            records.append({"path": str(ep), "view_label": label, "origin": "flux_master_then_edit", "history": [master["ref_id"], edited["ref_id"]]})
+
+    reg = register_reference_set(project, records)
+    consistency = validate_reference_consistency(reg["images"])
+    return {
+        "approach": approach,
+        "views": {k: str(v) for k, v in view_paths.items()},
+        "reference_set": reg,
+        "consistency": consistency,
+    }
+
+
+def generate_multiview_mesh(
+    project_name: str,
+    view_paths: dict[str, Path],
+    *,
+    quality: str = "balanced",
+    height_mm: float = 180.0,
+    dimension_axis: str = "height",
+    seed: int = 1,
+    fov_deg: float = PIXAL3D_RIG_FOV,
+    workflow_mode: str = "native",
+    base_url: str = "http://127.0.0.1:8188",
+    timeout: float = 1800.0,
+    cancel_event: Any = None,
+    on_submitted: Any = None,
+    publish: bool = True,
+) -> dict[str, Any]:
+    """Execute native Pixal3D multi-view reconstruction in ComfyUI and run validation/preparation."""
+    import time
+    import uuid
+    from studio.comfy_client import ComfyClient, ensure_comfy_running, execution_timings, output_files
+    from studio.generate import _create_generative_project, _exists, _require_nodes, normalize_quality
+    from studio.meshops import import_and_prepare
+    from studio.paths import ensure_project_dirs, resolve_project
+    from studio.resources import ResourceMonitor
+
+    quality = normalize_quality(quality)
+    project = resolve_project(project_name) if _exists(project_name) else _create_generative_project(project_name)
+    ensure_project_dirs(project)
+    generation_id = time.strftime("%Y%m%dT%H%M%S") + "-mv-" + uuid.uuid4().hex[:6]
+    folder = project / "generations" / generation_id
+    folder.mkdir(parents=True, exist_ok=True)
+
+    client = ComfyClient(base_url)
+    ensure_comfy_running(base_url)
+    uploaded: dict[str, str] = {}
+    for label, vpath in view_paths.items():
+        p = Path(vpath)
+        if p.is_file():
+            uploaded[label] = client.upload_image(p)
+
+    prompt = build_multiview_geometry_prompt(
+        view_images=uploaded,
+        seed=seed,
+        quality=quality,
+        generation_id=generation_id,
+        fov_deg=fov_deg,
+        workflow_mode=workflow_mode,
+    )
+    _require_nodes(client, prompt)
+    (folder / "workflow.json").write_text(json.dumps(prompt, indent=2), encoding="utf-8")
+
+    with ResourceMonitor() as mon:
+        started = time.perf_counter()
+        pid = client.submit(prompt)
+        if on_submitted is not None:
+            on_submitted(pid)
+        entry = client.wait(pid, timeout=timeout)
+        elapsed_s = round(time.perf_counter() - started, 2)
+
+    if cancel_event is not None and cancel_event.is_set():
+        raise RuntimeError("Multi-view generation cancelled.")
+    files = [item for item in output_files(entry) if str(item.get("filename", "")).lower().endswith(".glb")]
+    if not files:
+        raise RuntimeError(f"Multi-view prompt {pid} finished without a GLB output.")
+    glb_path = folder / "original.glb"
+    client.download_output(files[-1], glb_path)
+    timings = execution_timings(entry)
+
+    mesh_res = None
+    if publish:
+        mesh_res = import_and_prepare(
+            glb_path,
+            project,
+            height_mm=height_mm,
+            y_up_to_z_up=True,
+            generation_id=generation_id,
+            dimension_axis=dimension_axis,
+            cancel_event=cancel_event,
+        )
+    return {
+        "generation_id": generation_id,
+        "prompt_id": pid,
+        "model": "pixal3d_multiview",
+        "quality": quality,
+        "seed": seed,
+        "views": {k: str(v) for k, v in view_paths.items()},
+        "glb": str(glb_path),
+        "elapsed_s": elapsed_s,
+        "server_execution_ms": timings.get("server_execution_ms"),
+        "resources": mon.summary(),
+        "mesh": mesh_res,
+        "readiness": ((mesh_res or {}).get("assessment") or {}).get("readiness") if mesh_res else "RAW",
+    }
 
 
 def dimensional_acceptance(spec: dict[str, float] | None, measured: dict[str, float] | None) -> dict[str, Any]:

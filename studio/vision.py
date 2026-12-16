@@ -23,7 +23,7 @@ from typing import Any
 
 from PIL import Image
 
-VISION_PROMPT_VERSION = "track5-critic-v2"
+VISION_PROMPT_VERSION = "track6-critic-v3"
 VISION_SCHEMA_VERSION = "1.1"
 
 RECOMMENDED_VISION_MODELS = (
@@ -485,6 +485,7 @@ def invoke_vision_json(
                         "model": avail.model_id,
                         "messages": messages,
                         "stream": False,
+                        "think": False,
                         "format": "json",
                         "options": {"temperature": temperature, "num_ctx": int(num_ctx)},
                     },
