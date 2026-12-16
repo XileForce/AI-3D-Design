@@ -210,6 +210,48 @@ def _list_projects() -> list[dict[str, Any]]:
     return found
 
 
+def _list_revisions(project: Path) -> list[dict[str, Any]]:
+    archive = project / "archive"
+    if not archive.is_dir():
+        return []
+    items: list[dict[str, Any]] = []
+    for entry in sorted(archive.iterdir(), key=lambda p: p.name, reverse=True):
+        if not entry.is_dir() or entry.name in {"failed", "review"}:
+            continue
+        summary_file = entry / "summary.txt"
+        summary = summary_file.read_text(encoding="utf-8").strip() if summary_file.is_file() else ""
+        items.append(
+            {
+                "revision": entry.name,
+                "summary": summary,
+                "has_overrides": (entry / "parameter_overrides.json").is_file(),
+            }
+        )
+    return items[:25]
+
+
+def _parameter_payload(project: Path) -> dict[str, Any] | None:
+    if not (project / "src" / "design.py").is_file():
+        return None
+    try:
+        from studio.parameters import read_override_values
+        from studio.pipeline import load_parameters
+
+        params = load_parameters(project)
+        stored = read_override_values(project)
+        effective = params.with_overrides(stored) if stored else params
+        return {
+            "has_parameters": True,
+            "schema": params.schema(),
+            "defaults": params.as_dict(),
+            "overrides": stored,
+            "values": effective.as_dict(),
+            "errors": effective.validation_errors(),
+        }
+    except Exception as exc:
+        return {"has_parameters": False, "error": str(exc)}
+
+
 def _project_state(project: Path) -> dict[str, Any]:
     from studio.manifest import live_status
     from studio.outcomes import list_print_outcomes
@@ -246,6 +288,35 @@ def _project_state(project: Path) -> dict[str, Any]:
             printability = json.loads(printability_file.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             pass
+    manual_review_pending = None
+    mr_file = project / "reports" / "manual_review_pending.json"
+    if mr_file.is_file():
+        try:
+            manual_review_pending = json.loads(mr_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    man_file = project / "project.json"
+    man_data: dict[str, Any] = {}
+    if man_file.is_file():
+        try:
+            man_data = json.loads(man_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    artifact_stages = {
+        "design_geometry": {
+            "present": (project / "src" / "design.py").is_file() or any((project / "exports" / "step").glob("*.step")),
+            "source_file": "src/design.py" if (project / "src" / "design.py").is_file() else None,
+        },
+        "manufacturing_geometry": {
+            "present": bool(man_data.get("manufacturing_artifact")) or any((project / "exports" / "stl").glob("*.stl")),
+            "artifact": man_data.get("manufacturing_artifact"),
+            "readiness": live.get("published_readiness"),
+        },
+        "prepared_slice": {
+            "verified": bool(live.get("slice_verified_live")),
+            "sliced_3mf": (slice_report or {}).get("sliced_3mf") if isinstance(slice_report, dict) else None,
+        },
+    }
     return {
         "active": True,
         "name": project.name,
@@ -254,10 +325,14 @@ def _project_state(project: Path) -> dict[str, Any]:
         "tone": tone,
         "live_status": live,
         "manufacturing_status": mfg_status,
+        "artifact_stages": artifact_stages,
         "manifest": manifest,
         "slice": slice_report,
         "printability": printability,
         "visual_review": visual_review,
+        "manual_review_pending": manual_review_pending,
+        "parameters": _parameter_payload(project),
+        "revisions": _list_revisions(project),
         "correction_history": correction_history,
         "print_outcomes": list_print_outcomes(project),
         "candidates": candidates,
@@ -361,6 +436,12 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         if path == "/api/state":
             self._send_json(_project_state(project))
             return
+        if path == "/api/parameters":
+            self._send_json(_parameter_payload(project) or {"has_parameters": False})
+            return
+        if path == "/api/revisions":
+            self._send_json({"revisions": _list_revisions(project)})
+            return
         if path == "/api/print-outcomes":
             from studio.outcomes import list_print_outcomes
 
@@ -370,12 +451,17 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         preview = project / "previews"
         refs = project / "references"
         stl_root = project / "exports" / "stl"
+        preview_stl_root = project / ".cache" / "parameter_preview" / "exports" / "stl"
         if path == "/manifest.json":
             target = preview / "manifest.json"
         elif path == "/stamp.txt":
             target = preview / "stamp.txt"
         elif path.startswith("/models/"):
             target = (stl_root / path[len("/models/") :]).resolve()
+        elif path.startswith("/preview-models/"):
+            target = (preview_stl_root / path[len("/preview-models/") :]).resolve()
+            self._serve_file(target, preview_stl_root)
+            return
         elif path.startswith("/previews/"):
             target = (preview / path[len("/previews/") :]).resolve()
         elif path.startswith("/references/"):
@@ -830,6 +916,58 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                         "message": f"Revision classified as '{cls['kind']}' ({cls['reason']}). Ask the Cursor agent to apply this change while preserving unchanged features.",
                     }
                 )
+                return
+
+            if path == "/api/parameters/preview":
+                from studio.parameters import preview_parameter_overrides
+
+                updates = body.get("updates") if isinstance(body.get("updates"), dict) else {}
+                reset = body.get("reset") if isinstance(body.get("reset"), list) else ()
+                quality = str(body.get("quality") or "draft")
+                res = preview_parameter_overrides(project, updates, reset=reset, quality=quality)
+                if res.get("status") != "preview":
+                    res.setdefault("error", res.get("message") or "Parameter preview failed.")
+                    self._send_json(res, status=400)
+                    return
+                stamp = int(time.time() * 1000)
+                res["preview_models"] = [
+                    {"name": name, "stl": f"/preview-models/{Path(p).name}?t={stamp}"}
+                    for name, p in (res.get("stl") or {}).items()
+                ]
+                self._send_json(res)
+                return
+
+            if path == "/api/parameters/apply":
+                from studio.parameters import commit_parameter_overrides
+
+                updates = body.get("updates") if isinstance(body.get("updates"), dict) else {}
+                reset = body.get("reset") if isinstance(body.get("reset"), list) else ()
+                quality = str(body.get("quality") or "draft")
+                replace = bool(body.get("replace"))
+                res = commit_parameter_overrides(
+                    project,
+                    updates,
+                    reset=reset,
+                    quality=quality,
+                    replace=replace,
+                )
+                if res.get("status") != "completed":
+                    res.setdefault("error", res.get("message") or "Parameter apply failed.")
+                    self._send_json(res, status=400)
+                    return
+                res["state"] = _project_state(project)
+                self._send_json(res)
+                return
+
+            if path == "/api/restore-revision":
+                from studio.revisions import restore_revision
+
+                rev = str(body.get("revision") or "").strip()
+                if not rev:
+                    self._send_json({"error": "revision is required."}, status=400)
+                    return
+                restored_from = restore_revision(project, rev)
+                self._send_json({"restored": True, "revision": rev, "from": str(restored_from), "state": _project_state(project)})
                 return
 
             if path == "/api/print-outcome":

@@ -24,6 +24,23 @@
       <div id="statusBadge" class="badge muted">Connecting to studio...</div>
       <div id="dimsText" class="meta"></div>
       <div id="mfgFlags" class="meta"></div>
+      <div id="artifactStages" class="meta"></div>
+    </section>
+
+    <section id="paramEditorCard" class="card" style="display:none">
+      <div class="lbl">CAD Parameters</div>
+      <div id="paramGroups" class="form-stack"></div>
+      <div id="paramError" class="banner" style="display:none"></div>
+      <div class="row">
+        <button id="paramPreviewBtn" class="btn" type="button">Preview</button>
+        <button id="paramApplyBtn" class="btn primary" type="button">Apply</button>
+      </div>
+      <div class="row">
+        <button id="paramResetDefBtn" class="btn" type="button">Reset Defaults</button>
+        <button id="paramResetAccBtn" class="btn" type="button">Reset Accepted</button>
+        <button id="paramCancelBtn" class="btn" type="button">Cancel</button>
+      </div>
+      <div id="paramStatus" class="meta"></div>
     </section>
 
     <section class="card actions">
@@ -120,6 +137,13 @@
     <section id="previewCard" class="card" style="display:none">
       <div class="lbl">Contact Sheet</div>
       <img id="contactImg" alt="Contact sheet preview" />
+    </section>
+
+    <section id="revisionsCard" class="card" style="display:none">
+      <details>
+        <summary>Revision History</summary>
+        <div id="revisionsList" class="cand-list"></div>
+      </details>
     </section>
 
     <section class="card">

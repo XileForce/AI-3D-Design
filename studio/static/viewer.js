@@ -197,6 +197,264 @@ function focusPrintabilityRegion(region) {
   spherical();
 }
 
+let _paramState = null;
+
+async function loadPreviewModels(models) {
+  clearParts();
+  for (const part of models || []) {
+    const meshResponse = await fetch(part.stl, { cache: "no-store" });
+    if (!meshResponse.ok) throw new Error(`Failed to load preview STL ${part.stl}`);
+    const geometry = parseSTL(await meshResponse.arrayBuffer());
+    const material = new THREE.MeshPhongMaterial({
+      color: "#7fb3d5", specular: 0x555555, shininess: 26, clippingPlanes: [clipPlane], side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    parts.push({ mesh, origColor: "#7fb3d5", base: [0, 0, 0], shift: [0, 0, 0] });
+  }
+  applyShading();
+}
+
+function collectParamUpdates() {
+  const updates = {};
+  if (!_paramState || !_paramState.schema) return updates;
+  const specs = _paramState.schema.parameters || [];
+  specs.forEach((spec) => {
+    if (!spec.editable || spec.computed) return;
+    const el = document.getElementById(`paramInput_${spec.name}`);
+    if (!el) return;
+    if (spec.kind === "boolean") updates[spec.name] = Boolean(el.checked);
+    else if (spec.kind === "number") updates[spec.name] = Number(el.value);
+    else updates[spec.name] = el.value;
+  });
+  return updates;
+}
+
+function renderParameterEditor(paramPayload) {
+  const card = document.getElementById("paramEditorCard");
+  const groupsEl = document.getElementById("paramGroups");
+  const errEl = document.getElementById("paramError");
+  const statusElP = document.getElementById("paramStatus");
+  if (!card || !groupsEl) return;
+  if (!paramPayload || !paramPayload.has_parameters || !paramPayload.schema) {
+    card.style.display = "none";
+    groupsEl.replaceChildren();
+    _paramState = null;
+    return;
+  }
+  _paramState = paramPayload;
+  card.style.display = "flex";
+  errEl.style.display = "none";
+  groupsEl.replaceChildren();
+  const values = paramPayload.values || {};
+  const specsByName = {};
+  (paramPayload.schema.parameters || []).forEach((s) => { specsByName[s.name] = s; });
+  const groups = paramPayload.schema.groups || [];
+  groups.forEach((grp, idx) => {
+    const isAdvanced = grp.name && grp.name.toLowerCase().includes("advanced");
+    const container = isAdvanced ? document.createElement("details") : document.createElement("div");
+    container.className = "form-stack";
+    if (isAdvanced) {
+      const sum = document.createElement("summary");
+      sum.textContent = grp.name;
+      container.appendChild(sum);
+    } else if (grp.name) {
+      const lbl = document.createElement("div");
+      lbl.className = "meta";
+      lbl.textContent = grp.name;
+      container.appendChild(lbl);
+    }
+    (grp.parameters || []).forEach((pname) => {
+      const spec = specsByName[pname];
+      if (!spec) return;
+      const row = document.createElement("div");
+      row.className = "form-stack";
+      const label = document.createElement("label");
+      label.className = "meta";
+      const unitTxt = spec.units ? ` (${spec.units})` : "";
+      label.textContent = `${spec.display_name || spec.name}${unitTxt}`;
+      row.appendChild(label);
+      const val = values[spec.name] !== undefined ? values[spec.name] : spec.default;
+      if (spec.kind === "boolean") {
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = `paramInput_${spec.name}`;
+        chk.checked = Boolean(val);
+        chk.disabled = !spec.editable || spec.computed;
+        row.appendChild(chk);
+      } else if (spec.kind === "enum") {
+        const sel = document.createElement("select");
+        sel.id = `paramInput_${spec.name}`;
+        sel.disabled = !spec.editable || spec.computed;
+        (spec.choices || []).forEach((ch) => {
+          const opt = document.createElement("option");
+          opt.value = String(ch);
+          opt.textContent = String(ch);
+          if (String(ch) === String(val)) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        row.appendChild(sel);
+      } else if (spec.kind === "number") {
+        const num = document.createElement("input");
+        num.type = "number";
+        num.id = `paramInput_${spec.name}`;
+        num.value = String(val);
+        if (spec.minimum !== null && spec.minimum !== undefined) num.min = String(spec.minimum);
+        if (spec.maximum !== null && spec.maximum !== undefined) num.max = String(spec.maximum);
+        if (spec.increment !== null && spec.increment !== undefined) num.step = String(spec.increment);
+        num.disabled = !spec.editable || spec.computed;
+        row.appendChild(num);
+        if (spec.editable && !spec.computed && spec.minimum !== null && spec.maximum !== null) {
+          const slider = document.createElement("input");
+          slider.type = "range";
+          slider.id = `paramSlider_${spec.name}`;
+          slider.min = String(spec.minimum);
+          slider.max = String(spec.maximum);
+          slider.step = String(spec.increment || 0.5);
+          slider.value = String(val);
+          // Slider moves update the numeric field locally without rebuilding on every tick.
+          slider.addEventListener("input", () => { num.value = slider.value; });
+          num.addEventListener("input", () => { slider.value = num.value; });
+          row.appendChild(slider);
+        }
+      } else {
+        const txt = document.createElement("input");
+        txt.type = "text";
+        txt.id = `paramInput_${spec.name}`;
+        txt.value = String(val);
+        txt.disabled = !spec.editable || spec.computed;
+        row.appendChild(txt);
+      }
+      container.appendChild(row);
+    });
+    groupsEl.appendChild(container);
+  });
+  statusElP.textContent = Object.keys(paramPayload.overrides || {}).length
+    ? `Active overrides: ${Object.keys(paramPayload.overrides).join(", ")}`
+    : "Using design defaults.";
+}
+
+function renderRevisions(revisions) {
+  const card = document.getElementById("revisionsCard");
+  const list = document.getElementById("revisionsList");
+  if (!card || !list) return;
+  const items = Array.isArray(revisions) ? revisions : [];
+  if (!items.length) {
+    card.style.display = "none";
+    list.replaceChildren();
+    return;
+  }
+  card.style.display = "flex";
+  list.replaceChildren();
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "cand-row";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `${item.revision}${item.summary ? " — " + item.summary : ""}`;
+    row.appendChild(meta);
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.type = "button";
+    btn.textContent = "Restore";
+    btn.addEventListener("click", async () => {
+      try {
+        clearError();
+        await apiFetch("/api/restore-revision", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ revision: item.revision }),
+        });
+        await refreshState();
+        await loadManifest(false);
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+(function wireParamButtons() {
+  const previewBtn = document.getElementById("paramPreviewBtn");
+  const applyBtn = document.getElementById("paramApplyBtn");
+  const resetDefBtn = document.getElementById("paramResetDefBtn");
+  const resetAccBtn = document.getElementById("paramResetAccBtn");
+  const cancelBtn = document.getElementById("paramCancelBtn");
+  const errEl = document.getElementById("paramError");
+  const statusElP = document.getElementById("paramStatus");
+  if (!previewBtn) return;
+
+  const showParamErr = (msg) => {
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+  };
+  const clearParamErr = () => {
+    errEl.textContent = "";
+    errEl.style.display = "none";
+  };
+
+  previewBtn.addEventListener("click", async () => {
+    try {
+      clearParamErr();
+      statusElP.textContent = "Building preview...";
+      const res = await apiFetch("/api/parameters/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates: collectParamUpdates(), quality: "draft" }),
+      });
+      await loadPreviewModels(res.preview_models || []);
+      statusElP.textContent = "Previewing edited parameters (not published).";
+    } catch (err) {
+      showParamErr(err.message);
+      statusElP.textContent = "";
+    }
+  });
+
+  applyBtn.addEventListener("click", async () => {
+    try {
+      clearParamErr();
+      statusElP.textContent = "Applying and rebuilding...";
+      await apiFetch("/api/parameters/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates: collectParamUpdates(), quality: "draft" }),
+      });
+      await refreshState();
+      await loadManifest(false);
+      statusElP.textContent = "Parameters applied and published.";
+    } catch (err) {
+      showParamErr(err.message);
+    }
+  });
+
+  resetDefBtn.addEventListener("click", async () => {
+    try {
+      clearParamErr();
+      await apiFetch("/api/parameters/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates: {}, replace: true, quality: "draft" }),
+      });
+      await refreshState();
+      await loadManifest(false);
+      statusElP.textContent = "Reset to design defaults.";
+    } catch (err) {
+      showParamErr(err.message);
+    }
+  });
+
+  const revertForm = async () => {
+    clearParamErr();
+    await refreshState();
+    await loadManifest(false);
+    statusElP.textContent = "Restored accepted revision parameters.";
+  };
+  resetAccBtn.addEventListener("click", revertForm);
+  cancelBtn.addEventListener("click", revertForm);
+})();
+
 function renderPrintability(printability) {
   const card = document.getElementById("printabilityCard");
   const note = document.getElementById("printabilityNote");
@@ -350,6 +608,16 @@ async function refreshState() {
   const fidLabel = live.design_fidelity_status || state.manifest.design_fidelity_status || "N/A";
   const mfgLabel = (state.manufacturing_status && state.manufacturing_status.label) || (live.slice_verified_live ? "SLICE_VERIFIED" : "Not sliced");
   mfgFlags.textContent = `Geometry: ${geomLabel} · Fidelity: ${fidLabel} · Manufacturing: ${mfgLabel}`;
+  const stagesEl = document.getElementById("artifactStages");
+  if (stagesEl && state.artifact_stages) {
+    const st = state.artifact_stages;
+    const dg = st.design_geometry && st.design_geometry.present ? "ready" : "none";
+    const mg = st.manufacturing_geometry && st.manufacturing_geometry.present ? (st.manufacturing_geometry.readiness || "ready") : "none";
+    const ps = st.prepared_slice && st.prepared_slice.verified ? "SLICE_VERIFIED" : "not prepared";
+    stagesEl.textContent = `Stages — Design: ${dg} · Manufacturing: ${mg} · Prepared Slice: ${ps}`;
+  }
+  renderParameterEditor(state.parameters);
+  renderRevisions(state.revisions);
 
   const vr = state.visual_review;
   if (vr) {
