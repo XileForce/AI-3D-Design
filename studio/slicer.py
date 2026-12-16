@@ -153,6 +153,9 @@ def resolve_h2d_profiles(
             raise FileNotFoundError(f"No H2D process profiles found in {sdir / 'process'}")
         proc_file = candidates[0].name
     process, process_chain = resolve_preset_chain("process", proc_file, system_dir=sdir)
+    process.setdefault("curr_bed_type", "Textured PEI Plate")
+    if not supports:
+        process["enable_support"] = "0"
 
     if supports:
         process["enable_support"] = "1"
@@ -172,6 +175,10 @@ def resolve_h2d_profiles(
     missing_presets: list[str] = []
     for mat_key in mat_list:
         fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
+        if not (sdir / "filament" / fil_file).is_file():
+            nozzle_variant = fil_file.replace(" @BBL H2D.json", f" @BBL H2D {nozzle_key} nozzle.json")
+            if (sdir / "filament" / nozzle_variant).is_file():
+                fil_file = nozzle_variant
         if not (sdir / "filament" / fil_file).is_file():
             missing_presets.append(f"{mat_key}:{fil_file}")
             if len(mat_list) > 1 or exact:

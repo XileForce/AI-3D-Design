@@ -39,9 +39,14 @@ def export_3mf(design: Design, path: Path, linear: float, angular: float) -> Non
     if not printable:
         raise RuntimeError(f"{design.name} has no printable parts to write as 3MF.")
     for part in printable:
-        paint(part.shape, part.name, part.color)
+        shape = part.shape
+        if any(abs(a) > 1e-6 for a in getattr(part, "print_rotation_deg", (0.0, 0.0, 0.0))):
+            shape = bd.Rot(*part.print_rotation_deg) * shape
+            bb = shape.bounding_box()
+            shape = bd.Pos(0, 0, -bb.min.Z) * shape
+        paint(shape, part.name, part.color)
         mesher.add_shape(
-            part.shape,
+            shape,
             linear_deflection=linear,
             angular_deflection=angular,
             part_number=part.name,

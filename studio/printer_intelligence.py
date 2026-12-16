@@ -666,7 +666,7 @@ def printer_credential_status() -> dict[str, Any]:
         "credentials_file": str(credentials_path()),
         "exists": credentials_path().is_file(),
         "mqtt_configured": bool(mqtt.get("host") and mqtt.get("serial") and mqtt.get("access_code")),
-        "home_assistant_configured": bool(ha.get("url") and ha.get("token")),
+        "home_assistant_configured": bool((ha.get("base_url") or ha.get("url")) and ha.get("token")),
     }
 
 
@@ -759,37 +759,191 @@ def _fetch_direct_mqtt(current: dict[str, Any]) -> dict[str, Any]:
     return merged
 
 
+def _ha_nozzle_info(size_raw: Any, type_raw: Any) -> dict[str, Any]:
+    try:
+        diam = float(size_raw)
+    except (TypeError, ValueError):
+        return {}
+    t_low = str(type_raw or "").lower()
+    mat = "tungsten_carbide" if "tungsten" in t_low else ("hardened_steel" if "hardened" in t_low else "stainless_steel")
+    flow = "high_flow" if "high_flow" in t_low or "hf" in t_low else "standard"
+    return {"diameter_mm": diam, "material": mat, "flow_variant": flow}
+
+
+def _ha_material_type(name: str) -> str:
+    low = name.lower()
+    for key, mat in (
+        ("petg-cf", "PETG-CF"),
+        ("petg", "PETG"),
+        ("pla-cf", "PLA-CF"),
+        ("pla", "PLA"),
+        ("tpu", "TPU"),
+        ("abs", "ABS"),
+        ("asa", "ASA"),
+        ("pa6", "PA6-CF"),
+        ("paht", "PAHT-CF"),
+        ("pc", "PC"),
+    ):
+        if key in low:
+            return mat
+    return name
+
+
+def _build_ha_bambulab_payload(states: list[dict[str, Any]], *, prefix: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Aggregate ha-bambulab multi-entity `/api/states` list into a normalize_h2d_telemetry payload."""
+    import re
+
+    by_id = {str(s.get("entity_id") or ""): s for s in states if isinstance(s, dict) and s.get("entity_id")}
+    resolved_prefix = prefix
+    if not resolved_prefix:
+        for eid in by_id:
+            m = re.match(r"^sensor\.(.+?)_(?:left_nozzle_size|serial_number|active_tray)$", eid)
+            if m:
+                resolved_prefix = m.group(1)
+                break
+    if not resolved_prefix:
+        return {}, {}
+
+    def _st(suffix: str) -> tuple[str | None, dict[str, Any]]:
+        for dom in ("sensor", "binary_sensor"):
+            ent = by_id.get(f"{dom}.{resolved_prefix}_{suffix}")
+            if isinstance(ent, dict):
+                val = ent.get("state")
+                return (None if val in (None, "unknown", "unavailable") else str(val)), dict(ent.get("attributes") or {})
+        return None, {}
+
+    online_val, _ = _st("online")
+    l_size, _ = _st("left_nozzle_size")
+    l_type, _ = _st("left_nozzle_type")
+    r_size, _ = _st("right_nozzle_size")
+    r_type, _ = _st("right_nozzle_type")
+    active_nozzle, _ = _st("active_nozzle")
+    bed_val, _ = _st("print_bed_type")
+    name_val, _ = _st("printer_name")
+    serial_val, _ = _st("serial_number")
+
+    nozzles: dict[str, Any] = {}
+    if l_size is not None:
+        nozzles["left"] = _ha_nozzle_info(l_size, l_type)
+    if r_size is not None:
+        nozzles["right"] = _ha_nozzle_info(r_size, r_type)
+
+    # Group AMS trays: sensor.<prefix>_ams_<N>_tray_<T>
+    ams_map: dict[str, list[dict[str, Any]]] = {}
+    tray_pat = re.compile(rf"^sensor\.{re.escape(resolved_prefix)}_ams_(\d+)_tray_(\d+)$")
+    for eid, ent in sorted(by_id.items()):
+        m = tray_pat.match(eid)
+        if not m:
+            continue
+        ams_id, slot_id = m.group(1), m.group(2)
+        state_val = str(ent.get("state") or "")
+        attrs = ent.get("attributes") or {}
+        if attrs.get("empty") or state_val.lower() in {"empty", "unknown", "unavailable", ""}:
+            tray_dict = {"id": slot_id, "tray_type": None, "empty": True}
+        else:
+            tray_dict = {
+                "id": slot_id,
+                "tray_type": _ha_material_type(state_val),
+                "tray_sub_brands": state_val,
+                "tray_color": attrs.get("color"),
+                "remain": attrs.get("remaining_weight_g"),
+                "active": bool(attrs.get("active")),
+                "filament_id": attrs.get("filament_id"),
+            }
+        ams_map.setdefault(ams_id, []).append(tray_dict)
+
+    ams_units = [
+        {
+            "id": ams_id,
+            "nozzle_target": active_nozzle if active_nozzle in {"left", "right"} else None,
+            "trays": trays,
+        }
+        for ams_id, trays in sorted(ams_map.items())
+    ]
+
+    ext_val, ext_attrs = _st("externalspool_external_spool")
+    external_spool = None
+    if ext_val and not ext_attrs.get("empty") and ext_val.lower() not in {"empty", "unknown", "unavailable"}:
+        external_spool = {
+            "id": "external",
+            "tray_type": _ha_material_type(ext_val),
+            "tray_sub_brands": ext_val,
+            "tray_color": ext_attrs.get("color"),
+            "active": bool(ext_attrs.get("active")),
+        }
+
+    plate_map = {"textured_plate": "textured_pei", "cool_plate": "cool_plate", "eng_plate": "engineering_plate", "hot_plate": "smooth_pei"}
+    payload: dict[str, Any] = {
+        "online": (online_val == "on") if online_val is not None else True,
+        "nozzles": nozzles,
+        "ams_units": ams_units,
+        "build_plate": plate_map.get(str(bed_val or "").lower(), bed_val),
+    }
+    if external_spool is not None:
+        payload["external_spool"] = external_spool
+    meta = {"prefix": resolved_prefix, "printer_name": name_val, "serial_number": serial_val}
+    return payload, meta
+
+
 def _fetch_home_assistant(current: dict[str, Any]) -> dict[str, Any]:
     import urllib.request
 
     creds = load_credentials().get("home_assistant") if isinstance(load_credentials().get("home_assistant"), dict) else {}
-    base = str((creds or {}).get("base_url") or "")
+    base = str((creds or {}).get("base_url") or (creds or {}).get("url") or "")
     token = str((creds or {}).get("token") or "")
     entity = str((creds or {}).get("entity_id") or "")
     out = dict(current)
     out["connection_verified"] = False
-    if not base or not token or not entity:
+    if not base or not token:
         out["connection_class"] = "unavailable"
-        out["connection_error"] = "Home Assistant needs base_url, token, and entity_id in the credentials file."
+        out["connection_error"] = "Home Assistant needs base_url (or url) and token in the credentials file."
         return out
-    request = urllib.request.Request(
-        base.rstrip("/") + "/api/states/" + entity,
-        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
-    )
+
+    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+    if entity:
+        request = urllib.request.Request(base.rstrip("/") + "/api/states/" + entity, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            out["connection_class"] = "unavailable"
+            out["connection_error"] = f"Home Assistant read failed: {exc.__class__.__name__}"
+            return out
+        attributes = payload.get("attributes") if isinstance(payload, dict) else None
+        if not isinstance(attributes, dict):
+            out["connection_class"] = "unavailable"
+            out["connection_error"] = "Home Assistant entity did not include telemetry attributes."
+            return out
+        merged = normalize_h2d_telemetry(attributes, manual_config=current)
+        merged["connection_class"] = "live_home_assistant"
+        merged["connection_verified"] = True
+        merged["telemetry_source"] = "home_assistant"
+        return merged
+
+    request = urllib.request.Request(base.rstrip("/") + "/api/states", headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=5) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        with urllib.request.urlopen(request, timeout=8) as response:
+            states = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
         out["connection_class"] = "unavailable"
         out["connection_error"] = f"Home Assistant read failed: {exc.__class__.__name__}"
         return out
-    attributes = payload.get("attributes") if isinstance(payload, dict) else None
-    if not isinstance(attributes, dict):
+    if not isinstance(states, list):
         out["connection_class"] = "unavailable"
-        out["connection_error"] = "Home Assistant entity did not include telemetry attributes."
+        out["connection_error"] = "Home Assistant /api/states did not return a list."
         return out
-    merged = normalize_h2d_telemetry(attributes, manual_config=current)
+    agg_payload, meta = _build_ha_bambulab_payload(states, prefix=(creds or {}).get("prefix"))
+    if not agg_payload:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "No Bambu Lab H2D entities found in Home Assistant /api/states."
+        return out
+    merged = normalize_h2d_telemetry(agg_payload, manual_config=current)
     merged["connection_class"] = "live_home_assistant"
     merged["connection_verified"] = True
     merged["telemetry_source"] = "home_assistant"
+    merged["live_connection"] = True
+    if meta.get("printer_name"):
+        merged["printer_name"] = meta["printer_name"]
+    if meta.get("serial_number"):
+        merged["serial_number"] = meta["serial_number"]
     return merged

@@ -134,3 +134,41 @@ def test_printer_credentials_stay_outside_repo_and_redact_secrets(tmp_path: Path
         assert st["exists"] is True
         assert st["mqtt_configured"] is True
         assert "secret123" not in json.dumps(st)
+
+
+def test_home_assistant_multi_entity_bambulab_sync(tmp_path: Path) -> None:
+    import io
+    from studio.printer_intelligence import default_printer_config, fetch_printer_telemetry
+
+    fake_states = [
+        {"entity_id": "binary_sensor.h2d_test_online", "state": "on", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_printer_name", "state": "Test H2D", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_serial_number", "state": "0948TEST", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_left_nozzle_size", "state": "0.4", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_left_nozzle_type", "state": "tungsten_carbide", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_right_nozzle_size", "state": "0.4", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_right_nozzle_type", "state": "high_flow_hardened_steel", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_active_nozzle", "state": "right", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_print_bed_type", "state": "textured_plate", "attributes": {}},
+        {"entity_id": "sensor.h2d_test_ams_1_tray_1", "state": "Generic PETG", "attributes": {"color": "#2850E0FF", "active": True, "remaining_weight_g": 850.0}},
+        {"entity_id": "sensor.h2d_test_ams_1_tray_2", "state": "Empty", "attributes": {"empty": True}},
+        {"entity_id": "sensor.h2d_test_externalspool_external_spool", "state": "Bambu TPU for AMS", "attributes": {"color": "#000000FF", "empty": False}},
+    ]
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *_a):
+            return False
+
+    with (
+        patch("studio.printer_intelligence.load_credentials", return_value={"home_assistant": {"url": "http://127.0.0.1:8123", "token": "tok"}}),
+        patch("urllib.request.urlopen", return_value=_Resp(json.dumps(fake_states).encode("utf-8"))),
+    ):
+        res = fetch_printer_telemetry({**default_printer_config(), "telemetry_source": "home_assistant"})
+    assert res["connection_verified"] is True
+    assert res["connection_class"] == "live_home_assistant"
+    assert res["nozzles"]["left"]["material"] == "tungsten_carbide"
+    assert res["nozzles"]["right"]["flow_variant"] == "high_flow"
+    assert res["ams_units"][0]["trays"][0]["brand"] == "Generic PETG"
+    assert res["external_spool"]["brand"] == "Bambu TPU for AMS"
