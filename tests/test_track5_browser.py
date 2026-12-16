@@ -118,7 +118,7 @@ def test_webui_visual_review_comparison_revision_and_outcomes(tmp_path: Path) ->
                 page.click("#revBtn")
                 page.wait_for_function(
                     "() => document.getElementById('revStatus').textContent.includes('200.0 mm')",
-                    timeout=15000,
+                    timeout=120000,  # Revision includes real Bambu preparation.
                 )
                 assert "200.0 mm" in page.inner_text("#revStatus")
 

@@ -80,7 +80,8 @@
             <option value="minimum_material">Minimum material</option>
           </select>
           <select id="newProjSupportPolicy" title="Support policy">
-            <option value="automatic" selected>Supports: automatic (recommended)</option>
+            <option value="">Use description or saved policy</option>
+            <option value="automatic">Supports: automatic (recommended)</option>
             <option value="prefer_support_free">Supports: prefer support-free</option>
             <option value="strict_support_free">Supports: strictly support-free</option>
             <option value="dedicated_support_material">Supports: dedicated support filament</option>
@@ -92,7 +93,7 @@
           </div>
           <label class="chk"><input id="newProjLoadedOnly" type="checkbox"> Use only filament loaded on the printer</label>
           <label class="chk"><input id="newProjHardwareChange" type="checkbox"> Hardware changes are acceptable</label>
-          <label class="chk"><input id="newProjSlice" type="checkbox"> Prepare a sliced project after the design is accepted</label>
+          <label class="chk"><input id="newProjSlice" type="checkbox" checked> Prepare a sliced project after the design is accepted</label>
           <div class="row">
             <input id="refUploadInput" type="file" accept="image/png,image/jpeg,image/webp" multiple>
             <button id="clearRefBtn" class="btn" type="button" style="display:none">Clear</button>

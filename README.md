@@ -4,6 +4,12 @@ This is a local workshop for designing parts and then printing them on a Bambu L
 
 You do not need to learn a CAD program. You do not need to operate the ComfyUI node graph for a normal design.
 
+## Track 6C manufacturing
+
+For ordinary requests use `studio.orchestrator.execute_design_request` with the complete brief and default preparation enabled. For existing CAD or hybrid source run `studio.cli build NAME --quality final`. For a manufacturing-only change use `studio.cli slice NAME --support-policy prefer_support_free` with the requested material, policy and nozzle. Keep accepted geometry through manufacturing-only changes. The WebViewer plan is an estimate until Slice or candidate approval completes.
+
+Check the current slice source checksum, effective settings, warnings, layout and toolpaths. Resolve review findings in `reports/manufacturing_plan.json` before describing strict support-free eligibility. Recheck the prepared project against current hardware and inventory. Never send a print job. See [Track 6C](docs/TRACK6C.md) for the tested scope and limitations.
+
 ## What is on this computer
 
 The studio was set up on Windows 11 with an NVIDIA RTX 5080 (16 GB), a local ComfyUI Desktop, and Bambu Studio. ComfyUI 0.49.0 is already installed and is reused. Model weights stay in ComfyUI's own folder. They are not copied into this repository.
@@ -18,7 +24,7 @@ Installed local 3D weights:
 - `birefnet.safetensors`
 - `moge_2_vitl_normal_fp16.safetensors`
 
-There is no local text-to-image checkpoint in `models/checkpoints`. A description can be saved as a reference-image prompt. The image itself has to be a file you supply until a local checkpoint is added. The studio does not call Meshy, Tripo, or other paid generation APIs.
+Local FLUX.2 Klein 4B FP8 can generate and edit reference images. Keep simulated views distinct from photographs. The studio does not call Meshy, Tripo, or other paid generation APIs.
 
 Hunyuan3D is not installed as a local model. The Hunyuan 3.6 nodes in ComfyUI are remote services, and this studio does not call them.
 

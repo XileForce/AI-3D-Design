@@ -193,7 +193,7 @@ def normalize_h2d_telemetry(
             elif unit.get("extruder"):
                 routing = str(unit["extruder"])
                 routing_known = True
-            elif previous_unit.get("routing_known") and previous_unit.get("nozzle_target"):
+            elif not unit.get("routing_unreported") and previous_unit.get("routing_known") and previous_unit.get("nozzle_target"):
                 routing = str(previous_unit["nozzle_target"])
                 routing_known = True
             else:
@@ -204,7 +204,7 @@ def normalize_h2d_telemetry(
                 for t in (unit.get("tray") or unit.get("trays") or [])
                 if isinstance(t, dict)
             ]
-            trays = _merge_trays(previous_unit.get("trays") or [], incoming_trays)
+            trays = incoming_trays if unit.get("routing_unreported") else _merge_trays(previous_unit.get("trays") or [], incoming_trays)
             ams_units.append(
                 {
                     "ams_id": uid,
@@ -245,7 +245,7 @@ def normalize_h2d_telemetry(
     manual_plate = (base.get("build_plate") or {}).get("selected")
     if reported_plate:
         plate_info = {
-            "selected": manual_plate or str(reported_plate),
+            "selected": str(reported_plate),
             "reported": str(reported_plate),
             "provenance": "reported",
             "requires_user_selection": False,
@@ -664,6 +664,7 @@ def prepare_bambu_project_record(
         "selected_configuration": selected_config,
         "calibration_profiles": printer_config.get("calibration_profiles") or {},
         "calibration_modified": False,
+        "inventory_identity": inventory_identity(printer_config),
         "process_settings": selected_config.get("supported_process_overrides"),
         "slicer_version": slicer_version or "unverified",
         "sliced_artifact_checksum": evidence.get("sliced_3mf_sha256"),
@@ -680,19 +681,34 @@ def prepare_bambu_project_record(
     return record
 
 
+def inventory_identity(config: dict[str, Any]) -> list:
+    return [
+        list(row) for row in sorted((str(s.get("slot_label")), str(s.get("material")), str(s.get("brand")),
+                                     str(s.get("color_hex")), str(s.get("nozzle_target")), bool(s.get("routing_known")))
+                                    for s in _loaded_spools(config))
+    ]
+
+
 def recheck_prepared_project(record: dict[str, Any], current_printer_config: dict[str, Any]) -> dict[str, Any]:
     """Verify before opening that installed nozzles and plate still match the prepared project."""
     mismatches: list[str] = []
     prep_plate = record.get("build_plate")
     curr_plate = (current_printer_config.get("build_plate") or {}).get("selected")
-    if prep_plate and curr_plate and prep_plate != curr_plate:
+    if "inventory_identity" in record and record["inventory_identity"] != inventory_identity(current_printer_config):
+        mismatches.append("Filament inventory or routing changed.")
+    if record.get("calibration_profiles", {}) != (current_printer_config.get("calibration_profiles") or {}):
+        mismatches.append("Calibration changed.")
+    if prep_plate != curr_plate:
         mismatches.append(f"Build plate changed from '{prep_plate}' to '{curr_plate}'.")
     prep_nozzles = record.get("nozzles") or {}
     curr_nozzles = current_printer_config.get("nozzles") or {}
     for side in ("left", "right"):
         pd = (prep_nozzles.get(side) or {}).get("diameter_mm")
         cd = (curr_nozzles.get(side) or {}).get("diameter_mm")
-        if pd is not None and cd is not None and float(pd) != float(cd):
+        for key in ("material", "flow_variant"):
+            if (prep_nozzles.get(side) or {}).get(key) != (curr_nozzles.get(side) or {}).get(key):
+                mismatches.append(f"{side} nozzle {key} changed.")
+        if pd != cd:
             mismatches.append(f"{side} nozzle changed from {pd} mm to {cd} mm.")
     if current_printer_config.get("stale"):
         mismatches.append("Printer inventory is stale; sync or confirm hardware before opening.")
@@ -896,7 +912,6 @@ def _build_ha_bambulab_payload(states: list[dict[str, Any]], *, prefix: str | No
     l_type, _ = _st("left_nozzle_type")
     r_size, _ = _st("right_nozzle_size")
     r_type, _ = _st("right_nozzle_type")
-    active_nozzle, _ = _st("active_nozzle")
     bed_val, _ = _st("print_bed_type")
     name_val, _ = _st("printer_name")
     serial_val, _ = _st("serial_number")
@@ -925,7 +940,7 @@ def _build_ha_bambulab_payload(states: list[dict[str, Any]], *, prefix: str | No
                 "tray_type": _ha_material_type(state_val),
                 "tray_sub_brands": state_val,
                 "tray_color": attrs.get("color"),
-                "remain": attrs.get("remaining_weight_g"),
+                "remaining_grams": attrs.get("remaining_weight_g"),
                 "active": bool(attrs.get("active")),
                 "filament_id": attrs.get("filament_id"),
             }
@@ -934,7 +949,7 @@ def _build_ha_bambulab_payload(states: list[dict[str, Any]], *, prefix: str | No
     ams_units = [
         {
             "id": ams_id,
-            "nozzle_target": active_nozzle if active_nozzle in {"left", "right"} else None,
+            "routing_unreported": True,
             "trays": trays,
         }
         for ams_id, trays in sorted(ams_map.items())

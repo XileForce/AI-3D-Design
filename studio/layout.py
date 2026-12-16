@@ -250,3 +250,50 @@ def plan_build_plate_layout(
         "bed_utilization_pct": round((used_area / (bed_area * max(len(plates), 1))) * 100.0, 2),
         "sequential_printing": seq_eval,
     }
+
+
+def stage_layout(source: Path, target: Path, layout: dict, quarter_turn: bool) -> None:
+    """Change only build transforms in a studio CAD 3MF. Keep component resources intact."""
+    import trimesh
+    from lxml import etree
+
+    items = {item["name"]:item for item in layout["plates"][0]["objects"]}
+    meshes = {mesh.metadata["node"]:mesh for mesh in trimesh.load_scene(source).dump()}
+    with zipfile.ZipFile(source) as src, zipfile.ZipFile(target, "w") as dst:
+        for entry in src.infolist():
+            data = src.read(entry)
+            if entry.filename.lower() == "3d/3dmodel.model":
+                root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+                names = {obj.get("id"):obj.get("name") for obj in root.findall(".//{*}object")}
+                builds = root.findall("./{*}build/{*}item")
+                if len(builds) != len(items) or set(items) != set(meshes):
+                    raise ValueError("Ambiguous component mapping in source 3MF.")
+                for build in builds:
+                    name = names.get(build.get("objectid"))
+                    if name not in items or build.get("transform"):
+                        raise ValueError("Layout requires named components with baked print orientations.")
+                    item, mesh = items[name], meshes[name]
+                    cx, cy, _ = mesh.bounds.mean(axis=0)
+                    if quarter_turn:
+                        cx, cy = -cy, cx
+                    rot = "0 1 0 -1 0 0 0 0 1" if quarter_turn else "1 0 0 0 1 0 0 0 1"
+                    x, y = item["center_x_mm"]-cx, item["center_y_mm"]-cy
+                    build.set("transform", f"{rot} {x} {y} {-mesh.bounds[0,2]}")
+                data = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+            dst.writestr(entry, data)
+
+
+def verify_selected_layout(native: dict, proposed: dict) -> None:
+    import numpy as np
+
+    actual = list(native["transformed_objects"])
+    if native["plate_count"] != 1 or len(actual) != len(proposed["plates"][0]["objects"]):
+        raise RuntimeError("Bambu Studio changed plate count or object count.")
+    for obj in proposed["plates"][0]["objects"]:
+        expected = obj["bbox_xy_mm"]
+        for index, exported in enumerate(actual):
+            if np.allclose(np.array(exported["bounds_mm"])[:, :2].flatten(), expected, atol=.03, rtol=0):
+                actual.pop(index)
+                break
+        else:
+            raise RuntimeError(f"Bambu Studio changed {obj['name']} placement. Rejecting alternative.")

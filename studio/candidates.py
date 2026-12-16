@@ -219,6 +219,8 @@ def store_candidate_from_mesh(
             if (description or known_dimensions_mm)
             else None
         ),
+        "description": description,
+        "known_dimensions_mm": known_dimensions_mm,
         "dimensional_accuracy": dim_acc,
         "repair_outcome": repair_report.get("outcome"),
         "stats": assessment["stats"],
@@ -553,6 +555,8 @@ def publish_candidate(
     if not cjson.is_file():
         raise FileNotFoundError(f"Candidate not found: {cjson}")
     rec = json.loads(cjson.read_text(encoding="utf-8"))
+    if rec.get("design_fidelity_status") == "UNACCEPTABLE_RECONSTRUCTION":
+        raise PermissionError("Unacceptable reconstruction cannot be published.")
     if not rec.get("eligible"):
         raise ValueError(f"Refusing to publish ineligible candidate {candidate_id}.")
     stl_src = (cdir / "candidate.stl").resolve()
@@ -697,4 +701,4 @@ def publish_candidate(
         raise RuntimeError("Candidate publication cancelled before commit.")
     publish_staging(staging, project, manifest_updates=manifest_updates, commit_gate=cancel_event)
     archive_published(project, revision, summary=f"Published candidate {candidate_id}.", manifest_snapshot=manifest_updates)
-    return {"published": True, "revision": revision, "candidate_id": candidate_id, "artifact": str(project / "exports" / "stl" / "mesh.stl")}
+    return {"published": True, "revision": revision, "manufacturing_checksum": live_stl_sha, "candidate_id": candidate_id, "artifact": str(project / "exports" / "stl" / "mesh.stl")}

@@ -123,11 +123,14 @@ def test_exploration_can_refine_a_defect_that_publication_rejects(tmp_path: Path
     assert stored["visual_requirement_state"] == "failed" or stored["visual_review"]["mandatory_requirements_failed"]
 
 
-def test_unavailable_vision_requires_manual_approval_and_web_submit(tmp_path: Path) -> None:
+def test_unavailable_vision_requires_manual_approval_and_web_submit(tmp_path: Path, monkeypatch) -> None:
     from studio import serve
     from studio.candidates import publish_candidate
     from studio.orchestrator import execute_design_request
 
+    # Keep the viewer's real selection file inside the temporary workspace.
+    (tmp_path / ".cache").mkdir(exist_ok=True)
+    monkeypatch.setattr(serve, "workspace_root", tmp_path.resolve)
     proj = tmp_path / "projects" / "manual-bracket"
     staged = _box(proj / "staged" / "mesh.stl", extents=(143.38, 56.31, 40.0))
     sha = file_sha256(staged)

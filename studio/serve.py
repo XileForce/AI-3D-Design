@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import subprocess
 import sys
@@ -13,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from studio.fingerprint import file_sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -62,6 +64,13 @@ def server_fingerprint() -> str:
         studio_dir / "orchestrator.py",
         studio_dir / "intent.py",
         studio_dir / "slicer.py",
+        studio_dir / "assessment.py",
+        studio_dir / "toolpaths.py",
+        studio_dir / "planner.py",
+        studio_dir / "layout.py",
+        studio_dir / "manufacturing.py",
+        studio_dir / "printability.py",
+        studio_dir / "printer_intelligence.py",
         studio_dir / "candidates.py",
         studio_dir / "meshops.py",
         studio_dir / "repair.py",
@@ -142,7 +151,7 @@ def _plain_status(manifest: dict[str, Any], live: dict[str, Any] | None = None) 
         return "Some details changed during repair — review recommended", "warn"
     if fid == "UNACCEPTABLE_RECONSTRUCTION" or readiness == "VALIDATION_FAILED":
         return "Needs repair or attention before printing", "fail"
-    if (live and live.get("slice_verified_live")) or readiness == "SLICE_VERIFIED":
+    if (live and live.get("slice_verified_live")) or (live is None and readiness == "SLICE_VERIFIED"):
         return "Sliced & verified for Bambu H2D", "ok"
     if readiness == "GEOMETRY_VALIDATED":
         return "Ready for slicing", "ok"
@@ -327,7 +336,7 @@ def _project_state(project: Path) -> dict[str, Any]:
         "manufacturing_status": mfg_status,
         "artifact_stages": artifact_stages,
         "manifest": manifest,
-        "slice": slice_report,
+        "slice": slice_report if live.get("slice_verified_live") else None,
         "printability": printability,
         "visual_review": visual_review,
         "manual_review_pending": manual_review_pending,
@@ -552,7 +561,6 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 import base64
                 import io
                 from PIL import Image
-                from studio.fingerprint import file_sha256
 
                 raw_name = str(body.get("project") or "custom-design").strip()
                 name = _slugify_project(raw_name)
@@ -618,11 +626,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
                 try:
                     objective = normalize_manufacturing_objective(body.get("manufacturing_objective"))
-                    support_policy = normalize_support_policy(body.get("support_policy"))
+                    support_policy = normalize_support_policy(body.get("support_policy"), str(body.get("description", "")))
                 except ValueError as exc:
                     self._send_json({"error": str(exc)}, status=400)
                     return
-                slice_after = bool(body.get("slice_after"))
+                slice_after = bool(body.get("slice_after", True))
                 manufacturing_text = str(body.get("manufacturing_objectives") or "")
 
                 with _JOB_LOCK:
@@ -682,7 +690,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             quality=cfg["gen_quality"],
                             references=refs_in,
                             reference_views=list(body.get("reference_views") or []),
-                            slice_after=bool(body.get("slice_after")),
+                            slice_after=bool(body.get("slice_after", True)),
                             manufacturing_objective=objective,
                             manufacturing_objectives=str(body.get("manufacturing_objectives") or ""),
                             intended_use=str(body.get("intended_use") or ""),
@@ -690,6 +698,16 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             expected_loads=str(body.get("expected_loads") or ""),
                             load_direction=str(body.get("load_direction") or ""),
                             material=str(body.get("material") or "pla"),
+                            nozzle_mm=float(body.get("nozzle_mm") or .4),
+                            operating_temp_c=float(body["operating_temp_c"]) if body.get("operating_temp_c") is not None else None,
+                            outdoor_exposure=bool(body.get("outdoor_exposure")),
+                            impact_resistance=str(body.get("impact_resistance") or "standard"),
+                            required_flexibility=str(body.get("required_flexibility") or "rigid"),
+                            dimensional_accuracy=str(body.get("dimensional_accuracy") or "standard"),
+                            surface_appearance=str(body.get("surface_appearance") or "standard"),
+                            expected_lifespan=str(body.get("expected_lifespan") or "medium"),
+                            fit_critical_measurements=dict(body.get("fit_critical_measurements") or {}),
+                            functional_requirements=list(body.get("functional_requirements") or []),
                             material_preferences=list(body.get("material_preferences") or []),
                             color_preferences=list(body.get("color_preferences") or []),
                             use_loaded_only=bool(body.get("use_loaded_only")),
@@ -709,7 +727,12 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             token.mark_cancelled()
                             _set_job("cancelled", "Cancelled", "Generation was cancelled.", name, None, None, job_id=job_id)
                             return
+                        if res.get("status") == "manufacturing_updated":
+                            _set_job("completed", "Preparation updated", res.get("message", ""), name, None, None, job_id=job_id)
+                            return
                         if res.get("status") == "manual_review_required":
+                            if res.get("project"):
+                                _pointer().write_text(str(Path(res["project"]).resolve()), encoding="utf-8")
                             note = ((res.get("generation") or {}).get("mesh") or {}).get("note") or "Visual inference is unavailable. Approve the geometry checksum to publish it."
                             _set_job(
                                 "manual_review_required",
@@ -836,21 +859,22 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json(checked, status=200 if checked.get("opened") else 409)
                 return
             if path == "/api/slice":
-                from studio.slicer import slice_artifact
+                from studio.manufacturing import prepare_project, project_brief
 
                 with _JOB_LOCK:
                     _ACTIVE_SLICES += 1
                 try:
-                    req_policy = str(body.get("support_policy") or "automatic")
-                    req_supports = False if req_policy == "strict_support_free" else bool(body.get("supports", True))
-                    rep = slice_artifact(
-                        project,
-                        nozzle_mm=float(body.get("nozzle_mm", 0.4)),
-                        layer_height=float(body.get("layer_height", 0.20)),
-                        material=str(body.get("material", "pla")),
-                        supports=req_supports,
-                        support_policy=req_policy,
-                    )
+                    from studio.intent import normalize_manufacturing_objective
+
+                    material = body.get("material")
+                    brief = project_brief(project, material=material, nozzle_mm=body.get("nozzle_mm"),
+                                          material_preferences=[material] if material else None,
+                                          support_policy=body.get("support_policy"),
+                                          use_loaded_only=body.get("use_loaded_only"))
+                    if body.get("manufacturing_objective"):
+                        brief.manufacturing_objective = normalize_manufacturing_objective(body["manufacturing_objective"])
+                    rep = prepare_project(project, brief, layer_height_mm=body.get("layer_height"),
+                                          nozzle_mm=body.get("nozzle_mm"), supports=body.get("supports"))
                     self._send_json(rep)
                 finally:
                     with _JOB_LOCK:
@@ -860,6 +884,19 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 from studio.candidates import publish_candidate
 
                 cid = str(body.get("candidate_id", ""))
+                from studio.manufacturing import prepare_project, project_brief
+                from studio.slicer import _publish_slice_result
+
+                root = (project / "candidates").resolve()
+                folder = (root / cid).resolve()
+                if not cid or folder.parent != root:
+                    raise ValueError("Invalid candidate.")
+                rec = json.loads((folder / "candidate.json").read_text(encoding="utf8"))
+                source = (folder / "candidate.stl").resolve()
+                if source.parent != folder or file_sha256(source) != body.get("approved_sha256"):
+                    raise ValueError("Candidate cannot be published without approval of its current geometry checksum.")
+                brief = project_brief(project)
+                trial = prepare_project(project, brief, artifact_path=source) if rec.get("slice_after", True) else None
                 res = publish_candidate(
                     project,
                     cid,
@@ -870,6 +907,10 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     approved_dimension_revision=bool(body.get("approved_dimension_revision", False)),
                     dimension_revision_reason=body.get("dimension_revision_reason"),
                 )
+                if trial:
+                    res["slice"] = _publish_slice_result(
+                        project, Path(trial["sliced_3mf"]), trial, artifact_sha=trial["artifact_sha256"],
+                        settings_fp=trial["settings_fingerprint"], check_published_sha=True)
                 self._send_json(res)
                 return
             if path == "/api/revise":
@@ -913,10 +954,26 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     self._send_json({"error": parsed.get("validation_error") or "Invalid revision dimension."}, status=400)
                     return
 
+                if cls["kind"] == "manufacturing_change":
+                    from studio.manufacturing import project_brief, prepare_project
+                    from studio.intent import normalize_support_policy
+                    brief = project_brief(project)
+                    brief.revision_instructions = instruction
+                    low = instruction.lower()
+                    if "support" in low:
+                        brief.support_policy = normalize_support_policy(None, low)
+                    for mat in ("pla", "petg", "abs", "asa"):
+                        if re.search(rf"\b{mat}\b", low):
+                            brief.material = mat
+                            brief.material_preferences = [mat]
+                    self._send_json({"status":"manufacturing_updated", "geometry_regenerated":False,
+                                     "slice":prepare_project(project, brief)})
+                    return
                 if ptype in {"generative", "mesh"} and parsed.get("is_whole_object_scale") and parsed.get("target_mm") is not None:
                     src_rel = man.get("published_input") or man.get("manufacturing_artifact")
                     if src_rel and (project / src_rel).is_file():
                         axis = "length" if parsed.get("axis") == "length" else str(man.get("dimension_axis") or "height")
+                        from studio.manufacturing import prepare_project
                         prep = import_and_prepare(
                             (project / src_rel).resolve(),
                             project,
@@ -931,12 +988,16 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                                 "parsed": parsed,
                                 "interpretation": parsed.get("interpretation"),
                                 "result": prep,
+                                "slice": prepare_project(project) if prep.get("published") else None,
                             }
                         )
                         return
 
-                if ptype == "cad" and parsed.get("is_whole_object_scale") and parsed.get("target_mm") is not None:
+                if ptype in {"cad","parametric"} and parsed.get("is_whole_object_scale") and parsed.get("target_mm") is not None:
                     cad_res = apply_cad_parameter_revision(project, instruction)
+                    if cad_res.get("published"):
+                        from studio.manufacturing import prepare_project
+                        cad_res["slice"] = prepare_project(project)
                     cad_res["classification"] = cls
                     cad_res["interpretation"] = parsed.get("interpretation")
                     self._send_json(cad_res)
@@ -990,6 +1051,9 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     res.setdefault("error", res.get("message") or "Parameter apply failed.")
                     self._send_json(res, status=400)
                     return
+                if quality in {"balanced", "final", "maximum"}:
+                    from studio.manufacturing import prepare_project
+                    res["slice"] = prepare_project(project)
                 res["state"] = _project_state(project)
                 self._send_json(res)
                 return
@@ -1072,25 +1136,16 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/printer/plan":
+                from studio.manufacturing import project_brief
                 from studio.intent import DesignBrief
-                from studio.planner import optimize_slicing_configurations, plan_purpose_driven_manufacturing
-                from studio.printer_intelligence import load_printer_config
 
-                cfg = load_printer_config()
-                brief = DesignBrief(
-                    description=str(body.get("description") or project.name),
-                    intended_use=str(body.get("intended_use") or ""),
-                    purpose_kind=str(body.get("purpose_kind") or "auto"),
-                    material=str(body.get("material") or "pla"),
-                    manufacturing_objective=str(body.get("objective") or "automatic"),
-                    support_policy=str(body.get("support_policy") or "automatic"),
-                    expected_loads=str(body.get("expected_loads") or ""),
-                    operating_temp_c=float(body["operating_temp_c"]) if body.get("operating_temp_c") is not None else None,
-                    outdoor_exposure=bool(body.get("outdoor_exposure", False)),
-                )
-                use_loaded_only = bool(body.get("use_loaded_only", (cfg.get("preferences") or {}).get("use_loaded_only", False)))
-                plan = plan_purpose_driven_manufacturing(brief, cfg, use_loaded_only=use_loaded_only, objective=brief.manufacturing_objective)
-                slicing = optimize_slicing_configurations(project, brief, cfg, objective=brief.manufacturing_objective)
+                changes = {k:v for k,v in body.items() if k in DesignBrief.__dataclass_fields__}
+                brief = project_brief(project, **changes)
+                brief.manufacturing_objective = body.get("objective") or brief.manufacturing_objective
+                from studio.manufacturing import prepare_design_manufacturing
+                from studio.planner import optimize_slicing_configurations
+                plan = prepare_design_manufacturing(brief, project, persist=False)
+                slicing = optimize_slicing_configurations(project, brief, plan=plan)
                 self._send_json({"plan": plan, "slicing": slicing})
                 return
 

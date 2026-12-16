@@ -82,7 +82,9 @@ class DesignRequest:
     references: list[str] = field(default_factory=list)
     material: str = "pla"
     nozzle_mm: float = 0.4
-    slice_after: bool = False
+    fit_critical_measurements: dict[str, float] = field(default_factory=dict)
+    functional_requirements: list[str] = field(default_factory=list)
+    slice_after: bool = True
     manufacturing_objective: str = "automatic"
     manufacturing_objectives: str = ""
     intended_use: str = ""
@@ -105,7 +107,7 @@ class DesignRequest:
     hardware_changes_acceptable: bool = False
     reference_views: list[dict[str, Any]] = field(default_factory=list)
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
-    support_policy: str = "automatic"
+    support_policy: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -118,6 +120,8 @@ class DesignBrief:
     functional_requirements: list[str] = field(default_factory=list)
     artistic_requirements: list[str] = field(default_factory=list)
     references: list[str] = field(default_factory=list)
+    requested_size_mm: float | None = None
+    dimension_axis: str = "height"
     required_dimensions_mm: dict[str, float] = field(default_factory=dict)
     optional_dimensions_mm: dict[str, float] = field(default_factory=dict)
     fit_critical_measurements: dict[str, float] = field(default_factory=dict)
@@ -174,6 +178,10 @@ def brief_from_request(request: DesignRequest) -> DesignBrief:
         description=request.description,
         intended_use=request.intended_use,
         references=list(request.references),
+        requested_size_mm=request.size_mm,
+        dimension_axis=request.dimension_axis,
+        fit_critical_measurements=dict(request.fit_critical_measurements),
+        functional_requirements=list(request.functional_requirements),
         required_dimensions_mm=dict(known),
         material=request.material,
         nozzle_mm=request.nozzle_mm,
@@ -213,9 +221,11 @@ VALID_SUPPORT_POLICIES = (
 def normalize_support_policy(policy: str | None = None, text: str = "") -> str:
     """Resolve canonical support policy from explicit field or natural-language requirements."""
     raw = str(policy or "").strip().lower()
-    if raw in VALID_SUPPORT_POLICIES and raw != "automatic":
+    if raw in VALID_SUPPORT_POLICIES:
         return raw
     low = (text or "").lower()
+    if any(kw in low for kw in ("minimize supports", "minimal supports", "prefer support-free", "prefer support free", "prefer no supports", "support-free if possible", "prefer_support_free")):
+        return "prefer_support_free"
     if any(
         kw in low
         for kw in (
@@ -229,8 +239,6 @@ def normalize_support_policy(policy: str | None = None, text: str = "") -> str:
         )
     ):
         return "strict_support_free"
-    if any(kw in low for kw in ("minimize supports", "minimal supports", "prefer support-free", "prefer_support_free")):
-        return "prefer_support_free"
     if any(kw in low for kw in ("dedicated support", "soluble support", "support interface", "breakaway support", "dedicated_support_material")):
         return "dedicated_support_material"
     return raw if raw in VALID_SUPPORT_POLICIES else "automatic"
@@ -362,7 +370,7 @@ def route_design(brief: DesignBrief, *, project_dir: Path | None = None) -> dict
     is_mesh_mod = _has_kw(text, MESH_MOD_KEYWORDS) and (has_mesh or "existing" in text)
     default_axis = "length" if is_vehicle else "height"
 
-    if has_cad and not is_hybrid_cue and not is_artistic:
+    if has_cad and not is_artistic:
         return {
             "method": "parametric_cad",
             "backend": "build123d",

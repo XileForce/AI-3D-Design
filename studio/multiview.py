@@ -147,8 +147,8 @@ def register_reference_set(project: Path, images: list[dict[str, Any]]) -> dict[
     for item in images:
         path = Path(str(item["path"]))
         label = canonical_view(item.get("view_label")) or infer_view_from_name(path)
-        origin = str(item.get("origin") or "supplied_photograph")
-        synthesized = origin != "supplied_photograph"
+        origin = str(item.get("origin") or "supplied_unknown")
+        synthesized = origin not in {"supplied_photograph", "supplied_unknown"}
         if label is None:
             needs_confirmation.append(str(path))
         records.append(
@@ -158,7 +158,7 @@ def register_reference_set(project: Path, images: list[dict[str, Any]]) -> dict[
                 "view_label": label,
                 "camera": camera_for_view(label, synthesized=synthesized) if label else None,
                 "origin": origin,
-                "factual_geometry": "supplied" if origin == "supplied_photograph" else "unverified_synthesis",
+                "factual_geometry": "supplied" if origin == "supplied_photograph" else "unverified_synthesis" if synthesized else "unknown",
                 "synthesized_hidden_surfaces": synthesized,
             }
         )

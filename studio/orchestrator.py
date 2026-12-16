@@ -27,7 +27,7 @@ def run_text_to_3d(
     style: str = "neutral clay sculpture",
     max_ref_attempts: int = 2,
     base_url: str = "http://127.0.0.1:8188",
-    slice_after: bool = False,
+    slice_after: bool = True,
     dimension_axis: str = "height",
     cancel_event: Any = None,
     on_stage: Any = None,
@@ -96,9 +96,9 @@ def run_text_to_3d(
 
     slice_report = None
     if slice_after and gen_meta.get("mesh", {}).get("published"):
-        from studio.slicer import slice_artifact
+        from studio.manufacturing import prepare_project
 
-        slice_report = slice_artifact(project, supports=True)
+        slice_report = prepare_project(project)
 
     return {
         "project": str(project),
@@ -188,7 +188,7 @@ def apply_cad_parameter_revision(
         for k_axis, cands in (
             ("length", ("length_mm", "length", "len_mm", "x_mm", "size_mm")),
             ("width", ("width_mm", "width", "y_mm")),
-            ("height", ("height_mm", "height", "z_mm")),
+            ("height", ("height_mm", "total_height", "height", "z_mm")),
         ):
             v = next((params[c] for c in cands if c in params and isinstance(params[c], (int, float))), None)
             if v is not None:
@@ -226,7 +226,7 @@ def apply_cad_parameter_revision(
     axis_candidates = {
         "length": ("length_mm", "length", "len_mm", "x_mm", "size_mm"),
         "width": ("width_mm", "width", "y_mm", "size_mm"),
-        "height": ("height_mm", "height", "z_mm", "size_mm"),
+        "height": ("height_mm", "total_height", "height", "z_mm", "size_mm"),
     }.get(axis, ("height_mm", "height", "size_mm"))
 
     matched_key = next(
@@ -329,6 +329,7 @@ def apply_cad_parameter_revision(
         "status": "completed",
         "project": str(proj_dir),
         "parsed": parsed,
+        "published": True,
         "parameter_updated": {matched_key: {"from": old_val, "to": new_val}},
         "published_dimensions_mm": new_dims,
         "parameter_revision": committed.get("revision"),
@@ -424,16 +425,11 @@ def _prepare_manufacturing_slice(project: Path, request: DesignRequest, geometry
     if not (request.slice_after or (request.manufacturing_objectives or "").strip()):
         return {"requested": False, "ok": True}
     from studio.intent import manufacturing_objective_preferences
-    from studio.manufacturing import slice_kwargs_for
-    from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
+    from studio.manufacturing import prepare_project
+    from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates
 
     try:
-        report = slice_artifact(
-            project,
-            artifact_path=geometry_stl,
-            update_project=False,
-            **slice_kwargs_for(project, brief_from_request(request)),
-        )
+        report = prepare_project(project, brief_from_request(request), artifact_path=geometry_stl)
     except Exception as exc:
         return {
             "requested": True,
@@ -472,15 +468,7 @@ def _promote_slice_or_restore(project: Path, publication: dict[str, Any], prepar
         _publish_slice_result(
             project,
             Path(report["sliced_3mf"]),
-            {
-                "verified": True,
-                "sliced_3mf_sha256": report.get("sliced_3mf_sha256"),
-                "settings_fingerprint": report.get("settings_fingerprint"),
-                "stats": {
-                    "prediction_seconds": entry.get("prediction_seconds"),
-                    "filament_grams": entry.get("filament_grams"),
-                },
-            },
+            report,
             artifact_sha=str(publication.get("manufacturing_checksum") or ""),
             settings_fp=str(report.get("settings_fingerprint") or ""),
             check_published_sha=True,
@@ -506,6 +494,7 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
     if not mesh.get("staged"):
         return {"status": "failed", "visual_review": None, "generation": gen_meta, "published": False}
 
+    persist_design_brief(project, brief_from_request(request))
     # Enforce independent dimensional acceptance on staged Standard geometry before review/publication
     from studio.specs import assess_dimensional_accuracy, lookup_known_proportions
 
@@ -523,7 +512,7 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
                 requested_size_mm=request.size_mm,
             )
         except Exception:
-            dim_res = {"checked": False, "passed": True}
+            dim_res = {"checked": True, "passed": False, "status": "measurement_failed"}
         if dim_res.get("checked") and not dim_res.get("passed"):
             staged_sha = file_sha256(staged_stl)
             reports_dir = project / "reports"
@@ -583,6 +572,27 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
                 ),
             }
             (project / "reports").mkdir(parents=True, exist_ok=True)
+            from studio.candidates import write_candidate_record
+            if staged_stl.is_file() and mesh.get("staging_dir"):
+                sha = file_sha256(staged_stl)
+                if sha != pending["geometry_sha256"]:
+                    raise RuntimeError("Reviewed geometry changed before manual review.")
+                cid = "standard-" + sha[:16]
+                cdir = project / "candidates" / cid
+                cdir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(staged_stl, cdir / "candidate.stl")
+                previews = Path(mesh["staging_dir"]) / "previews"
+                if previews.is_dir():
+                    shutil.copytree(previews, cdir / "previews", dirs_exist_ok=True)
+                write_candidate_record(project, dict(
+                    candidate_id=cid, model=request.model, seed=request.seed, quality=request.quality or "balanced",
+                    description=request.description, known_dimensions_mm=request.known_dimensions_mm,
+                    height_mm=request.size_mm, dimension_axis=request.dimension_axis, eligible=True,
+                    design_fidelity_status=mesh.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"),
+                    readiness=mesh.get("assessment", {}).get("readiness", "UNVERIFIED"),
+                    stl=str(cdir/"candidate.stl"), stl_sha256=sha, visual_review=vr,
+                    requirements_sha256=pending["requirements_sha256"], slice_after=request.slice_after))
+                pending["candidate_id"] = cid
             (project / "reports" / "manual_review_pending.json").write_text(json.dumps(pending, indent=2), encoding="utf-8")
             return {
                 "status": "manual_review_required",
@@ -797,6 +807,7 @@ def execute_design_request(
 ) -> dict[str, Any]:
     """Unified orchestration entrypoint across WebUI, CLI, and conversational agent."""
     cfg = quality_mode_config(request.quality_mode)
+    from studio.manufacturing import prepare_project
     brief = brief_from_request(request)
     proj_dir = resolve_project(request.project_name) if _exists(request.project_name) else None
     previous_brief = load_persisted_brief(proj_dir) if proj_dir is not None else None
@@ -805,11 +816,16 @@ def execute_design_request(
     routing = route_design(brief, project_dir=proj_dir)
     from studio.manufacturing import geometry_change_required
 
-    if proj_dir is not None and previous_brief is not None and not geometry_change_required(brief, previous_brief):
+    from studio.manifest import open_decision
+    if (proj_dir is not None and previous_brief is not None and not geometry_change_required(brief, previous_brief)
+            and open_decision(proj_dir, mode="geometry")["allowed"]):
         from studio.manufacturing import prepare_design_manufacturing
 
-        plan = prepare_design_manufacturing(brief, proj_dir)
+        prepared = prepare_project(proj_dir, brief, on_stage=on_stage) if request.slice_after else None
+        plan = (json.loads((proj_dir / "reports" / "manufacturing_plan.json").read_text(encoding="utf8"))
+                if prepared else prepare_design_manufacturing(brief, proj_dir))
         return {
+            "slice": prepared,
             "status": "manufacturing_updated",
             "project": str(proj_dir),
             "routing": routing,
@@ -834,18 +850,31 @@ def execute_design_request(
                     quality=cfg["cad_quality"],
                     cancel_event=cancel_event,
                 )
+                if request.slice_after and rev_res.get("published"):
+                    rev_res["slice"] = prepare_project(proj_dir, brief)
                 rev_res["routing"] = routing
                 return rev_res
             from studio.manufacturing import enforce_planned_cad
 
             enforced = enforce_planned_cad(proj_dir, brief, quality=cfg["cad_quality"], cancel_event=cancel_event)
             if enforced is not None:
+                if request.slice_after and enforced.get("status") == "completed":
+                    enforced["slice"] = prepare_project(proj_dir, brief)
                 enforced["routing"] = routing
                 return enforced
             if on_stage is not None:
                 on_stage("Building CAD model", f"Running build123d ({cfg['cad_quality']})...")
+            started = time.perf_counter()
             build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True, cancel_event=cancel_event)
+            build_seconds = time.perf_counter() - started
+            if request.slice_after and build_res.get("result") == "fail":
+                from studio.manufacturing import review_failed_build
+                build_res = review_failed_build(build_res, brief, cancel_event=cancel_event)
             return {
+                "cad_build_seconds": build_seconds,
+                "correction": build_res.get("correction"),
+                "handoff": build_res.get("handoff"),
+                "slice": prepare_project(proj_dir, brief, on_stage=on_stage) if request.slice_after and build_res.get("result") == "pass" else None,
                 "status": "completed" if build_res.get("result") == "pass" else "failed",
                 "project": str(proj_dir),
                 "routing": routing,
@@ -877,8 +906,17 @@ def execute_design_request(
 
             if on_stage is not None:
                 on_stage("Building hybrid CAD model", f"Running build123d ({cfg['cad_quality']})...")
+            started = time.perf_counter()
             build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True, cancel_event=cancel_event)
+            build_seconds = time.perf_counter() - started
+            if request.slice_after and build_res.get("result") == "fail":
+                from studio.manufacturing import review_failed_build
+                build_res = review_failed_build(build_res, brief, cancel_event=cancel_event)
             return {
+                "cad_build_seconds": build_seconds,
+                "correction": build_res.get("correction"),
+                "handoff": build_res.get("handoff"),
+                "slice": prepare_project(proj_dir, brief, on_stage=on_stage) if request.slice_after and build_res.get("result") == "pass" else None,
                 "status": "completed" if build_res.get("result") == "pass" else "failed",
                 "project": str(proj_dir),
                 "routing": routing,
@@ -916,6 +954,7 @@ def execute_design_request(
                     cancel_event=cancel_event,
                 )
                 return {
+                    "slice": prepare_project(proj_dir, brief) if request.slice_after and prep.get("published") else None,
                     "status": "completed" if prep.get("published") else "failed",
                     "project": str(proj_dir),
                     "routing": routing,
@@ -949,6 +988,7 @@ def execute_design_request(
 
         project = resolve_project(request.project_name) if _exists(request.project_name) else _create_generative_project(request.project_name)
         ensure_project_dirs(project)
+        persist_design_brief(project, brief)
         if on_stage is not None:
             on_stage("Understanding design requirements", "Defining mandatory features and acceptance criteria...")
         criteria = build_acceptance_criteria(
@@ -980,11 +1020,13 @@ def execute_design_request(
             supplied_records = []
             supplied_labels = []
             three_q_path: Path | None = None
-            for p_str in request.references:
+            from studio.multiview import infer_view_from_name
+            for idx, p_str in enumerate(request.references):
                 p_obj = Path(p_str)
-                lbl = canonical_view(p_obj.stem)
+                details = request.reference_views[idx] if idx < len(request.reference_views) else {}
+                lbl = canonical_view(details.get("view_label")) or infer_view_from_name(p_obj)
                 supplied_labels.append(lbl or "unlabeled")
-                supplied_records.append({"path": str(p_obj), "view_label": lbl, "origin": "supplied_photograph"})
+                supplied_records.append({"path": str(p_obj), "view_label": lbl, "origin": details.get("origin") or "supplied_unknown"})
                 if lbl in CARDINAL_VIEWS:
                     mv_view_paths[lbl] = p_obj
                 elif lbl == "three_quarter" and three_q_path is None:
@@ -1175,6 +1217,7 @@ def execute_design_request(
                 cancel_event=cancel_event,
                 on_stage=on_stage,
                 on_prompt_id=on_prompt_id,
+                description=request.description, known_dimensions_mm=request.known_dimensions_mm,
             )
             all_records.extend(retry_res.get("candidates") or [])
             initial_selection = select_best_candidate(all_records)
@@ -1243,6 +1286,7 @@ def execute_design_request(
                         y_up_to_z_up=True,
                         resources=mv_fin.get("resources"),
                         server_ms=mv_fin.get("server_execution_ms"),
+                        description=request.description, known_dimensions_mm=request.known_dimensions_mm,
                     )
                     refined = {"candidates": [fin_cand]}
                 else:
@@ -1257,6 +1301,7 @@ def execute_design_request(
                         cancel_event=cancel_event,
                         on_stage=on_stage,
                         on_prompt_id=on_prompt_id,
+                        description=request.description, known_dimensions_mm=request.known_dimensions_mm,
                     )
                 ref_cands = list(refined.get("candidates") or [])
                 for rc in ref_cands:
@@ -1400,7 +1445,7 @@ def execute_design_request(
         slicer_ranking: dict[str, Any] | None = None
         selected_slice: dict[str, Any] | None = None
         if request.slice_after or request.manufacturing_objectives:
-            from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
+            from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates
 
             from studio.intent import manufacturing_objective_preferences
 
@@ -1415,18 +1460,15 @@ def execute_design_request(
                 if c.get("candidate_id") in (final_selection.get("ranked") or [])[:2] and c.get("stl")
             ]
             sliced_entries: list[dict[str, Any]] = []
+            slice_reports = {}
             for sc in shortlisted:
                 try:
-                    from studio.manufacturing import slice_kwargs_for
+                    from studio.manufacturing import prepare_project
 
-                    srep = slice_artifact(
-                        project,
-                        artifact_path=Path(sc["stl"]),
-                        update_project=False,
-                        **slice_kwargs_for(project, brief),
-                    )
+                    srep = prepare_project(project, brief, artifact_path=Path(sc["stl"]))
                 except Exception as exc:
                     srep = {"verified": False, "error": str(exc)}
+                slice_reports[sc["candidate_id"]] = srep
                 sliced_entries.append(normalize_sliced_candidate(sc, srep))
             slicer_ranking = rank_sliced_candidates(sliced_entries, objectives=objectives)
             (project / "reports").mkdir(parents=True, exist_ok=True)
@@ -1469,15 +1511,7 @@ def execute_design_request(
                     _publish_slice_result(
                         project,
                         Path(selected_slice["sliced_3mf"]),
-                        {
-                            "verified": True,
-                            "sliced_3mf_sha256": selected_slice.get("sliced_3mf_sha256"),
-                            "settings_fingerprint": selected_slice.get("settings_fingerprint"),
-                            "stats": {
-                                "prediction_seconds": selected_slice.get("prediction_seconds"),
-                                "filament_grams": selected_slice.get("filament_grams"),
-                            },
-                        },
+                        slice_reports[winner_id],
                         artifact_sha=pub_sha,
                         settings_fp=str(selected_slice.get("settings_fingerprint") or ""),
                         check_published_sha=True,
@@ -1567,6 +1601,7 @@ def execute_design_request(
             "routing": routing,
             "reference": ref_meta,
             "visual_review": None,
+            "slice": prepare_project(project, brief) if request.slice_after and gen_meta.get("mesh", {}).get("published") else None,
             "generation": gen_meta,
         }
 

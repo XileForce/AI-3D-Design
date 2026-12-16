@@ -144,6 +144,13 @@ def live_status(
         recorded_slicer_ver = manifest.get("slicer_version") or srep_data.get("slicer_version")
         if expected_slicer_version and recorded_slicer_ver and recorded_slicer_ver != expected_slicer_version:
             slice_config_matches = False
+        config = srep_data.get("configuration") or {}
+        from studio.intent import load_persisted_brief
+        saved = load_persisted_brief(project) or {}
+        if config.get("algorithm") or saved.get("support_policy") == "strict_support_free":
+            from studio.assessment import VERSION
+            if config.get("algorithm") != VERSION or config.get("brief") != saved:
+                slice_config_matches = False
         slice_ok = slice_stored_ok and slice_config_matches
 
     return {

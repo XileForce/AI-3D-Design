@@ -172,14 +172,18 @@ class ComfyClient:
             raise ComfyError(f"Image is larger than 30 MB: {path}")
         boundary = "----studio" + uuid.uuid4().hex
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        import hashlib
+
         file_bytes = path.read_bytes()
+        # Queued prompts resolve input names at execution time across all projects.
+        upload_name = f"studio-{hashlib.sha256(file_bytes).hexdigest()}{path.suffix.lower()}"
         chunks = [
             f"--{boundary}\r\n".encode(),
-            f'Content-Disposition: form-data; name="image"; filename="{path.name}"\r\n'.encode(),
+            f'Content-Disposition: form-data; name="image"; filename="{upload_name}"\r\n'.encode(),
             f"Content-Type: {mime}\r\n\r\n".encode(),
             file_bytes,
             f"\r\n--{boundary}\r\n".encode(),
-            b'Content-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n',
+            b'Content-Disposition: form-data; name="overwrite"\r\n\r\nfalse\r\n',
             f"--{boundary}--\r\n".encode(),
         ]
         body = b"".join(chunks)

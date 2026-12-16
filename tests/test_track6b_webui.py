@@ -99,6 +99,8 @@ def test_webviewer_support_policy_and_manual_approval(tmp_path: Path) -> None:
 
                 policy_sel = page.locator("#newProjSupportPolicy")
                 policy_sel.wait_for(state="visible", timeout=5000)
+                assert policy_sel.input_value() == ""  # Preserve saved or natural-language requirements.
+                policy_sel.select_option("automatic")
                 assert policy_sel.input_value() == "automatic"
                 policy_sel.select_option("strict_support_free")
                 assert policy_sel.input_value() == "strict_support_free"

@@ -267,6 +267,7 @@ def test_standard_mode_runs_visual_review_and_stamps_published_revision(tmp_path
     }
     req = DesignRequest(
         project_name="std-car",
+        slice_after=False,  # This test stages visual review without publishing files.
         description="A 1967 Camaro model car",
         quality_mode="standard",
         size_mm=180.0,

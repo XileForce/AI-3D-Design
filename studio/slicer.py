@@ -155,7 +155,13 @@ def resolve_h2d_profiles(
             raise FileNotFoundError(f"No H2D process profiles found in {sdir / 'process'}")
         proc_file = candidates[0].name
     process, process_chain = resolve_preset_chain("process", proc_file, system_dir=sdir)
-    process.setdefault("curr_bed_type", "Textured PEI Plate")
+    plate = (manufacturing_config or {}).get("build_plate")
+    plate_names = {"textured_pei":"Textured PEI Plate", "smooth_pei":"High Temp Plate",
+                   "engineering_plate":"Engineering Plate", "cool_plate":"Cool Plate"}
+    if plate:
+        process["curr_bed_type"] = plate_names.get(plate, plate)
+    else:
+        process.setdefault("curr_bed_type", "Textured PEI Plate")
     if not supports:
         process["enable_support"] = "0"
 
@@ -166,7 +172,7 @@ def resolve_h2d_profiles(
         process["sparse_infill_density"] = f"{int(infill_pct)}%"
     if wall_loops is not None:
         process["wall_loops"] = str(int(wall_loops))
-    if overrides:
+    if manufacturing_config and overrides:
         process.update({k: str(v) if not isinstance(v, (list, dict)) else v for k, v in overrides.items()})
 
     mat_list = [m.lower().strip() for m in (materials or [material]) if str(m).strip()]
@@ -187,16 +193,31 @@ def resolve_h2d_profiles(
                 fil_file = nozzle_variant
         if not (sdir / "filament" / fil_file).is_file():
             missing_presets.append(f"{mat_key}:{fil_file}")
-            if len(mat_list) > 1 or exact:
-                raise FileNotFoundError(
-                    f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}'. "
-                    "The requested filament was not replaced."
-                )
-            fil_file = "Bambu PLA Basic @BBL H2D.json"
+            raise FileNotFoundError(
+                f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}'. "
+                "The requested filament was not replaced."
+            )
         fil_data, fil_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
         filaments.append(fil_data)
         filament_chains.append(fil_chain)
 
+    calibration = (manufacturing_config or {}).get("calibration_profile") or {}
+    calibrated = {}
+    manual = []
+    for key, value in calibration.items():
+        if not isinstance(value, (float, int, str)):
+            manual.append(key)
+            continue
+        if key in {"elefant_foot_compensation", "xy_hole_compensation", "xy_contour_compensation",
+                   "ironing_flow", "ironing_speed", "ironing_spacing", "ironing_inset"}:
+            process[key] = str(value)
+            calibrated[key] = str(value)
+        elif key in {"flow_ratio", "filament_flow_ratio", "nozzle_temperature", "nozzle_temperature_initial_layer"}:
+            target = "filament_flow_ratio" if key == "flow_ratio" else key
+            filaments[0][target] = [str(value)]
+            calibrated[target] = str([str(value)])
+        else:
+            manual.append(key)
     payload = {"machine": machine, "process": process, "filament": filaments[0], "filaments": filaments}
     fp = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
     return {
@@ -217,6 +238,8 @@ def resolve_h2d_profiles(
             "supports": bool(supports),
             "rejected_overrides": rejected_overrides,
             "exact_configuration": exact,
+            "calibrated_settings": calibrated,
+            "manual_calibration_required": manual,
         },
         "settings_fingerprint": fp,
     }
@@ -341,10 +364,15 @@ def _publish_slice_result(
         sliced_export = project / sliced_rel
         rep_path = project / report_rel
 
+        if report.get("configuration", {}).get("brief"):
+            from studio.intent import DesignBrief, persist_design_brief
+            persist_design_brief(project, DesignBrief(**report["configuration"]["brief"]))
         pub_report = dict(report)
         pub_report["published_sliced_3mf"] = str(sliced_export)
         pub_report["geometry_revision"] = manifest.get("published_revision")
         pub_report["geometry_checksum"] = artifact_sha
+        if report.get("slicer_input_sha256") and report["slicer_input_sha256"] != artifact_sha:
+            transform_sha = report["slicer_input_sha256"]
         pub_report["transform_checksum"] = transform_sha or manifest.get("manufacturing_transform_checksum") or "identity"
 
         sliced_sha = file_sha256(cached_3mf)
@@ -376,6 +404,11 @@ def _publish_slice_result(
             manifest_updates=manifest_updates,
             fail_after=fail_after,
         )
+        if report.get("configuration") and report.get("live_slicer"):
+            from studio.manufacturing import bind_prepared_project
+            bind_prepared_project(project, geometry_revision=str(pub_report["geometry_revision"]),
+                                  configuration=report["configuration"], slicing_evidence=pub_report,
+                                  slicer_version=report["slicer_version"])
         return pub_report
 
 
@@ -420,6 +453,9 @@ def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[
         "wall_loops": str(int(config["wall_loops"])),
         "sparse_infill_density": f"{int(config['infill_density_pct'])}%",
     }
+    if config.get("algorithm"):
+        expected.update({row["key"]:str(row["value"]) for row in config["process_settings"]
+                         if row["status"] == "supported"})
     adv_overrides = ((config.get("advanced_settings") or {}).get("overrides") or {})
     for adv_k in ("ironing_type", "enable_wrapping_detection", "interlocking_beam", "wall_generator", "top_surface_pattern", "detect_thin_wall", "print_sequence", "filament_map_mode"):
         if adv_k in adv_overrides and adv_k in embedded:
@@ -477,48 +513,38 @@ def inspect_gcode_toolpaths(
     if not threemf_path.is_file():
         raise FileNotFoundError(f"Sliced 3MF not found: {threemf_path}")
 
-    type_counts: dict[str, int] = {}
-    layer_count = 0
-    first_layer_moves = 0
-    total_moves = 0
-    current_layer = -1
+    from collections import Counter
+    from studio.toolpaths import inspect_plate
+
     applied = read_embedded_process_settings(threemf_path)
-
+    plates = {}
+    counts = Counter()
     with zipfile.ZipFile(threemf_path) as zf:
-        gcodes = [n for n in zf.namelist() if n.lower().startswith("metadata/plate_") and n.lower().endswith(".gcode")]
-        for gf in gcodes:
-            text = zf.read(gf).decode("utf-8", errors="replace")
-            current_type = "unknown"
-            for line in text.splitlines():
-                if line.startswith(";LAYER_CHANGE") or line.startswith("; layer "):
-                    layer_count += 1
-                    current_layer += 1
-                elif line.startswith(";TYPE:") or line.startswith("; TYPE:") or line.startswith(";FEATURE:") or line.startswith("; FEATURE:"):
-                    current_type = line.split(":", 1)[1].strip()
-                    type_counts[current_type] = type_counts.get(current_type, 0) + 1
-                elif line.startswith("G1 ") and " E" in line:
-                    total_moves += 1
-                    if current_layer <= 0:
-                        first_layer_moves += 1
-                    if current_type in {"Support", "Support interface", "Bridge", "Overhang wall", "Ironing", "Brim"}:
-                        key = f"moves:{current_type}"
-                        type_counts[key] = type_counts.get(key, 0) + 1
+        for name in sorted(zf.namelist()):
+            if re.fullmatch(r"metadata/plate_\d+\.gcode", name.lower()):
+                with zf.open(name) as stream:
+                    plates[name] = inspect_plate(stream, nozzle_mm)
+                counts.update(plates[name]["type_counts"])
 
-    support_segs = type_counts.get("Support", 0) + type_counts.get("Support interface", 0)
+    def moves(token):
+        return sum(v for k, v in counts.items() if k.startswith("moves:") and token in k)
+
     return {
-        "has_gcode": bool(gcodes),
+        "has_gcode": bool(plates),
         "nozzle_mm": float(nozzle_mm),
         "layer_height_mm": float(layer_height),
-        "layer_count": layer_count,
-        "total_extrusion_moves": total_moves,
-        "first_layer_extrusion_moves": first_layer_moves,
-        "support_extrusion_segments": support_segs,
-        "support_interface_segments": type_counts.get("Support interface", 0),
-        "bridge_extrusion_segments": type_counts.get("Bridge", 0),
-        "overhang_extrusion_segments": type_counts.get("Overhang wall", 0),
-        "ironing_extrusion_segments": type_counts.get("Ironing", 0),
-        "brim_extrusion_segments": type_counts.get("Brim", 0),
-        "type_counts": type_counts,
+        "plates": plates,
+        "spatial_verification": "Partial adjacent-layer raster. Arc chords, nominal widths and support gaps are approximate. Feature completeness unverified.",
+        **{key: sum(p[key] for p in plates.values()) for key in
+           ("layer_count", "total_extrusion_moves", "model_extrusion_segments", "first_layer_extrusion_moves", "travel_mm")},
+        "support_extrusion_segments": moves("support"),
+        "support_interface_segments": moves("support interface"),
+        "bridge_extrusion_segments": moves("bridge"),
+        "overhang_extrusion_segments": moves("overhang"),
+        "ironing_extrusion_segments": moves("ironing"),
+        "brim_extrusion_segments": moves("brim"),
+        "purge_or_skirt_segments": counts["purge_or_skirt"],
+        "type_counts": dict(counts),
         "applied_settings": {
             k: applied.get(k)
             for k in (
@@ -588,6 +614,13 @@ def slice_artifact(
     ).strip().lower()
     if effective_policy == "strict_support_free":
         supports = False
+        if manufacturing_config:
+            from copy import deepcopy
+            manufacturing_config = deepcopy(manufacturing_config)
+            manufacturing_config.update(supports=False, support_policy=effective_policy, support_strategy="none")
+            for row in manufacturing_config.get("process_settings", []):
+                if row["key"] == "enable_support":
+                    row["value"] = "0"
 
     artifact_sha = file_sha256(artifact_path)
     profiles = resolve_h2d_profiles(
@@ -603,7 +636,36 @@ def slice_artifact(
     )
     if effective_policy == "strict_support_free":
         profiles["process"]["enable_support"] = "0"
-    settings_fp = profiles["settings_fingerprint"]
+    from studio.assessment import VERSION, assess, digest, native_layout
+    config = manufacturing_config or {}
+    if effective_policy == "dedicated_support_material" or len(profiles["filaments"]) > 1:
+        raise RuntimeError("MANUAL_BAMBU_STUDIO_PREPARATION_REQUIRED: actual model/support assignments unverified.")
+    if config.get("geometry_sha256") and config["geometry_sha256"] != artifact_sha:
+        raise RuntimeError("Geometry changed after planning. Replan before slicing.")
+    analysis = None
+    if executor is None or effective_policy == "strict_support_free":
+        analysis = assess(project, artifact_path, artifact_sha, {
+            "layer_height_mm": layer_height, **config, **profiles["provenance"], "support_policy":effective_policy})
+        if effective_policy == "strict_support_free" and analysis["blockers"]:
+            raise RuntimeError("strict_support_free geometry review required: " + ", ".join(analysis["blockers"]))
+    if config.get("rotation_deg"):
+        from studio.orient import _pose
+        import trimesh
+        if len(analysis["components"]) != 1:
+            raise RuntimeError("An assembly cannot be reoriented as a single solid.")
+        pose_dir = project / ".cache" / "poses"
+        pose_dir.mkdir(parents=True, exist_ok=True)
+        pose_file = pose_dir / (digest([VERSION, artifact_sha, config["rotation_deg"]]) + ".stl")
+        if not pose_file.exists():
+            mesh = trimesh.load_mesh(artifact_path)
+            temp = pose_dir / (uuid.uuid4().hex + ".stl")
+            _pose(mesh, config["rotation_deg"]).export(temp)
+            temp.replace(pose_file)
+        posed_sha = file_sha256(pose_file)
+        analysis = assess(project, pose_file, posed_sha, config)
+        if analysis["blockers"]:
+            raise RuntimeError("Reoriented mesh needs review: " + str(analysis["blockers"]))
+    settings_fp = digest([VERSION, effective_policy, profiles, config, arrange, executor is None])
     slicer_ver = studio_info.get("version") or "unknown"
     cache_key = hashlib.sha256(f"{artifact_sha}:{settings_fp}:{arrange}:{slicer_ver}".encode()).hexdigest()[:16]
     cache_dir = project / ".cache" / "slice" / cache_key
@@ -674,6 +736,8 @@ def slice_artifact(
             cached_check = verify_applied_settings(hit[1], manufacturing_config)
             if not cached_check["ok"]:
                 hit = None
+        if hit is not None and (hit[0].get("support_policy") != effective_policy or not hit[0].get("verified")):
+            hit = None
         if hit is not None:
             report, cached_3mf = hit
             report["cached"] = True
@@ -707,6 +771,13 @@ def slice_artifact(
             fj.write_text(json.dumps(fil_data, indent=2), encoding="utf-8")
             fil_paths.append(str(fj))
 
+        source = pose_file if config.get("rotation_deg") else artifact_path
+        if config.get("fixed_layout"):
+            from studio.layout import stage_layout
+            if arrange:
+                raise ValueError("Selected layout cannot be auto-arranged.")
+            source = tdir / "arranged.3mf"
+            stage_layout(artifact_path, source, config["fixed_layout"], config["quarter_turn"])
         out_3mf = tdir / f"{artifact_path.stem}_sliced.3mf"
         cmd = [
             str(exe),
@@ -715,9 +786,8 @@ def slice_artifact(
             "--load-filaments",
             ";".join(fil_paths),
         ]
-        if arrange:
-            cmd.extend(["--arrange", "1"])
-        cmd.extend(["--slice", "0", "--debug", "2", "--export-3mf", str(out_3mf), str(artifact_path)])
+        cmd.extend(["--arrange", "1" if arrange else "0"])
+        cmd.extend(["--slice", "0", "--debug", "2", "--export-3mf", str(out_3mf), str(source)])
 
         if executor is not None:
             executor(profiles, artifact_path, out_3mf)
@@ -735,6 +805,7 @@ def slice_artifact(
             signed_rc, rc_msg = normalize_exit_code(proc.returncode)
         if signed_rc != 0:
             raise RuntimeError(f"Bambu Studio slicing failed: {rc_msg} (stderr: {(stderr or '')[:300]})")
+        slicing_s = time.perf_counter() - started
         parsed = parse_sliced_3mf(out_3mf)
         slicer_warnings = parse_slicer_warnings(stdout, stderr)
         toolpath_inspection = inspect_gcode_toolpaths(
@@ -742,10 +813,48 @@ def slice_artifact(
             nozzle_mm=float(profiles["provenance"].get("nozzle_mm", nozzle_mm)),
             layer_height=float(profiles["provenance"].get("layer_height_mm", layer_height)),
         )
+        tp = toolpath_inspection
+        blocking = [w for w in slicer_warnings if w["severity"] == "error" or w["category"] in
+                    {"thin_feature_omitted", "material_mismatch"} or (effective_policy == "strict_support_free"
+                    and w["category"] in {"floating_region","unsupported_extrusion","overhang"})]
+        if blocking:
+            raise RuntimeError(f"Blocking slicer warnings: {blocking}")
+        if executor is None and any(not p["model_extrusion_segments"] for p in tp["plates"].values()):
+            raise RuntimeError("Plate has no model extrusion.")
         if effective_policy == "strict_support_free":
-            if toolpath_inspection.get("support_extrusion_segments", 0) > 0 or toolpath_inspection.get("applied_settings", {}).get("enable_support") == "1":
+            expected_height = max(r["pose"]["height_mm"] for r in analysis["components"])
+            if max((p["max_model_z_mm"] for p in tp["plates"].values()), default=0) < expected_height - tp["layer_height_mm"]*1.5:
+                raise RuntimeError("strict_support_free: missing upper layers or thin feature.")
+            if any(p["unsupported_islands"] or p["unsupported_edge_estimates"] or p["first_layer_contact_estimate_mm2"] < 1 or
+                   not p["model_extrusion_segments"] for p in tp["plates"].values()):
+                raise RuntimeError("strict_support_free: unresolved islands, unsupported exterior edges or inadequate first layer.")
+            if tp["support_extrusion_segments"] or tp["applied_settings"].get("enable_support") != "0" or parsed["support_used"]:
                 raise RuntimeError("strict_support_free policy violated: support extrusion or support setting detected in sliced 3MF.")
+        layout = native_layout(out_3mf, config, tp) if executor is None and (config or effective_policy == "strict_support_free") else None
+        if config.get("fixed_layout"):
+            from studio.layout import verify_selected_layout
+            verify_selected_layout(layout, config["fixed_layout"])
+            layout["selection"] = "fixed"
+        if executor is None and profiles["process"].get("ironing_type", "no ironing") in ("top", "topmost") and not tp["ironing_extrusion_segments"]:
+            raise RuntimeError("Requested ironing produced no ironing extrusion.")
         applied = None
+        if config.get("algorithm") and executor is None:
+            from studio.planner import _feasible
+            from studio.intent import DesignBrief
+            within_limits, reason = _feasible(DesignBrief(**config["brief"]), parsed)
+            if not within_limits:
+                raise RuntimeError(reason)
+            embedded = read_embedded_process_settings(out_3mf)
+            required = {**profiles["provenance"]["calibrated_settings"],
+                        "curr_bed_type":profiles["process"]["curr_bed_type"]}
+            for key, value in required.items():
+                if key not in embedded or not _same_setting(value, embedded[key]):
+                    raise RuntimeError(f"Could not preserve {key}={value}. Actual {embedded.get(key)}.")
+            expected_filament = Path(profiles["provenance"]["filament_chain"][-1]).stem
+            if expected_filament not in embedded.get("filament_settings_id", ""):
+                raise RuntimeError(f"Filament assignment unverified for {expected_filament}.")
+            if profiles["provenance"]["manual_calibration_required"]:
+                raise RuntimeError("Manual calibration required for " + str(profiles["provenance"]["manual_calibration_required"]))
         if manufacturing_config is not None:
             applied = verify_applied_settings(out_3mf, manufacturing_config)
             if not applied["ok"]:
@@ -770,6 +879,7 @@ def slice_artifact(
                 "project": project.name,
                 "artifact": str(artifact_path),
                 "artifact_sha256": artifact_sha,
+                "slicer_input_sha256": file_sha256(source),
                 "sliced_3mf": str(cached_3mf),
                 "sliced_3mf_sha256": sliced_sha,
                 "settings_fingerprint": settings_fp,
@@ -780,6 +890,10 @@ def slice_artifact(
                 "stats": parsed,
                 "slicer_warnings": slicer_warnings,
                 "cli_warning_note": "CLI exit code 0 does not guarantee GUI-only warnings are absent.",
+                "configuration": config,
+                "timings_s": {"slicing": slicing_s, "verification": elapsed-slicing_s},
+                "geometry_analysis": analysis,
+                "native_layout": layout,
                 "toolpath_inspection": toolpath_inspection,
                 "applied_settings": applied,
                 "variable_layer_height_applied": bool(applied and applied.get("variable_layer_height_applied")),

@@ -6,11 +6,13 @@ ocp-viewer==1.4.0
 ocp-vscode==4.4.0
 bd_warehouse==0.3.0
 trimesh==5.2.5
+lxml==6.2.1
 rtree==1.4.1
 manifold3d==4.0.0
 networkx==3.7
 pyvista==0.49.3
 pillow==13.0.0
+scipy==1.18.1
 numpy==2.5.5
 pytest==9.2.0
 websocket-client==1.9.2

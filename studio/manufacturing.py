@@ -27,23 +27,268 @@ FEATURE_LIBRARY = (
 )
 
 
+def project_brief(project, **changes):
+    from studio.intent import load_persisted_brief, normalize_support_policy
+    from studio.manifest import read_manifest
+
+    manifest = read_manifest(project)
+    values = load_persisted_brief(project) or {}
+    values = values.get("brief", values)
+    values.setdefault("description", manifest.get("design_intent") or project.name)
+    values.setdefault("material", (manifest.get("materials") or ["pla"])[0])
+    values.update({k:v for k,v in changes.items() if v is not None})
+    values["support_policy"] = normalize_support_policy(values.get("support_policy"), values["description"])
+    return DesignBrief(**{k:v for k,v in values.items() if k in DesignBrief.__dataclass_fields__})
+
+
 def prepare_design_manufacturing(
     brief: DesignBrief,
     project: Path | None = None,
     printer_config: dict[str, Any] | None = None,
+    *, artifact_path=None, overrides=None, persist=True,
 ) -> dict[str, Any]:
+    import time
+    from studio.assessment import VERSION, assess, digest
+    from studio.fingerprint import file_sha256
+    from studio.manifest import open_decision, read_manifest
+    from studio.intent import load_persisted_brief
+
+    start = time.perf_counter()
     cfg = printer_config if printer_config is not None else load_printer_config()
     plan = plan_purpose_driven_manufacturing(brief, cfg, use_loaded_only=brief.use_loaded_only)
-    if project is not None:
-        persist_design_brief(project, brief)
+    overrides = {k:v for k,v in (overrides or {}).items() if v is not None}
+    if project is not None and artifact_path is None and (project / "project.json").exists():
+        decision = open_decision(project, mode="geometry")
+        if decision["allowed"]:
+            artifact_path = decision["path"]
+    if artifact_path is not None:
+        initial = plan["manufacturing_configuration"]
+        if "nozzle_mm" in overrides and abs(overrides["nozzle_mm"] - initial["nozzle_mm"]) > 0.001:
+            raise ValueError("Requested nozzle does not match the selected hardware. Verify installed nozzles and routing.")
+        initial.update(overrides)
+        evidence = assess(project, artifact_path, file_sha256(artifact_path), initial)
+        selected = evidence
+        # Only choose a different bed face when it resolves all measured risks,
+        # with no fit, structural or surface objective to compromise.
+        if (brief.support_policy == "prefer_support_free" and evidence["blockers"]
+                and len(evidence["components"]) == 1 and not brief.fit_critical_measurements
+                and initial["objective"] in {"balanced", "fastest", "minimum_material"}
+                and not overrides.get("supports") and not evidence["orientation_alternatives"][0]["blockers"]):
+            alternative = evidence["orientation_alternatives"][0]
+            selected = alternative["report"]
+        plan = plan_purpose_driven_manufacturing(brief, cfg, printability=selected, use_loaded_only=brief.use_loaded_only)
+        conf = plan["manufacturing_configuration"]
+        conf.update(overrides)
+        if conf["support_policy"] == "strict_support_free":
+            conf["supports"] = False
+        settings = {"enable_support": str(int(conf["supports"])), "wall_loops": str(conf["wall_loops"]),
+                    "layer_height": str(conf["layer_height_mm"]),
+                    "sparse_infill_density": str(conf["infill_density_pct"])+"%"}
+        for row in conf["process_settings"]:
+            if row["key"] in settings:
+                row["value"] = settings[row["key"]]
+        manifest = read_manifest(project) if (project/"project.json").exists() else {}
+        conf.update(geometry_sha256=evidence["sha256"], geometry_revision=manifest.get("published_revision"),
+                    component_poses=[(r["component_id"],r["pose"]["rotation_deg"]) for r in evidence["components"]],
+                    brief=brief.as_dict(), printer_identity=digest({k:v for k,v in cfg.items() if k not in {"sync_age_seconds","last_sync_epoch","last_sync_iso"}}), overrides=overrides, algorithm=VERSION)
+        if selected is not evidence:
+            conf["rotation_deg"] = alternative["pose"]["rotation_deg"]
+            conf["component_poses"] = [(selected["component_id"],conf["rotation_deg"])]
+            plan["selected_orientation"] = alternative["pose"]
+        plan["geometry_analysis"] = evidence
+        plan["correction_handoff"] = {
+            "components": [{"part":r["part"], "minimum_wall_mm":r["minimum_sampled_wall_mm"],
+                            "findings":r["findings"], "alternative":alt} for r,alt in
+                           zip(evidence["components"], evidence["orientation_alternatives"]) if r["blockers"]],
+            "interfaces": manifest.get("functional_requirements") or brief.functional_requirements,
+            "preserve": brief.as_dict(), "material":conf["material"], "nozzle":conf["nozzle"],
+            "actions": ["Reorient if allowed", "Chamfer lips or split at an assembly joint",
+                        "Thicken walls away from mating surfaces and verify fit"]}
+    plan["planning_seconds"] = time.perf_counter()-start
+    if project is not None and persist:
+        if load_persisted_brief(project) != brief.as_dict():
+            persist_design_brief(project, brief)
         write_plan(project, plan)
     return plan
+
+
+def stage_cad_update(project, updates, brief, *, quality, cancel_event=None, required_plan=None, overrides=None):
+    """Validate and slice one isolated revision before promoting a parameter change."""
+    import shutil
+    import tempfile
+    import time
+    from studio.fingerprint import source_fingerprint
+    from studio.parameters import commit_parameter_overrides, read_override_values
+
+    started = time.perf_counter()
+    baseline = source_fingerprint(project), read_override_values(project)
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp) / project.name
+        for folder in ("src", "references", "meshes"):
+            if (project/folder).is_dir():
+                shutil.copytree(project/folder, stage/folder)
+        staged = commit_parameter_overrides(stage, {**baseline[1], **updates}, quality=quality, cancel_event=cancel_event)
+        if not staged.get("published"):
+            return staged
+        if required_plan and not verify_design_features(stage, required_plan)["ok"]:
+            return {"status":"needs_cad_agent", "published":False, "message":"Staged geometry failed feature checks."}
+        try:
+            trial = prepare_project(stage, brief, allow_correction=False, **(overrides or {}))
+        except (RuntimeError, ValueError, PermissionError) as exc:
+            return {"status":"needs_cad_agent", "published":False, "message":str(exc)}
+        if baseline != (source_fingerprint(project), read_override_values(project)):
+            raise RuntimeError("CAD inputs changed during staged verification.")
+        built = commit_parameter_overrides(project, updates, quality=quality, cancel_event=cancel_event)
+        built["trial_slice_sha256"] = trial["sliced_3mf_sha256"]
+        built["correction_seconds"] = time.perf_counter()-started
+        return built
+
+
+def review_failed_build(build, brief=None, *, cancel_event=None):
+    """Handle a wall failure that prevented the CAD model reaching the slicer."""
+    from studio.pipeline import load_design, load_parameters
+    from studio.parameters import read_override_values
+    from studio.specs import h2d
+
+    checks = getattr(build.get("report"), "checks", ())
+    failures = [c.name for c in checks if c.status == "fail"]
+    if not build.get("failed_revision") or not failures:
+        return build
+    project = Path(build["project"])
+    brief = brief or project_brief(project)
+    folder = Path(build["failed_revision"]) / "exports" / "stl"
+    files = list(folder.glob("*.stl"))
+    if len(files) != 1:
+        return build
+    plan = prepare_design_manufacturing(brief, project, artifact_path=files[0], persist=False)
+    build["handoff"] = plan["correction_handoff"]
+    build["handoff"]["failed_checks"] = failures
+    key = "wall_thickness_mm"
+    if (len(failures) != 1 or not failures[0].startswith("wall_thickness:")
+            or brief.functional_requirements or brief.fit_critical_measurements or brief.required_dimensions_mm
+            or brief.known_dimensions_mm or brief.expected_loads or "wall" in brief.description.lower()):
+        return build
+    params = load_parameters(project).with_overrides(read_override_values(project))
+    if key not in params.keys():
+        return build
+    design, _ = load_design(project)
+    if len(design.parts) != 1 or design.functional_requirements:
+        return build
+    minimum = design.parts[0].min_wall_mm or h2d()["design_defaults"]["minimum_wall_mm"]
+    target = max(float(minimum), 2 * plan["manufacturing_configuration"]["nozzle_mm"])
+    if params[key] >= target:
+        return build
+    staged = stage_cad_update(project, {key:target}, brief, quality="final", cancel_event=cancel_event)
+    if not staged.get("published"):
+        build["handoff"]["trial"] = staged
+        return build
+    result = staged.pop("build")
+    result["correction"] = dict(staged, previous_failure=build["failed_revision"])
+    return result
+
+
+def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, **overrides):
+    """Prepare an accepted model. All alternatives remain isolated until selected."""
+    from copy import deepcopy
+    from studio.slicer import slice_artifact, _publish_slice_result
+    from studio.planner import _feasible
+
+    if on_stage:
+        on_stage("Planning manufacturing", "Checking bed contact, walls, overhangs and print orientations")
+    brief = brief or project_brief(project)
+    plan = prepare_design_manufacturing(brief, project, overrides=overrides, artifact_path=artifact_path, persist=artifact_path is None)
+    config = plan["manufacturing_configuration"]
+    if brief.use_loaded_only and config["material_recommendation"]["status"] != "loaded_match":
+        raise RuntimeError("No compatible loaded filament. Check inventory and remaining quantity.")
+    from studio.manifest import read_manifest
+    manifest = read_manifest(project)
+    if len(set(manifest.get("materials") or [])) > 1:
+        raise RuntimeError("MANUAL_BAMBU_STUDIO_PREPARATION_REQUIRED: multiple material assignments unverified.")
+    if artifact_path is None and allow_correction and brief.support_policy == "strict_support_free" and not brief.fit_critical_measurements:
+        evidence = plan.get("geometry_analysis") or {}
+        components = evidence.get("components") or []
+        if (len(components) == 1 and components[0]["blockers"] == ["thin_features"]
+                and (project/"src"/"design.py").is_file() and not brief.functional_requirements):
+            from studio.pipeline import load_parameters
+            from studio.parameters import read_override_values
+            params = load_parameters(project).with_overrides(read_override_values(project))
+            key = "wall_thickness_mm"
+            minimum = 2 * config["nozzle_mm"]
+            if key in params.keys() and params[key] < minimum and key not in brief.required_dimensions_mm:
+                staged = stage_cad_update(project, {key:minimum}, brief, quality="final", overrides=overrides)
+                if staged.get("published"):
+                    report = prepare_project(project, brief, allow_correction=False, **overrides)
+                    report["correction"] = staged
+                    return report
+    candidates = [config]
+    if config["advanced_settings"]["overrides"]["ironing_type"] != "no ironing":
+        off = deepcopy(config)
+        off["advanced_settings"]["overrides"]["ironing_type"] = "no ironing"
+        for row in off["process_settings"]:
+            if row["key"] == "ironing_type":
+                row["value"] = "no ironing"
+        candidates.append(off)
+    evidence = plan.get("geometry_analysis") or {}
+    if len(evidence.get("components", [])) > 1:
+        for i, layout in enumerate(evidence["layout_alternatives"]):
+            if layout["plate_count"] == 1 and not layout["unplaceable"] and all(
+                    o["reach_check"]["fits"] for o in layout["plates"][0]["objects"]):
+                candidates.append(dict(config, fixed_layout=layout, quarter_turn=bool(i)))
+    comparisons = []
+    selected = None
+    for index, candidate in enumerate(candidates, 1):
+        mode = ("rotated" if candidate.get("quarter_turn") else "shelf") if "fixed_layout" in candidate else "native"
+        ironing = candidate["advanced_settings"]["overrides"]["ironing_type"]
+        if on_stage:
+            on_stage(f"Checking slice {index}/{len(candidates)}", f"{mode} layout, {ironing}, {brief.support_policy}")
+        try:
+            report = slice_artifact(project, artifact_path=artifact_path, manufacturing_config=candidate, force=force,
+                                    arrange=mode=="native", update_project=False)
+            stats = report["stats"]
+            ok, reason = _feasible(brief, dict(stats, verified=report.get("verified")))
+            spool = config["material_recommendation"].get("assigned_spool") or {}
+            remaining = spool.get("estimated_remaining_grams")
+            if brief.use_loaded_only and (remaining is None or float(remaining) < float(stats.get("filament_grams") or 0)):
+                ok, reason = False, "Insufficient or unverified remaining filament."
+            comparisons.append(dict(ironing=ironing, layout=mode, plates=stats.get("plate_count"),
+                                    travel_mm=report.get("toolpath_inspection", {}).get("travel_mm"), seconds=stats.get("prediction_seconds"),
+                                    grams=stats.get("filament_grams"), feasible=ok, reason=reason,
+                                    ironing_moves=report.get("toolpath_inspection", {}).get("ironing_extrusion_segments")))
+            if ok and selected and mode != "native":
+                baseline = selected[1]["stats"]
+                if (stats["plate_count"] < baseline["plate_count"] or
+                    (stats["plate_count"] == baseline["plate_count"] and
+                     stats["prediction_seconds"] < .98 * baseline["prediction_seconds"] and
+                     stats["filament_grams"] <= baseline["filament_grams"])):
+                    selected = candidate, report
+            if ok and selected is None:
+                selected = candidate, report
+        except (ValueError, RuntimeError, TimeoutError) as exc:
+            comparisons.append(dict(layout=mode, ironing=ironing, error=str(exc)))
+    if not selected:
+        raise RuntimeError(f"Manufacturing review required. {comparisons}. See reports/manufacturing_plan.json")
+    config, report = selected
+    report["alternatives"] = comparisons
+    report["planning_seconds"] = plan["planning_seconds"]
+    if artifact_path is not None:
+        return report
+    from studio.intent import load_persisted_brief
+    if load_persisted_brief(project) != config["brief"]:
+        raise RuntimeError("Manufacturing requirements changed while slicing. Prepare again.")
+    plan["manufacturing_configuration"] = config
+    plan["alternatives"] = comparisons
+    write_plan(project, plan)
+    report = _publish_slice_result(project, Path(report["sliced_3mf"]), report,
+                                   artifact_sha=report["artifact_sha256"], settings_fp=report["settings_fingerprint"],
+                                   check_published_sha=True)
+    return report
 
 
 def cad_agent_handoff(brief: DesignBrief, routing: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
     features = [name for name in plan.get("required_feature_functions") or [] if name in FEATURE_LIBRARY]
     return {
         "routing": routing,
+        "correction": plan.get("correction_handoff"),
         "purpose_kind": plan.get("purpose_kind"),
         "resolved_objective": plan.get("resolved_objective"),
         "engineering_recommendations": (plan.get("evidence") or {}).get("geometric_improvements") or [],
@@ -153,8 +398,7 @@ def supported_engineering_overrides(project: Path, plan: dict[str, Any]) -> dict
         "wall_loops": settings.get("wall_loops"),
         "wall_count": settings.get("wall_loops"),
         "gusset_thickness_mm": settings.get("gusset_thickness_mm"),
-        "clearance_mm": settings.get("mating_clearance_mm"),
-        "sliding_clearance_mm": settings.get("mating_clearance_mm"),
+        # Fit clearances require explicit dimensional input.
     }
     updates = {}
     for name, value in mapping.items():
@@ -181,9 +425,9 @@ def enforce_planned_cad(
     verification = verify_design_features(project, plan)
     updates = supported_engineering_overrides(project, plan)
     if updates:
-        from studio.parameters import commit_parameter_overrides
-
-        built = commit_parameter_overrides(project, updates, quality=quality, cancel_event=cancel_event)
+        built = stage_cad_update(project, updates, brief, quality=quality, cancel_event=cancel_event, required_plan=plan)
+        if not built.get("published"):
+            return {**built, "handoff":cad_agent_handoff(brief, {"method":"parametric_cad"}, plan)}
         verification = verify_design_features(project, plan)
         status = "completed" if built.get("published") and verification["ok"] else "geometry_requirements_unmet"
         return {
@@ -210,30 +454,18 @@ def enforce_planned_cad(
 
 
 def active_configuration(project: Path | None, brief: DesignBrief) -> dict[str, Any]:
-    saved = None
-    if project is not None:
-        path = project / "reports" / "manufacturing_config.json"
-        if path.is_file():
-            try:
-                saved = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                saved = None
-    current = load_printer_config()
-    resolved = resolve_manufacturing_objective(brief)
-    if isinstance(saved, dict) and saved.get("objective") == resolved:
-        saved_nozzle = (saved.get("nozzle") or {}).get("diameter_mm") or saved.get("nozzle_mm")
-        live_nozzles = current.get("nozzles") or {}
-        live_diameters = [entry.get("diameter_mm") for entry in live_nozzles.values() if isinstance(entry, dict)]
-        if saved_nozzle is None or not live_diameters or saved_nozzle in live_diameters or all(item is None for item in live_diameters):
-            return saved
-    plan = prepare_design_manufacturing(brief, project, current)
-    return plan["manufacturing_configuration"]
+    return prepare_design_manufacturing(brief, project)["manufacturing_configuration"]
 
 
 def geometry_change_required(brief: DesignBrief, previous: dict[str, Any] | None) -> bool:
     if not previous:
         return True
     fields = ("description", "intended_use", "expected_loads", "load_direction", "purpose_kind")
+    for name in ("requested_size_mm", "dimension_axis", "fit_critical_measurements",
+                 "functional_requirements", "reference_views", "artistic_requirements",
+                 "required_dimensions_mm", "optional_dimensions_mm", "quality_mode"):
+        if name in previous and previous[name] != getattr(brief, name):
+            return True
     for name in fields:
         if str(getattr(brief, name) or "") != str(previous.get(name) or ""):
             return True
@@ -268,7 +500,23 @@ def open_prepared_with_recheck(project: Path, opener: Callable[[Path], Any]) -> 
         opened = opener(project)
         return {"opened": True, "path": str(opened), "recheck": "no_prepared_record", "auto_print_permitted": False}
     record = json.loads(path.read_text(encoding="utf-8"))
+    from studio.manifest import read_manifest
+    from studio.intent import load_persisted_brief
+    from studio.bambu import discover_studio
+    from studio.assessment import VERSION
+    manifest = read_manifest(project)
     check = recheck_prepared_project(record, load_printer_config())
+    config = record.get("selected_configuration") or {}
+    if config.get("algorithm"):
+        if config["algorithm"] != VERSION or record.get("slicer_version") != discover_studio().get("version"):
+            check["mismatches"].append("Manufacturing algorithm or Bambu Studio version changed.")
+        if record.get("geometry_checksum") != manifest.get("manufacturing_checksum") or record.get("geometry_revision") != manifest.get("published_revision"):
+            check["mismatches"].append("Published geometry changed.")
+        if record.get("sliced_artifact_checksum") != manifest.get("slice_artifact_checksum"):
+            check["mismatches"].append("Prepared file changed.")
+        if config.get("brief") != load_persisted_brief(project):
+            check["mismatches"].append("Manufacturing requirements changed. Prepare a fresh slice.")
+        check["ok"] = not check["mismatches"]
     if not check["ok"]:
         return {
             "opened": False,
@@ -282,8 +530,8 @@ def open_prepared_with_recheck(project: Path, opener: Callable[[Path], Any]) -> 
     return {"opened": True, "path": str(opened), "recheck": check, "auto_print_permitted": False, "note": "Bambu Studio opened. No print job was started."}
 
 
-def slice_kwargs_for(project: Path | None, brief: DesignBrief) -> dict[str, Any]:
-    config = active_configuration(project, brief)
+def slice_kwargs_for(project: Path | None, brief: DesignBrief, artifact_path=None) -> dict[str, Any]:
+    config = prepare_design_manufacturing(brief, project, artifact_path=artifact_path, persist=artifact_path is None)["manufacturing_configuration"]
     return {
         "nozzle_mm": config.get("nozzle_mm", brief.nozzle_mm),
         "layer_height": config.get("layer_height_mm", 0.20),

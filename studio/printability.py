@@ -131,6 +131,7 @@ def analyze_printability(
             "manufacturing_settings": mfg_meta,
             "toolpath_verified": False,
             "findings": findings,
+            "minimum_sampled_wall_mm": None,
             "surface_metrics": {
                 "exposed_horizontal_top_area_mm2": 0.0,
                 "topmost_horizontal_area_mm2": 0.0,
@@ -156,7 +157,7 @@ def analyze_printability(
     tri_z_max = vertices[faces][:, :, 2].max(axis=1)
 
     # 1. Bed contact stability (measured footprint + center-of-mass heuristic)
-    bed_mask = tri_z_max <= z_min + 0.4
+    bed_mask = (tri_z_max <= z_min + 0.02) & (normals[:, 2] < -0.99)
     bed_area = float(mesh.area_faces[bed_mask].sum()) if np.any(bed_mask) else 0.0
     if np.any(bed_mask):
         bed_pts = vertices[faces[bed_mask].ravel()]
@@ -232,16 +233,25 @@ def analyze_printability(
                 is_bridge = False
                 measured_span = None
                 try:
-                    probe_pt = horiz_pts[0] + np.array([0.0, 0.0, 0.3])
-                    for axis_vec in (np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])):
-                        loc_p, _, _ = mesh.ray.intersects_location(np.array([probe_pt]), np.array([axis_vec]), multiple_hits=False)
-                        loc_n, _, _ = mesh.ray.intersects_location(np.array([probe_pt]), np.array([-axis_vec]), multiple_hits=False)
-                        if len(loc_p) and len(loc_n):
-                            span = float(np.linalg.norm(loc_p[0] - loc_n[0]))
-                            if 1.0 <= span <= bridge_max_mm:
-                                is_bridge = True
-                                measured_span = round(span, 2)
-                                break
+                    # Probe below each sampled underside, so the roof itself cannot
+                    # act as either anchor. A single bridge must not mask a second lip.
+                    probes = horiz_pts[np.linspace(0, len(horiz_pts)-1, min(64, len(horiz_pts)), dtype=int)].copy()
+                    probes[:, 2] -= max(.3, layer_height_mm)
+                    spans = np.full(len(probes), np.inf)
+                    for axis in (0, 1):
+                        directions = np.zeros_like(probes)
+                        directions[:, axis] = 1
+                        distances = np.zeros(len(probes))
+                        for sign in (1, -1):
+                            hits, indices, _ = mesh.ray.intersects_location(probes, directions*sign, multiple_hits=False)
+                            distances_side = np.full(len(probes), np.inf)
+                            if len(indices):
+                                distances_side[indices] = np.abs(hits[:,axis] - probes[indices,axis])
+                            distances += distances_side
+                        spans = np.minimum(spans, distances)
+                    if np.all((spans >= nozzle) & (spans <= bridge_max_mm)):
+                        is_bridge = True
+                        measured_span = round(float(spans.max()), 2)
                 except Exception:
                     is_bridge = False
 
@@ -323,16 +333,16 @@ def analyze_printability(
     except Exception:
         shells = []
     if len(shells) > 1:
-        outer_idx = int(np.argmax([abs(float(s.bounds[1].prod() - s.bounds[0].prod())) for s in shells]))
+        outer_idx = int(np.argmax([float(s.extents.prod()) for s in shells]))
         outer_bounds = shells[outer_idx].bounds
         for idx, sub in enumerate(shells):
-            if idx == outer_idx or len(sub.faces) < 4 or float(sub.area) < 4.0:
+            if len(sub.faces) < 4 or float(sub.area) < 4.0:
                 continue
             sb = sub.bounds
             inside = bool(
                 np.all(sb[0] > outer_bounds[0] + 0.1) and np.all(sb[1] < outer_bounds[1] - 0.1)
             )
-            if inside:
+            if inside and sub.volume < 0:
                 findings.append(
                     _attach_meta(
                         {
@@ -389,12 +399,18 @@ def analyze_printability(
     inward = -normals[face_idx]
     origins_in = pts + inward * 0.02
     try:
-        locs_in, ray_idx_in, _ = mesh.ray.intersects_location(origins_in, inward, multiple_hits=False)
+        locs_in, ray_idx_in, hit_faces = mesh.ray.intersects_location(origins_in, inward, multiple_hits=False)
+        # A ray escaping through an adjacent bevel measures distance to the edge,
+        # not wall thickness. Require an opposing surface within 45 degrees.
+        opposing = np.einsum("ij,ij->i", inward[ray_idx_in], normals[hit_faces]) >= math.sqrt(.5)
+        locs_in, ray_idx_in = locs_in[opposing], ray_idx_in[opposing]
     except Exception:
         locs_in, ray_idx_in = np.empty((0, 3)), np.empty((0,), dtype=int)
 
+    min_wall = None
     if len(locs_in):
         dists_in = np.linalg.norm(locs_in - origins_in[ray_idx_in], axis=1) + 0.02
+        min_wall = round(float(dists_in.min()), 4)
         hit_pts = pts[ray_idx_in]
 
         thin_mask = dists_in < thin_limit
@@ -531,9 +547,26 @@ def analyze_printability(
             )
 
     # Exposed horizontal upward surface metrics for adaptive ironing decisions
-    up_mask = (normals[:, 2] >= 0.985) & (tri_z_max > z_min + 0.4)
-    exposed_top_area = float(mesh.area_faces[up_mask].sum()) if np.any(up_mask) else 0.0
-    topmost_mask = up_mask & (tri_z_max >= z_max - 0.4)
+    up_mask = (normals[:, 2] >= 0.99999) & (tri_z_max > z_min + 0.4)
+    topmost_mask = up_mask & (tri_z_max >= z_max - .02)
+    below = np.flatnonzero(up_mask & ~topmost_mask)
+    exposed = topmost_mask.copy()
+    if len(below):
+        # Weight a bounded, deterministic area sample to exclude covered ledges.
+        rng = np.random.default_rng(41)
+        areas = mesh.area_faces[below]
+        ids = below if len(below) <= 256 else rng.choice(below, size=256, p=areas/areas.sum())
+        try:
+            starts = centroids[ids] + np.array([0., 0., .01])
+            visible = ~mesh.ray.intersects_any(starts, np.tile([0., 0., 1.], (len(ids), 1)))
+            if len(below) <= 256:
+                exposed[ids[visible]] = True
+            extra = float(visible.mean()*areas.sum()) if len(below) > 256 else 0.
+        except (ImportError, ValueError, RuntimeError):
+            extra = 0.
+    else:
+        extra = 0.
+    exposed_top_area = float(mesh.area_faces[exposed].sum()) + extra
     topmost_area = float(mesh.area_faces[topmost_mask].sum()) if np.any(topmost_mask) else 0.0
 
     return {
@@ -544,6 +577,7 @@ def analyze_printability(
         "manufacturing_settings": mfg_meta,
         "toolpath_verified": False,
         "findings": findings,
+        "minimum_sampled_wall_mm": min_wall,
         "surface_metrics": {
             "exposed_horizontal_top_area_mm2": round(exposed_top_area, 2),
             "topmost_horizontal_area_mm2": round(topmost_area, 2),

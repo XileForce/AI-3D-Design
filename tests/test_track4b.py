@@ -269,6 +269,7 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
         ex = orchestrator.execute_design_request(
             intent.DesignRequest(
                 project_name="exc-car",
+                slice_after=False,  # Isolate reference and refinement gates.
                 description="Recreate this Camaro",
                 quality_mode="exceptional",
                 references=[str(ref_img)],

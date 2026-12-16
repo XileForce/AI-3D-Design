@@ -669,7 +669,11 @@ async function refreshState() {
   }
   if (state.slice && state.slice.stats) {
     const st = state.slice.stats;
-    sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers`;
+    const tp = state.slice.toolpath_inspection || {};
+    const applied = tp.applied_settings || {};
+    const warnings = (state.slice.slicer_warnings || []).map(w => w.message).join(" · ");
+    const alternatives = (state.slice.alternatives || []).map(a => a.error || `${a.layout} · ${a.ironing} · ${a.seconds}s · ${a.grams} g${a.feasible ? "" : " · " + a.reason}`).join(" / ");
+    sliceSummary.textContent = `Print: ${st.prediction_human} · ${st.filament_grams} g · ${st.layer_count} layers · ${state.slice.support_policy || "unknown"} · supports ${tp.support_extrusion_segments ?? "?"} moves · ironing ${applied.ironing_type || "?"} (${tp.ironing_extrusion_segments ?? "?"} moves) · clumping ${applied.enable_wrapping_detection ?? "?"} · ${alternatives} ${warnings}`;
   } else {
     sliceSummary.textContent = "Not sliced yet.";
   }
@@ -797,6 +801,10 @@ async function pollJobStatus() {
       jobStatus.textContent = `CAD Agent Needed: ${j.detail}`;
     } else if (j.state === "manual_review_required") {
       jobStatus.textContent = `Manual review required: ${j.detail}`;
+      if (j.job_id && jobStatus.dataset.review !== j.job_id) {
+        jobStatus.dataset.review = j.job_id;
+        await refreshAll(true);
+      }
     } else if (j.state === "completed") {
       jobStatus.textContent = `${j.stage}: ${j.detail}`;
       if (j.project && j.project !== activePath) {
@@ -831,16 +839,28 @@ projectSelect.addEventListener("change", async () => {
   }
 });
 
+const policySelector = document.getElementById("newProjSupportPolicy");
+let explicitPolicy, explicitObjective, explicitLoadedOnly;
+document.getElementById("newProjObjective")?.addEventListener("change", event => {
+  explicitObjective = event.target.value;
+});
+document.getElementById("printerLoadedOnly")?.addEventListener("change", event => {
+  explicitLoadedOnly = event.target.checked;
+});
+policySelector?.addEventListener("change", () => { explicitPolicy = policySelector.value || undefined; });
+
 sliceBtn.addEventListener("click", async () => {
   sliceSummary.textContent = "Slicing in Bambu Studio...";
   sliceBtn.disabled = true;
   try {
-    const policyEl = document.getElementById("newProjSupportPolicy");
-    const policy = policyEl ? policyEl.value : "automatic";
     await apiFetch("/api/slice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ supports: policy !== "strict_support_free", support_policy: policy }),
+      body: JSON.stringify({
+        support_policy: explicitPolicy,
+        manufacturing_objective: explicitObjective,
+        use_loaded_only: explicitLoadedOnly,
+      }),
     });
     await refreshAll(false);
   } catch (err) {
@@ -967,7 +987,7 @@ genBtn.addEventListener("click", async () => {
     dimension_axis: document.getElementById("newProjAxis").value,
     quality_mode: document.getElementById("newProjMode").value,
     manufacturing_objective: document.getElementById("newProjObjective").value,
-    support_policy: document.getElementById("newProjSupportPolicy") ? document.getElementById("newProjSupportPolicy").value : "automatic",
+    support_policy: explicitPolicy,
     manufacturing_objectives: document.getElementById("newProjObjectives").value,
     time_constraint_hours: document.getElementById("newProjHours").value || null,
     material_limit_grams: document.getElementById("newProjGrams").value || null,
@@ -1149,15 +1169,13 @@ if (printerPlanBtn) {
   printerPlanBtn.addEventListener("click", async () => {
     try {
       clearError();
-      const objEl = document.getElementById("mfgObjective");
-      const policyEl = document.getElementById("newProjSupportPolicy");
       const data = await apiFetch("/api/printer/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          objective: objEl ? objEl.value : "automatic",
-          support_policy: policyEl ? policyEl.value : "automatic",
-          use_loaded_only: printerLoadedOnly ? printerLoadedOnly.checked : false,
+          objective: explicitObjective,
+          support_policy: explicitPolicy,
+          use_loaded_only: explicitLoadedOnly,
         }),
       });
       const plan = data.plan || {};

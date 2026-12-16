@@ -123,7 +123,7 @@ def _objective_settings(brief: DesignBrief, objective: str, material: str) -> di
             "top_shell_layers": 6,
             "bottom_shell_layers": 4,
             "infill_density_pct": 8,
-            "infill_pattern": "adaptive_cubic",
+            "infill_pattern": "cubic",
             "seam_position": "back",
             "support_strategy": "none" if self_supporting_vessel else "tree_auto",
             "brim_type": "no_brim",
@@ -265,6 +265,7 @@ def select_advanced_slicer_settings(
     multi_material: bool = False,
     dedicated_support: bool = False,
     sequential_ok: bool = False,
+    permanent_interface: bool = False,
 ) -> dict[str, Any]:
     """Select verified Bambu Studio 02.09.02.65 H2D advanced surface & protection settings."""
     mat_low = str(material or "pla").lower()
@@ -276,7 +277,12 @@ def select_advanced_slicer_settings(
 
     # 1. Adaptive ironing: never universal; requires large exposed horizontal surface + compatible material + visual/precision goal
     ironing_compat = not ("tpu" in mat_low)
-    if ironing_compat and objective in {"visual_quality", "precision"} and (exposed_top >= 120.0 or topmost_top >= 80.0):
+    intent = f"{brief.description} {brief.surface_appearance} {brief.revision_instructions}".lower()
+    visible = objective in {"visual_quality", "precision"} or any(
+        word in intent for word in ("decorative", "display base", "smooth", "enable ironing"))
+    if ironing_compat and visible and not brief.fit_critical_measurements and not any(
+        word in intent for word in ("no ironing", "disable ironing", "hidden surface", "without ironing")
+    ) and (exposed_top >= 120.0 or topmost_top >= 80.0):
         ironing_type = "topmost" if topmost_top >= 80.0 and exposed_top < topmost_top * 1.4 else "top"
         ironing_reason = f"Exposed top horizontal area ({exposed_top:.1f} mm^2) benefits from '{ironing_type}' ironing."
     else:
@@ -293,31 +299,26 @@ def select_advanced_slicer_settings(
         clumping_reason = "Clumping detection disabled when sequential by-object printing is active."
 
     # 3. Beam interlocking: selective for permanent multi-material interfaces only
-    interlocking = "1" if (multi_material and not dedicated_support) else "0"
+    interlocking = "1" if (multi_material and permanent_interface and not dedicated_support) else "0"
     interlocking_reason = (
         "Enabled for permanent multi-material mechanical interface."
         if interlocking == "1"
         else "Disabled for single-material or removable support interface printing."
     )
 
-    # 4. Filament assignment strategy: Convenience Mode default ('Auto For Flush')
-    filament_map_mode = "Auto For Flush"
 
     # 5. Wall generator & surface settings
     wall_generator = "arachne" if (has_thin or objective == "visual_quality") else "classic"
     detect_thin_wall = "1" if has_thin else "0"
     top_surface_pattern = "monotonicline"
-    elefant_foot = "0.15" if (objective == "precision" or brief.fit_critical_measurements) else "0.10"
 
     overrides = {
         "ironing_type": ironing_type,
         "enable_wrapping_detection": clumping,
         "interlocking_beam": interlocking,
-        "filament_map_mode": filament_map_mode,
         "wall_generator": wall_generator,
         "top_surface_pattern": top_surface_pattern,
         "detect_thin_wall": detect_thin_wall,
-        "elefant_foot_compensation": elefant_foot,
         "print_sequence": print_sequence,
         "fuzzy_skin": "none",
     }
@@ -423,11 +424,10 @@ def build_manufacturing_configuration(
         settings["reasons"] = list(settings["reasons"]) + ["Strict support-free policy active: generated supports disabled."]
     elif support_policy == "prefer_support_free":
         has_blocking_overhang = any(
-            f.get("category") in {"horizontal_lip", "floating_region"}
+            f.get("category") in {"horizontal_lip", "floating_region", "shallow_overhang", "bed_contact_stability"}
             for f in ((printability or {}).get("findings") or [])
         )
-        if not has_blocking_overhang:
-            settings["support_strategy"] = "none"
+        settings["support_strategy"] = "tree_auto" if has_blocking_overhang else "none"
     elif support_policy == "dedicated_support_material":
         support_mat_rec = recommend_support_filament(material, printer_config, support_policy=support_policy)
         settings["support_strategy"] = "tree_auto"
@@ -446,6 +446,13 @@ def build_manufacturing_configuration(
     settings["advanced_overrides"] = adv["overrides"]
 
     nozzle = _nozzle_choice(brief, objective, printer_config)
+    spool = material_rec.get("assigned_spool") or {}
+    if spool.get("routing_known") and spool.get("nozzle_target") in {"left","right"}:
+        side = spool["nozzle_target"]
+        routed = (printer_config.get("nozzles") or {}).get(side) or {}
+        if routed.get("diameter_mm"):
+            nozzle.update(side=side, nozzle_mm=float(routed["diameter_mm"]), source="reported_routing")
+    nozzle["routing_verified"] = bool(spool.get("routing_known") and spool.get("nozzle_target") == nozzle.get("side"))
     layer = float(settings["layer_height_mm"])
     if not _layer_supported(nozzle["nozzle_mm"], layer):
         compatible = sorted(NOZZLE_PROCESS_MAP.get(round(float(nozzle["nozzle_mm"]), 1), {}))
@@ -464,6 +471,9 @@ def build_manufacturing_configuration(
         "objective": objective,
         "support_policy": support_policy,
         "support_material_recommendation": support_mat_rec,
+        "dedicated_support": {"recommended":bool(support_mat_rec),
+                              "available":bool((support_mat_rec or {}).get("loaded_match")),
+                              "assigned":False, "assignment_verified":False, "slicing_verified":False},
         "printer_profile": "Bambu Lab H2D",
         "nozzle_mm": nozzle["nozzle_mm"],
         "nozzle": nozzle,
@@ -677,11 +687,12 @@ def optimize_slicing_configurations(
     printer_config: dict[str, Any] | None = None,
     *,
     slice_runner: SliceRunner | None = None,
+    plan: dict[str, Any] | None = None,
     objective: str | None = None,
 ) -> dict[str, Any]:
     """Score a bounded, objective-specific set. Infeasible rows are not promoted."""
     cfg = printer_config or default_printer_config()
-    base = plan_purpose_driven_manufacturing(brief, cfg, objective=objective)
+    base = plan or plan_purpose_driven_manufacturing(brief, cfg, objective=objective)
     config = base["manufacturing_configuration"]
     evaluated: list[dict[str, Any]] = []
     for cand in _candidates_for(config):

@@ -1,0 +1,140 @@
+"""Geometry-bound evidence shared by planning, staged candidates and final slicing."""
+import hashlib
+import json
+import time
+import uuid
+from pathlib import Path
+
+import trimesh
+
+from studio.layout import plan_build_plate_layout, check_h2d_nozzle_reach
+from studio.orient import compare_orientations, _pose
+from studio.printability import analyze_printability, resolve_overhang_threshold_deg
+
+VERSION = "6c.6"
+RISKS = {"horizontal_lip", "shallow_overhang", "floating_region", "bed_contact_stability",
+         "enclosed_cavity"}
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def blockers(report):
+    issues = [f["category"] for f in report["findings"] if f["category"] in RISKS or f["severity"] == "error"]
+    if any(f.get("extrusion_feasibility") == "variable_width_only" for f in report["findings"]):
+        issues.append("variable_width_wall_requires_review")
+    if report.get("minimum_sampled_wall_mm") is None:
+        issues.append("wall_probing_unavailable")
+    if any(f["category"] == "unsupported_horizontal" for f in report["findings"]) and not any(
+            f["category"] == "printable_bridge" for f in report["findings"]):
+        issues.append("unsupported_horizontal")
+    return issues
+
+
+def assess(project: Path, path: Path, sha, config):
+    nozzle, material, layer = config["nozzle_mm"], config["material"], config["layer_height_mm"]
+    policy = config.get("support_policy", "automatic")
+    objective = config.get("objective", "balanced")
+    key = digest([VERSION, sha, nozzle, material, layer, policy, objective, config.get("filament_variant")])
+    cache = project / ".cache" / "assessment" / (key + ".json")
+    if cache.is_file():
+        try:
+            result = json.loads(cache.read_text(encoding="utf8"))
+            if result["key"] == key:
+                return result
+        except (ValueError, KeyError, OSError):
+            pass
+    start = time.perf_counter()
+    meshes = trimesh.load_scene(path).dump()
+    if not len(meshes):
+        raise ValueError("Manufacturing geometry contains no printable components.")
+    angle, _ = resolve_overhang_threshold_deg(material, layer_height_mm=layer, nozzle_mm=nozzle)
+    parts, reports, alternatives = [], [], []
+    orientation_s = analysis_s = 0.
+    for i, mesh in enumerate(meshes):
+        name = str(mesh.metadata.get("node") or path.stem)
+        if path.suffix.lower() == ".stl":
+            name = path.stem
+        t = time.perf_counter()
+        rows = compare_orientations(mesh, warn_degrees=angle, objective=objective,
+                                    support_policy=policy, include_planar_faces=True)
+        other = min(rows[1:], key=lambda row: row["score"])
+        orientation_s += time.perf_counter() - t
+        t = time.perf_counter()
+        kwargs = dict(part_name=name, component_id=f"{i}:{name}", nozzle_mm=nozzle, material=material,
+                      layer_height_mm=layer, geometry_revision=sha)
+        current = analyze_printability(mesh, **kwargs)
+        alternative = analyze_printability(_pose(mesh, other["rotation_deg"]), **kwargs)
+        analysis_s += time.perf_counter() - t
+        current["blockers"] = blockers(current)
+        current["bounds_mm"] = mesh.bounds.tolist()
+        current["pose"] = rows[0]
+        reports.append(current)
+        alternatives.append(dict(pose=other, report=alternative, blockers=blockers(alternative)))
+        parts.append(dict(name=name, extents_mm=rows[0]["extents_mm"], material=material,
+                          brim_support_margin_mm=8.0 if current["blockers"] else 5.0))
+    t = time.perf_counter()
+    layouts = [plan_build_plate_layout(parts, nozzle_mode="dual_shared")]
+    if len(parts) > 1:
+        rotated = [dict(p, extents_mm=[p["extents_mm"][1], p["extents_mm"][0], p["extents_mm"][2]])
+                   for p in parts]
+        layouts.append(plan_build_plate_layout(rotated, nozzle_mode="dual_shared"))
+    result = dict(key=key, sha256=sha, components=reports, orientation_alternatives=alternatives,
+                  findings=[f for r in reports for f in r["findings"]],
+                  blockers=[r["part"] + ": " + issue for r in reports for issue in r["blockers"]],
+                  surface_metrics={k:sum(r["surface_metrics"][k] for r in reports) for k in
+                                   ("exposed_horizontal_top_area_mm2", "topmost_horizontal_area_mm2", "bed_contact_area_mm2")},
+                  layout_alternatives=layouts,
+                  timings_s=dict(orientation=orientation_s, localized_analysis=analysis_s,
+                                 layout=time.perf_counter()-t, total=time.perf_counter()-start))
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cache.with_suffix("." + uuid.uuid4().hex)
+    tmp.write_text(json.dumps(result), encoding="utf8")
+    tmp.replace(cache)
+    return result
+
+
+def native_layout(path, config, inspection):
+    import zipfile
+    from studio.layout import inspect_native_3mf_layout
+
+    layout = inspect_native_3mf_layout(path)
+    if layout["effective_print_sequence"] == "by object":
+        raise RuntimeError("Sequential clearance has not been verified.")
+    nozzle = config.get("nozzle") or {}
+    side = nozzle.get("side") if nozzle.get("routing_verified") else None
+    mode = "single_" + side if side in ("left", "right") else "dual_shared"
+    clumping = layout["effective_clumping_detection"] != "0"
+    placements = []
+    for mesh in trimesh.load_scene(path).dump():
+        box = mesh.bounds[:, :2].flatten().tolist()
+        placements.append({"component": mesh.metadata.get("node"), "bounds_mm": mesh.bounds.tolist()})
+        if layout["plate_count"] == 1:
+            check = check_h2d_nozzle_reach(box, nozzle_mode=mode, clumping_detection=clumping)
+            if not check["fits"] or mesh.bounds[1, 2] > 325.001 or abs(mesh.bounds[0, 2]) > .01:
+                raise RuntimeError(f"Invalid native placement {box}: {check['issues']} or Z out of bounds.")
+    if not placements:
+        raise RuntimeError("Native 3MF contains no transformed objects.")
+    envelopes = {}
+    with zipfile.ZipFile(path) as z:
+        for gf in inspection["plates"]:
+            p = gf[:-6] + ".json"
+            if p not in z.namelist():
+                raise RuntimeError(f"Missing plate footprint {p}")
+            envelope = inspection["plates"][gf]["deposited_bounds_mm"]
+            if envelope:
+                reach = check_h2d_nozzle_reach(envelope, nozzle_mode=mode, clumping_detection=clumping)
+                if not reach["fits"]:
+                    raise RuntimeError(f"Extrusion outside verified reach: {reach['issues']}")
+            data = json.loads(z.read(p))
+            envelopes[p] = data["bbox_objects"]
+            for obj in data["bbox_objects"]:
+                if obj["name"] == "wipe_tower" and not obj["area"]:
+                    continue
+                check = check_h2d_nozzle_reach(obj["bbox"], nozzle_mode=mode, clumping_detection=clumping)
+                if not check["fits"]:
+                    raise RuntimeError(str(check["issues"]))
+    return dict(selection="native", transformed_objects=placements, first_layer_envelopes=envelopes,
+                plate_count=len(envelopes), travel_mm=inspection["travel_mm"],
+                full_transform_reach_verified=layout["plate_count"] == 1)

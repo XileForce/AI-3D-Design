@@ -78,6 +78,12 @@ def command_new(name: str) -> Path:
 
 def command_build(name: str, quality: str, force: bool, as_json: bool) -> int:
     summary = build_project(name, quality=quality, force=force)
+    if summary.get("result") == "fail" and quality in {"balanced", "final", "maximum"}:
+        from studio.manufacturing import review_failed_build
+        summary = review_failed_build(summary)
+    if summary.get("result") == "pass" and quality in {"balanced","final","maximum"}:
+        from studio.manufacturing import prepare_project
+        summary["slice"] = prepare_project(Path(summary["project"]))
     public = {key: value for key, value in summary.items() if key != "report"}
     if as_json:
         print(json.dumps(public, indent=2))
@@ -193,6 +199,9 @@ def command_generate(args: argparse.Namespace) -> int:
         seed=args.seed,
         height_mm=args.height_mm,
     )
+    if (metadata.get("mesh") or {}).get("published"):
+        from studio.manufacturing import prepare_project
+        prepare_project(resolve_project(args.project))
     print(json.dumps({key: metadata[key] for key in ("generation_id", "prompt_id", "readiness", "glb", "seconds")}, indent=2))
     return 0 if metadata["readiness"] != "VALIDATION_FAILED" else 1
 
@@ -358,29 +367,23 @@ def command_benchmark(args: argparse.Namespace) -> int:
 
 def command_slice(args: argparse.Namespace) -> int:
     import json
-    from studio.slicer import slice_artifact
+    from studio.manufacturing import project_brief, prepare_project
+    from studio.intent import DesignBrief
 
     project = resolve_project(args.project)
-    config = None
-    saved = project / "reports" / "manufacturing_config.json"
-    if saved.is_file() and not getattr(args, "ignore_plan", False):
-        config = json.loads(saved.read_text(encoding="utf-8"))
-        if args.walls is not None:
-            config["wall_loops"] = args.walls
-        if args.infill is not None:
-            config["infill_density_pct"] = args.infill
-        config["supports"] = bool(args.supports or config.get("supports"))
-    report = slice_artifact(
-        project,
-        nozzle_mm=args.nozzle,
-        layer_height=args.layer_height,
-        material=args.material,
-        supports=args.supports,
-        infill_pct=args.infill,
-        wall_loops=args.walls,
-        force=args.force,
-        manufacturing_config=config,
-    )
+    brief = DesignBrief(description=project.name) if args.ignore_plan else project_brief(project)
+    if args.material:
+        brief.material = args.material
+        brief.material_preferences = [args.material]
+    if args.nozzle is not None:
+        brief.nozzle_mm = args.nozzle
+    if args.support_policy:
+        brief.support_policy = args.support_policy
+    elif args.supports:
+        brief.support_policy = "automatic"
+    report = prepare_project(project, brief, force=args.force, nozzle_mm=args.nozzle,
+                             layer_height_mm=args.layer_height, wall_loops=args.walls,
+                             infill_density_pct=args.infill, supports=args.supports or None)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -464,9 +467,11 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--no-resume", action="store_true")
     slice_cmd = sub.add_parser("slice", help="Slice a validated model headlessly with Bambu Studio for the H2D.")
     slice_cmd.add_argument("project")
-    slice_cmd.add_argument("--nozzle", type=float, default=0.4)
-    slice_cmd.add_argument("--layer-height", type=float, default=0.20)
-    slice_cmd.add_argument("--material", default="pla")
+    slice_cmd.add_argument("--nozzle", type=float)
+    slice_cmd.add_argument("--layer-height", type=float)
+    slice_cmd.add_argument("--material")
+    from studio.intent import VALID_SUPPORT_POLICIES
+    slice_cmd.add_argument("--support-policy", choices=sorted(VALID_SUPPORT_POLICIES))
     slice_cmd.add_argument("--supports", action="store_true")
     slice_cmd.add_argument("--infill", type=int, default=None)
     slice_cmd.add_argument("--walls", type=int, default=None)
@@ -508,7 +513,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "open":
             project = resolve_project(args.project)
-            print(open_project(project, diagnostic=args.diagnostic))
+            from studio.manufacturing import open_prepared_with_recheck
+            result = open_prepared_with_recheck(project, lambda p: open_project(p, diagnostic=args.diagnostic))
+            if not result["opened"]:
+                raise RuntimeError(str(result["mismatches"]))
+            print(result["path"])
             print("Bambu Studio was asked to open the file. No print was started.")
             return 0
         if args.command == "generate":
