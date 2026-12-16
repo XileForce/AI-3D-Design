@@ -49,6 +49,7 @@ class ValidationReport:
     part_sizes_mm: dict[str, list[float]] = field(default_factory=dict)
     printable_dimensions_mm: dict[str, list[float]] = field(default_factory=dict)
     assembled_dimensions_mm: list[float] | None = None
+    printability_findings: list[dict[str, Any]] = field(default_factory=list)
     warnings_from_model: list[str] = field(default_factory=list)
 
     @property
@@ -83,6 +84,7 @@ class ValidationReport:
             "part_sizes_mm": self.part_sizes_mm,
             "printable_dimensions_mm": self.printable_dimensions_mm,
             "assembled_dimensions_mm": self.assembled_dimensions_mm,
+            "printability_findings": self.printability_findings,
             "modeling_warnings": self.warnings_from_model,
             "note": (
                 "A passing geometry report is not a structural rating and does not "
@@ -475,6 +477,15 @@ def validate_design(
                 ),
             )
 
+        from studio.printability import analyze_printability
+
+        printability = analyze_printability(
+            print_mesh,
+            nozzle_mm=float(limits["default_nozzle_mm"]),
+            samples=min(max(samples, 180), 400),
+            part_name=part.name,
+        )
+        report.printability_findings.extend(printability.get("findings") or [])
         area, worst = _overhang_area(print_mesh, warn_angle)
         if area > 40:
             report.add(

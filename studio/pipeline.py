@@ -415,6 +415,17 @@ def build_project(name_or_path: str, *, quality: str = "final", force: bool = Fa
             previous=existing_manifest.get("component_revisions"),
         )
         write_report(report, staging / "reports" / "validation.json")
+        (staging / "reports" / "printability.json").write_text(
+            json.dumps(
+                {
+                    "design": design.name,
+                    "toolpath_verified": False,
+                    "findings": report.printability_findings,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         write_dimensions(design, report, staging / "reports" / "dimensions.md")
         write_print_sheet(design, report, staging / "reports" / "print_sheet.md")
         write_assembly_instructions(design, report, staging / "reports" / "assembly_instructions.md")

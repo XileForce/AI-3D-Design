@@ -239,6 +239,13 @@ def _project_state(project: Path) -> dict[str, Any]:
             rec["visual_requirement_state"] = visual_requirement_state(rec)
             rec["publication_block_reason"] = publication_block_reason(rec)
             candidates.append(rec)
+    printability = None
+    printability_file = project / "reports" / "printability.json"
+    if printability_file.is_file():
+        try:
+            printability = json.loads(printability_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
     return {
         "active": True,
         "name": project.name,
@@ -249,6 +256,7 @@ def _project_state(project: Path) -> dict[str, Any]:
         "manufacturing_status": mfg_status,
         "manifest": manifest,
         "slice": slice_report,
+        "printability": printability,
         "visual_review": visual_review,
         "correction_history": correction_history,
         "print_outcomes": list_print_outcomes(project),

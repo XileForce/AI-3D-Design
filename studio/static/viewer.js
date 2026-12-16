@@ -72,6 +72,7 @@ plateGroup.add(grid);
 scene.add(plateGroup);
 
 let bboxHelper = null;
+let warningHelper = null;
 const parts = [];
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
 let stamp = "";
@@ -171,10 +172,63 @@ function fit() {
   clip.value = clip.max;
   clipPlane.constant = Number(clip.value);
   if (bboxHelper) scene.remove(bboxHelper);
+  if (warningHelper) { scene.remove(warningHelper); warningHelper = null; }
   bboxHelper = new THREE.Box3Helper(box, 0x2d7ff9);
   bboxHelper.visible = document.getElementById("bboxToggle").classList.contains("active");
   scene.add(bboxHelper);
   spherical();
+}
+
+function focusPrintabilityRegion(region) {
+  if (!region || !region.bounds_mm || !region.center_mm) return;
+  const lo = region.bounds_mm[0];
+  const hi = region.bounds_mm[1];
+  const box = new THREE.Box3(
+    new THREE.Vector3(lo[0], lo[1], lo[2]),
+    new THREE.Vector3(hi[0], hi[1], hi[2])
+  );
+  if (warningHelper) scene.remove(warningHelper);
+  warningHelper = new THREE.Box3Helper(box, 0xe04f2a);
+  scene.add(warningHelper);
+  const c = region.center_mm;
+  target = new THREE.Vector3(c[0], c[1], c[2]);
+  const span = box.getSize(new THREE.Vector3());
+  radius = Math.max(span.length() * 2.4, 24);
+  spherical();
+}
+
+function renderPrintability(printability) {
+  const card = document.getElementById("printabilityCard");
+  const note = document.getElementById("printabilityNote");
+  const list = document.getElementById("printabilityList");
+  if (!card || !note || !list) return;
+  const findings = (printability && Array.isArray(printability.findings)) ? printability.findings : [];
+  if (!findings.length) {
+    card.style.display = "none";
+    list.replaceChildren();
+    return;
+  }
+  card.style.display = "flex";
+  note.textContent = "Measured geometry and inferred risks only (not verified toolpaths).";
+  list.replaceChildren();
+  findings.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "cand-row";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const tag = item.evidence_class === "measured_geometry" ? "measured" : "inferred risk";
+    meta.textContent = `[${tag}] ${item.category}: ${item.summary}`;
+    row.appendChild(meta);
+    if (item.region && item.region.center_mm) {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.type = "button";
+      btn.textContent = "Inspect Region";
+      btn.addEventListener("click", () => focusPrintabilityRegion(item.region));
+      row.appendChild(btn);
+    }
+    list.appendChild(row);
+  });
 }
 
 function parseSTL(buffer) {
@@ -323,6 +377,7 @@ async function refreshState() {
   } else {
     visualReviewCard.style.display = "none";
   }
+  renderPrintability(state.printability);
 
   const ch = state.correction_history;
   if (ch && ch.history && ch.history.length) {
