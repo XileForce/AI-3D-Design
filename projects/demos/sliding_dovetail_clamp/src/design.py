@@ -64,14 +64,24 @@ def build(p: Parameters) -> Design:
     )
     carriage = carriage_block - slot
 
-    rb = rail.bounding_box()
-    cb = carriage.bounding_box()
     return Design(
         name="sliding_dovetail_clamp",
         description="Sliding dovetail rail and carriage assembly with 0.25 mm per-side clearance.",
         parts=[
-            Component(name="rail", shape=rail, material="petg", color="#4A6B82", expected_size_mm=(rb.size.X, rb.size.Y, rb.size.Z)),
-            Component(name="carriage", shape=carriage, material="petg", color="#D9822B", expected_size_mm=(cb.size.X, cb.size.Y, cb.size.Z)),
+            Component(
+                name="rail",
+                shape=rail,
+                material="petg",
+                color="#4A6B82",
+                expected_size_mm=(p.rail_length, p.rail_width, p.rail_base_height + p.dovetail_height),
+            ),
+            Component(
+                name="carriage",
+                shape=carriage,
+                material="petg",
+                color="#D9822B",
+                expected_size_mm=(p.carriage_length, p.carriage_width, p.carriage_height),
+            ),
         ],
         exploded_mm={"rail": (0, 0, 0), "carriage": (0, 0, 26.0)},
         print_orientation="Print rail and carriage both flat on Z=0 along the X axis.",

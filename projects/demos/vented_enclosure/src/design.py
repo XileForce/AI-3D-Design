@@ -66,14 +66,13 @@ def build(p: Parameters) -> Design:
     )
     lid = lid - vents
 
-    b_box = body.bounding_box()
-    l_box = lid.bounding_box()
+    lid_span_z = p.lid_height * 0.55 + p.lid_height * 0.45 + 0.1
     return Design(
         name="vented_enclosure",
         description="Electronics enclosure with hexagonal lid ventilation, internal PCB standoffs, and side port.",
         parts=[
-            Component(name="body", shape=body, material="petg", color="#3A506B", expected_size_mm=(b_box.size.X, b_box.size.Y, b_box.size.Z)),
-            Component(name="lid", shape=lid, material="petg", color="#5BC0BE", expected_size_mm=(l_box.size.X, l_box.size.Y, l_box.size.Z)),
+            Component(name="body", shape=body, material="petg", color="#3A506B", expected_size_mm=(p.length, p.width, p.height)),
+            Component(name="lid", shape=lid, material="petg", color="#5BC0BE", expected_size_mm=(p.length, p.width, lid_span_z)),
         ],
         exploded_mm={"body": (0, 0, 0), "lid": (0, 0, p.height + 18.0)},
         print_orientation="Print body base-down and lid top-down on the PEI plate.",

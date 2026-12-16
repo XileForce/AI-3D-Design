@@ -62,6 +62,8 @@ class Design:
     # Pairs that are allowed to touch or overlap up to contact_overlap_mm3.
     intentional_contacts: list[tuple[str, str]] = field(default_factory=list)
     contact_overlap_mm3: float = 5.0
+    # Independent functional checks. Expected numbers come from the caller, not from the finished solid.
+    functional_requirements: tuple[Any, ...] = ()
 
     def printable_parts(self) -> list[Component]:
         return [part for part in self.parts if part.printable]

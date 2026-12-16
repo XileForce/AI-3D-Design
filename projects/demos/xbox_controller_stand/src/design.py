@@ -54,7 +54,9 @@ def build(p: Parameters) -> Design:
 
     stand = (base + spine + crossbar + hook_l + hook_r + front_lip) - cable_slot
     stand = bottom_outer_chamfer(stand, p.bottom_chamfer, WARNINGS, "stand")
-    bbox = stand.bounding_box()
+    stand_x = 2.0 * max(p.base_length / 2.0, p.cradle_span * 0.42 + 7.0, p.cradle_span * 0.44)
+    stand_y = 2.0 * max(p.base_width / 2.0, p.base_width * 0.14 + 11.0, p.base_width * 0.34 + 6.0)
+    stand_z = p.base_height + p.spine_height + p.cradle_lip
     return Design(
         name="xbox_controller_stand",
         description="Ergonomic Xbox controller stand with weighted rounded base, twin palm hooks, and rear cable slot.",
@@ -64,7 +66,7 @@ def build(p: Parameters) -> Design:
                 shape=stand,
                 material="pla",
                 color="#2E3B46",
-                expected_size_mm=(bbox.size.X, bbox.size.Y, bbox.size.Z),
+                expected_size_mm=(stand_x, stand_y, stand_z),
             )
         ],
         print_orientation="Flat base on the textured PEI plate.",

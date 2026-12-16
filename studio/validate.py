@@ -578,6 +578,9 @@ def validate_design(
     if len(names) <= 1 and design.min_clearance_mm is not None:
         report.add("clearance", "pass", "verified", "Single part; assembly clearance does not apply.")
 
+    from studio.functional import check_functional_requirements
+
+    check_functional_requirements(design, report)
     report.add(
         "structural_strength",
         "info",
