@@ -69,3 +69,11 @@ Translate user-facing modes (`quick`, `standard`, `exceptional`) into backend se
 ## Presentation
 
 Present completed designs concisely for non-CAD users: preview, short description, physical dimensions, recommended material & nozzle, important manufacturing notes (e.g. supports needed), viewer link (`http://127.0.0.1:8765/`), and artifact path. Distinguish `verified`, `estimated`, `SLICE_VERIFIED`, and `assumption`.
+
+## Track 5B Modules
+
+- `components/library.py`: shared parametric CAD feature library (`FeatureResult`, `evidence_class="geometric"`, `load_rating="none"`).
+- `studio/parameters.py`: non-destructive `parameter_overrides.json` editing, preview cache, and rollback.
+- `studio/functional.py` & `studio/assembly.py`: functional mating/clearance checks and per-component print-oriented exports.
+- `studio/printability.py`: spatial printability risk analysis (`reports/printability.json`) with 3D viewer bounding-box focus.
+- `studio/printer_intelligence.py` & `studio/planner.py`: read-only H2D telemetry normalization, inventory-aware material matching, dual-nozzle routing, and purpose-driven manufacturing planning. See `docs/TRACK5B.md`.

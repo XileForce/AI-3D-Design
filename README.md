@@ -200,3 +200,9 @@ These are not done. They are not described as working:
 - **Bounded Corrective Iteration (`studio/corrector.py`):** Runs allowlisted improvements (`quick`: 0, `standard`: 1, `exceptional`: up to 3) and preserves the superior previous candidate if a correction regresses.
 - **Reliability & Revisions:** Synchronized cancellation commit boundaries (`studio/jobs.py`), recoverable slice transactions (`publish_slice_transaction`), strict cache integrity, and structured natural-language dimension revisions (`"Make it 20 mm longer"`, `"Reduce its height by 10 mm"`, `"10% larger"`).
 - **WebUI:** Includes Visual Review, Before & After Comparison, Print Outcome recording, and real job stage/elapsed-time reporting. See `docs/TRACK5.md` for full verification details.
+
+## Track 5B: Precision CAD, Assemblies, H2D Printer Intelligence & Purpose-Driven Planning
+
+- **Parametric Feature Library (`components/library.py`):** Heat-set insert bosses, captive hex nut pockets, counterbored/countersunk holes, sliding dovetails, keyed alignment pins/sockets, structural ribs/gussets, support-conscious chamfers, removable lids, snap-fit connectors, and modular assembly interfaces.
+- **Non-Destructive Parameter Editing & WebUI Editor:** Live slider/numeric/enum/boolean parameter editing via `parameter_overrides.json`, preview cache, revision history restore, and spatial printability risk focus in the 3D viewer.
+- **H2D Printer Intelligence & Purpose-Driven Planner (`studio/printer_intelligence.py`, `studio/planner.py`):** Read-only telemetry normalization, inventory-aware material matching, dual-nozzle routing, bounded slicing optimization, and strict separation of geometric improvements, unverified estimates, slicer-verified settings, and physical test evidence. See `docs/TRACK5B.md`.
