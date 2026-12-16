@@ -78,7 +78,7 @@ def _evaluate_factory():
         grams = 10 + infill * 0.2 + walls * 0.4
         return {
             "verified": True,
-            "settings_checked": True,
+            "applied_settings": {"ok": True, "missing": [], "mismatches": []},
             "stats": {"prediction_seconds": time_s, "filament_grams": grams, "support_grams": 0.0, "purge_grams": 0.0},
             "toolpath_inspection": {"support_extrusion_segments": 0},
             "eval_seconds": 0.001,
