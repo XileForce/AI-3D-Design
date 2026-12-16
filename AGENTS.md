@@ -96,3 +96,5 @@ Check the current slice source checksum, effective settings, warnings, layout an
 Ordinary preparation still uses the Track 6C strategy. That is the safe default until `scripts/Validate-Track7.ps1` has been run on the H2D workstation. Adaptive Pareto Manufacturing Search is available with `studio.cli optimize NAME --engine apms` or the viewer engine selector. It does not replace the Track 6C strategy, and it does not claim a global optimum or a measured material property.
 
 Do not write speculative process overrides. Temperature, flow, pressure advance and shrinkage stay on the profile or an explicit calibration. Manufacturing effort (`quick`, `standard`, `exceptional`) is independent of artistic `quality_mode`. See [Track 7](docs/TRACK7.md).
+
+Track 7A hardens adaptive search (`7a.apms.1` in `studio/optimizer/search.py`). A verified slicer flag is not a substitute for `verify_applied_settings` and a toolpath count. The production default is still Track 6C until [Track 7B](docs/TRACK7B_WORKSTATION_RUNBOOK.md).

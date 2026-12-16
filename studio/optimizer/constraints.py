@@ -124,6 +124,12 @@ def pre_slice_constraints(config: dict[str, Any], brief: Any, *, geometry: dict[
         rows.append(constraint_result("nozzle_known", "pass", phase="pre_slice", detail=f"Nozzle {nozzle} mm is recorded.", evidence_class="slicer_compatibility"))
     if printer and printer.get("stale") is True:
         rows.append(constraint_result("printer_fresh", "unknown", phase="pre_slice", detail="Printer configuration is stale. Do not treat it as a current hardware match.", evidence_class="unknown"))
+    if (geometry or {}).get("ironing_required"):
+        ironing = str((((config.get("advanced_settings") or {}).get("overrides") or {}).get("ironing_type")) or "no ironing")
+        if ironing == "no ironing":
+            rows.append(constraint_result("required_finish", "fail", phase="pre_slice", detail="The request keeps ironing. A faster unironed candidate cannot replace it.", evidence_class="engineering_heuristic"))
+        else:
+            rows.append(constraint_result("required_finish", "pass", phase="pre_slice", detail="Ironing remains enabled for the requested finish.", evidence_class="engineering_heuristic"))
     return rows
 
 
@@ -140,17 +146,19 @@ def post_slice_constraints(config: dict[str, Any], brief: Any, report: dict[str,
         evidence_class="slicer_derived" if verified else "unknown",
     ))
     stats = report.get("stats") or {}
-    inspection = report.get("toolpath_inspection") or {}
+    inspection = report.get("toolpath_inspection")
     if report.get("toolpath_partial"):
         rows.append(constraint_result("toolpath_complete", "unknown", phase="post_slice", detail="The toolpath report is partial.", evidence_class="unknown"))
-    elif inspection:
-        rows.append(constraint_result("toolpath_complete", "pass", phase="post_slice", detail="A toolpath inspection is attached.", evidence_class="slicer_derived"))
+        inspection = None
+    elif isinstance(inspection, dict) and "support_extrusion_segments" in inspection:
+        rows.append(constraint_result("toolpath_complete", "pass", phase="post_slice", detail="Toolpath inspection includes a support-extrusion count.", evidence_class="slicer_derived"))
     else:
-        rows.append(constraint_result("toolpath_complete", "unknown", phase="post_slice", detail="Toolpath inspection is missing.", evidence_class="unknown"))
+        rows.append(constraint_result("toolpath_complete", "unknown", phase="post_slice", detail="Toolpath inspection is missing. Absent data is not zero support extrusion.", evidence_class="unknown"))
+        inspection = None
 
     policy = str(config.get("support_policy") or "")
     if policy == "strict_support_free":
-        support_segments = inspection.get("support_extrusion_segments")
+        support_segments = None if not isinstance(inspection, dict) else inspection.get("support_extrusion_segments")
         enabled = None
         for row in config.get("process_settings") or []:
             if row.get("key") == "enable_support":
@@ -162,13 +170,21 @@ def post_slice_constraints(config: dict[str, Any], brief: Any, report: dict[str,
         else:
             rows.append(constraint_result("strict_support_extrusion", "fail", phase="post_slice", detail=f"Support setting {enabled} with {support_segments} support segments.", evidence_class="slicer_derived"))
 
-    ignored = report.get("ignored_settings") or []
-    if ignored:
-        rows.append(constraint_result("settings_applied", "fail", phase="post_slice", detail="The slicer ignored settings: " + ", ".join(map(str, ignored)), evidence_class="slicer_derived"))
-    elif report.get("settings_checked") is True:
-        rows.append(constraint_result("settings_applied", "pass", phase="post_slice", detail="Checked settings were present in the sliced project.", evidence_class="slicer_derived"))
+    applied = report.get("applied_settings")
+    if isinstance(applied, dict) and "ok" in applied:
+        if applied.get("ok") and not applied.get("missing") and not applied.get("mismatches"):
+            rows.append(constraint_result("settings_applied", "pass", phase="post_slice", detail="verify_applied_settings matched the sliced project.", evidence_class="slicer_derived"))
+        else:
+            detail = "Applied settings disagree: missing %s mismatches %s." % (applied.get("missing"), applied.get("mismatches"))
+            rows.append(constraint_result("settings_applied", "fail", phase="post_slice", detail=detail, evidence_class="slicer_derived"))
     else:
-        rows.append(constraint_result("settings_applied", "unknown", phase="post_slice", detail="Applied settings were not compared with the sliced project.", evidence_class="unknown"))
+        rows.append(constraint_result(
+            "settings_applied",
+            "unknown",
+            phase="post_slice",
+            detail="verify_applied_settings did not return a structured result. A verified flag is not a substitute.",
+            evidence_class="unknown",
+        ))
 
     minutes = stats.get("prediction_seconds")
     grams = stats.get("filament_grams")

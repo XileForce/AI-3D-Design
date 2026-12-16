@@ -187,6 +187,16 @@ def review_failed_build(build, brief=None, *, cancel_event=None):
     return result
 
 
+def _finish_requires_ironing(brief, config) -> bool:
+    text = f"{getattr(brief, 'description', '')} {getattr(brief, 'revision_instructions', '')}".lower()
+    if "no ironing" in text or "without ironing" in text:
+        return False
+    ironing = str((((config.get("advanced_settings") or {}).get("overrides") or {}).get("ironing_type")) or "no ironing")
+    if "ironing" in text:
+        return True
+    return ironing != "no ironing" and getattr(brief, "surface_appearance", "") == "high_detail"
+
+
 def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, **overrides):
     """Prepare an accepted model. All alternatives remain isolated until selected."""
     from copy import deepcopy
@@ -234,13 +244,45 @@ def prepare_project(project, brief=None, *, force=False, allow_correction=True, 
                     o["reach_check"]["fits"] for o in layout["plates"][0]["objects"]):
                 candidates.append(dict(config, fixed_layout=layout, quarter_turn=bool(i)))
     from studio.optimizer.engine import prepare_with_engine
+    from studio.optimizer.geometry import analyze_mesh
+
+    mesh = None
+    features = {"ironing_required": _finish_requires_ironing(brief, config)}
+    source = artifact_path
+    if source is None:
+        stl_files = list((project / "exports" / "stl").glob("*.stl")) if project else []
+        source = stl_files[0] if len(stl_files) == 1 else None
+    if source is not None:
+        try:
+            import trimesh
+
+            mesh = trimesh.load(source, force="mesh")
+            features.update(analyze_mesh(mesh, semantic={
+                "load_direction": getattr(brief, "load_direction", None),
+                "fit_critical_surfaces": brief.fit_critical_measurements or None,
+                "functional_requirements": list(brief.functional_requirements or []),
+            }))
+        except Exception:
+            mesh = None
+    analysis = plan.get("geometry_analysis") or {}
+    features.setdefault("orientation_alternatives", analysis.get("orientation_alternatives"))
+    features.setdefault("layout_alternatives", analysis.get("layout_alternatives"))
+    if analysis.get("blockers") is not None:
+        features["blockers"] = analysis.get("blockers")
+    features["ironing_required"] = _finish_requires_ironing(brief, config)
 
     selected, comparisons, search_info = prepare_with_engine(
         project, brief, plan, candidates,
         engine=manufacturing_engine, effort=manufacturing_effort,
         artifact_path=artifact_path, force=force, on_stage=on_stage,
-        max_trials=max_trials, max_seconds=max_seconds,
+        max_trials=max_trials, max_seconds=max_seconds, mesh=mesh, features=features,
     )
+    if search_info.get("stopping_reason") == "cancelled":
+        report = selected[1] if selected else {"verified": False, "stats": {}}
+        report["optimization"] = search_info
+        report["published"] = False
+        report["note"] = "Cancellation left the previously published files unchanged."
+        return report
     if not selected:
         raise RuntimeError(f"Manufacturing review required. {comparisons}. See reports/manufacturing_plan.json")
     config, report = selected

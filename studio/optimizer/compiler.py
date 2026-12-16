@@ -98,6 +98,9 @@ def _sync_process(config: dict[str, Any]) -> None:
             seen.add(key)
         if key in LOCKED_PROCESS_KEYS:
             row["status"] = "unsupported"
+    for key, value in values.items():
+        if key not in seen and key not in LOCKED_PROCESS_KEYS:
+            rows.append({"key": key, "value": value, "status": "supported"})
     config["process_settings"] = rows
     config["supports"] = support_on
 

@@ -20,16 +20,68 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 
 
+def obvious_floating(mesh) -> bool:
+    """Detect a component sitting above another with a vertical gap.
+
+    This does not use the ray index, so it still runs when that index cannot
+    load. It does not replace the full printability screen.
+    """
+    try:
+        from trimesh.graph import connected_components
+
+        groups = connected_components(mesh.face_adjacency)
+    except Exception:
+        return False
+    if len(groups) < 2:
+        return False
+    spans = []
+    for group in groups:
+        index = mesh.faces[list(group)].reshape(-1)
+        z = mesh.vertices[index, 2]
+        spans.append((float(z.min()), float(z.max())))
+    spans.sort()
+    return any(upper[0] > lower[1] + 0.4 for lower, upper in zip(spans, spans[1:]))
+
+
 def blockers(report):
     issues = [f["category"] for f in report["findings"] if f["category"] in RISKS or f["severity"] == "error"]
     if any(f.get("extrusion_feasibility") == "variable_width_only" for f in report["findings"]):
         issues.append("variable_width_wall_requires_review")
     if report.get("minimum_sampled_wall_mm") is None:
         issues.append("wall_probing_unavailable")
-    if any(f["category"] == "unsupported_horizontal" for f in report["findings"]) and not any(
-            f["category"] == "printable_bridge" for f in report["findings"]):
+    if _uncovered_unsupported(report.get("findings") or []):
         issues.append("unsupported_horizontal")
     return issues
+
+
+def _bounds(finding):
+    region = finding.get("region") or {}
+    box = region.get("bounds_mm")
+    if not box or len(box) != 2:
+        return None
+    return box
+
+
+def _overlaps(left, right) -> bool:
+    if left is None or right is None:
+        return False
+    for axis in range(3):
+        if left[1][axis] < right[0][axis] or right[1][axis] < left[0][axis]:
+            return False
+    return True
+
+
+def _uncovered_unsupported(findings) -> bool:
+    """A bridge covers only an overlapping region. It does not clear a different overhang."""
+    bridges = [_bounds(row) for row in findings if row.get("category") == "printable_bridge"]
+    unsupported = [row for row in findings if row.get("category") == "unsupported_horizontal"]
+    if not unsupported:
+        return False
+    for row in unsupported:
+        box = _bounds(row)
+        if box is None or not any(_overlaps(box, bridge) for bridge in bridges):
+            return True
+    return False
 
 
 def assess(project: Path, path: Path, sha, config):

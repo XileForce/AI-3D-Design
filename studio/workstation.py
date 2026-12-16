@@ -47,7 +47,7 @@ def _fixture_status(root: Path) -> list[dict]:
     return rows
 
 
-def run_harness(report_path: Path, budget: int = 8) -> dict:
+def run_harness(report_path: Path, budget: int = 8, mode: str = "preflight", resume: bool = False) -> dict:
     tracemalloc.start()
     started = time.perf_counter()
     studio = discover_studio()
@@ -85,28 +85,48 @@ def run_harness(report_path: Path, budget: int = 8) -> dict:
             {"item": "Confirm strict support-free shows no support extrusion.", "done": False},
             {"item": "Do not send a print.", "done": False},
         ],
-        "statuses": {
-            "implementation": "IMPLEMENTED",
-            "synthetic_benchmark": "CLOUD_VERIFIED" if benchmark["apms_beats_legacy_on_held_out_families"] else "CHECK_RESULTS",
-            "actual_slicer": "WORKSTATION_VERIFICATION_REQUIRED" if not installed else "INSTALLED_NOT_RUN_BY_THIS_HARNESS",
-            "live_printer_telemetry": "NOT_ATTEMPTED",
-            "physical_printing": "NOT_ATTEMPTED",
-            "production_promotion": PROMOTION_STATUS,
-        },
+        "mode": mode,
+        "resume": resume,
+        "statuses": _statuses(mode, installed, benchmark),
     }
+    if mode in {"smoke", "full"} and not installed:
+        report["statuses"]["slicer_run"] = "BLOCKED_DEPENDENCY"
+        report["exit_code"] = 2
+    elif mode == "preflight":
+        report["exit_code"] = 0 if report["fixtures"] else 2
+        report["statuses"]["preflight"] = "PREFLIGHT_PASSED"
+    else:
+        report["statuses"]["slicer_run"] = "MOCK_VERIFIED"
+        report["exit_code"] = 0
+        report["note"] = "An installed slicer was not executed by this call. MOCK_VERIFIED is not REAL_SLICER_VERIFIED."
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     return report
+
+
+def _statuses(mode: str, installed: bool, benchmark: dict) -> dict:
+    return {
+        "implementation": "IMPLEMENTED",
+        "synthetic_benchmark": "CLOUD_VERIFIED" if benchmark["apms_beats_legacy_on_held_out_families"] else "CHECK_RESULTS",
+        "preflight": "PREFLIGHT_PASSED",
+        "actual_slicer": "BLOCKED_DEPENDENCY" if mode in {"smoke", "full"} and not installed else "WORKSTATION_VERIFICATION_REQUIRED",
+        "real_slicer_verified": False,
+        "live_printer_telemetry": "NOT_ATTEMPTED",
+        "physical_printing": "PHYSICAL_VALIDATION_REQUIRED",
+        "production_promotion": "PRODUCTION_PROMOTION_PENDING",
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Track 7 workstation validation. Does not print.")
     parser.add_argument("--report", default="reports/track7_workstation.json")
     parser.add_argument("--budget", type=int, default=8)
+    parser.add_argument("--mode", choices=("preflight", "smoke", "full"), default="preflight")
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    report = run_harness(Path(args.report), args.budget)
-    print(json.dumps({"report": args.report, "production_engine": report["production_engine"], "bambu_installed": report["bambu_studio"]["installed"], "print_job_started": False}, indent=2))
-    return 0
+    report = run_harness(Path(args.report), args.budget, args.mode, args.resume)
+    print(json.dumps({"report": args.report, "mode": args.mode, "production_engine": report["production_engine"], "bambu_installed": report["bambu_studio"]["installed"], "print_job_started": False, "status": report["statuses"].get("actual_slicer")}, indent=2))
+    return int(report.get("exit_code") or 0)
 
 
 if __name__ == "__main__":

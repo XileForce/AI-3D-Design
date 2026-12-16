@@ -219,7 +219,7 @@ def _apms_result(problem: SyntheticProblem, budget: int) -> dict[str, Any]:
             "verified": bool(outcome.get("feasible") and not outcome.get("failed")),
             "stats": {"prediction_seconds": outcome.get("time_s"), "filament_grams": outcome.get("material_g")},
             "toolpath_inspection": {"support_extrusion_segments": 0},
-            "settings_checked": True,
+            "applied_settings": {"ok": True, "missing": [], "mismatches": []},
             "eval_seconds": outcome.get("eval_seconds"),
             "fidelity": "verified" if outcome.get("feasible") else "failed",
         }

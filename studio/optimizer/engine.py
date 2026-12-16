@@ -106,9 +106,9 @@ def _apms_planner_screen(project, brief, printer_config, *, slice_runner, plan, 
         return {
             "verified": bool(metrics.get("verified")),
             "stats": stats,
-            "toolpath_inspection": metrics.get("toolpath_inspection") or {"support_extrusion_segments": 0},
-            "settings_checked": bool(metrics.get("verified")),
-            "fidelity": "verified" if metrics.get("verified") else "provisional",
+            "toolpath_inspection": metrics.get("toolpath_inspection"),
+            "applied_settings": metrics.get("applied_settings"),
+            "fidelity": "provisional",
         }
 
     result = run_apms(
@@ -123,10 +123,15 @@ def _apms_planner_screen(project, brief, printer_config, *, slice_runner, plan, 
         "algorithm": APMS_VERSION,
         "resolved_objective": base["resolved_objective"],
         "selected": None if not selected else {
-            "config": next(row for row in proposed["proposals"] if row.get("configuration_fingerprint") == selected["fingerprint"]),
-            "metrics": {"verified": True, **{key: (selected.get("objectives") or {}).get(key, {}).get("value") for key in ("time_s", "material_g")}},
+            "config": (result.get("registry") or {}).get(selected["fingerprint"]) or selected.get("full_config") or selected.get("config"),
+            "metrics": {
+                "verified": True,
+                "estimated_time_minutes": None if (selected.get("objectives") or {}).get("time_s", {}).get("value") is None else (selected.get("objectives") or {}).get("time_s", {}).get("value") / 60.0,
+                "estimated_filament_grams": (selected.get("objectives") or {}).get("material_g", {}).get("value"),
+            },
             "feasible": True,
-            "slicer_verified": True,
+            "slicer_verified": bool(selected.get("verified")),
+            "evidence": "verified" if selected.get("verified") else "provisional",
         },
         "alternatives": result["alternatives"],
         "presentation": result["presentation"],
@@ -180,15 +185,14 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
             project, artifact_path=artifact_path, manufacturing_config=candidate, force=force,
             arrange=mode == "native", update_project=False,
         )
-        applied = report.get("applied_settings") or {}
+        applied = report.get("applied_settings") if isinstance(report.get("applied_settings"), dict) else None
         return {
             "verified": bool(report.get("verified")),
             "stats": report.get("stats") or {},
-            "toolpath_inspection": report.get("toolpath_inspection") or {},
-            "settings_checked": bool(applied.get("ok")) or bool(report.get("verified")),
-            "ignored_settings": applied.get("missing") or [],
+            "toolpath_inspection": report.get("toolpath_inspection"),
+            "applied_settings": applied,
             "report": report,
-            "fidelity": "verified" if report.get("verified") else "provisional",
+            "fidelity": "provisional",
         }
 
     result = run_apms(
@@ -207,16 +211,15 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
             "fingerprint": row.get("fingerprint"),
         })
     if chosen_fp:
-        config_row = next(item for item in merged if item.get("configuration_fingerprint") == chosen_fp)
-        # The published report has to be the full slicer report. Re-read it from the evaluation if stored.
-        stored = next(item for item in result["alternatives"] if item.get("fingerprint") == chosen_fp)
-        report = (stored.get("report") if isinstance(stored, dict) else None)
-        if report is None:
-            # Journal copies drop the bulky report. Slice once more only for the winner if needed.
-            raw = evaluate(config_row)
-            report = raw.get("report")
-        if report is not None:
+        config_row = (result.get("registry") or {}).get(chosen_fp)
+        stored = next((item for item in result["alternatives"] if item.get("fingerprint") == chosen_fp), None)
+        report = stored.get("report") if isinstance(stored, dict) else None
+        if config_row is not None and report is not None:
             selected = (config_row, report)
+        elif config_row is not None and result.get("stopping_reason") != "cancelled":
+            raw = evaluate(config_row)
+            if raw.get("report") is not None:
+                selected = (config_row, raw["report"])
     info = {
         "engine": "apms",
         "algorithm": APMS_VERSION,

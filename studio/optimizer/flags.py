@@ -14,14 +14,15 @@ import os
 # optimizer can be imported without loading the CAD kernel.
 TRACK6C_VERSION = "6c.6"
 
-APMS_VERSION = "7.apms.1"
+TRACK7_APMS_VERSION = "7.apms.1"
+APMS_VERSION = "7a.apms.1"
 PRODUCTION_ENGINE = "track6c"
 PROMOTION_STATUS = "WORKSTATION_VERIFICATION_REQUIRED"
 ENGINES = ("track6c", "apms")
 
 
 def accepted_algorithms() -> set[str]:
-    return {TRACK6C_VERSION, APMS_VERSION}
+    return {TRACK6C_VERSION, TRACK7_APMS_VERSION, APMS_VERSION}
 
 
 def normalize_engine(value: str | None) -> str:

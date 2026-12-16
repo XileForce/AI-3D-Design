@@ -635,7 +635,13 @@ async function refreshState() {
   }
   if (optAlternatives && state.slice && state.slice.optimization) {
     const info = state.slice.optimization;
-    optAlternatives.textContent = info.reason ? `Selection: ${info.reason}` : "";
+    const budget = info.budget || {};
+    optAlternatives.textContent = [
+      info.algorithm ? `Engine ${info.engine || "apms"} ${info.algorithm}` : "",
+      budget.new_trials != null ? `Slicing trials ${budget.new_trials} of ${budget.max_trials}. Screened ${budget.screened}.` : "",
+      info.reason ? `Selection: ${info.reason}` : "",
+      "Physical finish remains unverified.",
+    ].filter(Boolean).join(" ");
   }
   renderParameterEditor(state.parameters);
   renderRevisions(state.revisions);

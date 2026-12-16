@@ -587,15 +587,6 @@ def slice_artifact(
     """Slice a validated project artifact headlessly in Bambu Studio and verify the output 3MF."""
     from studio.manifest import open_decision
 
-    if executor is None:
-        studio_info = discover_studio()
-        exe = studio_info.get("executable")
-        if not exe or not Path(exe).is_file():
-            raise FileNotFoundError("Bambu Studio executable not found.")
-    else:
-        studio_info = {"executable": None, "version": "cloud-fixture"}
-        exe = None
-
     explicit_artifact = artifact_path is not None
     if artifact_path is None:
         decision = open_decision(project, mode="geometry")
@@ -623,6 +614,30 @@ def slice_artifact(
                     row["value"] = "0"
 
     artifact_sha = file_sha256(artifact_path)
+    if effective_policy == "strict_support_free":
+        import trimesh
+        from studio.assessment import assess as _assess_geometry, obvious_floating
+
+        loaded = trimesh.load(artifact_path, force="mesh")
+        if obvious_floating(loaded):
+            raise RuntimeError("strict_support_free geometry review required: floating_region")
+        early = _assess_geometry(project, artifact_path, artifact_sha, {
+            "nozzle_mm": float((manufacturing_config or {}).get("nozzle_mm", nozzle_mm)),
+            "material": str((manufacturing_config or {}).get("material") or material),
+            "layer_height_mm": float((manufacturing_config or {}).get("layer_height_mm", layer_height)),
+            "support_policy": effective_policy,
+            "objective": str((manufacturing_config or {}).get("objective") or "balanced"),
+        })
+        if early["blockers"]:
+            raise RuntimeError("strict_support_free geometry review required: " + ", ".join(early["blockers"]))
+    if executor is None:
+        studio_info = discover_studio()
+        exe = studio_info.get("executable")
+        if not exe or not Path(exe).is_file():
+            raise FileNotFoundError("Bambu Studio executable not found.")
+    else:
+        studio_info = {"executable": None, "version": "cloud-fixture"}
+        exe = None
     profiles = resolve_h2d_profiles(
         nozzle_mm=nozzle_mm,
         layer_height=layer_height,
