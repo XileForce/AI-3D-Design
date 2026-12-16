@@ -480,7 +480,7 @@ def _keyed_shapes(
     slot = bd.Pos(0, pin_diameter / 2.0 - 0.2, 0) * bd.Box(
         key_width + 2.0 * radial_clearance,
         key_height + radial_clearance + 0.2,
-        key_length,
+        pin_length + axial_extra,
         align=(bd.Align.CENTER, bd.Align.MIN, bd.Align.MIN),
     )
     return male, hole + slot
