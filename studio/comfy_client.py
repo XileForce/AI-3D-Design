@@ -288,8 +288,27 @@ class ComfyClient:
         return destination
 
 
-def handoff_smoke_prompt() -> dict[str, Any]:
-    """Minimal ComfyUI graph with an output node for the GPU handoff contract."""
+def handoff_smoke_prompt(image_filename: str | None = None) -> dict[str, Any]:
+    """Lightweight real neural ComfyUI graph (BiRefNet) for GPU handoff verification."""
+    if image_filename:
+        return {
+            "1": {
+                "class_type": "LoadBackgroundRemovalModel",
+                "inputs": {"bg_removal_name": "birefnet.safetensors"},
+            },
+            "2": {
+                "class_type": "LoadImage",
+                "inputs": {"image": image_filename},
+            },
+            "3": {
+                "class_type": "RemoveBackground",
+                "inputs": {"bg_removal_model": ["1", 0], "image": ["2", 0]},
+            },
+            "4": {
+                "class_type": "PreviewImage",
+                "inputs": {"images": ["3", 0]},
+            },
+        }
     return {
         "1": {
             "class_type": "EmptyImage",
@@ -307,10 +326,14 @@ def run_comfy_inference(
     *,
     base_url: str = "http://127.0.0.1:8188",
     timeout: float = 180.0,
+    smoke_image: Path | None = None,
 ) -> dict[str, Any]:
     """Submit a ComfyUI prompt and return only after that prompt succeeds."""
     client = ComfyClient(base_url)
     client.system_stats()
+    if prompt is None and smoke_image is not None and Path(smoke_image).is_file():
+        uploaded = client.upload_image(Path(smoke_image))
+        prompt = handoff_smoke_prompt(uploaded)
     prompt_id = client.submit(prompt or handoff_smoke_prompt())
     entry = client.wait(prompt_id, timeout=timeout)
     status = str((entry.get("status") or {}).get("status_str") or "")

@@ -102,6 +102,9 @@ def _objective_settings(brief: DesignBrief, objective: str, material: str) -> di
             ],
         }
     if objective == "visual_quality":
+        self_supporting_vessel = any(
+            w in (brief.description or "").lower() for w in ("vase", "vessel", "planter", "cup", "bowl")
+        )
         return {
             "layer_height_mm": 0.12,
             "wall_loops": 2,
@@ -110,7 +113,7 @@ def _objective_settings(brief: DesignBrief, objective: str, material: str) -> di
             "infill_density_pct": 8,
             "infill_pattern": "adaptive_cubic",
             "seam_position": "back",
-            "support_strategy": "tree_auto",
+            "support_strategy": "none" if self_supporting_vessel else "tree_auto",
             "brim_type": "no_brim",
             "orientation": "preserve_visible_faces",
             "variable_layer_height_proposed": True,

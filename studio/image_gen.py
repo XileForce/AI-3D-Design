@@ -63,22 +63,21 @@ def build_reconstruction_prompt(description: str, *, style: str = "neutral clay 
 
 
 def build_view_prompt(description: str, view: str, *, style: str = "neutral clay sculpture") -> str:
-    """Prompt for one reconstruction view. Cardinal wording matches the Pixal3D orbit rig."""
+    """Prompt for one isolated reconstruction view. Never requests a multi-panel collage."""
     clean = description.strip().rstrip(".")
     poses = {
-        "front": "straight-on front view, camera at azimuth 0 degrees and elevation 0",
-        "left": "exact left side view, camera at azimuth 90 degrees and elevation 0",
-        "back": "exact rear view, camera at azimuth 180 degrees and elevation 0",
-        "right": "exact right side view, camera at azimuth 270 degrees and elevation 0",
-        "three_quarter": "informative three-quarter view showing depth, width, and height together, not a straight-on front view",
+        "front": "straight-on front elevation view facing the front directly, single view only",
+        "left": "pure left side profile view facing left, showing full length and side silhouette, single view only",
+        "back": "straight-on rear elevation view facing the back directly, single view only",
+        "right": "pure right side profile view facing right, showing full length and side silhouette, single view only",
+        "three_quarter": "informative front three-quarter perspective view showing front, side, length, width, and height together, single view only",
     }
     pose = poses.get(view, poses["three_quarter"])
     return (
-        f"Studio 3D product render of {clean}, {style}, {pose}, "
-        "same object identity, pose, proportions, and features in every view, "
-        "square frame, object spans about 90 percent of the frame, "
-        "centered on a solid black background, clean silhouette, "
-        "soft even lighting, no scenery, no text, no watermark, solid physical thickness"
+        f"Studio 3D product render of a single {clean}, {style}, {pose}, "
+        "one single camera angle, full object centered on a solid black background, "
+        "object spans about 85 percent of the square frame, clean silhouette, "
+        "soft even lighting, no collage, no grid, no split screen, no multiple angles, no text, no watermark, solid physical thickness"
     )
 
 

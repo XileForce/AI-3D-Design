@@ -181,27 +181,91 @@ def register_reference_set(project: Path, images: list[dict[str, Any]]) -> dict[
     return payload
 
 
-def _foreground_ratio(path: Path) -> float:
+def _foreground_mask(path: Path) -> np.ndarray:
     image = Image.open(path).convert("RGB")
     array = np.asarray(image, dtype=np.float32) / 255.0
     border = np.concatenate([array[0, :], array[-1, :], array[:, 0], array[:, -1]], axis=0)
     background = np.median(border, axis=0)
-    mask = np.linalg.norm(array - background, axis=2) > 0.12
-    return float(np.mean(mask))
+    return np.linalg.norm(array - background, axis=2) > 0.12
+
+
+def _foreground_ratio(path: Path) -> float:
+    return float(np.mean(_foreground_mask(path)))
+
+
+def _has_multipanel_split(mask: np.ndarray) -> bool:
+    """Detect if an image contains >=2 separated panels (e.g. a 2x2 grid or stacked views)."""
+    h, w = mask.shape
+    for axis, size in ((0, w), (1, h)):
+        # axis=0 checks columns (vertical split), axis=1 checks rows (horizontal split)
+        proj = np.mean(mask, axis=axis) > 0.02
+        bands = 0
+        in_band = False
+        band_len = 0
+        gap_len = 0
+        for active in proj:
+            if active:
+                if not in_band and (bands == 0 or gap_len >= max(4, int(size * 0.04))):
+                    bands += 1
+                    band_len = 1
+                elif in_band:
+                    band_len += 1
+                in_band = True
+                gap_len = 0
+            else:
+                if in_band and band_len < max(6, int(size * 0.08)):
+                    bands = max(0, bands - 1)
+                in_band = False
+                gap_len += 1
+        if bands >= 2:
+            return True
+    return False
+
+
+def _mask_correlation(m1: np.ndarray, m2: np.ndarray) -> float:
+    a = np.asarray(Image.fromarray((m1.astype(np.uint8) * 255)).resize((48, 48), Image.Resampling.BILINEAR), dtype=np.float32).ravel()
+    b = np.asarray(Image.fromarray((m2.astype(np.uint8) * 255)).resize((48, 48), Image.Resampling.BILINEAR), dtype=np.float32).ravel()
+    a -= a.mean()
+    b -= b.mean()
+    denom = float(np.linalg.norm(a) * np.linalg.norm(b))
+    return float(np.dot(a, b) / denom) if denom > 1e-6 else 0.0
+
+
+def _bbox_aspect(mask: np.ndarray) -> float | None:
+    ys, xs = np.where(mask)
+    if len(ys) == 0:
+        return None
+    w = int(xs.max() - xs.min() + 1)
+    h = int(ys.max() - ys.min() + 1)
+    return w / max(h, 1)
 
 
 def validate_reference_consistency(
     records: list[dict[str, Any]],
     *,
+    category: str | None = None,
     critic: Callable[[list[dict[str, Any]]], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Deterministic agreement check, plus the visual critic when one is supplied."""
-    ratios = []
+    """Deterministic agreement check (scale, multipanel, view distinctness, aspect), plus optional critic."""
+    ratios: list[float] = []
+    masks_by_label: dict[str, np.ndarray] = {}
+    issues: list[str] = []
     for record in records:
         path = Path(str(record.get("path") or ""))
-        if path.is_file():
-            ratios.append(_foreground_ratio(path))
-    issues: list[str] = []
+        if not path.is_file():
+            continue
+        mask = _foreground_mask(path)
+        ratios.append(float(np.mean(mask)))
+        label = str(record.get("view_label") or "")
+        if label:
+            masks_by_label[label] = mask
+        if _has_multipanel_split(mask):
+            issues.append(f"Reference '{path.name}' ({label or 'unlabeled'}) appears to contain multiple separated panels/views.")
+        if category == "vehicle" and label in {"left", "right"}:
+            asp = _bbox_aspect(mask)
+            if asp is not None and asp < 1.35:
+                issues.append(f"Vehicle side view '{label}' is too narrow (aspect={asp:.2f} < 1.35); likely not a true side profile.")
+
     if len(ratios) >= 2 and max(ratios) - min(ratios) > 0.35:
         issues.append("Foreground scale differs sharply between views, which suggests inconsistent framing or proportions.")
     labels = [record.get("view_label") for record in records]
@@ -214,11 +278,24 @@ def validate_reference_consistency(
     ]
     if cardinal_misfile:
         issues.append("A three-quarter image was assigned to a cardinal slot.")
+
+    # Check that orthogonal cardinal views (front vs left/right) are actually distinct views.
+    if "front" in masks_by_label:
+        for side_lbl in ("left", "right"):
+            if side_lbl in masks_by_label:
+                corr = _mask_correlation(masks_by_label["front"], masks_by_label[side_lbl])
+                if corr > 0.90:
+                    issues.append(
+                        f"Cardinal views 'front' and '{side_lbl}' are visually near-identical (corr={corr:.2f}); side rotation failed."
+                    )
+
     critic_result = {"available": False, "status": "not_run"}
     if critic is not None:
         critic_result = critic(records)
+    consistent = not issues and not (critic_result.get("available") and critic_result.get("inconsistent"))
     return {
-        "consistent": not issues and not (critic_result.get("available") and critic_result.get("inconsistent")),
+        "consistent": consistent,
+        "gate_passed": consistent,
         "deterministic_issues": issues,
         "foreground_ratios": [round(value, 3) for value in ratios],
         "critic": critic_result,
@@ -533,12 +610,21 @@ def generate_multiview_references(
             records.append({"path": str(ep), "view_label": label, "origin": "flux_master_then_edit", "history": [master["ref_id"], edited["ref_id"]]})
 
     reg = register_reference_set(project, records)
-    consistency = validate_reference_consistency(reg["images"])
+    consistency = validate_reference_consistency(reg["images"], category=classify_subject(description))
+    limitation = None
+    if not consistency["consistent"]:
+        limitation = (
+            "Multi-view reference consistency gate failed ("
+            + "; ".join(consistency["deterministic_issues"][:3])
+            + "). Falling back to single informative reference."
+        )
     return {
         "approach": approach,
         "views": {k: str(v) for k, v in view_paths.items()},
         "reference_set": reg,
         "consistency": consistency,
+        "gate_passed": consistency["consistent"],
+        "limitation": limitation,
     }
 
 

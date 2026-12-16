@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "thresholds": {
+    "min_major_defect_recall": 0.8,
+    "max_false_positive_rate": 0.1,
+    "min_evaluation_coverage": 0.95
+  },
+  "qualifications": [
+    {
+      "model_id": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "prompt_version": "track6-critic-v3",
+      "render_config_sha256": null,
+      "benchmark_results": {
+        "major_defect_recall": 0.0833,
+        "false_positive_rate": 0.25,
+        "evaluation_coverage": 1.0,
+        "tp": 1,
+        "fp": 3,
+        "tn": 9,
+        "fn": 11
+      },
+      "qualified": false,
+      "recorded_in": "Track 6 baseline (docs/TRACK6.md)"
+    },
+    {
+      "model_id": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "prompt_version": "track6a-feature-v2",
+      "render_config_sha256": null,
+      "benchmark_results": {
+        "split": "development",
+        "major_defect_recall": 0.5,
+        "false_positive_rate": 0.2857,
+        "evaluation_coverage": 1.0,
+        "tp": 3,
+        "fp": 2,
+        "tn": 5,
+        "fn": 3
+      },
+      "qualified": false,
+      "recorded_in": "Track 6A Phase B/C"
+    },
+    {
+      "model_id": "qwen3-vl:4b-instruct",
+      "model_digest": null,
+      "prompt_version": "track6a-feature-v2",
+      "render_config_sha256": null,
+      "benchmark_results": {
+        "split": "development",
+        "major_defect_recall": 0.3333,
+        "false_positive_rate": 0.1429,
+        "evaluation_coverage": 1.0,
+        "tp": 2,
+        "fp": 1,
+        "tn": 6,
+        "fn": 4
+      },
+      "qualified": false,
+      "recorded_in": "Track 6A Phase C"
+    },
+    {
+      "model_id": "qwen3-vl:8b-instruct",
+      "model_digest": null,
+      "prompt_version": "track6a-feature-v2",
+      "render_config_sha256": null,
+      "benchmark_results": {
+        "split": "development_and_held_out",
+        "dev_major_defect_recall": 0.8333,
+        "dev_false_positive_rate": 0.2857,
+        "heldout_major_defect_recall": 0.0,
+        "heldout_false_positive_rate": 0.4,
+        "evaluation_coverage": 1.0
+      },
+      "qualified": false,
+      "recorded_in": "Track 6A Phase C"
+    }
+  ]
+}

@@ -411,7 +411,8 @@ def _step_gpu_handoff(work_dir: Path) -> dict[str, Any]:
     if not isinstance(released, (int, float)) or released <= 0:
         return {"status": "failed", "reason": "Measured VRAM was not released before the next inference workload.", "handoff": handoff}
     try:
-        comfy_result = run_comfy_inference()
+        smoke_ref = Path(__file__).resolve().parent / "references" / "01_figurine.png"
+        comfy_result = run_comfy_inference(smoke_image=smoke_ref if smoke_ref.is_file() else None)
     except Exception as exc:
         return {
             "status": "blocked",

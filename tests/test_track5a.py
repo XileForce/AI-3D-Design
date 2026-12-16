@@ -161,7 +161,7 @@ def test_ranking_penalizes_unreviewed_respects_blinded_and_excludes_rejected_gua
         "reference_fidelity": {"observed_view_silhouette_iou": 0.85, "aspect_agreement": 0.95},
     }
     unreviewed = {**base, "candidate_id": "unreviewed", "visual_review": {"available": False, "review_status": "unavailable"}}
-    reviewed_clean = {**base, "candidate_id": "reviewed_clean", "visual_review": {"available": True, "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": []}}
+    reviewed_clean = {**base, "candidate_id": "reviewed_clean", "visual_review": {"available": True, "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "critic_qualification": {"qualified": True}}}
     rejected_corr = {**reviewed_clean, "candidate_id": "rejected_corr", "rejected_by_correction_guard": True}
 
     sel = select_best_candidate([unreviewed, reviewed_clean, rejected_corr])
@@ -190,10 +190,10 @@ def test_mandatory_requirements_enforced_independently_and_unsupported_actions_r
     from studio.corrector import is_candidate_improvement, run_bounded_correction_loop
 
     orig = {"candidate_id": "orig", "eligible": True, "design_fidelity_status": "NO_MEANINGFUL_DAMAGE"}
-    orig_eval = {"available": True, "severity": "major", "confirmed_findings": [{"f": 1}, {"f": 2}], "mandatory_requirements_failed": []}
+    orig_eval = {"available": True, "severity": "major", "confirmed_findings": [{"f": 1}, {"f": 2}], "mandatory_requirements_failed": [], "critic_qualification": {"qualified": True}}
     rev = {"candidate_id": "rev", "eligible": True, "design_fidelity_status": "NO_MEANINGFUL_DAMAGE"}
     # Fewer total findings (2 -> 1), but introduced a NEW mandatory requirement failure -> MUST reject!
-    rev_eval = {"available": True, "severity": "major", "confirmed_findings": [{"f": 1}], "mandatory_requirements_failed": ["wheel_count"]}
+    rev_eval = {"available": True, "severity": "major", "confirmed_findings": [{"f": 1}], "mandatory_requirements_failed": ["wheel_count"], "critic_qualification": {"qualified": True}}
 
     improved, reason = is_candidate_improvement(orig, orig_eval, rev, rev_eval)
     assert improved is False
@@ -278,7 +278,7 @@ def test_standard_mode_runs_visual_review_and_stamps_published_revision(tmp_path
         patch("studio.orchestrator._exists", return_value=True),
         patch("studio.vision.prepare_gpu_for_comfy", return_value={}),
         patch("studio.orchestrator.generate_from_image", return_value={"mesh": mesh}),
-        patch("studio.critic.evaluate_candidate_visually", return_value={"available": True, "review_status": "consistent", "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "geometry_sha256": staged_sha}),
+        patch("studio.critic.evaluate_candidate_visually", return_value={"available": True, "review_status": "consistent", "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "geometry_sha256": staged_sha, "critic_qualification": {"qualified": True}}),
         patch("studio.orchestrator._publish_staged_mesh", return_value={"published": True, "revision": "rev-std-final", "manufacturing_checksum": staged_sha}) as pub,
     ):
         res = execute_design_request(req)
@@ -437,6 +437,7 @@ def test_exceptional_slicer_ranking_publishes_matching_candidate(tmp_path: Path)
             "confirmed_findings": [],
             "mandatory_requirements_failed": [],
             "geometry_sha256": file_sha256(Path(stl_path)),
+            "critic_qualification": {"qualified": True},
         }
 
     req = DesignRequest(
@@ -495,6 +496,7 @@ def test_mismatched_visual_report_is_not_relabeled(tmp_path: Path) -> None:
         "mandatory_requirements_failed": [],
         "geometry_sha256": "old-geometry",
         "published_revision": "rev-old",
+        "critic_qualification": {"qualified": True},
     }
     with (
         patch("studio.orchestrator.resolve_project", return_value=proj),

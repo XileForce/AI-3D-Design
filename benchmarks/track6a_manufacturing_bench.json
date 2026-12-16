@@ -1,0 +1,458 @@
+{
+  "projects/samples/mounting_bracket": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "gyroid",
+        "support_strategy": "normal_auto",
+        "seam_position": "back",
+        "orientation": "primary_load_in_xy",
+        "brim_type": "auto_brim",
+        "top_shell_layers": 6,
+        "bottom_shell_layers": 5,
+        "name": "strength_walls",
+        "layer_height_mm": 0.2,
+        "wall_loops": 4,
+        "infill_density_pct": 20
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 2054,
+        "prediction_human": "34m 14s",
+        "filament_grams": 24.34,
+        "layer_count": 225,
+        "support_used": null,
+        "embedded_settings": {
+          "layer_height": "0.2",
+          "wall_loops": "4",
+          "sparse_infill_density": "20%",
+          "sparse_infill_pattern": "grid",
+          "enable_support": "1",
+          "support_type": "tree(auto)"
+        },
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": [
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "back",
+          "orientation": "primary_load_in_xy",
+          "brim_type": "auto_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 5,
+          "name": "strength_walls",
+          "layer_height_mm": 0.2,
+          "wall_loops": 4,
+          "infill_density_pct": 20
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 2054,
+          "prediction_human": "34m 14s",
+          "filament_grams": 24.34,
+          "layer_count": 225,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.2",
+            "wall_loops": "4",
+            "sparse_infill_density": "20%",
+            "sparse_infill_pattern": "grid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "back",
+          "orientation": "primary_load_in_xy",
+          "brim_type": "auto_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 5,
+          "name": "strength_layer_bond",
+          "layer_height_mm": 0.16,
+          "wall_loops": 4,
+          "infill_density_pct": 20
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 4056,
+          "prediction_human": "1h 7m 36s",
+          "filament_grams": 25.74,
+          "layer_count": 281,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.16",
+            "wall_loops": "4",
+            "sparse_infill_density": "20%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "back",
+          "orientation": "primary_load_in_xy",
+          "brim_type": "auto_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 5,
+          "name": "strength_reinforcement",
+          "layer_height_mm": 0.2,
+          "wall_loops": 4,
+          "infill_density_pct": 25
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 2109,
+          "prediction_human": "35m 9s",
+          "filament_grams": 25.08,
+          "layer_count": 225,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.2",
+            "wall_loops": "4",
+            "sparse_infill_density": "25%",
+            "sparse_infill_pattern": "grid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      }
+    ]
+  },
+  "projects/demos/twisted_ribbed_vase": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "adaptive_cubic",
+        "support_strategy": "none",
+        "seam_position": "back",
+        "orientation": "preserve_visible_faces",
+        "brim_type": "no_brim",
+        "top_shell_layers": 6,
+        "bottom_shell_layers": 4,
+        "name": "visual_fine_layers",
+        "layer_height_mm": 0.12,
+        "wall_loops": 2,
+        "infill_density_pct": 8
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 26749,
+        "prediction_human": "7h 25m 49s",
+        "filament_grams": 105.76,
+        "layer_count": 1124,
+        "support_used": null,
+        "embedded_settings": {
+          "layer_height": "0.12",
+          "wall_loops": "2",
+          "sparse_infill_density": "8%",
+          "sparse_infill_pattern": "gyroid",
+          "enable_support": "0",
+          "support_type": "tree(auto)"
+        },
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": [
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "adaptive_cubic",
+          "support_strategy": "none",
+          "seam_position": "back",
+          "orientation": "preserve_visible_faces",
+          "brim_type": "no_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 4,
+          "name": "visual_fine_layers",
+          "layer_height_mm": 0.12,
+          "wall_loops": 2,
+          "infill_density_pct": 8
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 26749,
+          "prediction_human": "7h 25m 49s",
+          "filament_grams": 105.76,
+          "layer_count": 1124,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.12",
+            "wall_loops": "2",
+            "sparse_infill_density": "8%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "0",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "adaptive_cubic",
+          "support_strategy": "none",
+          "seam_position": "back",
+          "orientation": "preserve_visible_faces",
+          "brim_type": "no_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 4,
+          "name": "visual_seam_control",
+          "layer_height_mm": 0.16,
+          "wall_loops": 2,
+          "infill_density_pct": 8
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 18150,
+          "prediction_human": "5h 2m 30s",
+          "filament_grams": 96.35,
+          "layer_count": 844,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.16",
+            "wall_loops": "2",
+            "sparse_infill_density": "8%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "0",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "adaptive_cubic",
+          "support_strategy": "none",
+          "seam_position": "back",
+          "orientation": "preserve_visible_faces",
+          "brim_type": "no_brim",
+          "top_shell_layers": 6,
+          "bottom_shell_layers": 4,
+          "name": "visual_low_infill",
+          "layer_height_mm": 0.16,
+          "wall_loops": 2,
+          "infill_density_pct": 8
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 18150,
+          "prediction_human": "5h 2m 30s",
+          "filament_grams": 96.35,
+          "layer_count": 844,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.16",
+            "wall_loops": "2",
+            "sparse_infill_density": "8%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "0",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      }
+    ]
+  },
+  "projects/demos/vented_enclosure": {
+    "selected": {
+      "config": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "infill_pattern": "gyroid",
+        "support_strategy": "normal_auto",
+        "seam_position": "aligned",
+        "orientation": "fit_critical_holes_vertical",
+        "brim_type": "outer_brim",
+        "top_shell_layers": 5,
+        "bottom_shell_layers": 4,
+        "name": "precision_vertical_fit",
+        "layer_height_mm": 0.16,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      "metrics": {
+        "verified": true,
+        "prediction_seconds": 13608,
+        "prediction_human": "3h 46m 48s",
+        "filament_grams": 81.98,
+        "layer_count": 212,
+        "support_used": null,
+        "embedded_settings": {
+          "layer_height": "0.16",
+          "wall_loops": "3",
+          "sparse_infill_density": "15%",
+          "sparse_infill_pattern": "gyroid",
+          "enable_support": "1",
+          "support_type": "tree(auto)"
+        },
+        "source": "slicer"
+      },
+      "feasible": true,
+      "slicer_verified": true,
+      "rejection_reason": null
+    },
+    "evaluated": [
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "aligned",
+          "orientation": "fit_critical_holes_vertical",
+          "brim_type": "outer_brim",
+          "top_shell_layers": 5,
+          "bottom_shell_layers": 4,
+          "name": "precision_vertical_fit",
+          "layer_height_mm": 0.16,
+          "wall_loops": 3,
+          "infill_density_pct": 15
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 13608,
+          "prediction_human": "3h 46m 48s",
+          "filament_grams": 81.98,
+          "layer_count": 212,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.16",
+            "wall_loops": "3",
+            "sparse_infill_density": "15%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "aligned",
+          "orientation": "fit_critical_holes_vertical",
+          "brim_type": "outer_brim",
+          "top_shell_layers": 5,
+          "bottom_shell_layers": 4,
+          "name": "precision_standard_layer",
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 7446,
+          "prediction_human": "2h 4m 6s",
+          "filament_grams": 77.84,
+          "layer_count": 170,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.2",
+            "wall_loops": "3",
+            "sparse_infill_density": "15%",
+            "sparse_infill_pattern": "grid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      },
+      {
+        "config": {
+          "material": "pla",
+          "nozzle_mm": 0.4,
+          "infill_pattern": "gyroid",
+          "support_strategy": "normal_auto",
+          "seam_position": "aligned",
+          "orientation": "fit_critical_holes_vertical",
+          "brim_type": "outer_brim",
+          "top_shell_layers": 5,
+          "bottom_shell_layers": 4,
+          "name": "precision_fine_layer",
+          "layer_height_mm": 0.12,
+          "wall_loops": 3,
+          "infill_density_pct": 15
+        },
+        "metrics": {
+          "verified": true,
+          "prediction_seconds": 18879,
+          "prediction_human": "5h 14m 39s",
+          "filament_grams": 86.13,
+          "layer_count": 283,
+          "support_used": null,
+          "embedded_settings": {
+            "layer_height": "0.12",
+            "wall_loops": "3",
+            "sparse_infill_density": "15%",
+            "sparse_infill_pattern": "gyroid",
+            "enable_support": "1",
+            "support_type": "tree(auto)"
+          },
+          "source": "slicer"
+        },
+        "feasible": true,
+        "slicer_verified": true,
+        "rejection_reason": null
+      }
+    ]
+  }
+}

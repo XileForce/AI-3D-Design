@@ -35,6 +35,130 @@ VALID_REVIEW_STATUSES = {
 
 VALID_SEVERITIES = {"none", "minor", "major", "critical"}
 
+CRITIC_QUALIFICATION_THRESHOLDS: dict[str, float] = {
+    "min_major_defect_recall": 0.80,
+    "max_false_positive_rate": 0.10,
+    "min_evaluation_coverage": 0.95,
+}
+
+
+def _qualifications_path() -> Path:
+    from studio.paths import workspace_root
+
+    return workspace_root() / "benchmarks" / "critic_qualifications.json"
+
+
+def load_critic_qualifications() -> list[dict[str, Any]]:
+    """Load recorded critic qualification benchmark entries."""
+    path = _qualifications_path()
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [x for x in data if isinstance(x, dict)]
+            if isinstance(data, dict) and isinstance(data.get("qualifications"), list):
+                return [x for x in data["qualifications"] if isinstance(x, dict)]
+        except (OSError, json.JSONDecodeError):
+            pass
+    return []
+
+
+def assess_critic_qualification(
+    model_id: str | None,
+    *,
+    model_digest: str | None = None,
+    prompt_version: str = VISION_PROMPT_VERSION,
+    render_config_sha256: str | None = None,
+    benchmark_results: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Evaluate whether a critic configuration is qualified for autonomous decisions.
+
+    Qualification is strictly bound to model_id, model_digest, prompt_version,
+    render_config_sha256, and verified benchmark results. Anything unbenchmarked
+    or below threshold is marked unqualified (advisory_only=True).
+    """
+    bench = dict(benchmark_results) if isinstance(benchmark_results, dict) else None
+    if bench is None and model_id:
+        for entry in load_critic_qualifications():
+            if (
+                entry.get("model_id") == model_id
+                and (not entry.get("model_digest") or entry.get("model_digest") == model_digest)
+                and entry.get("prompt_version") == prompt_version
+                and (not entry.get("render_config_sha256") or entry.get("render_config_sha256") == render_config_sha256)
+            ):
+                # Require exact digest & render config match when either is specified
+                if entry.get("model_digest") == model_digest and entry.get("render_config_sha256") == render_config_sha256:
+                    bench = dict(entry.get("benchmark_results") or {})
+                    break
+                if bench is None and entry.get("model_digest") == model_digest:
+                    bench = dict(entry.get("benchmark_results") or {})
+
+    if not model_id:
+        return {
+            "qualified": False,
+            "status": "unqualified",
+            "advisory_only": True,
+            "model_id": None,
+            "model_digest": model_digest,
+            "prompt_version": prompt_version,
+            "render_config_sha256": render_config_sha256,
+            "benchmark_results": bench,
+            "thresholds": dict(CRITIC_QUALIFICATION_THRESHOLDS),
+            "reason": "No vision model available.",
+        }
+
+    if not bench:
+        return {
+            "qualified": False,
+            "status": "unqualified",
+            "advisory_only": True,
+            "model_id": model_id,
+            "model_digest": model_digest,
+            "prompt_version": prompt_version,
+            "render_config_sha256": render_config_sha256,
+            "benchmark_results": None,
+            "thresholds": dict(CRITIC_QUALIFICATION_THRESHOLDS),
+            "reason": "No qualification benchmark recorded for this model digest, prompt version, and render config.",
+        }
+
+    recall = float(bench.get("major_defect_recall", 0.0) or 0.0)
+    fpr = float(bench.get("false_positive_rate", 1.0) if bench.get("false_positive_rate") is not None else 1.0)
+    cov = float(bench.get("evaluation_coverage", 0.0) or 0.0)
+    passed = (
+        recall >= CRITIC_QUALIFICATION_THRESHOLDS["min_major_defect_recall"]
+        and fpr <= CRITIC_QUALIFICATION_THRESHOLDS["max_false_positive_rate"]
+        and cov >= CRITIC_QUALIFICATION_THRESHOLDS["min_evaluation_coverage"]
+    )
+    reason = (
+        f"Qualified (recall={recall:.2%}, fpr={fpr:.2%}, coverage={cov:.2%})."
+        if passed
+        else f"Unqualified (recall={recall:.2%} < 80% or fpr={fpr:.2%} > 10% or coverage={cov:.2%} < 95%); findings are advisory only."
+    )
+    return {
+        "qualified": passed,
+        "status": "qualified" if passed else "unqualified",
+        "advisory_only": not passed,
+        "model_id": model_id,
+        "model_digest": model_digest,
+        "prompt_version": prompt_version,
+        "render_config_sha256": render_config_sha256,
+        "benchmark_results": {
+            "major_defect_recall": recall,
+            "false_positive_rate": fpr,
+            "evaluation_coverage": cov,
+        },
+        "thresholds": dict(CRITIC_QUALIFICATION_THRESHOLDS),
+        "reason": reason,
+    }
+
+
+def is_critic_qualified(report: dict[str, Any] | None) -> bool:
+    """Return True only when the report carries an explicit qualified critic status."""
+    if not isinstance(report, dict):
+        return False
+    qual = report.get("critic_qualification")
+    return isinstance(qual, dict) and qual.get("qualified") is True
+
 
 def build_acceptance_criteria(
     description: str,
@@ -244,13 +368,21 @@ def evaluate_candidate_visually(
         prepare_gpu_for_vision(preferred_model=model)
     avail = discover_vision_backend(base_url=base_url, preferred_model=model, require_gpu=require_gpu)
     if not avail.available or not avail.model_id:
+        qual = assess_critic_qualification(
+            None,
+            prompt_version=VISION_PROMPT_VERSION,
+            render_config_sha256=prov.get("render_config_sha256"),
+        )
         return {
             "schema_version": VISION_SCHEMA_VERSION,
+            "prompt_version": VISION_PROMPT_VERSION,
             "candidate_id": candidate_id,
             "geometry_sha256": geom_sha,
+            "requirements_sha256": req_sha,
             "reference_ids": [p.name for p in refs],
             "views_examined": list((prov.get("view_paths") or {}).keys()),
             "model_identity": None,
+            "model_digest": None,
             "requirements_assessed": [],
             "mandatory_requirements_failed": [],
             "confirmed_findings": [],
@@ -264,6 +396,8 @@ def evaluate_candidate_visually(
             "confidence": 0.0,
             "review_status": "unavailable",
             "available": False,
+            "critic_qualification": qual,
+            "advisory_only": True,
             "render_provenance": prov,
         }
 
@@ -365,15 +499,24 @@ def evaluate_candidate_visually(
             require_gpu=require_gpu,
         )
     except Exception as exc:
+        qual = assess_critic_qualification(
+            avail.model_id,
+            model_digest=avail.model_version,
+            prompt_version=VISION_PROMPT_VERSION,
+            render_config_sha256=prov.get("render_config_sha256"),
+        )
         return {
             "schema_version": VISION_SCHEMA_VERSION,
+            "prompt_version": VISION_PROMPT_VERSION,
             "candidate_id": candidate_id,
             "geometry_sha256": geom_sha,
+            "requirements_sha256": req_sha,
             "reference_ids": [p.name for p in sent_refs],
             "views_examined": sent_views,
             "images_submitted_count": len(images_to_send),
             "images_dropped_count": len(dropped_images),
             "model_identity": avail.model_id,
+            "model_digest": avail.model_version,
             "requirements_assessed": [],
             "mandatory_requirements_failed": [],
             "confirmed_findings": [],
@@ -388,6 +531,8 @@ def evaluate_candidate_visually(
             "review_status": "incomplete",
             "available": False,
             "incomplete_reason": str(exc),
+            "critic_qualification": qual,
+            "advisory_only": True,
             "render_provenance": prov,
         }
 
@@ -400,12 +545,22 @@ def evaluate_candidate_visually(
         geometry_sha256=geom_sha,
         model_identity=str(resp["model_identity"]),
     )
+    qual = assess_critic_qualification(
+        avail.model_id,
+        model_digest=avail.model_version,
+        prompt_version=VISION_PROMPT_VERSION,
+        render_config_sha256=prov.get("render_config_sha256"),
+    )
     validated["available"] = True
     validated["cached"] = False
     validated["elapsed_s"] = resp.get("elapsed_s")
     validated["images_submitted_count"] = len(images_to_send)
     validated["images_dropped_count"] = len(dropped_images)
     validated["references_submitted"] = [p.name for p in sent_refs]
+    validated["requirements_sha256"] = req_sha
+    validated["model_digest"] = avail.model_version
+    validated["critic_qualification"] = qual
+    validated["advisory_only"] = not qual["qualified"]
     validated["render_provenance"] = prov
     validated["cache_key"] = ckey
 
@@ -500,11 +655,21 @@ def compare_candidates_visually(
     if consistent:
         winner_id = cand_a["candidate_id"] if mapped_1 == "A" else cand_b["candidate_id"]
 
+    qual = assess_critic_qualification(
+        avail.model_id,
+        model_digest=avail.model_version,
+        prompt_version=VISION_PROMPT_VERSION,
+        render_config_sha256=None,
+    )
     return {
         "available": True,
         "model_identity": avail.model_id,
+        "model_digest": avail.model_version,
         "forward_pick": mapped_1,
         "reverse_pick": mapped_2,
         "order_consistent": consistent,
-        "winner_candidate_id": winner_id,
+        "winner_candidate_id": winner_id if qual["qualified"] else None,
+        "advisory_winner_candidate_id": winner_id,
+        "critic_qualification": qual,
+        "advisory_only": not qual["qualified"],
     }

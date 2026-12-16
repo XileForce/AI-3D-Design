@@ -519,14 +519,22 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
         return {"status": "cancelled", "visual_review": decision.get("visual_review"), "generation": gen_meta, "published": False}
     state = decision.get("requirements_state")
     if not decision.get("publish_candidate_id") and not decision.get("accept_staged"):
-        if state in {"unverified", "not_observable"}:
+        if state in {"unverified", "not_observable", "advisory_unqualified"}:
+            vr = decision.get("visual_review") or {}
             pending = {
                 "geometry_sha256": decision.get("geometry_sha256"),
+                "requirements_sha256": vr.get("requirements_sha256"),
                 "print_stl": mesh.get("print_stl"),
                 "staging_dir": mesh.get("staging_dir"),
                 "manifest_fields": mesh.get("manifest_fields"),
                 "requirements_state": state,
-                "note": "Visual inference did not verify this geometry. Approve this checksum to publish it.",
+                "advisory_only": state == "advisory_unqualified",
+                "advisory_findings": list(vr.get("confirmed_findings") or []) + list(vr.get("suspected_findings") or []),
+                "note": (
+                    "Visual critic is unqualified (findings are advisory only). Approve this checksum and requirements to publish."
+                    if state == "advisory_unqualified"
+                    else "Visual inference did not verify this geometry. Approve this checksum to publish it."
+                ),
             }
             (project / "reports").mkdir(parents=True, exist_ok=True)
             (project / "reports" / "manual_review_pending.json").write_text(json.dumps(pending, indent=2), encoding="utf-8")
@@ -599,7 +607,7 @@ def _run_standard_visual_review_and_correction(
     """Run visual review and up to 1 bounded correction pass for Standard mode (Item 10)."""
     from studio.candidates import generate_candidates
     from studio.corrector import derive_candidate_seeds, run_bounded_correction_loop
-    from studio.critic import build_acceptance_criteria, evaluate_candidate_visually
+    from studio.critic import build_acceptance_criteria, evaluate_candidate_visually, is_critic_qualified
     from studio.manifest import read_manifest
     from studio.vision import prepare_gpu_for_comfy
 
@@ -642,7 +650,7 @@ def _run_standard_visual_review_and_correction(
         cancel_event=cancel_event,
     )
     final_ev = ev
-    needs_correction = ev.get("available") and (
+    needs_correction = is_critic_qualified(ev) and ev.get("available") and (
         bool(ev.get("mandatory_requirements_failed"))
         or (
             str(ev.get("severity") or "none").lower() in {"major", "critical"}
@@ -715,7 +723,9 @@ def _run_standard_visual_review_and_correction(
 
     state = "unverified"
     if final_ev.get("available") and final_ev.get("review_status") not in {"unavailable", "incomplete"}:
-        if final_ev.get("mandatory_requirements_failed"):
+        if not is_critic_qualified(final_ev):
+            state = "advisory_unqualified"
+        elif final_ev.get("mandatory_requirements_failed"):
             state = "failed"
         elif final_ev.get("unobservable_requirements"):
             state = "not_observable"
@@ -878,7 +888,7 @@ def execute_design_request(
     if request.quality_mode == "exceptional":
         from studio.candidates import generate_candidates, publish_candidate, select_best_candidate
         from studio.corrector import derive_candidate_seeds, run_bounded_correction_loop
-        from studio.critic import build_acceptance_criteria, compare_candidates_visually, evaluate_candidate_visually
+        from studio.critic import build_acceptance_criteria, compare_candidates_visually, evaluate_candidate_visually, is_critic_qualified
         from studio.vision import unload_vision_model
 
         from studio.multiview import (
@@ -951,12 +961,39 @@ def execute_design_request(
                     on_submitted=on_prompt_id,
                 )
                 mv_view_paths = {k: Path(v) for k, v in mv_refs["views"].items()}
-                first_v = next(iter(mv_view_paths.values()))
-                ref_meta = {
-                    "image": str(first_v),
-                    "images": [str(p) for p in mv_view_paths.values()],
-                    "multiview": mv_refs,
-                }
+                mv_consistent = bool((mv_refs.get("consistency") or {}).get("consistent", True))
+                if not mv_consistent:
+                    wf_choice["multiview_reconstruction"] = False
+                    wf_choice["reference_limitation"] = mv_refs.get("limitation") or "Multi-view reference consistency check failed; using single informative reference."
+                    # Generate or pick an informative 3/4 reference instead of broken cardinal views.
+                    info_ref = generate_reference_image(
+                        project,
+                        request.description,
+                        style=request.style,
+                        seed=request.seed,
+                        quality=request.quality or cfg["gen_quality"],
+                        base_url=base_url,
+                        on_submitted=on_prompt_id,
+                    )
+                    ref_meta = {
+                        "image": info_ref["image"],
+                        "images": [info_ref["image"]],
+                        "multiview": mv_refs,
+                        "limitation": wf_choice["reference_limitation"],
+                    }
+                else:
+                    # Prefer non-front informative view for single-view competitors if available.
+                    preferred_sv = (
+                        mv_view_paths.get("three_quarter")
+                        or mv_view_paths.get("left")
+                        or mv_view_paths.get("right")
+                        or next(iter(mv_view_paths.values()))
+                    )
+                    ref_meta = {
+                        "image": str(preferred_sv),
+                        "images": [str(p) for p in mv_view_paths.values()],
+                        "multiview": mv_refs,
+                    }
             else:
                 if on_stage is not None:
                     on_stage("Preparing reference images", "Running FLUX.2 Klein 4B locally for Exceptional Quality...")
@@ -985,6 +1022,8 @@ def execute_design_request(
             cancel_event=cancel_event,
             on_stage=on_stage,
             on_prompt_id=on_prompt_id,
+            description=request.description,
+            known_dimensions_mm=request.known_dimensions_mm,
         )
         all_records = list(cand_res.get("candidates") or [])
         if wf_choice.get("multiview_reconstruction") and len(mv_view_paths) >= 2 and not (cancel_event is not None and cancel_event.is_set()):
@@ -1017,6 +1056,8 @@ def execute_design_request(
                     y_up_to_z_up=True,
                     resources=mv_res.get("resources"),
                     server_ms=mv_res.get("server_execution_ms"),
+                    description=request.description,
+                    known_dimensions_mm=request.known_dimensions_mm,
                 )
                 all_records.append(mv_cand)
             except Exception as exc:
@@ -1146,17 +1187,17 @@ def execute_design_request(
                         eval_root=project / ".cache" / "eval_compare",
                         reference_images=ref_images_list,
                     )
-                    if cmp_res.get("available") and cmp_res.get("winner_candidate_id"):
+                    if cmp_res.get("available") and cmp_res.get("winner_candidate_id") and is_critic_qualified(cmp_res):
                         preferred_id = cmp_res["winner_candidate_id"]
                         # Boost preferred candidate slightly in selection record if consistent.
                         for rec in all_records:
                             if rec.get("candidate_id") == preferred_id:
                                 rec["blinded_comparison_winner"] = True
 
-                # Bounded corrective iteration if confirmed defects remain.
+                # Bounded corrective iteration if confirmed defects remain from a qualified critic.
                 best_now_id = select_best_candidate(all_records, purpose="exploration").get("selected")
                 best_now = next((c for c in all_records if c.get("candidate_id") == best_now_id), None)
-                if best_now and (best_now.get("visual_review") or {}).get("available"):
+                if best_now and (best_now.get("visual_review") or {}).get("available") and is_critic_qualified(best_now.get("visual_review")):
                     def _apply_corr(action: str, cand: dict[str, Any], it: int) -> dict[str, Any] | None:
                         from studio.vision import prepare_gpu_for_comfy
 
@@ -1201,6 +1242,8 @@ def execute_design_request(
                             return new_rec
                         else:
                             return {"unsupported_action": True, "reason": f"Correction action '{action}' is not implemented for this pipeline."}
+                        if m not in {"trellis2", "pixal3d"}:
+                            m = "pixal3d"
                         res_c = generate_candidates(
                             request.project_name,
                             Path(ref_meta["image"]),
@@ -1212,6 +1255,8 @@ def execute_design_request(
                             cancel_event=cancel_event,
                             on_stage=on_stage,
                             on_prompt_id=on_prompt_id,
+                            description=request.description,
+                            known_dimensions_mm=request.known_dimensions_mm,
                         )
                         new_cands = res_c.get("candidates") or []
                         if new_cands:
@@ -1237,9 +1282,14 @@ def execute_design_request(
         winner_id = final_selection.get("selected")
         if not winner_id:
             approvable = [
-                {"candidate_id": c.get("candidate_id"), "geometry_sha256": c.get("stl_sha256"), "visual_requirement_state": c.get("visual_requirement_state")}
+                {
+                    "candidate_id": c.get("candidate_id"),
+                    "geometry_sha256": c.get("stl_sha256"),
+                    "requirements_sha256": c.get("requirements_sha256") or (c.get("visual_review") or {}).get("requirements_sha256"),
+                    "visual_requirement_state": c.get("visual_requirement_state"),
+                }
                 for c in all_records
-                if c.get("eligible") and c.get("visual_requirement_state") in {"unverified", "not_observable"}
+                if c.get("eligible") and c.get("visual_requirement_state") in {"unverified", "not_observable", "advisory_unqualified"}
             ]
             pending_status = "manual_review_required" if approvable else (
                 "visual_review_incomplete" if any((c.get("visual_review") or {}).get("review_status") in {"unavailable", "incomplete"} for c in all_records) else "failed"

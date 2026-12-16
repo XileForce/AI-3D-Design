@@ -244,3 +244,99 @@ def suggest_print_settings(material_key: str, *, structural: bool, wants_support
         "source_profile": record.get("profile"),
         "do_not_start_print": True,
     }
+
+
+# Verified real-world proportions for known manufactured objects (length, width, height in mm).
+# Sources: GM 1967 Camaro AMA specifications (184.6 in L x 72.5 in W x 51.5 in H, 108.1 in wheelbase).
+KNOWN_OBJECT_PROPORTIONS: dict[str, dict[str, Any]] = {
+    "1967_camaro": {
+        "keywords": ("1967 camaro", "67 camaro", "1967 chevrolet camaro", "camaro"),
+        "source": "GM 1967 Chevrolet Camaro stock coupe specifications (184.6 x 72.5 x 51.5 in; 108.1 in wheelbase)",
+        "length_mm": 4688.8,
+        "width_mm": 1841.5,
+        "height_mm": 1308.1,
+        "wheelbase_mm": 2745.7,
+    },
+}
+
+
+def lookup_known_proportions(description: str) -> dict[str, Any] | None:
+    low = (description or "").lower()
+    for key, spec in KNOWN_OBJECT_PROPORTIONS.items():
+        if any(kw in low for kw in spec["keywords"]):
+            return {"id": key, **spec}
+    return None
+
+
+def assess_dimensional_accuracy(
+    extents_mm: list[float] | tuple[float, float, float],
+    *,
+    description: str = "",
+    known_dimensions_mm: dict[str, float] | None = None,
+    dimension_axis: str = "height",
+    requested_size_mm: float | None = None,
+    max_error_ratio: float = 0.15,
+) -> dict[str, Any]:
+    """Independent dimensional acceptance check against supplied or verified object proportions.
+
+    Rejects replicas whose longest dimension matches the request while secondary
+    axes (width, height) are severely distorted.
+    """
+    if len(extents_mm) != 3:
+        return {"checked": False, "passed": True, "status": "NOT_APPLICABLE", "reason": "Invalid extents."}
+    x, y, z = float(extents_mm[0]), float(extents_mm[1]), float(extents_mm[2])
+    actual = {
+        "length": round(max(x, y), 2),
+        "width": round(min(x, y), 2),
+        "height": round(z, 2),
+    }
+
+    expected: dict[str, float] = {}
+    source = "none"
+    supplied = {str(k).lower(): float(v) for k, v in (known_dimensions_mm or {}).items() if v is not None and float(v) > 0}
+    if supplied and len(supplied) >= 2:
+        expected = {k: round(v, 2) for k, v in supplied.items() if k in {"length", "width", "height"}}
+        source = "user_supplied_dimensions"
+    else:
+        known = lookup_known_proportions(description)
+        if known:
+            ref_l = float(known["length_mm"])
+            ref_w = float(known["width_mm"])
+            ref_h = float(known["height_mm"])
+            target = float(requested_size_mm) if requested_size_mm else (actual["length"] if dimension_axis == "length" else actual["height"])
+            scale = (target / ref_l) if dimension_axis == "length" else (target / ref_h)
+            expected = {
+                "length": round(ref_l * scale, 2),
+                "width": round(ref_w * scale, 2),
+                "height": round(ref_h * scale, 2),
+            }
+            source = str(known["source"])
+
+    if not expected:
+        return {
+            "checked": False,
+            "passed": True,
+            "status": "NOT_APPLICABLE",
+            "actual_mm": actual,
+            "expected_mm": None,
+            "source": None,
+        }
+
+    errors_pct: dict[str, float] = {}
+    for axis, exp_val in expected.items():
+        if exp_val > 0 and axis in actual:
+            errors_pct[axis] = round(abs(actual[axis] - exp_val) / exp_val * 100.0, 2)
+
+    max_err = max(errors_pct.values()) if errors_pct else 0.0
+    passed = max_err <= (max_error_ratio * 100.0)
+    return {
+        "checked": True,
+        "passed": passed,
+        "status": "PASS" if passed else "FAIL_PROPORTIONAL_DISTORTION",
+        "actual_mm": actual,
+        "expected_mm": expected,
+        "errors_pct": errors_pct,
+        "max_error_pct": round(max_err, 2),
+        "tolerance_pct": round(max_error_ratio * 100.0, 1),
+        "source": source,
+    }

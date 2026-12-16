@@ -647,6 +647,29 @@ def load_credentials() -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def save_credentials(payload: dict[str, Any]) -> Path:
+    """Persist read-only printer credentials outside the repository. Never commit secrets."""
+    path = credentials_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing = load_credentials()
+    merged = {**existing, **payload}
+    path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+    return path
+
+
+def printer_credential_status() -> dict[str, Any]:
+    """Summarize credential presence without exposing access codes or tokens."""
+    creds = load_credentials()
+    mqtt = creds.get("mqtt") if isinstance(creds.get("mqtt"), dict) else {}
+    ha = creds.get("home_assistant") if isinstance(creds.get("home_assistant"), dict) else {}
+    return {
+        "credentials_file": str(credentials_path()),
+        "exists": credentials_path().is_file(),
+        "mqtt_configured": bool(mqtt.get("host") and mqtt.get("serial") and mqtt.get("access_code")),
+        "home_assistant_configured": bool(ha.get("url") and ha.get("token")),
+    }
+
+
 def fetch_printer_telemetry(config: dict[str, Any] | None = None) -> dict[str, Any]:
     """Read-only telemetry. Fixture and manual results are never marked as a live connection."""
     current = dict(config or load_printer_config())

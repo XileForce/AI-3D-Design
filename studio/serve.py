@@ -338,6 +338,8 @@ def _project_state(project: Path) -> dict[str, Any]:
         "candidates": candidates,
         "has_contact_sheet": (project / "previews" / "contact_sheet.png").is_file(),
         "has_reference": (project / "references" / "latest_reference.png").is_file(),
+        "has_preview": (project / "previews" / "manifest.json").is_file(),
+        "stamp": (project / "previews" / "stamp.txt").read_text(encoding="utf-8").strip() if (project / "previews" / "stamp.txt").is_file() else None,
     }
 
 
@@ -859,6 +861,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     allow_review=bool(body.get("allow_review", False)),
                     approved_sha256=body.get("approved_sha256"),
                     manual_visual_sha=body.get("manual_visual_sha"),
+                    manual_requirements_sha=body.get("manual_requirements_sha"),
                 )
                 self._send_json(res)
                 return

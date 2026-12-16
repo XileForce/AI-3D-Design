@@ -477,6 +477,13 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("project")
     export_cmd = sub.add_parser("export", help="Print the published export paths")
     export_cmd.add_argument("project")
+    psetup = sub.add_parser("printer-setup", help="Configure local read-only H2D or Home Assistant credentials outside the repo")
+    psetup.add_argument("--host", default=None, help="Printer LAN IP for read-only MQTT")
+    psetup.add_argument("--serial", default=None, help="Printer serial number")
+    psetup.add_argument("--access-code", default=None, help="Printer LAN access code (stored outside repo)")
+    psetup.add_argument("--ha-url", default=None, help="Home Assistant base URL")
+    psetup.add_argument("--ha-token", default=None, help="Home Assistant long-lived token (stored outside repo)")
+    psetup.add_argument("--status", action="store_true", help="Show credential status without exposing secrets")
 
     args = parser.parse_args(argv)
     try:
@@ -554,6 +561,26 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "samples":
             for path in sorted(samples_dir().glob("*/src/design.py")):
                 print(path.parents[1].name)
+            return 0
+        if args.command == "printer-setup":
+            from studio.printer_intelligence import printer_credential_status, save_credentials
+
+            payload: dict[str, dict[str, str]] = {}
+            if args.host or args.serial or args.access_code:
+                payload["mqtt"] = {
+                    k: v
+                    for k, v in (("host", args.host), ("serial", args.serial), ("access_code", args.access_code))
+                    if v
+                }
+            if args.ha_url or args.ha_token:
+                payload["home_assistant"] = {
+                    k: v
+                    for k, v in (("url", args.ha_url), ("token", args.ha_token))
+                    if v
+                }
+            if payload:
+                save_credentials(payload)
+            print(json.dumps(printer_credential_status(), indent=2))
             return 0
     except Exception as exc:
         print(exc, file=sys.stderr)

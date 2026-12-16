@@ -376,16 +376,19 @@ def read_embedded_process_settings(threemf_path: Path) -> dict[str, str]:
             if not actual:
                 continue
             raw = archive.read(actual).decode("utf-8", errors="replace")
-            if key.endswith(".json"):
-                data = json.loads(raw)
-                if isinstance(data, dict):
-                    found.update({str(name): str(value) for name, value in data.items()})
-            else:
-                for line in raw.splitlines():
-                    if "=" not in line:
+            if key.endswith(".json") or raw.lstrip().startswith("{"):
+                try:
+                    data = json.loads(raw)
+                    if isinstance(data, dict):
+                        found.update({str(name): str(value) for name, value in data.items()})
                         continue
-                    name, value = line.split("=", 1)
-                    found[name.strip()] = value.strip()
+                except json.JSONDecodeError:
+                    pass
+            for line in raw.splitlines():
+                if "=" not in line:
+                    continue
+                name, value = line.split("=", 1)
+                found[name.strip()] = value.strip()
     return found
 
 

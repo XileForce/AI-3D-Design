@@ -353,14 +353,14 @@ def test_bounded_correction_loop_preserves_superior_original(tmp_path: Path) -> 
     from studio.corrector import run_bounded_correction_loop
 
     orig = {"candidate_id": "c-orig", "model": "trellis2", "seed": 1, "quality": "balanced", "eligible": True, "design_fidelity_status": "NO_MEANINGFUL_DAMAGE"}
-    orig_ev = {"available": True, "severity": "major", "confirmed_findings": [{"feature": "wheel"}], "review_status": "improvement_recommended"}
+    orig_ev = {"available": True, "severity": "major", "confirmed_findings": [{"feature": "wheel"}], "review_status": "improvement_recommended", "critic_qualification": {"qualified": True}}
 
     # 1. Regression candidate must be rejected and original preserved.
     def _regressed(action: str, cand: dict, it: int) -> dict:
         return {"candidate_id": f"c-reg-{it}", "model": "pixal3d", "seed": 2, "quality": "balanced", "eligible": True, "design_fidelity_status": "NO_MEANINGFUL_DAMAGE"}
 
     def _eval_worse(cand: dict) -> dict:
-        return {"available": True, "severity": "critical", "confirmed_findings": [{"feature": "wheel"}, {"feature": "roof"}], "review_status": "improvement_recommended"}
+        return {"available": True, "severity": "critical", "confirmed_findings": [{"feature": "wheel"}, {"feature": "roof"}], "review_status": "improvement_recommended", "critic_qualification": {"qualified": True}}
 
     res_rej = run_bounded_correction_loop(
         tmp_path / "p1", orig, orig_ev, quality_mode="standard", apply_action_fn=_regressed, evaluate_fn=_eval_worse
@@ -371,7 +371,7 @@ def test_bounded_correction_loop_preserves_superior_original(tmp_path: Path) -> 
 
     # 2. Improved candidate must be accepted.
     def _eval_better(cand: dict) -> dict:
-        return {"available": True, "severity": "none", "confirmed_findings": [], "review_status": "consistent"}
+        return {"available": True, "severity": "none", "confirmed_findings": [], "review_status": "consistent", "critic_qualification": {"qualified": True}}
 
     res_acc = run_bounded_correction_loop(
         tmp_path / "p2", orig, orig_ev, quality_mode="exceptional", apply_action_fn=_regressed, evaluate_fn=_eval_better

@@ -155,6 +155,8 @@ def store_candidate_from_mesh(
     y_up_to_z_up: bool = True,
     resources: dict[str, Any] | None = None,
     server_ms: int | None = None,
+    description: str = "",
+    known_dimensions_mm: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Process and evaluate one candidate in isolation under candidates/<id>/ without publishing."""
     ensure_project_dirs(project)
@@ -181,6 +183,15 @@ def store_candidate_from_mesh(
     render_mesh_contact_sheet(stl_path, cdir / "previews", cand_id, image_size=(640, 480))
 
     ref_fid = evaluate_reference_fidelity(ref_image, stl_path) if (ref_image and ref_image.is_file()) else None
+    from studio.specs import assess_dimensional_accuracy
+
+    dim_acc = assess_dimensional_accuracy(
+        assessment["stats"]["extents_mm"],
+        description=description,
+        known_dimensions_mm=known_dimensions_mm,
+        dimension_axis=dimension_axis,
+        requested_size_mm=height_mm,
+    )
     eligible = (
         assessment["readiness"] in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}
         and design_fidelity != "UNACCEPTABLE_RECONSTRUCTION"
@@ -196,6 +207,7 @@ def store_candidate_from_mesh(
         "eligible": eligible,
         "readiness": assessment["readiness"],
         "design_fidelity_status": design_fidelity,
+        "dimensional_accuracy": dim_acc,
         "repair_outcome": repair_report.get("outcome"),
         "stats": assessment["stats"],
         "checks": assessment["checks"],
@@ -227,6 +239,8 @@ def generate_candidates(
     cancel_event: Any = None,
     on_stage: Any = None,
     on_prompt_id: Any = None,
+    description: str = "",
+    known_dimensions_mm: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Generate independent Best-of-N candidates across models/seeds and rank them."""
     from studio.comfy_client import ComfyClient, ensure_comfy_running, execution_timings, output_files
@@ -285,6 +299,8 @@ def generate_candidates(
                 y_up_to_z_up=True,
                 resources=mon.summary(),
                 server_ms=timings.get("server_execution_ms"),
+                description=description,
+                known_dimensions_mm=known_dimensions_mm,
             )
             rec["prompt_id"] = pid
             tmp_glb.unlink(missing_ok=True)
@@ -318,10 +334,14 @@ def target_faces_for_print(height_mm: float, nozzle_mm: float = 0.4) -> int:
 
 
 def visual_requirement_state(candidate: dict[str, Any]) -> str:
-    """Classify mandatory visual requirements without treating a missing review as success."""
+    """Classify mandatory visual requirements without treating a missing or unqualified review as success."""
+    from studio.critic import is_critic_qualified
+
     vr = candidate.get("visual_review") or {}
     if not vr or not vr.get("available") or vr.get("review_status") in {"unavailable", "incomplete"}:
         return "unverified"
+    if not is_critic_qualified(vr):
+        return "advisory_unqualified"
     failed = list(vr.get("mandatory_requirements_failed") or [])
     if failed:
         return "failed"
@@ -333,7 +353,12 @@ def visual_requirement_state(candidate: dict[str, Any]) -> str:
 def manual_visual_approval_matches(candidate: dict[str, Any]) -> bool:
     approval = candidate.get("manual_visual_approval") or {}
     sha = approval.get("geometry_sha256")
-    return bool(sha) and sha == candidate.get("stl_sha256")
+    if not sha or sha != candidate.get("stl_sha256"):
+        return False
+    cand_req = candidate.get("requirements_sha256") or (candidate.get("visual_review") or {}).get("requirements_sha256")
+    if cand_req and approval.get("requirements_sha256") != cand_req:
+        return False
+    return True
 
 
 def publication_block_reason(candidate: dict[str, Any]) -> str | None:
@@ -350,6 +375,8 @@ def publication_block_reason(candidate: dict[str, Any]) -> str | None:
         return None
     if manual_visual_approval_matches(candidate):
         return None
+    if state == "advisory_unqualified":
+        return "Visual critic is unqualified (findings are advisory only). Approve this exact geometry checksum and requirements to publish."
     if state == "not_observable":
         return "Visual requirements are not observable. Approve this exact geometry checksum to publish."
     return "Visual inference is unavailable. Approve this exact geometry checksum to publish valid geometry."
@@ -415,19 +442,24 @@ def select_best_candidate(
     visual_sev_rank = {"none": 0, "minor": 1, "major": 2, "critical": 3}
 
     def _sort_key(c: dict[str, Any]) -> tuple:
+        from studio.critic import is_critic_qualified
+
         f_tier = fidelity_rank.get(c.get("design_fidelity_status", "FIDELITY_NOT_ASSESSED"), 3)
         vr = c.get("visual_review") or {}
         state = c.get("visual_requirement_state") or visual_requirement_state(c)
-        if vr.get("available") and state != "unverified":
+        qualified = is_critic_qualified(vr)
+        if qualified and vr.get("available") and state not in {"unverified", "advisory_unqualified"}:
             v_unreviewed = 0
             v_sev = visual_sev_rank.get(str(vr.get("severity", "none")).lower(), 0)
             v_confirmed = len(vr.get("confirmed_findings") or [])
+            v_mandatory = len(vr.get("mandatory_requirements_failed") or [])
+            blinded_pref = 0 if c.get("blinded_comparison_winner") else 1
         else:
             v_unreviewed = 1
-            v_sev = 1
+            v_sev = 0
             v_confirmed = 0
-        v_mandatory = len(vr.get("mandatory_requirements_failed") or [])
-        blinded_pref = 0 if c.get("blinded_comparison_winner") else 1
+            v_mandatory = 0
+            blinded_pref = 1
         rf = c.get("reference_fidelity") or {}
         ref_iou = float(rf.get("observed_view_silhouette_iou", 0.5))
         ref_aspect = float(rf.get("aspect_agreement", 1.0))
@@ -435,7 +467,10 @@ def select_best_candidate(
         comps = c.get("stats", {}).get("components", 99)
         clean_mfg = 0 if c.get("readiness") == "GEOMETRY_VALIDATED" else 1
         warn_count = sum(1 for ch in c.get("checks", []) if ch.get("status") == "warn")
+        dim_acc = c.get("dimensional_accuracy") or {}
+        dim_fail = 1 if (dim_acc.get("checked") and not dim_acc.get("passed")) else 0
         return (
+            dim_fail,
             f_tier,
             v_mandatory,
             v_sev,
@@ -450,11 +485,13 @@ def select_best_candidate(
 
     ranked = sorted(eligible, key=_sort_key)
     winner = ranked[0]
+    win_dim = winner.get("dimensional_accuracy") or {}
+    dim_ok = not (win_dim.get("checked") and not win_dim.get("passed"))
     return {
         "selected": winner["candidate_id"],
         "ranked": [c["candidate_id"] for c in ranked],
         "rejected": [c["candidate_id"] for c in rejected],
-        "automatic_acceptance": visual_requirement_state(winner) == "satisfied",
+        "automatic_acceptance": visual_requirement_state(winner) == "satisfied" and dim_ok,
         "visual_requirement_state": visual_requirement_state(winner),
         "purpose": purpose or ("publication" if publishing else "exploration" if exploring else "ranking"),
         "reason": (
@@ -471,6 +508,7 @@ def publish_candidate(
     allow_review: bool = False,
     approved_sha256: str | None = None,
     manual_visual_sha: str | None = None,
+    manual_requirements_sha: str | None = None,
     cancel_event: Any = None,
 ) -> dict[str, Any]:
     """Promote an evaluated candidate to the active published design after live integrity & geometry checks."""
@@ -505,10 +543,17 @@ def publish_candidate(
     if manual_visual_sha:
         if manual_visual_sha != live_stl_sha:
             raise PermissionError("Manual visual approval checksum does not match this candidate.")
+        cand_req = rec.get("requirements_sha256") or (rec.get("visual_review") or {}).get("requirements_sha256")
+        if manual_requirements_sha and cand_req and manual_requirements_sha != cand_req:
+            raise PermissionError("Manual visual approval requirements checksum does not match this candidate.")
         if visual_requirement_state(rec) == "failed":
             raise PermissionError("A confirmed mandatory visual failure cannot be published by manual approval.")
         if visual_requirement_state(rec) != "satisfied":
-            rec["manual_visual_approval"] = {"geometry_sha256": live_stl_sha, "source": "explicit"}
+            rec["manual_visual_approval"] = {
+                "geometry_sha256": live_stl_sha,
+                "requirements_sha256": cand_req,
+                "source": "explicit",
+            }
             cjson.write_text(json.dumps(rec, indent=2), encoding="utf-8")
     block = publication_block_reason(rec)
     if block:

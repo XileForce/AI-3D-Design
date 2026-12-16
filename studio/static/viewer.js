@@ -1,5 +1,6 @@
 /* Local design-review 3D viewer. Z-up matching Bambu Lab H2D build plate. */
 const EXPECTED_API_VERSION = 2;
+let lastState = null;
 
 const viewport = document.getElementById("viewport");
 const statusEl = document.getElementById("status");
@@ -567,6 +568,7 @@ async function loadManifest(shouldFit) {
 
 async function refreshState() {
   const [plist, state] = await Promise.all([apiFetch("/api/projects"), apiFetch("/api/state")]);
+  lastState = state;
   projectSelect.innerHTML = "";
   if (!plist.projects || plist.projects.length === 0) {
     const opt = document.createElement("option");
@@ -585,6 +587,9 @@ async function refreshState() {
 
   statusBadge.className = `badge ${state.tone || "muted"}`;
   statusBadge.textContent = state.plain_status || "Ready";
+  if (!state.has_preview) {
+    statusEl.textContent = state.plain_status || "Draft project — no published geometry yet.";
+  }
   sliceBtn.disabled = !state.active;
   openBambuBtn.disabled = !state.active;
   openGeomBtn.disabled = !state.active;
@@ -608,7 +613,10 @@ async function refreshState() {
   const geomLabel = live.published_readiness || state.manifest.published_readiness || "DRAFT";
   const fidLabel = live.design_fidelity_status || state.manifest.design_fidelity_status || "N/A";
   const mfgLabel = (state.manufacturing_status && state.manufacturing_status.label) || (live.slice_verified_live ? "SLICE_VERIFIED" : "Not sliced");
-  mfgFlags.textContent = `Geometry: ${geomLabel} · Fidelity: ${fidLabel} · Manufacturing: ${mfgLabel}`;
+  const vrState = state.visual_review ? (state.visual_review.advisory_only ? "Advisory only" : (state.visual_review.review_status || "Reviewed")) : "Not reviewed";
+  const userApproved = Boolean(state.manifest.manual_visual_approval || (state.candidates || []).some((c) => c.manual_visual_approval));
+  const physTested = Boolean((state.print_outcomes || []).length);
+  mfgFlags.textContent = `Geometry: ${geomLabel} · Visual: ${vrState} · Approved: ${userApproved ? "Yes" : "No"} · Slicer: ${mfgLabel} · Physical test: ${physTested ? "Recorded" : "Required"} · Fidelity: ${fidLabel}`;
   const stagesEl = document.getElementById("artifactStages");
   if (stagesEl && state.artifact_stages) {
     const st = state.artifact_stages;
@@ -631,8 +639,9 @@ async function refreshState() {
       unavailable: ["Local visual review unavailable", "muted"],
     };
     const [vrLabel, vrTone] = statusMap[vr.review_status] || ["Visual review recorded", "muted"];
-    visualReviewBadge.className = `badge ${vrTone}`;
-    visualReviewBadge.textContent = vrLabel;
+    const advSuffix = vr.advisory_only ? " (Advisory — Unqualified)" : "";
+    visualReviewBadge.className = `badge ${vr.advisory_only ? "warn" : vrTone}`;
+    visualReviewBadge.textContent = `${vrLabel}${advSuffix}`;
     const confirmed = (vr.confirmed_findings || []).map((f) => f.description || f.feature || JSON.stringify(f));
     const unobs = vr.unobservable_requirements || [];
     if (confirmed.length) {
@@ -712,6 +721,8 @@ async function refreshState() {
       } else {
         b.textContent = "Approve";
         payload.manual_visual_sha = c.stl_sha256;
+        const reqSha = c.requirements_sha256 || (c.visual_review && c.visual_review.requirements_sha256);
+        if (reqSha) payload.manual_requirements_sha = reqSha;
       }
       b.onclick = async () => {
         try {
@@ -746,13 +757,22 @@ async function refreshAll(forceFit = false) {
     const projectChanged = await refreshState();
     clearError();
     if (!activePath) return;
-    const stampRes = await fetch("stamp.txt", { cache: "no-store" });
-    if (stampRes.ok) {
-      const next = (await stampRes.text()).trim();
+    if (lastState && lastState.stamp) {
+      const next = String(lastState.stamp).trim();
       if (next && (next !== stamp || forceFit || projectChanged)) {
         const shouldFit = projectChanged || forceFit || stamp === "";
         stamp = next;
         await loadManifest(shouldFit);
+      }
+    } else if (lastState && lastState.has_preview) {
+      const stampRes = await fetch("stamp.txt", { cache: "no-store" });
+      if (stampRes.ok) {
+        const next = (await stampRes.text()).trim();
+        if (next && (next !== stamp || forceFit || projectChanged)) {
+          const shouldFit = projectChanged || forceFit || stamp === "";
+          stamp = next;
+          await loadManifest(shouldFit);
+        }
       }
     }
   } catch (err) {

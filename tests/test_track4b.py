@@ -260,7 +260,7 @@ def test_orchestrator_direct_reference_unsuitable_gate_and_exceptional_refinemen
         ) as mock_gc,
         patch(
             "studio.critic.evaluate_candidate_visually",
-            return_value={"available": True, "review_status": "consistent", "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "geometry_sha256": "bal-sha"},
+            return_value={"available": True, "review_status": "consistent", "severity": "none", "confirmed_findings": [], "mandatory_requirements_failed": [], "geometry_sha256": "bal-sha", "critic_qualification": {"qualified": True}},
         ),
         patch("studio.critic.compare_candidates_visually", return_value={"available": False}),
         patch("studio.vision.unload_vision_model", return_value=True),

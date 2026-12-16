@@ -55,6 +55,10 @@ def select_correction_action(
     attempted_actions: list[str] | None = None,
 ) -> str:
     """Choose a safe allowlisted correction action from a critic report and candidate state."""
+    from studio.critic import is_critic_qualified
+
+    if not is_critic_qualified(critic_report):
+        return "none"
     rec = str(critic_report.get("recommended_correction") or "none").strip()
     if rec not in ALLOWED_CORRECTION_ACTIONS:
         rec = "none"
@@ -106,7 +110,9 @@ def is_candidate_improvement(
         return False, f"Repair fidelity regressed from {original.get('design_fidelity_status')} to {revised.get('design_fidelity_status')}."
 
     # Check mandatory feature requirements independently before aggregate severity/counts.
-    if original_eval.get("available") and revised_eval.get("available"):
+    from studio.critic import is_critic_qualified
+
+    if original_eval.get("available") and revised_eval.get("available") and is_critic_qualified(original_eval) and is_critic_qualified(revised_eval):
         orig_mand_fail = set(original_eval.get("mandatory_requirements_failed") or [])
         rev_mand_fail = set(revised_eval.get("mandatory_requirements_failed") or [])
         new_mand_fail = rev_mand_fail - orig_mand_fail

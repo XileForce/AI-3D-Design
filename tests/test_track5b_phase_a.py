@@ -35,6 +35,7 @@ def _review(sha: str, *, failed: str | None = None, available: bool = True) -> d
         "confirmed_findings": [{"description": failed, "feature": failed}] if failed else [],
         "mandatory_requirements_failed": [failed] if failed else [],
         "geometry_sha256": sha,
+        "critic_qualification": {"qualified": True, "status": "qualified"},
     }
 
 
