@@ -1052,8 +1052,83 @@ window.addEventListener("resize", () => {
   spherical();
 });
 
+const printerSummary = document.getElementById("printerSummary");
+const printerPlate = document.getElementById("printerPlate");
+const printerLoadedOnly = document.getElementById("printerLoadedOnly");
+const printerSaveBtn = document.getElementById("printerSaveBtn");
+const printerPlanBtn = document.getElementById("printerPlanBtn");
+const printerPlanOut = document.getElementById("printerPlanOut");
+
+async function refreshPrinter() {
+  if (!printerSummary) return;
+  try {
+    const data = await apiFetch("/api/printer");
+    const p = data.printer || {};
+    const status = p.connection_status || "unavailable";
+    const staleTag = p.stale ? " (stale)" : "";
+    const plate = (p.build_plate && p.build_plate.selected) || "unselected";
+    const leftN = p.nozzles && p.nozzles.left && p.nozzles.left.diameter_mm ? `${p.nozzles.left.diameter_mm}mm` : "unknown";
+    const rightN = p.nozzles && p.nozzles.right && p.nozzles.right.diameter_mm ? `${p.nozzles.right.diameter_mm}mm` : "unknown";
+    const spoolCount = (p.ams_units || []).reduce((acc, u) => acc + (u.trays || []).filter((t) => t.occupied).length, 0) + (p.external_spool && p.external_spool.occupied ? 1 : 0);
+    printerSummary.textContent = `Status: ${status}${staleTag} | Nozzles L/R: ${leftN} / ${rightN} | Spools: ${spoolCount} | Plate: ${plate}`;
+    if (printerPlate && p.build_plate && p.build_plate.selected) {
+      printerPlate.value = p.build_plate.selected;
+    }
+    if (printerLoadedOnly && p.preferences) {
+      printerLoadedOnly.checked = !!p.preferences.use_loaded_only;
+    }
+  } catch (err) {
+    printerSummary.textContent = "Printer state unavailable.";
+  }
+}
+
+if (printerSaveBtn) {
+  printerSaveBtn.addEventListener("click", async () => {
+    try {
+      clearError();
+      await apiFetch("/api/printer/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          build_plate: printerPlate ? printerPlate.value : "",
+          preferences: { use_loaded_only: printerLoadedOnly ? printerLoadedOnly.checked : false },
+        }),
+      });
+      await refreshPrinter();
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+}
+
+if (printerPlanBtn) {
+  printerPlanBtn.addEventListener("click", async () => {
+    try {
+      clearError();
+      const objEl = document.getElementById("mfgObjective");
+      const data = await apiFetch("/api/printer/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          objective: objEl ? objEl.value : "automatic",
+          use_loaded_only: printerLoadedOnly ? printerLoadedOnly.checked : false,
+        }),
+      });
+      const plan = data.plan || {};
+      const sel = (data.slicing && data.slicing.selected) || {};
+      const cfg = sel.config || {};
+      const m = sel.metrics || {};
+      const mat = (plan.material_recommendation && plan.material_recommendation.recommended_material) || "?";
+      printerPlanOut.textContent = `Purpose: ${plan.purpose_kind} | Material: ${mat} | Profile: ${cfg.name || "balanced"} (${cfg.layer_height_mm || "?"}mm, ~${m.estimated_time_minutes || "?"}m, ~${m.estimated_filament_grams || "?"}g, slicer_verified=${!!sel.slicer_verified})`;
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+}
+
 function frame() { renderer.render(scene, camera); requestAnimationFrame(frame); }
 frame();
 refreshAll(true);
+refreshPrinter();
 setInterval(() => refreshAll(false), 3000);
 setInterval(pollJobStatus, 1500);

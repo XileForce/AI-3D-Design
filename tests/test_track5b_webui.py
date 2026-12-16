@@ -67,6 +67,7 @@ def test_webui_parameter_editor_preview_apply_and_restore(tmp_path: Path) -> Non
         patch.object(serve, "workspace_root", return_value=tmp_path),
         patch.object(serve, "projects_dir", return_value=proj_root),
         patch("studio.paths.projects_dir", return_value=proj_root),
+        patch("studio.printer_intelligence.workspace_root", return_value=tmp_path),
     ):
         serve._set_job("idle", "", "", None, None, None)
         srv = serve.ThreadingHTTPServer(("127.0.0.1", 0), serve._ViewerHandler)
@@ -135,6 +136,20 @@ def test_webui_parameter_editor_preview_apply_and_restore(tmp_path: Path) -> Non
                 )
                 restored_ext = trimesh.load(project / "exports" / "stl" / "body.stl", force="mesh").bounding_box.extents
                 assert restored_ext[0] == pytest.approx(40.0, abs=0.3)
+
+                # H2D Printer & Slicing Plan card works in browser
+                page.click("#printerCard summary")
+                page.select_option("#printerPlate", "Textured PEI")
+                page.click("#printerSaveBtn")
+                page.wait_for_function(
+                    "() => document.getElementById('printerSummary').textContent.includes('Textured PEI')",
+                    timeout=10000,
+                )
+                page.click("#printerPlanBtn")
+                page.wait_for_function(
+                    "() => document.getElementById('printerPlanOut').textContent.includes('Purpose:')",
+                    timeout=10000,
+                )
                 browser.close()
         finally:
             srv.shutdown()

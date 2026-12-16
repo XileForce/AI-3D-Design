@@ -103,9 +103,57 @@ class DesignBrief:
     quality_mode: str = "standard"
     priorities: list[str] = field(default_factory=list)
     revision_instructions: str = ""
+    # Purpose-driven design & manufacturing fields
+    purpose_kind: str = "auto"  # functional | decorative | precision | hybrid | auto
+    expected_loads: str = ""
+    load_direction: str = ""
+    operating_temp_c: float | None = None
+    outdoor_exposure: bool = False
+    impact_resistance: str = "standard"  # low | standard | high
+    required_flexibility: str = "rigid"  # rigid | semi_flexible | flexible
+    dimensional_accuracy: str = "standard"  # standard | tight | precision
+    surface_appearance: str = "standard"  # functional | smooth | high_detail
+    expected_lifespan: str = "medium"  # short | medium | long
+    material_preferences: list[str] = field(default_factory=list)
+    time_constraint_hours: float | None = None
+    material_limit_grams: float | None = None
+    manufacturing_objective: str = "automatic"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def infer_purpose_kind(brief: DesignBrief) -> str:
+    """Infer functional vs decorative vs precision vs hybrid from the brief."""
+    explicit = str(brief.purpose_kind or "auto").strip().lower()
+    if explicit in {"functional", "decorative", "precision", "hybrid"}:
+        return explicit
+    text = f"{brief.description} {brief.intended_use}".lower()
+    if any(w in text for w in ("tolerance", "clearance", "fit", "mating", "bearing", "shaft", "gear", "dovetail", "enclosure", "pcb")):
+        return "precision"
+    if _has_kw(text, HYBRID_KEYWORDS):
+        return "hybrid"
+    if _has_kw(text, ARTISTIC_KEYWORDS) and not _has_kw(text, FUNCTIONAL_KEYWORDS):
+        return "decorative"
+    if _has_kw(text, FUNCTIONAL_KEYWORDS):
+        return "functional"
+    return "functional" if brief.functional_requirements else "decorative"
+
+
+def assess_brief_questions(brief: DesignBrief) -> list[str]:
+    """Return only missing questions that materially change geometry or material."""
+    questions: list[str] = []
+    kind = infer_purpose_kind(brief)
+    text = f"{brief.description} {brief.intended_use}".lower()
+    if kind in {"functional", "precision"}:
+        if not brief.fit_critical_measurements and not brief.required_dimensions_mm:
+            if any(w in text for w in ("mount", "bracket", "enclosure", "stand", "holder", "insert", "clamp")):
+                questions.append("What are the fit-critical mounting or mating dimensions (in mm)?")
+        if any(w in text for w in ("load", "heavy", "shelf", "hang", "bracket")) and not brief.expected_loads:
+            questions.append("What expected load and load direction will this part carry?")
+        if any(w in text for w in ("outdoor", "sun", "car", "engine", "hot", "heat")) and brief.operating_temp_c is None:
+            questions.append("What is the maximum operating temperature (C) or outdoor exposure?")
+    return questions
 
 
 MANUFACTURING_OBJECTIVES = (

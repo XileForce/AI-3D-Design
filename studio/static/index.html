@@ -146,6 +146,29 @@
       </details>
     </section>
 
+    <section id="printerCard" class="card">
+      <details>
+        <summary>H2D Printer &amp; Slicing Plan</summary>
+        <div class="form-stack">
+          <div id="printerSummary" class="muted">Loading H2D state...</div>
+          <div class="row">
+            <select id="printerPlate">
+              <option value="">Build Plate: Select...</option>
+              <option value="Textured PEI">Textured PEI</option>
+              <option value="Smooth PEI">Smooth PEI</option>
+              <option value="Engineering Plate">Engineering Plate</option>
+            </select>
+            <label class="chk"><input id="printerLoadedOnly" type="checkbox" /> Use loaded filament only</label>
+          </div>
+          <div class="row">
+            <button id="printerSaveBtn" type="button">Save Hardware Config</button>
+            <button id="printerPlanBtn" type="button" class="primary">Compute Print Plan</button>
+          </div>
+          <div id="printerPlanOut" class="muted"></div>
+        </div>
+      </details>
+    </section>
+
     <section class="card">
       <details>
         <summary>Record Print Outcome</summary>

@@ -447,6 +447,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
 
             self._send_json({"outcomes": list_print_outcomes(project)})
             return
+        if path == "/api/printer":
+            from studio.printer_intelligence import load_printer_config
+
+            self._send_json({"printer": load_printer_config()})
+            return
 
         preview = project / "previews"
         refs = project / "references"
@@ -986,6 +991,64 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     notes=str(body.get("notes") or ""),
                 )
                 self._send_json({"recorded": True, "outcome": rec})
+                return
+
+            if path == "/api/printer/config":
+                from studio.printer_intelligence import load_printer_config, save_printer_config
+
+                cfg = load_printer_config()
+                if "build_plate" in body and body["build_plate"]:
+                    cfg["build_plate"] = {
+                        "selected": str(body["build_plate"]),
+                        "reported": (cfg.get("build_plate") or {}).get("reported"),
+                        "provenance": "manually_configured",
+                        "requires_user_selection": False,
+                    }
+                if "preferences" in body and isinstance(body["preferences"], dict):
+                    prefs = dict(cfg.get("preferences") or {})
+                    prefs.update(body["preferences"])
+                    cfg["preferences"] = prefs
+                if "nozzles" in body and isinstance(body["nozzles"], dict):
+                    nozzles = dict(cfg.get("nozzles") or {})
+                    for side in ("left", "right"):
+                        if isinstance(body["nozzles"].get(side), dict):
+                            entry = dict(nozzles.get(side) or {})
+                            entry.update(body["nozzles"][side])
+                            entry["provenance"] = "manually_configured"
+                            nozzles[side] = entry
+                    cfg["nozzles"] = nozzles
+                saved = save_printer_config(cfg)
+                self._send_json({"saved": True, "printer": saved})
+                return
+
+            if path == "/api/printer/sync":
+                from studio.printer_intelligence import load_printer_config, normalize_h2d_telemetry, save_printer_config
+
+                cfg = normalize_h2d_telemetry(body.get("telemetry") if isinstance(body.get("telemetry"), dict) else body, manual_config=load_printer_config())
+                saved = save_printer_config(cfg)
+                self._send_json({"synced": True, "printer": saved})
+                return
+
+            if path == "/api/printer/plan":
+                from studio.intent import DesignBrief
+                from studio.planner import optimize_slicing_configurations, plan_purpose_driven_manufacturing
+                from studio.printer_intelligence import load_printer_config
+
+                cfg = load_printer_config()
+                brief = DesignBrief(
+                    description=str(body.get("description") or project.name),
+                    intended_use=str(body.get("intended_use") or ""),
+                    purpose_kind=str(body.get("purpose_kind") or "auto"),
+                    material=str(body.get("material") or "pla"),
+                    manufacturing_objective=str(body.get("objective") or "automatic"),
+                    expected_loads=str(body.get("expected_loads") or ""),
+                    operating_temp_c=float(body["operating_temp_c"]) if body.get("operating_temp_c") is not None else None,
+                    outdoor_exposure=bool(body.get("outdoor_exposure", False)),
+                )
+                use_loaded_only = bool(body.get("use_loaded_only", (cfg.get("preferences") or {}).get("use_loaded_only", False)))
+                plan = plan_purpose_driven_manufacturing(brief, cfg, use_loaded_only=use_loaded_only, objective=brief.manufacturing_objective)
+                slicing = optimize_slicing_configurations(project, brief, cfg, objective=brief.manufacturing_objective)
+                self._send_json({"plan": plan, "slicing": slicing})
                 return
 
             self._send_json({"error": "Unknown endpoint"}, status=404)
