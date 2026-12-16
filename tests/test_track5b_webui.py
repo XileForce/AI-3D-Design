@@ -147,7 +147,7 @@ def test_webui_parameter_editor_preview_apply_and_restore(tmp_path: Path) -> Non
                 )
                 page.click("#printerPlanBtn")
                 page.wait_for_function(
-                    "() => document.getElementById('printerPlanOut').textContent.includes('Purpose:')",
+                    "() => document.getElementById('printerPlanOut').textContent.includes('Purpose:') && document.getElementById('printerPlanOut').textContent.includes('Objective:')",
                     timeout=10000,
                 )
                 browser.close()

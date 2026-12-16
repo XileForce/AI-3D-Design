@@ -12,7 +12,7 @@ from studio.comfy_client import ComfyError
 from studio.fingerprint import file_sha256
 from studio.generate import _create_generative_project, _exists, generate_from_image
 from studio.image_gen import generate_reference_image
-from studio.intent import DesignBrief, DesignRequest, parse_revision_instruction, quality_mode_config, route_design
+from studio.intent import DesignBrief, DesignRequest, brief_from_request, load_persisted_brief, parse_revision_instruction, persist_design_brief, quality_mode_config, route_design
 from studio.paths import ensure_project_dirs, resolve_project
 
 
@@ -424,16 +424,15 @@ def _prepare_manufacturing_slice(project: Path, request: DesignRequest, geometry
     if not (request.slice_after or (request.manufacturing_objectives or "").strip()):
         return {"requested": False, "ok": True}
     from studio.intent import manufacturing_objective_preferences
+    from studio.manufacturing import slice_kwargs_for
     from studio.slicer import normalize_sliced_candidate, parse_manufacturing_objectives, rank_sliced_candidates, slice_artifact
 
     try:
         report = slice_artifact(
             project,
             artifact_path=geometry_stl,
-            nozzle_mm=request.nozzle_mm,
-            material=request.material,
-            supports=True,
             update_project=False,
+            **slice_kwargs_for(project, brief_from_request(request)),
         )
     except Exception as exc:
         return {
@@ -742,15 +741,26 @@ def execute_design_request(
 ) -> dict[str, Any]:
     """Unified orchestration entrypoint across WebUI, CLI, and conversational agent."""
     cfg = quality_mode_config(request.quality_mode)
-    brief = DesignBrief(
-        description=request.description,
-        references=list(request.references),
-        material=request.material,
-        nozzle_mm=request.nozzle_mm,
-        quality_mode=request.quality_mode,
-    )
+    brief = brief_from_request(request)
     proj_dir = resolve_project(request.project_name) if _exists(request.project_name) else None
+    previous_brief = load_persisted_brief(proj_dir) if proj_dir is not None else None
+    if proj_dir is not None:
+        persist_design_brief(proj_dir, brief)
     routing = route_design(brief, project_dir=proj_dir)
+    from studio.manufacturing import geometry_change_required
+
+    if proj_dir is not None and previous_brief is not None and not geometry_change_required(brief, previous_brief):
+        from studio.manufacturing import prepare_design_manufacturing
+
+        plan = prepare_design_manufacturing(brief, proj_dir)
+        return {
+            "status": "manufacturing_updated",
+            "project": str(proj_dir),
+            "routing": routing,
+            "geometry_regenerated": False,
+            "manufacturing_plan": plan,
+            "message": "Manufacturing settings were updated from the new objective. The existing geometry was kept.",
+        }
 
     if routing["method"] == "parametric_cad":
         if proj_dir is not None and (proj_dir / "src" / "design.py").is_file():
@@ -770,6 +780,12 @@ def execute_design_request(
                 )
                 rev_res["routing"] = routing
                 return rev_res
+            from studio.manufacturing import enforce_planned_cad
+
+            enforced = enforce_planned_cad(proj_dir, brief, quality=cfg["cad_quality"], cancel_event=cancel_event)
+            if enforced is not None:
+                enforced["routing"] = routing
+                return enforced
             if on_stage is not None:
                 on_stage("Building CAD model", f"Running build123d ({cfg['cad_quality']})...")
             build_res = build_project(proj_dir, quality=cfg["cad_quality"], force=True, cancel_event=cancel_event)
@@ -783,10 +799,15 @@ def execute_design_request(
                     "prompt_id": None,
                 },
             }
+        from studio.manufacturing import cad_agent_handoff, prepare_design_manufacturing
+
+        plan = prepare_design_manufacturing(brief, proj_dir)
         return {
             "status": "needs_cad_agent",
             "routing": routing,
             "brief": brief.as_dict(),
+            "manufacturing_plan": plan,
+            "handoff": cad_agent_handoff(brief, routing, plan),
             "message": (
                 f"'{request.project_name}' is a functional CAD design ({routing['reason']}). "
                 "The standalone WebUI does not invent free-form parametric CAD code; "
@@ -1124,13 +1145,13 @@ def execute_design_request(
             sliced_entries: list[dict[str, Any]] = []
             for sc in shortlisted:
                 try:
+                    from studio.manufacturing import slice_kwargs_for
+
                     srep = slice_artifact(
                         project,
                         artifact_path=Path(sc["stl"]),
-                        nozzle_mm=request.nozzle_mm,
-                        material=request.material,
-                        supports=True,
                         update_project=False,
+                        **slice_kwargs_for(project, brief),
                     )
                 except Exception as exc:
                     srep = {"verified": False, "error": str(exc)}

@@ -41,6 +41,7 @@ const previewRevBtn = document.getElementById("previewRevBtn");
 const recordOutcomeBtn = document.getElementById("recordOutcomeBtn");
 const outcomeStatus = document.getElementById("outcomeStatus");
 let uploadedRefPath = "";
+let uploadedRefPaths = [];
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -855,33 +856,49 @@ openGeomBtn.addEventListener("click", async () => {
 });
 
 refUploadInput.addEventListener("change", () => {
-  const file = refUploadInput.files && refUploadInput.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async () => {
+  const files = refUploadInput.files ? Array.from(refUploadInput.files) : [];
+  if (!files.length) return;
+  uploadedRefPaths = [];
+  const uploadOne = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const proj = document.getElementById("newProjName").value || "custom-design";
+        const res = await apiFetch("/api/upload-reference", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project: proj, filename: file.name, data_base64: reader.result, view_label: file.name }),
+        });
+        resolve({ res, preview: reader.result });
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  (async () => {
     try {
       clearError();
-      const proj = document.getElementById("newProjName").value || "custom-design";
-      const res = await apiFetch("/api/upload-reference", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project: proj, filename: file.name, data_base64: reader.result }),
-      });
-      uploadedRefPath = res.path;
-      uploadPreview.src = reader.result;
+      for (const file of files) {
+        const uploaded = await uploadOne(file);
+        uploadedRefPaths.push(uploaded.res.path);
+        uploadedRefPath = uploaded.res.path;
+        uploadPreview.src = uploaded.preview;
+      }
       uploadPreview.style.display = "block";
       clearRefBtn.style.display = "inline-block";
-      jobStatus.textContent = `Reference uploaded (${res.width}×${res.height}). Ready to Generate.`;
+      jobStatus.textContent = `${uploadedRefPaths.length} reference image(s) uploaded. Extra views are kept.`;
     } catch (err) {
       uploadedRefPath = "";
+      uploadedRefPaths = [];
       showError(err.message);
     }
-  };
-  reader.readAsDataURL(file);
+  })();
 });
 
 clearRefBtn.addEventListener("click", () => {
   uploadedRefPath = "";
+  uploadedRefPaths = [];
   refUploadInput.value = "";
   uploadPreview.src = "";
   uploadPreview.style.display = "none";
@@ -929,8 +946,12 @@ genBtn.addEventListener("click", async () => {
     quality_mode: document.getElementById("newProjMode").value,
     manufacturing_objective: document.getElementById("newProjObjective").value,
     manufacturing_objectives: document.getElementById("newProjObjectives").value,
+    time_constraint_hours: document.getElementById("newProjHours").value || null,
+    material_limit_grams: document.getElementById("newProjGrams").value || null,
+    use_loaded_only: document.getElementById("newProjLoadedOnly").checked,
+    hardware_changes_acceptable: document.getElementById("newProjHardwareChange").checked,
     slice_after: document.getElementById("newProjSlice").checked,
-    references: uploadedRefPath ? [uploadedRefPath] : [],
+    references: uploadedRefPaths.length ? uploadedRefPaths : (uploadedRefPath ? [uploadedRefPath] : []),
   };
   try {
     genBtn.disabled = true;
@@ -1119,7 +1140,11 @@ if (printerPlanBtn) {
       const cfg = sel.config || {};
       const m = sel.metrics || {};
       const mat = (plan.material_recommendation && plan.material_recommendation.recommended_material) || "?";
-      printerPlanOut.textContent = `Purpose: ${plan.purpose_kind} | Material: ${mat} | Profile: ${cfg.name || "balanced"} (${cfg.layer_height_mm || "?"}mm, ~${m.estimated_time_minutes || "?"}m, ~${m.estimated_filament_grams || "?"}g, slicer_verified=${!!sel.slicer_verified})`;
+      const minutes = m.estimated_time_minutes == null ? "unavailable" : m.estimated_time_minutes;
+      const grams = m.estimated_filament_grams == null ? "unavailable" : m.estimated_filament_grams;
+      const reason = (plan.manufacturing_configuration && plan.manufacturing_configuration.reasons && plan.manufacturing_configuration.reasons[0]) || "";
+      const hardware = plan.manufacturing_configuration && plan.manufacturing_configuration.hardware_change_required ? " Hardware change required." : "";
+      printerPlanOut.textContent = `Purpose: ${plan.purpose_kind} | Objective: ${plan.resolved_objective} | Material: ${mat} | Recommended: ${cfg.name || "unverified"} ${cfg.layer_height_mm || "?"}mm walls ${cfg.wall_loops || "?"} | Time: ${minutes} | Filament: ${grams} | slicer_verified=${!!sel.slicer_verified}. ${reason}${hardware}`;
     } catch (err) {
       showError(err.message);
     }

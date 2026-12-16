@@ -11,11 +11,8 @@ from unittest.mock import patch
 
 from studio import serve
 from studio.intent import DesignBrief, assess_brief_questions
-from studio.planner import (
-    optimize_slicing_configurations,
-    plan_purpose_driven_manufacturing,
-    record_print_outcome,
-)
+from studio.outcomes import record_print_outcome
+from studio.planner import optimize_slicing_configurations, plan_purpose_driven_manufacturing
 from studio.printer_intelligence import (
     default_printer_config,
     load_printer_config,
@@ -98,7 +95,8 @@ def test_inventory_material_recommendation_never_substitutes_unsafe() -> None:
         material="asa",
     )
     rec = recommend_loaded_material(hot_brief, cfg, use_loaded_only=True)
-    assert rec["status"] == "missing_suitable_loaded_material"
+    assert rec["status"] == "blocker"
+    assert rec["blocker"] == "no_suitable_loaded_material"
     assert rec["recommended_material"] == "asa"
     assert rec["assigned_spool"] is None
 
@@ -155,18 +153,25 @@ def test_purpose_driven_plan_evidence_and_slicing_optimization(tmp_path: Path) -
     assert plan["evidence"]["physical_test_evidence"]["status"] == "none_performed"
 
     def fake_slicer(_proj: Path, cand: dict) -> dict:
-        mins = 120.0 if cand["name"] == "maximum_visual_quality" else (85.0 if cand["name"] == "balanced" else 55.0)
+        mins = 120.0 if cand["name"] == "strength_layer_bond" else 55.0
         return {"estimated_time_minutes": mins, "estimated_filament_grams": 42.0, "verified": True}
 
     opt = optimize_slicing_configurations(tmp_path, brief, cfg, slice_runner=fake_slicer)
+    assert opt["resolved_objective"] == "strength"
     assert len(opt["alternatives"]) == 3
-    # 1.5h = 90m -> balanced (85m) and fastest (55m) are feasible; maximum_visual_quality (120m) is infeasible
-    assert opt["alternatives"][0]["feasible"] is False
-    assert opt["selected"]["config"]["name"] == "fastest_acceptable"
+    assert all(row["config"]["wall_loops"] >= 4 for row in opt["alternatives"])
+    assert opt["selected"]["config"]["name"].startswith("strength")
+    assert opt["selected"]["config"]["wall_loops"] >= 4
+    assert opt["selected"]["slicer_verified"] is True
 
-    opt_bal = optimize_slicing_configurations(tmp_path, brief, cfg, slice_runner=fake_slicer, objective="balanced")
-    assert opt_bal["selected"]["config"]["name"] == "balanced"
-    assert opt_bal["selected"]["slicer_verified"] is True
+    blocked = optimize_slicing_configurations(
+        tmp_path,
+        DesignBrief(description="bracket", purpose_kind="functional", expected_loads="5 kg", time_constraint_hours=0.1, material="petg"),
+        cfg,
+        slice_runner=lambda _proj, _cand: {"estimated_time_minutes": 55.0, "estimated_filament_grams": 42.0, "verified": True},
+    )
+    assert blocked["status"] == "constraints_unmet"
+    assert blocked["selected"] is None
 
     prep = prepare_bambu_project_record(
         tmp_path,
@@ -186,8 +191,9 @@ def test_purpose_driven_plan_evidence_and_slicing_optimization(tmp_path: Path) -
     assert recheck["ok"] is False
     assert any("left nozzle changed" in m for m in recheck["mismatches"])
 
-    outcome = record_print_outcome(tmp_path, status="success", dimension_error_mm=0.05, bed_adhesion_ok=True)
-    assert outcome["status"] == "success"
+    outcome = record_print_outcome(tmp_path, notes="success", fit_accuracy="good")
+    assert outcome["notes"] == "success"
+    assert outcome["calibration_overwrite"] is False
 
 
 def test_webui_printer_api_roundtrip(tmp_path: Path) -> None:

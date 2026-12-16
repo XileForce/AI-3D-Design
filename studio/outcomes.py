@@ -37,6 +37,11 @@ def record_print_outcome(
     unexpected_failures: str = "",
     photos: list[str] | None = None,
     notes: str = "",
+    filament_variant: str | None = None,
+    printer_config: dict[str, Any] | None = None,
+    process_settings: dict[str, Any] | None = None,
+    slicing_evidence: dict[str, Any] | None = None,
+    calibration_id: str | None = None,
 ) -> dict[str, Any]:
     """Bind a user-supplied physical print outcome record to the published revision and slice."""
     from studio.manifest import read_manifest
@@ -72,6 +77,21 @@ def record_print_outcome(
         "unexpected_failures": unexpected_failures,
         "photos": list(photos or []),
         "notes": notes,
+        "filament_variant": filament_variant or prov.get("material") or man.get("material"),
+        "process_settings": process_settings or prov,
+        "slicing_evidence": slicing_evidence or {"verified": bool(slice_rep.get("verified")), "source": "slice_report" if slice_rep else "none"},
+        "calibration_id": calibration_id,
+        "printer_config_snapshot": None
+        if not printer_config
+        else {
+            "printer_model": printer_config.get("printer_model"),
+            "firmware_version": printer_config.get("firmware_version"),
+            "connection_class": printer_config.get("connection_class"),
+            "nozzles": printer_config.get("nozzles"),
+            "build_plate": printer_config.get("build_plate"),
+            "stale": printer_config.get("stale"),
+        },
+        "calibration_overwrite": False,
     }
     records = list_print_outcomes(project)
     records.append(record)
@@ -124,5 +144,6 @@ def recommend_from_outcomes(
         "evidence_count": len(matching),
         "required_evidence_count": min_evidence_count,
         "recommendations": recs,
-        "note": f"Aggregated from {len(matching)} physical print outcome(s) for {material} @ {nozzle_mm} mm nozzle.",
+        "note": f"Aggregated from {len(matching)} physical print outcome(s) for {material} @ {nozzle_mm} mm nozzle. Calibration profiles are not modified.",
+        "calibration_overwrite": False,
     }

@@ -357,9 +357,19 @@ def command_benchmark(args: argparse.Namespace) -> int:
 
 
 def command_slice(args: argparse.Namespace) -> int:
+    import json
     from studio.slicer import slice_artifact
 
     project = resolve_project(args.project)
+    config = None
+    saved = project / "reports" / "manufacturing_config.json"
+    if saved.is_file() and not getattr(args, "ignore_plan", False):
+        config = json.loads(saved.read_text(encoding="utf-8"))
+        if args.walls is not None:
+            config["wall_loops"] = args.walls
+        if args.infill is not None:
+            config["infill_density_pct"] = args.infill
+        config["supports"] = bool(args.supports or config.get("supports"))
     report = slice_artifact(
         project,
         nozzle_mm=args.nozzle,
@@ -369,6 +379,7 @@ def command_slice(args: argparse.Namespace) -> int:
         infill_pct=args.infill,
         wall_loops=args.walls,
         force=args.force,
+        manufacturing_config=config,
     )
     if args.json:
         print(json.dumps(report, indent=2))
@@ -460,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     slice_cmd.add_argument("--infill", type=int, default=None)
     slice_cmd.add_argument("--walls", type=int, default=None)
     slice_cmd.add_argument("--force", action="store_true")
+    slice_cmd.add_argument("--ignore-plan", action="store_true")
     slice_cmd.add_argument("--json", action="store_true")
     compare = sub.add_parser("compare", help="List archived revisions")
     compare.add_argument("project")

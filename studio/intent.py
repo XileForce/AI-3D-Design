@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import json
 from pathlib import Path
 import re
+import time
 from typing import Any
 
 QUALITY_MODES = {
@@ -83,6 +85,26 @@ class DesignRequest:
     slice_after: bool = False
     manufacturing_objective: str = "automatic"
     manufacturing_objectives: str = ""
+    intended_use: str = ""
+    purpose_kind: str = "auto"
+    expected_loads: str = ""
+    load_direction: str = ""
+    operating_temp_c: float | None = None
+    outdoor_exposure: bool = False
+    impact_resistance: str = "standard"
+    required_flexibility: str = "rigid"
+    dimensional_accuracy: str = "standard"
+    surface_appearance: str = "standard"
+    expected_lifespan: str = "medium"
+    material_preferences: list[str] = field(default_factory=list)
+    color_preferences: list[str] = field(default_factory=list)
+    time_constraint_hours: float | None = None
+    material_limit_grams: float | None = None
+    estimated_filament_grams: float | None = None
+    use_loaded_only: bool = False
+    hardware_changes_acceptable: bool = False
+    reference_views: list[dict[str, Any]] = field(default_factory=list)
+    known_dimensions_mm: dict[str, float] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -117,10 +139,92 @@ class DesignBrief:
     material_preferences: list[str] = field(default_factory=list)
     time_constraint_hours: float | None = None
     material_limit_grams: float | None = None
+    estimated_filament_grams: float | None = None
     manufacturing_objective: str = "automatic"
+    color_preferences: list[str] = field(default_factory=list)
+    use_loaded_only: bool = False
+    hardware_changes_acceptable: bool = False
+    reference_views: list[dict[str, Any]] = field(default_factory=list)
+    known_dimensions_mm: dict[str, float] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def brief_from_request(request: DesignRequest) -> DesignBrief:
+    """Copy every intended-use field from a request into the canonical brief.
+
+    Natural-language hour and gram limits fill the structured constraints only
+    when the request did not already set them.
+    """
+    from studio.slicer import parse_manufacturing_objectives
+
+    parsed = parse_manufacturing_objectives(request.manufacturing_objectives or "")
+    hard = parsed.get("hard_constraints") or {}
+    hours = request.time_constraint_hours
+    if hours is None and hard.get("max_hours") is not None:
+        hours = float(hard["max_hours"])
+    grams = request.material_limit_grams
+    if grams is None and hard.get("max_grams") is not None:
+        grams = float(hard["max_grams"])
+    known = {str(k): float(v) for k, v in (request.known_dimensions_mm or {}).items()}
+    return DesignBrief(
+        description=request.description,
+        intended_use=request.intended_use,
+        references=list(request.references),
+        required_dimensions_mm=dict(known),
+        material=request.material,
+        nozzle_mm=request.nozzle_mm,
+        quality_mode=request.quality_mode,
+        purpose_kind=request.purpose_kind,
+        expected_loads=request.expected_loads,
+        load_direction=request.load_direction,
+        operating_temp_c=request.operating_temp_c,
+        outdoor_exposure=bool(request.outdoor_exposure),
+        impact_resistance=request.impact_resistance,
+        required_flexibility=request.required_flexibility,
+        dimensional_accuracy=request.dimensional_accuracy,
+        surface_appearance=request.surface_appearance,
+        expected_lifespan=request.expected_lifespan,
+        material_preferences=list(request.material_preferences),
+        color_preferences=list(request.color_preferences),
+        time_constraint_hours=hours,
+        material_limit_grams=grams,
+        estimated_filament_grams=request.estimated_filament_grams,
+        manufacturing_objective=request.manufacturing_objective,
+        use_loaded_only=bool(request.use_loaded_only),
+        hardware_changes_acceptable=bool(request.hardware_changes_acceptable),
+        reference_views=list(request.reference_views),
+        known_dimensions_mm=known,
+    )
+
+
+def design_brief_path(project: Path) -> Path:
+    return project / "reports" / "design_brief.json"
+
+
+def load_persisted_brief(project: Path) -> dict[str, Any] | None:
+    path = design_brief_path(project)
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def persist_design_brief(project: Path, brief: DesignBrief) -> Path:
+    """Write the complete brief. The previous brief stays in a history folder."""
+    path = design_brief_path(project)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        history = path.parent / "design_brief_history"
+        history.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        (history / f"{stamp}.json").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    path.write_text(json.dumps(brief.as_dict(), indent=2), encoding="utf-8")
+    return path
 
 
 def infer_purpose_kind(brief: DesignBrief) -> str:

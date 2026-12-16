@@ -112,8 +112,24 @@ def resolve_h2d_profiles(
     wall_loops: int | None = None,
     overrides: dict[str, Any] | None = None,
     system_dir: Path | None = None,
+    manufacturing_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve complete inherited H2D machine, process, and filament JSONs + fingerprint."""
+    exact = manufacturing_config is not None
+    rejected_overrides: list[dict[str, Any]] = []
+    if manufacturing_config:
+        nozzle_mm = float(manufacturing_config.get("nozzle_mm", nozzle_mm))
+        layer_height = float(manufacturing_config.get("layer_height_mm", layer_height))
+        material = str(manufacturing_config.get("material") or material)
+        supports = bool(manufacturing_config.get("supports", supports))
+        infill_pct = manufacturing_config.get("infill_density_pct", infill_pct)
+        wall_loops = manufacturing_config.get("wall_loops", wall_loops)
+        overrides = {}
+        for row in manufacturing_config.get("process_settings") or []:
+            if row.get("status") == "supported" and row.get("key"):
+                overrides[str(row["key"])] = row.get("value")
+            elif row.get("key"):
+                rejected_overrides.append(row)
     sdir = system_dir or bbl_system_dir()
     nozzle_key = round(float(nozzle_mm), 1)
     if nozzle_key not in NOZZLE_PROCESS_MAP:
@@ -123,6 +139,11 @@ def resolve_h2d_profiles(
     machine, machine_chain = resolve_preset_chain("machine", machine_file, system_dir=sdir)
 
     proc_choices = NOZZLE_PROCESS_MAP[nozzle_key]
+    if exact and not any(abs(float(layer_height) - float(choice)) < 0.001 for choice in proc_choices):
+        raise ValueError(
+            f"Layer height {layer_height} mm is not supported for a {nozzle_key} mm H2D nozzle. "
+            f"Supported heights: {sorted(proc_choices)}."
+        )
     best_lh = min(proc_choices, key=lambda k: abs(k - float(layer_height)))
     proc_file = proc_choices[best_lh]
     if not (sdir / "process" / proc_file).is_file():
@@ -153,10 +174,10 @@ def resolve_h2d_profiles(
         fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
         if not (sdir / "filament" / fil_file).is_file():
             missing_presets.append(f"{mat_key}:{fil_file}")
-            if len(mat_list) > 1:
+            if len(mat_list) > 1 or exact:
                 raise FileNotFoundError(
                     f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}'. "
-                    "Refusing to silently substitute PLA for multi-material slicing."
+                    "The requested filament was not replaced."
                 )
             fil_file = "Bambu PLA Basic @BBL H2D.json"
         fil_data, fil_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
@@ -181,6 +202,8 @@ def resolve_h2d_profiles(
             "materials": mat_list,
             "missing_presets": missing_presets,
             "supports": bool(supports),
+            "rejected_overrides": rejected_overrides,
+            "exact_configuration": exact,
         },
         "settings_fingerprint": fp,
     }
@@ -343,6 +366,62 @@ def _publish_slice_result(
         return pub_report
 
 
+def read_embedded_process_settings(threemf_path: Path) -> dict[str, str]:
+    """Read process keys exported inside a sliced 3MF. Absence means the setting was not verified."""
+    found: dict[str, str] = {}
+    with zipfile.ZipFile(threemf_path) as archive:
+        names = {name.lower(): name for name in archive.namelist()}
+        for key in ("metadata/process_overrides.json", "metadata/project_settings.config"):
+            actual = names.get(key)
+            if not actual:
+                continue
+            raw = archive.read(actual).decode("utf-8", errors="replace")
+            if key.endswith(".json"):
+                data = json.loads(raw)
+                if isinstance(data, dict):
+                    found.update({str(name): str(value) for name, value in data.items()})
+            else:
+                for line in raw.splitlines():
+                    if "=" not in line:
+                        continue
+                    name, value = line.split("=", 1)
+                    found[name.strip()] = value.strip()
+    return found
+
+
+def _same_setting(expected: str, actual: str) -> bool:
+    try:
+        return abs(float(expected) - float(str(actual).rstrip("%"))) < 0.001 or expected.rstrip("%") == actual.rstrip("%")
+    except ValueError:
+        return expected.strip() == actual.strip()
+
+
+def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[str, Any]:
+    """Confirm the sliced project contains the planner settings. A JSON plan alone is not evidence."""
+    embedded = read_embedded_process_settings(threemf_path)
+    expected = {
+        "layer_height": f"{float(config['layer_height_mm']):.2f}",
+        "wall_loops": str(int(config["wall_loops"])),
+        "sparse_infill_density": f"{int(config['infill_density_pct'])}%",
+    }
+    missing: list[str] = []
+    mismatches: list[dict[str, str]] = []
+    for key, want in expected.items():
+        got = embedded.get(key)
+        if got is None:
+            missing.append(key)
+        elif not _same_setting(want, got):
+            mismatches.append({"key": key, "expected": want, "actual": got})
+    variable = str(embedded.get("enable_adaptive_layer_height") or "").lower() in {"1", "true"}
+    return {
+        "ok": not missing and not mismatches,
+        "missing": missing,
+        "mismatches": mismatches,
+        "variable_layer_height_applied": variable,
+        "embedded": {key: embedded.get(key) for key in expected},
+    }
+
+
 def slice_artifact(
     project: Path,
     *,
@@ -358,14 +437,21 @@ def slice_artifact(
     timeout_s: float = 180.0,
     force: bool = False,
     update_project: bool = True,
+    manufacturing_config: dict[str, Any] | None = None,
+    executor: Any = None,
+    system_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Slice a validated project artifact headlessly in Bambu Studio and verify the output 3MF."""
     from studio.manifest import open_decision
 
-    studio_info = discover_studio()
-    exe = studio_info.get("executable")
-    if not exe or not Path(exe).is_file():
-        raise FileNotFoundError("Bambu Studio executable not found.")
+    if executor is None:
+        studio_info = discover_studio()
+        exe = studio_info.get("executable")
+        if not exe or not Path(exe).is_file():
+            raise FileNotFoundError("Bambu Studio executable not found.")
+    else:
+        studio_info = {"executable": None, "version": "cloud-fixture"}
+        exe = None
 
     explicit_artifact = artifact_path is not None
     if artifact_path is None:
@@ -387,6 +473,8 @@ def slice_artifact(
         supports=supports,
         infill_pct=infill_pct,
         wall_loops=wall_loops,
+        manufacturing_config=manufacturing_config,
+        system_dir=system_dir,
     )
     settings_fp = profiles["settings_fingerprint"]
     slicer_ver = studio_info.get("version") or "unknown"
@@ -455,6 +543,10 @@ def slice_artifact(
 
     if not force:
         hit = _load_valid_cached()
+        if hit is not None and manufacturing_config is not None:
+            cached_check = verify_applied_settings(hit[1], manufacturing_config)
+            if not cached_check["ok"]:
+                hit = None
         if hit is not None:
             report, cached_3mf = hit
             report["cached"] = True
@@ -500,18 +592,31 @@ def slice_artifact(
             cmd.extend(["--arrange", "1"])
         cmd.extend(["--slice", "0", "--debug", "2", "--export-3mf", str(out_3mf), str(artifact_path)])
 
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        try:
-            stdout, stderr = proc.communicate(timeout=timeout_s)
-        except subprocess.TimeoutExpired as exc:
-            proc.kill()
-            proc.communicate()
-            raise TimeoutError(f"Bambu Studio slicing timed out after {timeout_s:.0f}s.") from exc
+        if executor is not None:
+            executor(profiles, artifact_path, out_3mf)
+            signed_rc, rc_msg = 0, "fixture"
+            stderr = ""
+        else:
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:
+                stdout, stderr = proc.communicate(timeout=timeout_s)
+            except subprocess.TimeoutExpired as exc:
+                proc.kill()
+                proc.communicate()
+                raise TimeoutError(f"Bambu Studio slicing timed out after {timeout_s:.0f}s.") from exc
 
-        signed_rc, rc_msg = normalize_exit_code(proc.returncode)
+            signed_rc, rc_msg = normalize_exit_code(proc.returncode)
         if signed_rc != 0:
             raise RuntimeError(f"Bambu Studio slicing failed: {rc_msg} (stderr: {(stderr or '')[:300]})")
         parsed = parse_sliced_3mf(out_3mf)
+        applied = None
+        if manufacturing_config is not None:
+            applied = verify_applied_settings(out_3mf, manufacturing_config)
+            if not applied["ok"]:
+                raise RuntimeError(
+                    "Sliced project does not contain the requested settings: "
+                    + json.dumps({"missing": applied["missing"], "mismatches": applied["mismatches"]})
+                )
 
         with _cache_lock():
             attempt_dir.mkdir(parents=True, exist_ok=True)
@@ -536,6 +641,9 @@ def slice_artifact(
                 "slicer_version": parsed.get("slicer_version") or slicer_ver,
                 "elapsed_s": elapsed,
                 "stats": parsed,
+                "applied_settings": applied,
+                "variable_layer_height_applied": bool(applied and applied.get("variable_layer_height_applied")),
+                "live_slicer": executor is None,
             }
             tmp_json = cached_json.with_suffix(".json.tmp")
             tmp_json.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -578,7 +578,9 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 ref_dir = proj_dir / "references"
                 ref_dir.mkdir(parents=True, exist_ok=True)
                 uid = uuid.uuid4().hex[:8]
-                dest = ref_dir / f"uploaded_{uid}.png"
+                raw_name = Path(str(body.get("filename") or "reference.png")).name
+                stem = "".join(ch if ch.isalnum() or ch in {"-", "_"} else "_" for ch in Path(raw_name).stem)[:40] or "reference"
+                dest = ref_dir / f"uploaded_{uid}_{stem}.png"
                 img.save(dest, format="PNG")
                 img.save(ref_dir / "latest_reference.png", format="PNG")
                 self._send_json(
@@ -676,9 +678,22 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             dimension_axis=dim_axis,
                             quality=cfg["gen_quality"],
                             references=refs_in,
+                            reference_views=list(body.get("reference_views") or []),
                             slice_after=bool(body.get("slice_after")),
                             manufacturing_objective=objective,
                             manufacturing_objectives=str(body.get("manufacturing_objectives") or ""),
+                            intended_use=str(body.get("intended_use") or ""),
+                            purpose_kind=str(body.get("purpose_kind") or "auto"),
+                            expected_loads=str(body.get("expected_loads") or ""),
+                            load_direction=str(body.get("load_direction") or ""),
+                            material=str(body.get("material") or "pla"),
+                            material_preferences=list(body.get("material_preferences") or []),
+                            color_preferences=list(body.get("color_preferences") or []),
+                            use_loaded_only=bool(body.get("use_loaded_only")),
+                            hardware_changes_acceptable=bool(body.get("hardware_changes_acceptable")),
+                            time_constraint_hours=float(body["time_constraint_hours"]) if body.get("time_constraint_hours") not in (None, "") else None,
+                            material_limit_grams=float(body["material_limit_grams"]) if body.get("material_limit_grams") not in (None, "") else None,
+                            known_dimensions_mm=dict(body.get("known_dimensions_mm") or {}),
                         )
                         res = execute_design_request(
                             req,
@@ -804,12 +819,17 @@ class _ViewerHandler(BaseHTTPRequestHandler):
             project = active_project()
             if path == "/api/open-bambu":
                 from studio.bambu import open_project
+                from studio.manufacturing import open_prepared_with_recheck
 
                 mode = str(body.get("mode") or "auto").lower()
                 if mode not in {"auto", "geometry", "sliced"}:
                     mode = "auto"
-                opened = open_project(project, mode=mode)
-                self._send_json({"opened": str(opened), "mode": mode, "note": "Bambu Studio opened. No print job was started."})
+                if mode == "geometry":
+                    opened = open_project(project, mode=mode)
+                    self._send_json({"opened": str(opened), "mode": mode, "note": "Bambu Studio opened. No print job was started."})
+                    return
+                checked = open_prepared_with_recheck(project, lambda item: open_project(item, mode=mode))
+                self._send_json(checked, status=200 if checked.get("opened") else 409)
                 return
             if path == "/api/slice":
                 from studio.slicer import slice_artifact
@@ -1022,11 +1042,23 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/printer/sync":
-                from studio.printer_intelligence import load_printer_config, normalize_h2d_telemetry, save_printer_config
+                from studio.printer_intelligence import fetch_printer_telemetry, load_printer_config, normalize_h2d_telemetry, save_printer_config
 
-                cfg = normalize_h2d_telemetry(body.get("telemetry") if isinstance(body.get("telemetry"), dict) else body, manual_config=load_printer_config())
+                current = load_printer_config()
+                if body.get("source") in {"direct_mqtt", "home_assistant", "fixture", "manual"}:
+                    current["telemetry_source"] = body["source"]
+                if body.get("fixture_path"):
+                    current["fixture_path"] = str(body["fixture_path"])
+                if body.get("telemetry") or (isinstance(body.get("print"), dict)):
+                    payload = body.get("telemetry") if isinstance(body.get("telemetry"), dict) else body
+                    cfg = normalize_h2d_telemetry(payload, manual_config=current)
+                    cfg["connection_class"] = "submitted"
+                    cfg["connection_verified"] = False
+                else:
+                    cfg = fetch_printer_telemetry(current)
                 saved = save_printer_config(cfg)
-                self._send_json({"synced": True, "printer": saved})
+                public = {key: value for key, value in saved.items() if "access_code" not in key and "token" not in key and "password" not in key}
+                self._send_json({"synced": True, "printer": public, "connection_verified": bool(public.get("connection_verified"))})
                 return
 
             if path == "/api/printer/plan":

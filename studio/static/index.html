@@ -80,9 +80,15 @@
             <option value="minimum_material">Minimum material</option>
           </select>
           <textarea id="newProjObjectives" rows="2" placeholder="Optional limits, such as under 8 hours or less than 200 grams"></textarea>
+          <div class="row">
+            <input id="newProjHours" type="number" min="0" step="0.5" placeholder="Max hours">
+            <input id="newProjGrams" type="number" min="0" step="1" placeholder="Max grams">
+          </div>
+          <label class="chk"><input id="newProjLoadedOnly" type="checkbox"> Use only filament loaded on the printer</label>
+          <label class="chk"><input id="newProjHardwareChange" type="checkbox"> Hardware changes are acceptable</label>
           <label class="chk"><input id="newProjSlice" type="checkbox"> Prepare a sliced project after the design is accepted</label>
           <div class="row">
-            <input id="refUploadInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <input id="refUploadInput" type="file" accept="image/png,image/jpeg,image/webp" multiple>
             <button id="clearRefBtn" class="btn" type="button" style="display:none">Clear</button>
           </div>
           <img id="uploadPreview" alt="Uploaded reference preview" style="display:none;max-height:110px;object-fit:contain;border-radius:6px;border:1px solid #354150" />

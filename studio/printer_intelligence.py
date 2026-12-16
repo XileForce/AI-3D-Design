@@ -29,6 +29,9 @@ def default_printer_config() -> dict[str, Any]:
         "schema_version": "1.0",
         "printer_model": "Bambu Lab H2D",
         "connection_status": "unavailable",
+        "connection_class": "unavailable",
+        "connection_verified": False,
+        "telemetry_source": "manual",
         "firmware_version": None,
         "last_sync_epoch": None,
         "last_sync_iso": None,
@@ -90,6 +93,23 @@ def _refresh_staleness(config: dict[str, Any], *, now_ts: float | None = None, s
     return out
 
 
+def _merge_trays(previous: list[dict[str, Any]], incoming: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep a tray the new message does not mention. Empty fields do not wipe known values."""
+    merged = {str(tray.get("tray_id")): dict(tray) for tray in previous if isinstance(tray, dict)}
+    for tray in incoming:
+        key = str(tray.get("tray_id"))
+        prior = dict(merged.get(key) or {})
+        for field, value in tray.items():
+            if value is None or value == "":
+                continue
+            prior[field] = value
+        if tray.get("occupied") is False and not tray.get("material"):
+            prior["occupied"] = False
+            prior["material"] = ""
+        merged[key] = prior
+    return list(merged.values())
+
+
 def _normalize_tray(raw_tray: dict[str, Any], *, ams_id: str, nozzle_target: str | None) -> dict[str, Any]:
     remain_pct = raw_tray.get("remain")
     if remain_pct is not None:
@@ -108,10 +128,13 @@ def _normalize_tray(raw_tray: dict[str, Any], *, ams_id: str, nozzle_target: str
         "tray_id": str(raw_tray.get("id") or raw_tray.get("tray_id") or ""),
         "slot_label": f"AMS {ams_id} Slot {raw_tray.get('id', '?')}",
         "nozzle_target": nozzle_target,
+        "routing_known": bool(nozzle_target),
         "occupied": bool(ftype),
+        "ams_compatible": raw_tray.get("ams_compatible"),
         "brand": str(raw_tray.get("tray_sub_brands") or raw_tray.get("brand") or "Generic" if ftype else ""),
         "material": ftype.upper() if ftype else "",
         "color_hex": str(raw_tray.get("tray_color") or raw_tray.get("color") or ""),
+        "color_name": str(raw_tray.get("color_name") or ""),
         "profile_id": str(raw_tray.get("tray_info_idx") or raw_tray.get("profile_id") or ""),
         "remaining_percent": remain_pct,
         "estimated_remaining_grams": remain_grams,
@@ -162,16 +185,31 @@ def normalize_h2d_telemetry(
     if isinstance(ams_raw, list):
         for unit in ams_raw:
             uid = str(unit.get("id") or len(ams_units))
-            routing = str(unit.get("nozzle_target") or unit.get("extruder") or "left")
-            trays = [
+            previous_units = {str(item.get("ams_id")): item for item in (base.get("ams_units") or []) if isinstance(item, dict)}
+            previous_unit = previous_units.get(uid) or {}
+            if unit.get("nozzle_target"):
+                routing = str(unit["nozzle_target"])
+                routing_known = True
+            elif unit.get("extruder"):
+                routing = str(unit["extruder"])
+                routing_known = True
+            elif previous_unit.get("routing_known") and previous_unit.get("nozzle_target"):
+                routing = str(previous_unit["nozzle_target"])
+                routing_known = True
+            else:
+                routing = None
+                routing_known = False
+            incoming_trays = [
                 _normalize_tray(t, ams_id=uid, nozzle_target=routing)
                 for t in (unit.get("tray") or unit.get("trays") or [])
                 if isinstance(t, dict)
             ]
+            trays = _merge_trays(previous_unit.get("trays") or [], incoming_trays)
             ams_units.append(
                 {
                     "ams_id": uid,
                     "nozzle_target": routing,
+                    "routing_known": routing_known,
                     "humidity_pct": unit.get("humidity_raw") or unit.get("humidity"),
                     "drying_active": bool(unit.get("dry_time") or unit.get("drying_active")),
                     "temp_c": unit.get("temp"),
@@ -182,9 +220,24 @@ def normalize_h2d_telemetry(
     elif base.get("ams_units"):
         ams_units = list(base["ams_units"])
 
-    ext_spool = print_block.get("vt_tray") or print_block.get("external_spool")
+    ext_present = "vt_tray" in print_block or "external_spool" in print_block
+    ext_spool = print_block.get("vt_tray") if "vt_tray" in print_block else print_block.get("external_spool")
     if isinstance(ext_spool, dict) and (ext_spool.get("tray_type") or ext_spool.get("material")):
-        external = _normalize_tray(ext_spool, ams_id="external", nozzle_target=str(ext_spool.get("nozzle_target") or "right"))
+        if ext_spool.get("nozzle_target"):
+            ext_target = str(ext_spool["nozzle_target"])
+            ext_known = True
+        else:
+            previous_ext = base.get("external_spool") if isinstance(base.get("external_spool"), dict) else {}
+            if previous_ext.get("routing_known") and previous_ext.get("nozzle_target"):
+                ext_target = str(previous_ext["nozzle_target"])
+                ext_known = True
+            else:
+                ext_target = None
+                ext_known = False
+        external = _normalize_tray(ext_spool, ams_id="external", nozzle_target=ext_target)
+        external["routing_known"] = ext_known
+    elif ext_present:
+        external = None
     else:
         external = base.get("external_spool")
 
@@ -217,6 +270,8 @@ def normalize_h2d_telemetry(
             "ams_units": ams_units,
             "external_spool": external,
             "build_plate": plate_info,
+            "connection_class": "submitted",
+            "connection_verified": False,
         }
     )
     return _refresh_staleness(out, now_ts=now, stale_after_seconds=stale_after_seconds)
@@ -225,7 +280,9 @@ def normalize_h2d_telemetry(
 def _material_key_from_type(material_name: str) -> str:
     text = material_name.strip().lower().replace("-", "_").replace(" ", "_")
     if "tpu" in text:
-        return "tpu_95a"
+        return "tpu_90a" if "90" in text else "tpu_95a"
+    if "pla" in text and "cf" in text:
+        return "pla_cf"
     if "pa" in text and "cf" in text:
         return "pa_cf"
     if "petg" in text and "cf" in text:
@@ -254,26 +311,63 @@ def _loaded_spools(printer_config: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _material_suitable_for_brief(mat_key: str, brief: DesignBrief) -> tuple[bool, str]:
+    """Profile guidance only. A pass is not a temperature, impact, or load certification."""
     try:
         rec = profile(mat_key)
     except KeyError:
         return False, f"No installed H2D filament profile for '{mat_key}'."
     temp_c = brief.operating_temp_c
-    if temp_c is not None:
-        if mat_key == "pla" and temp_c > 50.0:
-            return False, f"PLA softens above ~55 C and is unsuitable for {temp_c:.0f} C operating temperature."
-        if mat_key == "petg" and temp_c > 75.0:
-            return False, f"PETG is unsuitable for {temp_c:.0f} C operating temperature; use ASA/ABS/PA-CF."
+    glass = None
+    try:
+        glass = float(rec.get("temperature_vitrification"))
+    except (TypeError, ValueError):
+        glass = None
+    if temp_c is not None and glass is not None and float(temp_c) > glass + 10.0:
+        return False, (
+            f"{mat_key} lists a glass transition near {glass:.0f} C. "
+            f"The requested {float(temp_c):.0f} C is above that profile guidance. This is not a certified temperature rating."
+        )
     if brief.outdoor_exposure and mat_key in {"pla", "abs"}:
-        return False, f"{mat_key.upper()} degrades under UV/outdoor exposure; prefer ASA or PETG."
+        return False, (
+            f"{mat_key.upper()} is a poor match for outdoor exposure in the installed profile notes. "
+            "This is material guidance, not a weathering certification."
+        )
     if brief.required_flexibility == "flexible" and "tpu" not in mat_key:
-        return False, f"{mat_key.upper()} is rigid and cannot satisfy a flexible requirement."
+        return False, f"{mat_key.upper()} is a rigid profile and does not satisfy a flexible request."
     if brief.required_flexibility == "rigid" and "tpu" in mat_key:
-        return False, "TPU is flexible and unsuitable for a rigid structural part."
+        return False, "This TPU profile is flexible and does not satisfy a rigid request."
     purpose = infer_purpose_kind(brief)
     if purpose == "functional" and brief.impact_resistance == "high" and mat_key == "pla":
-        return False, "Standard PLA is brittle for high-impact functional use."
-    return True, f"Compatible with profile {rec.get('profile')}."
+        return False, "PLA is a brittle profile choice for a high-impact request. This is not an impact certification."
+    return True, f"Matches installed profile {rec.get('profile')}. Suitability is profile guidance, not a certification."
+
+
+def _color_match(spool: dict[str, Any], preferences: list[str]) -> str:
+    if not preferences:
+        return "not_requested"
+    blob = " ".join(
+        str(spool.get(key) or "")
+        for key in ("color_hex", "color_name", "brand", "material")
+    ).lower().replace("#", "")
+    for pref in preferences:
+        token = str(pref).lower().replace("#", "").strip()
+        if token and token in blob:
+            return "match"
+    return "mismatch"
+
+
+def _nozzle_accepts(spool: dict[str, Any], nozzles: dict[str, Any], need_hrc: float) -> tuple[bool, str]:
+    side = spool.get("nozzle_target") if spool.get("routing_known") else None
+    known = [entry for entry in (nozzles or {}).values() if isinstance(entry, dict) and entry.get("material")]
+    targets = [nozzles.get(side)] if side in {"left", "right"} else known
+    targets = [entry for entry in targets if isinstance(entry, dict)]
+    if need_hrc < 40:
+        return True, "No hardened-nozzle requirement in the installed profile."
+    if not targets:
+        return False, "Nozzle material is unknown, so hardened-nozzle compatibility cannot be confirmed."
+    if any(entry.get("material") == "hardened_steel" for entry in targets):
+        return True, "An installed hardened steel nozzle can run this profile."
+    return False, "The installed nozzle is not hardened steel, which this profile requests."
 
 
 def recommend_loaded_material(
@@ -283,66 +377,100 @@ def recommend_loaded_material(
     use_loaded_only: bool = False,
     estimated_grams: float | None = None,
 ) -> dict[str, Any]:
-    """Recommend material from installed AMS/external spools without unsafe substitution."""
+    """Match an exact loaded filament. Unknown remaining quantity is not treated as enough."""
     spools = _loaded_spools(printer_config)
     nozzles = printer_config.get("nozzles") or {}
     preferred = [_material_key_from_type(m) for m in (brief.material_preferences or []) if m]
     if not preferred and brief.material:
-        preferred = [_material_key_from_type(brief.material)]
+        requested = _material_key_from_type(brief.material)
+        requested_ok, _requested_reason = _material_suitable_for_brief(requested, brief)
+        if requested_ok:
+            preferred = [requested]
+    colors = list(brief.color_preferences or [])
+    stale = bool(printer_config.get("stale"))
 
     candidates: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
     rejected: list[dict[str, str]] = []
     for spool in spools:
-        mat_key = _material_key_from_type(str(spool["material"]))
+        variant = str(spool.get("brand") or spool.get("material") or "")
+        mat_key = _material_key_from_type(f"{variant} {spool.get('material') or ''}")
         ok, reason = _material_suitable_for_brief(mat_key, brief)
+        slot = str(spool.get("slot_label") or spool.get("ams_id"))
         if not ok:
-            rejected.append({"slot": str(spool.get("slot_label") or spool.get("ams_id")), "material": mat_key, "reason": reason})
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": reason})
             continue
-        # Check nozzle HRC compatibility for CF/GF
         rec = profile(mat_key)
         need_hrc = float(rec.get("required_nozzle_HRC") or 0)
-        target_side = str(spool.get("nozzle_target") or "left")
-        nozzle_info = nozzles.get(target_side) or {}
-        if need_hrc >= 40 and nozzle_info.get("material") not in {None, "hardened_steel"}:
-            rejected.append({"slot": str(spool.get("slot_label")), "material": mat_key, "reason": "Requires hardened steel nozzle."})
+        nozzle_ok, nozzle_reason = _nozzle_accepts(spool, nozzles, need_hrc)
+        if not nozzle_ok:
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": nozzle_reason})
             continue
-        # TPU should not be fed from standard AMS
-        if "tpu" in mat_key and str(spool.get("ams_id")) != "external":
-            rejected.append({"slot": str(spool.get("slot_label")), "material": mat_key, "reason": "TPU must use external spool / direct-drive, not AMS."})
+        ams_flag = spool.get("ams_compatible")
+        if ams_flag is False and str(spool.get("ams_id")) != "external":
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": "This filament variant is marked AMS-incompatible."})
             continue
-        sufficient = True
+        if preferred and mat_key not in preferred:
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": "Loaded filament is a different material from the one requested."})
+            continue
+        color_state = _color_match(spool, colors)
+        if colors and color_state != "match":
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": "Loaded color does not match the requested color."})
+            continue
         rem_g = spool.get("estimated_remaining_grams")
+        quantity = "unknown" if rem_g is None else "known"
         if estimated_grams is not None and rem_g is not None and float(rem_g) < float(estimated_grams):
-            sufficient = False
-        score = 0
-        if mat_key in preferred:
-            score += 20
-        if sufficient:
-            score += 10
-        candidates.append(
-            {
-                "material_key": mat_key,
-                "spool": spool,
-                "sufficient_estimated": sufficient,
-                "reason": reason,
-                "score": score,
-            }
-        )
+            rejected.append({"slot": slot, "material": mat_key, "variant": variant, "reason": "Remaining filament is below the estimated requirement."})
+            continue
+        row = {
+            "material_key": mat_key,
+            "variant": variant,
+            "spool": spool,
+            "quantity": quantity,
+            "sufficient_estimated": False if rem_g is None else True,
+            "color": color_state,
+            "ams_compatibility": "unknown" if ams_flag is None else bool(ams_flag),
+            "calibration_id": spool.get("calibration_id"),
+            "reason": reason,
+            "score": (20 if mat_key in preferred else 0) + (5 if quantity == "known" else 0),
+        }
+        if rem_g is None and estimated_grams is not None:
+            unresolved.append(row)
+        else:
+            candidates.append(row)
 
-    candidates.sort(key=lambda c: c["score"], reverse=True)
+    candidates.sort(key=lambda item: item["score"], reverse=True)
+    base = {
+        "rejected_loaded": rejected,
+        "unresolved_quantity": unresolved,
+        "estimated_filament_grams": estimated_grams,
+        "material_budget_grams": brief.material_limit_grams,
+        "inventory_stale": stale,
+        "certification": "none",
+    }
+    if stale and (candidates or unresolved):
+        return {
+            **base,
+            "status": "blocker",
+            "blocker": "inventory_stale",
+            "recommended_material": (candidates or unresolved)[0]["material_key"],
+            "assigned_spool": None,
+            "backups": [],
+            "missing_materials": [],
+            "reason": "Printer inventory is stale. A loaded spool is not treated as a current match until telemetry is refreshed.",
+        }
     if candidates:
         chosen = candidates[0]
         return {
+            **base,
             "status": "loaded_match",
             "recommended_material": chosen["material_key"],
             "assigned_spool": chosen["spool"],
             "backups": candidates[1:3],
-            "rejected_loaded": rejected,
             "missing_materials": [],
             "remaining_uncertainty": chosen["spool"].get("remaining_uncertainty"),
+            "reason": chosen["reason"],
         }
-
-    # No loaded spool is suitable
     purpose = infer_purpose_kind(brief)
     fallback_key = preferred[0] if preferred else ("petg" if purpose in {"functional", "precision"} else "pla")
     ok_fb, fb_reason = _material_suitable_for_brief(fallback_key, brief)
@@ -354,13 +482,14 @@ def recommend_loaded_material(
                 fb_reason = alt_reason
                 break
     return {
-        "status": "missing_suitable_loaded_material" if use_loaded_only else "load_recommended_material",
+        **base,
+        "status": "blocker",
+        "blocker": "no_suitable_loaded_material" if use_loaded_only else "load_recommended_material",
         "recommended_material": fallback_key,
         "assigned_spool": None,
         "backups": [],
-        "rejected_loaded": rejected,
         "missing_materials": [fallback_key],
-        "reason": f"No currently loaded filament satisfies requirements ({fb_reason}). Do not substitute an unsuitable loaded spool.",
+        "reason": f"No loaded filament satisfies the request ({fb_reason}). An unsuitable loaded spool is not substituted.",
     }
 
 
@@ -383,25 +512,28 @@ def plan_dual_nozzle_assignment(
         size = tuple(float(v) for v in (part.get("printable_size_mm") or (0, 0, 0)))
         # Match loaded spool first
         matched_spool = next((s for s in spools if _material_key_from_type(str(s.get("material"))) == mat), None)
-        if "tpu" in mat:
-            side = "right"
-        elif matched_spool and matched_spool.get("nozzle_target") in {"left", "right"}:
-            side = str(matched_spool["nozzle_target"])
+        reported_side = None
+        if matched_spool and matched_spool.get("routing_known") is not False and matched_spool.get("nozzle_target") in {"left", "right"}:
+            reported_side = str(matched_spool["nozzle_target"])
+        if reported_side is None:
+            warnings.append(f"{pname}: nozzle routing is unknown, so no left/right side was assigned.")
+            fits = None
+            diameter = None
         else:
-            side = "left" if len(set(materials_used)) <= 1 else "right"
-        # Volume check against assigned nozzle
-        vol = limits["both_nozzles_shared"] if len(set(materials_used)) > 1 else (
-            limits["right_nozzle_only"] if side == "right" else limits["left_nozzle_only"]
-        )
-        fits = size[0] <= vol["x"] and size[1] <= vol["y"] and size[2] <= vol["z"]
-        if not fits:
-            warnings.append(f"{pname} ({size}) exceeds {side} nozzle / shared envelope ({vol['x']}x{vol['y']}x{vol['z']}).")
+            vol = limits["both_nozzles_shared"] if len(set(materials_used)) > 1 else (
+                limits["right_nozzle_only"] if reported_side == "right" else limits["left_nozzle_only"]
+            )
+            fits = size[0] <= vol["x"] and size[1] <= vol["y"] and size[2] <= vol["z"]
+            if not fits:
+                warnings.append(f"{pname} ({size}) exceeds the {reported_side} nozzle envelope ({vol['x']}x{vol['y']}x{vol['z']}).")
+            diameter = (nozzles.get(reported_side) or {}).get("diameter_mm")
         assignments.append(
             {
                 "part": pname,
                 "material": mat,
-                "nozzle": side,
-                "nozzle_diameter_mm": (nozzles.get(side) or {}).get("diameter_mm"),
+                "nozzle": reported_side,
+                "routing_known": reported_side is not None,
+                "nozzle_diameter_mm": diameter,
                 "spool_slot": matched_spool.get("slot_label") if matched_spool else None,
                 "fits_assigned_region": fits,
             }
@@ -434,23 +566,38 @@ def prepare_bambu_project_record(
     slicing_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Write a prepared-project record tying geometry, hardware config, calibration, and slicing evidence."""
+    evidence = slicing_evidence or {}
     record = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "project": project.name,
         "geometry_revision": geometry_revision,
+        "geometry_checksum": evidence.get("geometry_checksum") or evidence.get("artifact_sha256"),
+        "manufacturing_transform": evidence.get("manufacturing_transform"),
         "printer_model": printer_config.get("printer_model", "Bambu Lab H2D"),
+        "printer_config_snapshot": {
+            "connection_class": printer_config.get("connection_class"),
+            "firmware_version": printer_config.get("firmware_version"),
+            "stale": printer_config.get("stale"),
+        },
         "build_plate": (printer_config.get("build_plate") or {}).get("selected"),
         "nozzles": printer_config.get("nozzles"),
+        "filament_assignments": [selected_config.get("material")] if selected_config.get("material") else [],
         "selected_configuration": selected_config,
         "calibration_profiles": printer_config.get("calibration_profiles") or {},
+        "calibration_modified": False,
+        "process_settings": selected_config.get("supported_process_overrides"),
         "slicer_version": slicer_version or "unverified",
+        "sliced_artifact_checksum": evidence.get("sliced_3mf_sha256"),
         "slicing_evidence": slicing_evidence,
-        "slicer_verified": bool((slicing_evidence or {}).get("verified")),
+        "slicer_verified": bool(evidence.get("verified")),
         "auto_print_permitted": False,
     }
     reports = project / "reports"
     reports.mkdir(parents=True, exist_ok=True)
     (reports / "prepared_project.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    history = reports / "prepared_history"
+    history.mkdir(parents=True, exist_ok=True)
+    (history / f"{geometry_revision}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
 
 
@@ -470,4 +617,156 @@ def recheck_prepared_project(record: dict[str, Any], current_printer_config: dic
             mismatches.append(f"{side} nozzle changed from {pd} mm to {cd} mm.")
     if current_printer_config.get("stale"):
         mismatches.append("Printer inventory is stale; sync or confirm hardware before opening.")
-    return {"ok": len(mismatches) == 0, "mismatches": mismatches}
+    prepared_checksum = record.get("geometry_checksum")
+    live_checksum = current_printer_config.get("geometry_checksum")
+    if prepared_checksum and live_checksum and prepared_checksum != live_checksum:
+        mismatches.append("Published geometry changed after this project was prepared.")
+    wanted = [str(item) for item in (record.get("filament_assignments") or []) if item]
+    loaded = {_material_key_from_type(str(spool.get("material") or "")) for spool in _loaded_spools(current_printer_config)}
+    if wanted and loaded:
+        for material in wanted:
+            if _material_key_from_type(material) not in loaded:
+                mismatches.append(f"Prepared filament {material} is not in the current inventory.")
+    return {"ok": len(mismatches) == 0, "mismatches": mismatches, "previous_project_retained": True}
+
+
+def credentials_path() -> Path:
+    """Printer credentials stay outside the repository."""
+    appdata = os.environ.get("APPDATA") or str(Path.home())
+    return Path(appdata) / "AI-3D-Design" / "printer_credentials.json"
+
+
+def load_credentials() -> dict[str, Any]:
+    path = credentials_path()
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def fetch_printer_telemetry(config: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Read-only telemetry. Fixture and manual results are never marked as a live connection."""
+    current = dict(config or load_printer_config())
+    source = str(current.get("telemetry_source") or "manual")
+    if source == "direct_mqtt":
+        return _fetch_direct_mqtt(current)
+    if source == "home_assistant":
+        return _fetch_home_assistant(current)
+    if source == "fixture":
+        return _fetch_fixture(current)
+    current["connection_class"] = "manual"
+    current["connection_verified"] = False
+    current["telemetry_source"] = "manual"
+    return current
+
+
+def _fetch_fixture(current: dict[str, Any]) -> dict[str, Any]:
+    path = current.get("fixture_path")
+    if not path or not Path(str(path)).is_file():
+        out = dict(current)
+        out["connection_class"] = "fixture"
+        out["connection_verified"] = False
+        out["connection_error"] = "Fixture telemetry was requested but fixture_path is missing."
+        return out
+    payload = json.loads(Path(str(path)).read_text(encoding="utf-8"))
+    merged = normalize_h2d_telemetry(payload, manual_config=current)
+    merged["connection_class"] = "fixture"
+    merged["connection_verified"] = False
+    merged["telemetry_source"] = "fixture"
+    merged["live_connection"] = False
+    return merged
+
+
+def _fetch_direct_mqtt(current: dict[str, Any]) -> dict[str, Any]:
+    creds = (load_credentials().get("mqtt") or {}) if isinstance(load_credentials().get("mqtt"), dict) else {}
+    host = creds.get("host")
+    serial = creds.get("serial")
+    access = creds.get("access_code")
+    out = dict(current)
+    out["connection_verified"] = False
+    if not host or not serial or not access:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "Direct MQTT needs host, serial, and access_code in the credentials file outside the repository."
+        return out
+    try:
+        import paho.mqtt.client as mqtt
+    except ImportError:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "paho-mqtt is not installed. Direct read-only MQTT is unavailable."
+        return out
+    received: list[dict[str, Any]] = []
+
+    def _on_message(_client, _userdata, message) -> None:
+        try:
+            body = json.loads(message.payload.decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError):
+            return
+        if isinstance(body, dict):
+            received.append(body)
+
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client.username_pw_set("bblp", str(access))
+    client.tls_set()
+    client.on_message = _on_message
+    try:
+        client.connect(str(host), int(creds.get("port") or 8883), keepalive=15)
+        client.subscribe(f"device/{serial}/report")
+        client.loop_start()
+        deadline = time.time() + 5.0
+        while time.time() < deadline and not received:
+            time.sleep(0.1)
+        client.loop_stop()
+        client.disconnect()
+    except Exception as exc:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = f"Direct MQTT read failed: {exc.__class__.__name__}"
+        return out
+    if not received:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "Direct MQTT connected but no report arrived. No printer command was sent."
+        return out
+    merged = normalize_h2d_telemetry(received[-1], manual_config=current)
+    merged["connection_class"] = "live_direct"
+    merged["connection_verified"] = True
+    merged["telemetry_source"] = "direct_mqtt"
+    merged.pop("connection_error", None)
+    return merged
+
+
+def _fetch_home_assistant(current: dict[str, Any]) -> dict[str, Any]:
+    import urllib.request
+
+    creds = load_credentials().get("home_assistant") if isinstance(load_credentials().get("home_assistant"), dict) else {}
+    base = str((creds or {}).get("base_url") or "")
+    token = str((creds or {}).get("token") or "")
+    entity = str((creds or {}).get("entity_id") or "")
+    out = dict(current)
+    out["connection_verified"] = False
+    if not base or not token or not entity:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "Home Assistant needs base_url, token, and entity_id in the credentials file."
+        return out
+    request = urllib.request.Request(
+        base.rstrip("/") + "/api/states/" + entity,
+        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=5) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = f"Home Assistant read failed: {exc.__class__.__name__}"
+        return out
+    attributes = payload.get("attributes") if isinstance(payload, dict) else None
+    if not isinstance(attributes, dict):
+        out["connection_class"] = "unavailable"
+        out["connection_error"] = "Home Assistant entity did not include telemetry attributes."
+        return out
+    merged = normalize_h2d_telemetry(attributes, manual_config=current)
+    merged["connection_class"] = "live_home_assistant"
+    merged["connection_verified"] = True
+    merged["telemetry_source"] = "home_assistant"
+    return merged

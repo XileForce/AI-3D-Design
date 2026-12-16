@@ -59,12 +59,46 @@ def normalize_image_quality(quality: str) -> str:
 
 def build_reconstruction_prompt(description: str, *, style: str = "neutral clay sculpture") -> str:
     """Format a prompt optimized for clean silhouette and 3D reconstruction."""
+    return build_view_prompt(description, "three_quarter", style=style)
+
+
+def build_view_prompt(description: str, view: str, *, style: str = "neutral clay sculpture") -> str:
+    """Prompt for one reconstruction view. Cardinal wording matches the Pixal3D orbit rig."""
     clean = description.strip().rstrip(".")
+    poses = {
+        "front": "straight-on front view, camera at azimuth 0 degrees and elevation 0",
+        "left": "exact left side view, camera at azimuth 90 degrees and elevation 0",
+        "back": "exact rear view, camera at azimuth 180 degrees and elevation 0",
+        "right": "exact right side view, camera at azimuth 270 degrees and elevation 0",
+        "three_quarter": "informative three-quarter view showing depth, width, and height together, not a straight-on front view",
+    }
+    pose = poses.get(view, poses["three_quarter"])
     return (
-        f"Studio 3D product render of {clean}, {style}, full object completely visible from head to base, "
-        "centered on a solid neutral light gray studio background, clean crisp silhouette, "
-        "soft even diffused lighting, no background scenery, no text, no watermark, solid physical thickness"
+        f"Studio 3D product render of {clean}, {style}, {pose}, "
+        "same object identity, pose, proportions, and features in every view, "
+        "square frame, object spans about 90 percent of the frame, "
+        "centered on a solid black background, clean silhouette, "
+        "soft even lighting, no scenery, no text, no watermark, solid physical thickness"
     )
+
+
+def compare_reference_strategies(description: str, view: str = "left") -> dict[str, Any]:
+    """Describe both reference methods. Neither is treated as better before a workstation comparison."""
+    master = build_view_prompt(description, "three_quarter")
+    edit = (
+        f"Edit the master reference into the {view} cardinal view. Keep the same object, proportions, pose, "
+        "features, elevation 0, field of view 20 degrees, and black background. Do not redesign the object."
+    )
+    sheet = (
+        "Generate one turnaround sheet with front, left, rear, and right views in that order, "
+        "identical scale, elevation 0, and field of view 20 degrees, then split the sheet into cardinal images."
+    )
+    return {
+        "flux_master_then_edit": {"master_prompt": master, "edit_prompt": edit},
+        "flux_turnaround_sheet": {"prompt": sheet},
+        "preferred": None,
+        "note": "These approaches are compared on the workstation. Neither is assumed to produce more consistent views.",
+    }
 
 
 def build_t2i_prompt(
@@ -198,12 +232,16 @@ def generate_reference_image(
     base_url: str = "http://127.0.0.1:8188",
     timeout: float = 300.0,
     on_submitted: Any = None,
+    view_label: str | None = None,
 ) -> dict[str, Any]:
     ensure_project_dirs(project)
     ref_id = time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
     ref_dir = project / "references" / "generated" / ref_id
     ref_dir.mkdir(parents=True, exist_ok=True)
-    prompt_text = build_reconstruction_prompt(description, style=style)
+    from studio.multiview import classify_subject, informative_view
+
+    view = view_label or informative_view(classify_subject(description))
+    prompt_text = build_view_prompt(description, view, style=style)
     workflow = build_t2i_prompt(prompt_text=prompt_text, seed=seed, quality=quality, prefix=f"studio/ref_{ref_id}")
 
     client = ComfyClient(base_url)
@@ -239,6 +277,7 @@ def generate_reference_image(
         "prompt_id": prompt_id,
         "model": IMAGE_MODEL_ASSETS["unet"],
         "prompt_text": prompt_text,
+        "view_label": view,
         "seed": seed,
         "quality": quality,
         "elapsed_s": elapsed,
