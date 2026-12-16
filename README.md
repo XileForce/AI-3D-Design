@@ -206,3 +206,12 @@ These are not done. They are not described as working:
 - **Parametric Feature Library (`components/library.py`):** Heat-set insert bosses, captive hex nut pockets, counterbored/countersunk holes, sliding dovetails, keyed alignment pins/sockets, structural ribs/gussets, support-conscious chamfers, removable lids, snap-fit connectors, and modular assembly interfaces.
 - **Non-Destructive Parameter Editing & WebUI Editor:** Live slider/numeric/enum/boolean parameter editing via `parameter_overrides.json`, preview cache, revision history restore, and spatial printability risk focus in the 3D viewer.
 - **H2D Printer Intelligence & Purpose-Driven Planner (`studio/printer_intelligence.py`, `studio/planner.py`):** Read-only telemetry normalization, inventory-aware material matching, dual-nozzle routing, bounded slicing optimization, and strict separation of geometric improvements, unverified estimates, slicer-verified settings, and physical test evidence. See `docs/TRACK5B.md`.
+
+## Track 6B: DfAM, Support Policy, Toolpath Verification & Cursor-to-WebViewer Workflow
+
+- **Recommended Cursor-to-WebViewer Workflow:**
+  1. Describe functional parts in Cursor (`src/design.py` -> `studio.cli build` -> `studio.cli slice`) or launch organic/replica jobs in the WebViewer (`http://127.0.0.1:8765/`).
+  2. Select a canonical **Support Policy** (`automatic`, `prefer_support_free`, `strict_support_free`, `dedicated_support_material`) in Cursor or the WebViewer dropdown.
+  3. Inspect localized DfAM findings (`studio/printability.py`: material-aware overhangs measured from horizontal, bridges vs horizontal lips, socket/pocket wall thickness) and dimensional acceptance (`studio/specs.py`, `studio/candidates.py`).
+  4. Review advisory visual findings (unqualified critics never auto-approve or auto-reject), manually approve the candidate checksum in the WebViewer if desired, and slice headlessly in Bambu Studio with G-code toolpath inspection (`studio/slicer.py::inspect_gcode_toolpaths`), adaptive ironing, clumping detection (`enable_wrapping_detection`), and H2D nozzle-reach layout validation (`studio/layout.py`).
+- **Live H2D Telemetry:** Read-only Home Assistant or direct LAN MQTT sync reads from `%APPDATA%\AI-3D-Design\printer_credentials.json` (never committed) and maps loaded filaments (e.g., `Generic PETG` in AMS Slot 1) to matching H2D presets. See `docs/TRACK6B.md`.

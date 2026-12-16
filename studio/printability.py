@@ -6,10 +6,62 @@ Nothing here is a verified toolpath, and nothing removes intricate details.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 import trimesh
+
+# Angle measured from horizontal: 0 deg = flat horizontal underside, 90 deg = vertical wall.
+MATERIAL_OVERHANG_LIMITS_DEG: dict[str, float] = {
+    "PLA": 38.0,
+    "PETG": 43.0,
+    "ABS": 45.0,
+    "ASA": 45.0,
+    "TPU": 48.0,
+    "PA": 42.0,
+    "PA-CF": 42.0,
+    "DEFAULT": 40.0,
+}
+
+MATERIAL_MAX_BRIDGE_MM: dict[str, float] = {
+    "PLA": 25.0,
+    "PETG": 18.0,
+    "ABS": 15.0,
+    "ASA": 15.0,
+    "TPU": 10.0,
+    "PA": 15.0,
+    "PA-CF": 16.0,
+    "DEFAULT": 18.0,
+}
+
+
+def _normalize_material_key(material: str | None) -> str:
+    raw = str(material or "").strip().upper()
+    if not raw:
+        return "DEFAULT"
+    for key in ("PA-CF", "PETG", "PLA", "ABS", "ASA", "TPU", "PA"):
+        if key in raw:
+            return key
+    return "DEFAULT"
+
+
+def resolve_overhang_threshold_deg(
+    material: str | None = None,
+    layer_height_mm: float = 0.2,
+    nozzle_mm: float = 0.4,
+) -> tuple[float, str]:
+    """Return (threshold_deg_from_horizontal, confidence) adjusted for material & layer height."""
+    key = _normalize_material_key(material)
+    base = MATERIAL_OVERHANG_LIMITS_DEG.get(key, MATERIAL_OVERHANG_LIMITS_DEG["DEFAULT"])
+    confidence = "documented_conservative_estimate" if key != "DEFAULT" else "generic_conservative_estimate"
+    nozzle = max(float(nozzle_mm), 0.1)
+    ratio = float(layer_height_mm) / nozzle
+    if ratio > 0.55:
+        base += 3.0
+    elif ratio <= 0.35:
+        base -= 3.0
+    return round(min(max(base, 25.0), 55.0), 1), confidence
 
 
 def _region_from_points(points: np.ndarray, *, pad: float = 0.5) -> dict[str, Any]:
@@ -39,27 +91,62 @@ def analyze_printability(
     nozzle_mm: float = 0.4,
     samples: int = 360,
     part_name: str = "part",
+    material: str = "PLA",
+    layer_height_mm: float = 0.2,
+    geometry_revision: str | None = None,
+    component_id: str | None = None,
 ) -> dict[str, Any]:
     """Assess localized printability risks on a watertight or surface mesh."""
     nozzle = max(float(nozzle_mm), 0.1)
     thin_limit = max(0.8, nozzle * 2.0)
     fragile_limit = max(1.2, nozzle * 3.0)
     nozzle_limit = nozzle * 1.5
+    unprintable_limit = nozzle * 1.05
     gap_limit = max(0.6, nozzle * 1.8)
+    mat_key = _normalize_material_key(material)
+    overhang_deg, overhang_conf = resolve_overhang_threshold_deg(material, layer_height_mm=layer_height_mm, nozzle_mm=nozzle)
+    bridge_max_mm = MATERIAL_MAX_BRIDGE_MM.get(mat_key, MATERIAL_MAX_BRIDGE_MM["DEFAULT"])
+    comp_id = component_id or part_name
+    mfg_meta = {
+        "material": str(material or "PLA"),
+        "material_family": mat_key,
+        "nozzle_mm": nozzle,
+        "layer_height_mm": round(float(layer_height_mm), 3),
+    }
+
+    def _attach_meta(item: dict[str, Any]) -> dict[str, Any]:
+        item["component_id"] = comp_id
+        if geometry_revision is not None:
+            item["geometry_revision"] = geometry_revision
+        item["manufacturing_settings"] = mfg_meta
+        return item
 
     findings: list[dict[str, Any]] = []
     if len(mesh.faces) == 0 or len(mesh.vertices) == 0:
         return {
             "part": part_name,
+            "component_id": comp_id,
+            "geometry_revision": geometry_revision,
             "nozzle_mm": nozzle,
+            "manufacturing_settings": mfg_meta,
             "toolpath_verified": False,
             "findings": findings,
+            "surface_metrics": {
+                "exposed_horizontal_top_area_mm2": 0.0,
+                "topmost_horizontal_area_mm2": 0.0,
+                "topmost_z_mm": 0.0,
+                "bed_contact_area_mm2": 0.0,
+                "overhang_threshold_deg": overhang_deg,
+                "overhang_confidence": overhang_conf,
+                "angle_convention": "degrees_from_horizontal_0_flat_90_vertical",
+            },
             "note": "Empty mesh; no printability measurements performed.",
         }
 
     bounds = mesh.bounds
     extents = mesh.extents
     z_min = float(bounds[0, 2])
+    z_max = float(bounds[1, 2])
     height = float(extents[2])
     min_xy = max(float(min(extents[0], extents[1])), 0.1)
     vertices = np.asarray(mesh.vertices, dtype=float)
@@ -100,40 +187,146 @@ def analyze_printability(
             }
         )
 
-    # 2. Unsupported horizontal / overhang regions (measured downward faces)
-    overhang_mask = (normals[:, 2] < -math_cos_40()) & (tri_z_max > z_min + 0.4)
+    # 2. Unsupported horizontal / overhang / bridge regions (angle measured from horizontal: 0=flat, 90=vertical)
+    down_cos_limit = math.cos(math.radians(overhang_deg))
+    overhang_mask = (normals[:, 2] < -down_cos_limit) & (tri_z_max > z_min + 0.4)
     if np.any(overhang_mask):
         over_area = float(mesh.area_faces[overhang_mask].sum())
-        if over_area > 25.0:
+        if over_area > 12.0:
             over_pts = centroids[overhang_mask]
-            # Focus on the lowest-normal (most horizontal) cluster first
             worst_idx = int(np.argmin(normals[overhang_mask][:, 2]))
             cluster = _cluster_near(over_pts, over_pts[worst_idx], radius_mm=18.0)
-            findings.append(
-                {
-                    "id": f"{part_name}:unsupported_horizontal",
-                    "part": part_name,
-                    "category": "unsupported_horizontal",
-                    "severity": "warn",
-                    "evidence_class": "measured_geometry",
-                    "toolpath_verified": False,
-                    "measured": {"overhang_area_mm2": round(over_area, 2)},
-                    "summary": f"Measured {over_area:.1f} mm^2 of downward-facing surface shallower than 40 degrees.",
-                    "region": _region_from_points(cluster),
-                    "recommendation": "Plan supports under this region or change the print orientation.",
-                }
-            )
+            if over_area > 25.0:
+                findings.append(
+                    _attach_meta(
+                        {
+                            "id": f"{part_name}:unsupported_horizontal",
+                            "part": part_name,
+                            "category": "unsupported_horizontal",
+                            "severity": "warn",
+                            "evidence_class": "measured_geometry",
+                            "toolpath_verified": False,
+                            "measured": {
+                                "overhang_area_mm2": round(over_area, 2),
+                                "overhang_threshold_deg": overhang_deg,
+                                "angle_convention": "degrees_from_horizontal_0_flat_90_vertical",
+                            },
+                            "summary": (
+                                f"Measured {over_area:.1f} mm^2 of downward-facing surface shallower than "
+                                f"{overhang_deg:.1f} deg from horizontal ({mat_key})."
+                            ),
+                            "region": _region_from_points(cluster),
+                            "recommendation": "Plan supports under this region or change the print orientation.",
+                        }
+                    )
+                )
 
-    # 3. Enclosed cavities (internal shells or disconnected negative-volume pockets)
+            angles_deg = np.degrees(np.arccos(np.clip(-normals[:, 2], 0.0, 1.0)))
+            horiz_mask = overhang_mask & (angles_deg <= 12.0)
+            shallow_mask = overhang_mask & (angles_deg > 12.0)
+
+            if np.any(horiz_mask) and float(mesh.area_faces[horiz_mask].sum()) > 10.0:
+                horiz_pts = centroids[horiz_mask]
+                horiz_area = float(mesh.area_faces[horiz_mask].sum())
+                # Check if horizontal underside is anchored on two opposing sides (bridge) vs cantilevered lip
+                is_bridge = False
+                measured_span = None
+                try:
+                    probe_pt = horiz_pts[0] + np.array([0.0, 0.0, 0.3])
+                    for axis_vec in (np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])):
+                        loc_p, _, _ = mesh.ray.intersects_location(np.array([probe_pt]), np.array([axis_vec]), multiple_hits=False)
+                        loc_n, _, _ = mesh.ray.intersects_location(np.array([probe_pt]), np.array([-axis_vec]), multiple_hits=False)
+                        if len(loc_p) and len(loc_n):
+                            span = float(np.linalg.norm(loc_p[0] - loc_n[0]))
+                            if 1.0 <= span <= bridge_max_mm:
+                                is_bridge = True
+                                measured_span = round(span, 2)
+                                break
+                except Exception:
+                    is_bridge = False
+
+                if is_bridge:
+                    findings.append(
+                        _attach_meta(
+                            {
+                                "id": f"{part_name}:printable_bridge",
+                                "part": part_name,
+                                "category": "printable_bridge",
+                                "severity": "info",
+                                "evidence_class": "inferred_risk",
+                                "toolpath_verified": False,
+                                "measured": {
+                                    "bridge_area_mm2": round(horiz_area, 2),
+                                    "bridge_span_mm": measured_span,
+                                    "max_bridge_mm": bridge_max_mm,
+                                },
+                                "summary": (
+                                    f"Horizontal underside (~{measured_span} mm span) is anchored on both sides "
+                                    f"within {mat_key} bridging capability ({bridge_max_mm:.0f} mm)."
+                                ),
+                                "region": _region_from_points(horiz_pts),
+                                "recommendation": "Enable bridge cooling and verify toolpaths; supports may not be needed.",
+                            }
+                        )
+                    )
+                else:
+                    findings.append(
+                        _attach_meta(
+                            {
+                                "id": f"{part_name}:horizontal_lip",
+                                "part": part_name,
+                                "category": "horizontal_lip",
+                                "severity": "warn",
+                                "evidence_class": "measured_geometry",
+                                "toolpath_verified": False,
+                                "measured": {"horizontal_lip_area_mm2": round(horiz_area, 2), "angle_from_horizontal_deg": round(float(angles_deg[horiz_mask].min()), 1)},
+                                "summary": f"Detected {horiz_area:.1f} mm^2 horizontal downward lip (<= 12 deg from horizontal) without bridge anchoring.",
+                                "region": _region_from_points(_cluster_near(horiz_pts, horiz_pts[0], radius_mm=18.0)),
+                                "recommendation": "Replace horizontal lip with a >= 45 deg chamfer or add supports.",
+                            }
+                        )
+                    )
+
+            if np.any(shallow_mask) and float(mesh.area_faces[shallow_mask].sum()) > 15.0:
+                sh_pts = centroids[shallow_mask]
+                sh_area = float(mesh.area_faces[shallow_mask].sum())
+                min_ang = float(angles_deg[shallow_mask].min())
+                findings.append(
+                    _attach_meta(
+                        {
+                            "id": f"{part_name}:shallow_overhang",
+                            "part": part_name,
+                            "category": "shallow_overhang",
+                            "severity": "warn",
+                            "evidence_class": "measured_geometry",
+                            "toolpath_verified": False,
+                            "measured": {
+                                "shallow_overhang_area_mm2": round(sh_area, 2),
+                                "min_angle_from_horizontal_deg": round(min_ang, 1),
+                                "material_limit_deg": overhang_deg,
+                            },
+                            "summary": (
+                                f"Measured {sh_area:.1f} mm^2 shallow overhang down to {min_ang:.1f} deg from horizontal "
+                                f"(conservative {mat_key} limit {overhang_deg:.1f} deg)."
+                            ),
+                            "region": _region_from_points(_cluster_near(sh_pts, sh_pts[0], radius_mm=18.0)),
+                            "recommendation": "Steepen overhang angle, lower layer height, or enable supports.",
+                        }
+                    )
+                )
+
+    # 3. Enclosed cavities & truly floating regions (disconnected shells)
     try:
-        shells = mesh.split(only_watertight=False)
+        split_mesh = mesh.copy()
+        split_mesh.merge_vertices()
+        shells = split_mesh.split(only_watertight=False)
     except Exception:
         shells = []
     if len(shells) > 1:
         outer_idx = int(np.argmax([abs(float(s.bounds[1].prod() - s.bounds[0].prod())) for s in shells]))
         outer_bounds = shells[outer_idx].bounds
         for idx, sub in enumerate(shells):
-            if idx == outer_idx:
+            if idx == outer_idx or len(sub.faces) < 4 or float(sub.area) < 4.0:
                 continue
             sb = sub.bounds
             inside = bool(
@@ -141,24 +334,58 @@ def analyze_printability(
             )
             if inside:
                 findings.append(
-                    {
-                        "id": f"{part_name}:enclosed_cavity:{idx}",
-                        "part": part_name,
-                        "category": "enclosed_cavity",
-                        "severity": "warn",
-                        "evidence_class": "measured_geometry",
-                        "toolpath_verified": False,
-                        "measured": {"cavity_extents_mm": [round(float(v), 2) for v in sub.extents]},
-                        "summary": "Detected an enclosed internal shell inside the outer body.",
-                        "region": _region_from_points(np.asarray(sub.vertices)),
-                        "recommendation": "Confirm this cavity is intentional; enclosed internal supports cannot be removed.",
-                    }
+                    _attach_meta(
+                        {
+                            "id": f"{part_name}:enclosed_cavity:{idx}",
+                            "part": part_name,
+                            "category": "enclosed_cavity",
+                            "severity": "warn",
+                            "evidence_class": "measured_geometry",
+                            "toolpath_verified": False,
+                            "measured": {"cavity_extents_mm": [round(float(v), 2) for v in sub.extents]},
+                            "summary": "Detected an enclosed internal shell inside the outer body.",
+                            "region": _region_from_points(np.asarray(sub.vertices)),
+                            "recommendation": "Confirm this cavity is intentional; enclosed internal supports cannot be removed.",
+                        }
+                    )
+                )
+            elif float(sb[0, 2]) > z_min + 0.6:
+                findings.append(
+                    _attach_meta(
+                        {
+                            "id": f"{part_name}:floating_region:{idx}",
+                            "part": part_name,
+                            "category": "floating_region",
+                            "severity": "error",
+                            "evidence_class": "measured_geometry",
+                            "toolpath_verified": False,
+                            "measured": {
+                                "floating_z_min_mm": round(float(sb[0, 2]), 2),
+                                "bed_z_min_mm": round(z_min, 2),
+                                "extents_mm": [round(float(v), 2) for v in sub.extents],
+                            },
+                            "summary": f"Disconnected floating component starts at Z={float(sb[0, 2]):.2f} mm above bed without solid support.",
+                            "region": _region_from_points(np.asarray(sub.vertices)),
+                            "recommendation": "Merge into main body, seat onto build plate, or enable supports.",
+                        }
+                    )
                 )
 
-    # 4 & 5 & 7 & 8. Spatially targeted thickness, fragile details, nozzle challenge, and small protrusions
+    # 4 & 5 & 7 & 8. Spatially targeted thickness (surface + pocket/socket/internal-corner probing)
     rng = np.random.default_rng(7)
     sample_n = min(max(int(samples), 80), max(len(faces), 1))
     pts, face_idx = trimesh.sample.sample_surface(mesh, sample_n, seed=rng)
+    # Targeted extra probes on interior faces (sockets, holes, cuts, vertical walls inside XY envelope)
+    xy_center = (bounds[0, :2] + bounds[1, :2]) * 0.5
+    xy_half = np.maximum((bounds[1, :2] - bounds[0, :2]) * 0.5, 1.0)
+    rel_xy = np.abs(centroids[:, :2] - xy_center) / xy_half
+    pocket_mask = (np.max(rel_xy, axis=1) < 0.72) & (np.abs(normals[:, 2]) < 0.55)
+    pocket_indices = np.flatnonzero(pocket_mask)
+    if len(pocket_indices):
+        extra_n = min(len(pocket_indices), max(60, sample_n // 2))
+        chosen = pocket_indices[rng.choice(len(pocket_indices), size=extra_n, replace=False)]
+        pts = np.vstack([pts, centroids[chosen]])
+        face_idx = np.concatenate([face_idx, chosen])
     inward = -normals[face_idx]
     origins_in = pts + inward * 0.02
     try:
@@ -176,26 +403,35 @@ def analyze_printability(
             min_idx = int(np.argmin(dists_in[thin_mask]))
             min_thick = float(dists_in[thin_mask][min_idx])
             cluster = _cluster_near(thin_pts, thin_pts[min_idx], radius_mm=10.0)
+            feasibility = (
+                "unprintable_below_nozzle"
+                if min_thick < unprintable_limit
+                else ("variable_width_only" if min_thick < nozzle_limit else "single_perimeter")
+            )
             findings.append(
-                {
-                    "id": f"{part_name}:thin_features",
-                    "part": part_name,
-                    "category": "thin_features",
-                    "severity": "warn",
-                    "evidence_class": "measured_geometry",
-                    "toolpath_verified": False,
-                    "measured": {
-                        "min_thickness_mm": round(min_thick, 3),
-                        "thin_samples": int(np.sum(thin_mask)),
-                        "threshold_mm": round(thin_limit, 2),
-                    },
-                    "summary": (
-                        f"Localized thin region down to {min_thick:.2f} mm "
-                        f"({int(np.sum(thin_mask))} of {len(dists_in)} rays below {thin_limit:.2f} mm)."
-                    ),
-                    "region": _region_from_points(cluster),
-                    "recommendation": "Thicken the wall if structural, or verify perimeter slicing.",
-                }
+                _attach_meta(
+                    {
+                        "id": f"{part_name}:thin_features",
+                        "part": part_name,
+                        "category": "thin_features",
+                        "severity": "error" if min_thick < unprintable_limit else "warn",
+                        "evidence_class": "measured_geometry",
+                        "toolpath_verified": False,
+                        "extrusion_feasibility": feasibility,
+                        "measured": {
+                            "min_thickness_mm": round(min_thick, 3),
+                            "thin_samples": int(np.sum(thin_mask)),
+                            "threshold_mm": round(thin_limit, 2),
+                            "nozzle_min_mm": round(unprintable_limit, 3),
+                        },
+                        "summary": (
+                            f"Localized thin region down to {min_thick:.2f} mm ({feasibility}; "
+                            f"{int(np.sum(thin_mask))} of {len(dists_in)} rays below {thin_limit:.2f} mm)."
+                        ),
+                        "region": _region_from_points(cluster),
+                        "recommendation": "Thicken the wall if structural, or verify perimeter slicing.",
+                    }
+                )
             )
 
         nozzle_mask = dists_in < nozzle_limit
@@ -294,11 +530,29 @@ def analyze_printability(
                 }
             )
 
+    # Exposed horizontal upward surface metrics for adaptive ironing decisions
+    up_mask = (normals[:, 2] >= 0.985) & (tri_z_max > z_min + 0.4)
+    exposed_top_area = float(mesh.area_faces[up_mask].sum()) if np.any(up_mask) else 0.0
+    topmost_mask = up_mask & (tri_z_max >= z_max - 0.4)
+    topmost_area = float(mesh.area_faces[topmost_mask].sum()) if np.any(topmost_mask) else 0.0
+
     return {
         "part": part_name,
+        "component_id": comp_id,
+        "geometry_revision": geometry_revision,
         "nozzle_mm": nozzle,
+        "manufacturing_settings": mfg_meta,
         "toolpath_verified": False,
         "findings": findings,
+        "surface_metrics": {
+            "exposed_horizontal_top_area_mm2": round(exposed_top_area, 2),
+            "topmost_horizontal_area_mm2": round(topmost_area, 2),
+            "topmost_z_mm": round(z_max, 3),
+            "bed_contact_area_mm2": round(bed_area, 2),
+            "overhang_threshold_deg": overhang_deg,
+            "overhang_confidence": overhang_conf,
+            "angle_convention": "degrees_from_horizontal_0_flat_90_vertical",
+        },
         "note": "Measured geometry and inferred manufacturing risks only; not a verified slicer toolpath.",
     }
 

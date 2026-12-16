@@ -50,8 +50,10 @@ NOZZLE_PROCESS_MAP = {
 
 MATERIAL_FILAMENT_MAP = {
     "pla": "Bambu PLA Basic @BBL H2D.json",
+    "generic_pla": "Generic PLA @BBL H2D.json",
     "pla_cf": "Bambu PLA-CF @BBL H2D.json",
     "petg": "Bambu PETG HF @BBL H2D.json",
+    "generic_petg": "Generic PETG @BBL H2D.json",
     "petg_cf": "Bambu PETG-CF @BBL H2D.json",
     "abs": "Bambu ABS @BBL H2D.json",
     "asa": "Bambu ASA @BBL H2D.json",
@@ -175,6 +177,10 @@ def resolve_h2d_profiles(
     missing_presets: list[str] = []
     for mat_key in mat_list:
         fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
+        if manufacturing_config and str(manufacturing_config.get("filament_variant") or "").lower().startswith("generic"):
+            gen_key = f"generic_{mat_key}"
+            if gen_key in MATERIAL_FILAMENT_MAP and (sdir / "filament" / MATERIAL_FILAMENT_MAP[gen_key]).is_file():
+                fil_file = MATERIAL_FILAMENT_MAP[gen_key]
         if not (sdir / "filament" / fil_file).is_file():
             nozzle_variant = fil_file.replace(" @BBL H2D.json", f" @BBL H2D {nozzle_key} nozzle.json")
             if (sdir / "filament" / nozzle_variant).is_file():
@@ -414,6 +420,10 @@ def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[
         "wall_loops": str(int(config["wall_loops"])),
         "sparse_infill_density": f"{int(config['infill_density_pct'])}%",
     }
+    adv_overrides = ((config.get("advanced_settings") or {}).get("overrides") or {})
+    for adv_k in ("ironing_type", "enable_wrapping_detection", "interlocking_beam", "wall_generator", "top_surface_pattern", "detect_thin_wall", "print_sequence", "filament_map_mode"):
+        if adv_k in adv_overrides and adv_k in embedded:
+            expected[adv_k] = str(adv_overrides[adv_k])
     missing: list[str] = []
     mismatches: list[dict[str, str]] = []
     for key, want in expected.items():
@@ -432,6 +442,102 @@ def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[
     }
 
 
+def parse_slicer_warnings(stdout: str, stderr: str) -> list[dict[str, Any]]:
+    """Extract and classify warnings emitted by Bambu Studio CLI stdout/stderr."""
+    combined = (stdout or "") + "\n" + (stderr or "")
+    patterns = [
+        ("floating_region", r"floating\s+(?:regions?|parts?|cantilever)", "warn"),
+        ("unsupported_extrusion", r"unsupported\s+(?:extrusion|overhang|region)", "warn"),
+        ("overhang", r"overhang|needs?\s+supports?", "warn"),
+        ("thin_feature_omitted", r"thin\s+(?:wall|feature)|too\s+thin", "warn"),
+        ("collision_or_bounds", r"collision|outside\s+(?:printable|build)\s+(?:area|volume)", "error"),
+        ("material_mismatch", r"filament.*(?:incompatible|mismatch)|nozzle.*incompatible", "warn"),
+    ]
+    warnings: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for line in combined.splitlines():
+        clean = line.strip()
+        if not clean:
+            continue
+        low = clean.lower()
+        for category, pat, severity in patterns:
+            if re.search(pat, low) and clean not in seen:
+                seen.add(clean)
+                warnings.append({"category": category, "severity": severity, "message": clean[:240]})
+    return warnings
+
+
+def inspect_gcode_toolpaths(
+    threemf_path: Path,
+    *,
+    nozzle_mm: float = 0.4,
+    layer_height: float = 0.20,
+) -> dict[str, Any]:
+    """Inspect Metadata/plate_*.gcode and Metadata/project_settings.config inside a sliced 3MF."""
+    if not threemf_path.is_file():
+        raise FileNotFoundError(f"Sliced 3MF not found: {threemf_path}")
+
+    type_counts: dict[str, int] = {}
+    layer_count = 0
+    first_layer_moves = 0
+    total_moves = 0
+    current_layer = -1
+    applied = read_embedded_process_settings(threemf_path)
+
+    with zipfile.ZipFile(threemf_path) as zf:
+        gcodes = [n for n in zf.namelist() if n.lower().startswith("metadata/plate_") and n.lower().endswith(".gcode")]
+        for gf in gcodes:
+            text = zf.read(gf).decode("utf-8", errors="replace")
+            current_type = "unknown"
+            for line in text.splitlines():
+                if line.startswith(";LAYER_CHANGE") or line.startswith("; layer "):
+                    layer_count += 1
+                    current_layer += 1
+                elif line.startswith(";TYPE:") or line.startswith("; TYPE:") or line.startswith(";FEATURE:") or line.startswith("; FEATURE:"):
+                    current_type = line.split(":", 1)[1].strip()
+                    type_counts[current_type] = type_counts.get(current_type, 0) + 1
+                elif line.startswith("G1 ") and " E" in line:
+                    total_moves += 1
+                    if current_layer <= 0:
+                        first_layer_moves += 1
+                    if current_type in {"Support", "Support interface", "Bridge", "Overhang wall", "Ironing", "Brim"}:
+                        key = f"moves:{current_type}"
+                        type_counts[key] = type_counts.get(key, 0) + 1
+
+    support_segs = type_counts.get("Support", 0) + type_counts.get("Support interface", 0)
+    return {
+        "has_gcode": bool(gcodes),
+        "nozzle_mm": float(nozzle_mm),
+        "layer_height_mm": float(layer_height),
+        "layer_count": layer_count,
+        "total_extrusion_moves": total_moves,
+        "first_layer_extrusion_moves": first_layer_moves,
+        "support_extrusion_segments": support_segs,
+        "support_interface_segments": type_counts.get("Support interface", 0),
+        "bridge_extrusion_segments": type_counts.get("Bridge", 0),
+        "overhang_extrusion_segments": type_counts.get("Overhang wall", 0),
+        "ironing_extrusion_segments": type_counts.get("Ironing", 0),
+        "brim_extrusion_segments": type_counts.get("Brim", 0),
+        "type_counts": type_counts,
+        "applied_settings": {
+            k: applied.get(k)
+            for k in (
+                "enable_support",
+                "support_type",
+                "ironing_type",
+                "enable_wrapping_detection",
+                "interlocking_beam",
+                "wall_generator",
+                "top_surface_pattern",
+                "detect_thin_wall",
+                "filament_map_mode",
+                "print_sequence",
+            )
+            if k in applied
+        },
+    }
+
+
 def slice_artifact(
     project: Path,
     *,
@@ -441,6 +547,7 @@ def slice_artifact(
     material: str = "pla",
     materials: list[str] | None = None,
     supports: bool = False,
+    support_policy: str | None = None,
     infill_pct: int | None = None,
     wall_loops: int | None = None,
     arrange: bool = True,
@@ -474,6 +581,14 @@ def slice_artifact(
         if not artifact_path.is_file():
             raise FileNotFoundError(f"Artifact not found: {artifact_path}")
 
+    effective_policy = str(
+        support_policy
+        or (manufacturing_config.get("support_policy") if isinstance(manufacturing_config, dict) else None)
+        or "automatic"
+    ).strip().lower()
+    if effective_policy == "strict_support_free":
+        supports = False
+
     artifact_sha = file_sha256(artifact_path)
     profiles = resolve_h2d_profiles(
         nozzle_mm=nozzle_mm,
@@ -486,6 +601,8 @@ def slice_artifact(
         manufacturing_config=manufacturing_config,
         system_dir=system_dir,
     )
+    if effective_policy == "strict_support_free":
+        profiles["process"]["enable_support"] = "0"
     settings_fp = profiles["settings_fingerprint"]
     slicer_ver = studio_info.get("version") or "unknown"
     cache_key = hashlib.sha256(f"{artifact_sha}:{settings_fp}:{arrange}:{slicer_ver}".encode()).hexdigest()[:16]
@@ -605,7 +722,7 @@ def slice_artifact(
         if executor is not None:
             executor(profiles, artifact_path, out_3mf)
             signed_rc, rc_msg = 0, "fixture"
-            stderr = ""
+            stdout, stderr = "", ""
         else:
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
@@ -619,6 +736,15 @@ def slice_artifact(
         if signed_rc != 0:
             raise RuntimeError(f"Bambu Studio slicing failed: {rc_msg} (stderr: {(stderr or '')[:300]})")
         parsed = parse_sliced_3mf(out_3mf)
+        slicer_warnings = parse_slicer_warnings(stdout, stderr)
+        toolpath_inspection = inspect_gcode_toolpaths(
+            out_3mf,
+            nozzle_mm=float(profiles["provenance"].get("nozzle_mm", nozzle_mm)),
+            layer_height=float(profiles["provenance"].get("layer_height_mm", layer_height)),
+        )
+        if effective_policy == "strict_support_free":
+            if toolpath_inspection.get("support_extrusion_segments", 0) > 0 or toolpath_inspection.get("applied_settings", {}).get("enable_support") == "1":
+                raise RuntimeError("strict_support_free policy violated: support extrusion or support setting detected in sliced 3MF.")
         applied = None
         if manufacturing_config is not None:
             applied = verify_applied_settings(out_3mf, manufacturing_config)
@@ -648,9 +774,13 @@ def slice_artifact(
                 "sliced_3mf_sha256": sliced_sha,
                 "settings_fingerprint": settings_fp,
                 "provenance": profiles["provenance"],
+                "support_policy": effective_policy,
                 "slicer_version": parsed.get("slicer_version") or slicer_ver,
                 "elapsed_s": elapsed,
                 "stats": parsed,
+                "slicer_warnings": slicer_warnings,
+                "cli_warning_note": "CLI exit code 0 does not guarantee GUI-only warnings are absent.",
+                "toolpath_inspection": toolpath_inspection,
                 "applied_settings": applied,
                 "variable_layer_height_applied": bool(applied and applied.get("variable_layer_height_applied")),
                 "live_slicer": executor is None,

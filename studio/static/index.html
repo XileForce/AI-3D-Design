@@ -79,6 +79,12 @@
             <option value="fastest">Fastest acceptable</option>
             <option value="minimum_material">Minimum material</option>
           </select>
+          <select id="newProjSupportPolicy" title="Support policy">
+            <option value="automatic" selected>Supports: automatic (recommended)</option>
+            <option value="prefer_support_free">Supports: prefer support-free</option>
+            <option value="strict_support_free">Supports: strictly support-free</option>
+            <option value="dedicated_support_material">Supports: dedicated support filament</option>
+          </select>
           <textarea id="newProjObjectives" rows="2" placeholder="Optional limits, such as under 8 hours or less than 200 grams"></textarea>
           <div class="row">
             <input id="newProjHours" type="number" min="0" step="0.5" placeholder="Max hours">

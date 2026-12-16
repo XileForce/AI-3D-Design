@@ -213,7 +213,7 @@ def test_standard_mode_keeps_valid_geometry_available_when_critic_unqualified(tm
     from studio.orchestrator import execute_design_request
 
     proj = tmp_path / "projects" / "unqual-std"
-    staged = _box(proj / "staged" / "mesh.stl")
+    staged = _box(proj / "staged" / "mesh.stl", extents=(143.38, 56.31, 40.0))
     sha = file_sha256(staged)
     (proj / "project.json").write_text(
         json.dumps({"project_type": "generative", "name": "unqual-std", "published_revision": "rev0"}),

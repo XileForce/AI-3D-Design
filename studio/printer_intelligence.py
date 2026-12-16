@@ -279,6 +279,16 @@ def normalize_h2d_telemetry(
 
 def _material_key_from_type(material_name: str) -> str:
     text = material_name.strip().lower().replace("-", "_").replace(" ", "_")
+    if "support" in text:
+        if "pla" in text and "petg" in text:
+            return "support_pla_petg"
+        if "abs" in text:
+            return "support_abs"
+        if "pla" in text:
+            return "support_pla"
+        return text
+    if "pva" in text:
+        return "pva"
     if "tpu" in text:
         return "tpu_90a" if "90" in text else "tpu_95a"
     if "pla" in text and "cf" in text:
@@ -365,9 +375,78 @@ def _nozzle_accepts(spool: dict[str, Any], nozzles: dict[str, Any], need_hrc: fl
         return True, "No hardened-nozzle requirement in the installed profile."
     if not targets:
         return False, "Nozzle material is unknown, so hardened-nozzle compatibility cannot be confirmed."
-    if any(entry.get("material") == "hardened_steel" for entry in targets):
-        return True, "An installed hardened steel nozzle can run this profile."
+    if any(entry.get("material") in {"hardened_steel", "tungsten_carbide"} for entry in targets):
+        return True, "An installed hardened/tungsten-carbide nozzle can run this profile."
     return False, "The installed nozzle is not hardened steel, which this profile requests."
+
+
+SUPPORT_MATERIAL_COMPATIBILITY: dict[str, list[dict[str, Any]]] = {
+    "pla": [
+        {"key": "support_pla", "kind": "breakaway", "role": "interface_or_full", "note": "Bambu Support For PLA"},
+        {"key": "support_pla_petg", "kind": "breakaway", "role": "interface_or_full", "note": "Bambu Support For PLA/PETG"},
+        {"key": "pva", "kind": "soluble", "role": "interface_or_full", "note": "Water-soluble PVA (keep dry)"},
+        {"key": "petg", "kind": "interface_only", "role": "interface", "note": "PETG non-bonding interface for PLA"},
+    ],
+    "petg": [
+        {"key": "support_pla_petg", "kind": "breakaway", "role": "interface_or_full", "note": "Bambu Support For PLA/PETG"},
+        {"key": "pla", "kind": "interface_only", "role": "interface", "note": "PLA non-bonding interface for PETG"},
+    ],
+    "abs": [
+        {"key": "support_abs", "kind": "breakaway", "role": "interface_or_full", "note": "Bambu Support For ABS"},
+    ],
+    "asa": [
+        {"key": "support_abs", "kind": "breakaway", "role": "interface_or_full", "note": "Bambu Support For ABS (compatible with ASA)"},
+    ],
+}
+
+
+def recommend_support_filament(
+    model_material: str,
+    printer_config: dict[str, Any],
+    *,
+    support_policy: str = "automatic",
+) -> dict[str, Any]:
+    """Match compatible support/interface filaments against live H2D/AMS inventory."""
+    mat = str(model_material or "pla").lower().strip()
+    if support_policy in {"strict_support_free", "prefer_support_free"}:
+        return {
+            "mode": "none" if support_policy == "strict_support_free" else "same_material_if_needed",
+            "compatible_options": [],
+            "loaded_match": None,
+            "manual_bambu_preparation_required": False,
+            "note": f"Support policy '{support_policy}' avoids dedicated support material.",
+        }
+    options = SUPPORT_MATERIAL_COMPATIBILITY.get(mat, [])
+    spools = [s for s in _loaded_spools(printer_config) if s.get("occupied")]
+    loaded_match = None
+    for opt in options:
+        for sp in spools:
+            sp_key = _material_key_from_type(str(sp.get("brand") or sp.get("material") or ""))
+            if sp_key == opt["key"] and sp_key != mat:
+                loaded_match = {**opt, "spool": sp}
+                break
+        if loaded_match:
+            break
+    if support_policy == "dedicated_support_material" and not loaded_match and not options:
+        return {
+            "mode": "same_material_fallback",
+            "compatible_options": [],
+            "loaded_match": None,
+            "manual_bambu_preparation_required": False,
+            "note": f"No dedicated support filament is listed for '{mat}'; using same-material supports.",
+        }
+    return {
+        "mode": "dedicated_interface" if loaded_match else "same_material",
+        "compatible_options": options,
+        "loaded_match": loaded_match,
+        "manual_bambu_preparation_required": bool(loaded_match),
+        "note": (
+            f"Compatible support filament '{loaded_match['spool'].get('brand')}' is loaded; "
+            "dual-material H2D slicing requires manual Bambu Studio GUI preparation."
+            if loaded_match
+            else "No dedicated support filament loaded; using ordinary same-material supports."
+        ),
+    }
 
 
 def recommend_loaded_material(

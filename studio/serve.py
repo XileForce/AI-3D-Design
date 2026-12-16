@@ -614,10 +614,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 if size_mm < 5.0 or size_mm > 350.0:
                     self._send_json({"error": "Size must be between 5 and 350 mm."}, status=400)
                     return
-                from studio.intent import normalize_manufacturing_objective
+                from studio.intent import normalize_manufacturing_objective, normalize_support_policy
 
                 try:
                     objective = normalize_manufacturing_objective(body.get("manufacturing_objective"))
+                    support_policy = normalize_support_policy(body.get("support_policy"))
                 except ValueError as exc:
                     self._send_json({"error": str(exc)}, status=400)
                     return
@@ -693,6 +694,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                             color_preferences=list(body.get("color_preferences") or []),
                             use_loaded_only=bool(body.get("use_loaded_only")),
                             hardware_changes_acceptable=bool(body.get("hardware_changes_acceptable")),
+                            support_policy=support_policy,
                             time_constraint_hours=float(body["time_constraint_hours"]) if body.get("time_constraint_hours") not in (None, "") else None,
                             material_limit_grams=float(body["material_limit_grams"]) if body.get("material_limit_grams") not in (None, "") else None,
                             known_dimensions_mm=dict(body.get("known_dimensions_mm") or {}),
@@ -839,12 +841,15 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 with _JOB_LOCK:
                     _ACTIVE_SLICES += 1
                 try:
+                    req_policy = str(body.get("support_policy") or "automatic")
+                    req_supports = False if req_policy == "strict_support_free" else bool(body.get("supports", True))
                     rep = slice_artifact(
                         project,
                         nozzle_mm=float(body.get("nozzle_mm", 0.4)),
                         layer_height=float(body.get("layer_height", 0.20)),
                         material=str(body.get("material", "pla")),
-                        supports=bool(body.get("supports", True)),
+                        supports=req_supports,
+                        support_policy=req_policy,
                     )
                     self._send_json(rep)
                 finally:
@@ -862,6 +867,8 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     approved_sha256=body.get("approved_sha256"),
                     manual_visual_sha=body.get("manual_visual_sha"),
                     manual_requirements_sha=body.get("manual_requirements_sha"),
+                    approved_dimension_revision=bool(body.get("approved_dimension_revision", False)),
+                    dimension_revision_reason=body.get("dimension_revision_reason"),
                 )
                 self._send_json(res)
                 return
@@ -1076,6 +1083,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     purpose_kind=str(body.get("purpose_kind") or "auto"),
                     material=str(body.get("material") or "pla"),
                     manufacturing_objective=str(body.get("objective") or "automatic"),
+                    support_policy=str(body.get("support_policy") or "automatic"),
                     expected_loads=str(body.get("expected_loads") or ""),
                     operating_temp_c=float(body["operating_temp_c"]) if body.get("operating_temp_c") is not None else None,
                     outdoor_exposure=bool(body.get("outdoor_exposure", False)),

@@ -17,11 +17,13 @@ from studio.intent import (
     assess_brief_questions,
     infer_purpose_kind,
     normalize_manufacturing_objective,
+    normalize_support_policy,
 )
 from studio.printer_intelligence import (
     default_printer_config,
     plan_dual_nozzle_assignment,
     recommend_loaded_material,
+    recommend_support_filament,
 )
 from studio.slicer import NOZZLE_PROCESS_MAP
 
@@ -40,6 +42,16 @@ SUPPORTED_PROCESS_KEYS = {
     "brim_type",
     "top_shell_layers",
     "bottom_shell_layers",
+    "ironing_type",
+    "enable_wrapping_detection",
+    "interlocking_beam",
+    "wall_generator",
+    "top_surface_pattern",
+    "detect_thin_wall",
+    "elefant_foot_compensation",
+    "fuzzy_skin",
+    "print_sequence",
+    "filament_map_mode",
 }
 # Never applied as invented overrides. User calibration is referenced, not rewritten.
 UNAPPLIED_OVERRIDE_KEYS = {
@@ -244,6 +256,83 @@ def _nozzle_choice(brief: DesignBrief, objective: str, printer_config: dict[str,
     }
 
 
+def select_advanced_slicer_settings(
+    brief: DesignBrief,
+    *,
+    objective: str,
+    material: str,
+    printability: dict[str, Any] | None = None,
+    multi_material: bool = False,
+    dedicated_support: bool = False,
+    sequential_ok: bool = False,
+) -> dict[str, Any]:
+    """Select verified Bambu Studio 02.09.02.65 H2D advanced surface & protection settings."""
+    mat_low = str(material or "pla").lower()
+    metrics = (printability or {}).get("surface_metrics") or {}
+    findings = (printability or {}).get("findings") or []
+    exposed_top = float(metrics.get("exposed_horizontal_top_area_mm2", 0.0) or 0.0)
+    topmost_top = float(metrics.get("topmost_horizontal_area_mm2", 0.0) or 0.0)
+    has_thin = any(f.get("category") in {"thin_features", "nozzle_challenge"} for f in findings)
+
+    # 1. Adaptive ironing: never universal; requires large exposed horizontal surface + compatible material + visual/precision goal
+    ironing_compat = not ("tpu" in mat_low)
+    if ironing_compat and objective in {"visual_quality", "precision"} and (exposed_top >= 120.0 or topmost_top >= 80.0):
+        ironing_type = "topmost" if topmost_top >= 80.0 and exposed_top < topmost_top * 1.4 else "top"
+        ironing_reason = f"Exposed top horizontal area ({exposed_top:.1f} mm^2) benefits from '{ironing_type}' ironing."
+    else:
+        ironing_type = "no ironing"
+        ironing_reason = "Ironing disabled by default (insufficient flat exposed area, non-surface objective, or flexible material)."
+
+    # 2. Clumping detection by probing: default enabled for by-layer, incompatible with sequential by-object
+    print_sequence = "by object" if sequential_ok else "by layer"
+    if print_sequence == "by layer":
+        clumping = "1"
+        clumping_reason = "Clumping detection enabled by default for layer-by-layer H2D printing."
+    else:
+        clumping = "0"
+        clumping_reason = "Clumping detection disabled when sequential by-object printing is active."
+
+    # 3. Beam interlocking: selective for permanent multi-material interfaces only
+    interlocking = "1" if (multi_material and not dedicated_support) else "0"
+    interlocking_reason = (
+        "Enabled for permanent multi-material mechanical interface."
+        if interlocking == "1"
+        else "Disabled for single-material or removable support interface printing."
+    )
+
+    # 4. Filament assignment strategy: Convenience Mode default ('Auto For Flush')
+    filament_map_mode = "Auto For Flush"
+
+    # 5. Wall generator & surface settings
+    wall_generator = "arachne" if (has_thin or objective == "visual_quality") else "classic"
+    detect_thin_wall = "1" if has_thin else "0"
+    top_surface_pattern = "monotonicline"
+    elefant_foot = "0.15" if (objective == "precision" or brief.fit_critical_measurements) else "0.10"
+
+    overrides = {
+        "ironing_type": ironing_type,
+        "enable_wrapping_detection": clumping,
+        "interlocking_beam": interlocking,
+        "filament_map_mode": filament_map_mode,
+        "wall_generator": wall_generator,
+        "top_surface_pattern": top_surface_pattern,
+        "detect_thin_wall": detect_thin_wall,
+        "elefant_foot_compensation": elefant_foot,
+        "print_sequence": print_sequence,
+        "fuzzy_skin": "none",
+    }
+    return {
+        "overrides": overrides,
+        "reasons": {
+            "ironing_type": ironing_reason,
+            "enable_wrapping_detection": clumping_reason,
+            "interlocking_beam": interlocking_reason,
+            "wall_generator": f"Selected '{wall_generator}' based on thin-feature findings and objective '{objective}'.",
+        },
+        "note": "Calibrated ironing flow/speed/spacing/inset are preserved from user/system presets and never invented.",
+    }
+
+
 def _process_settings(settings: dict[str, Any]) -> list[dict[str, Any]]:
     proposed = [
         ("layer_height", f"{float(settings['layer_height_mm']):.2f}", "supported"),
@@ -262,6 +351,8 @@ def _process_settings(settings: dict[str, Any]) -> list[dict[str, Any]]:
         ("pressure_advance", "preserved-calibration-only", "unsupported"),
         ("shrinkage_compensation", "not-applied", "unsupported"),
     ]
+    for adv_k, adv_v in (settings.get("advanced_overrides") or {}).items():
+        proposed.append((str(adv_k), str(adv_v), "supported"))
     rows = []
     for key, value, status in proposed:
         if status == "supported" and key not in SUPPORTED_PROCESS_KEYS:
@@ -321,8 +412,39 @@ def build_manufacturing_configuration(
     objective: str,
     material_rec: dict[str, Any],
     preserved_calibration: dict[str, Any] | None,
+    printability: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    settings = _objective_settings(brief, objective, material_rec["recommended_material"])
+    settings = dict(_objective_settings(brief, objective, material_rec["recommended_material"]))
+    support_policy = normalize_support_policy(getattr(brief, "support_policy", "automatic"))
+    material = material_rec["recommended_material"]
+    support_mat_rec = None
+    if support_policy == "strict_support_free":
+        settings["support_strategy"] = "none"
+        settings["reasons"] = list(settings["reasons"]) + ["Strict support-free policy active: generated supports disabled."]
+    elif support_policy == "prefer_support_free":
+        has_blocking_overhang = any(
+            f.get("category") in {"horizontal_lip", "floating_region"}
+            for f in ((printability or {}).get("findings") or [])
+        )
+        if not has_blocking_overhang:
+            settings["support_strategy"] = "none"
+    elif support_policy == "dedicated_support_material":
+        support_mat_rec = recommend_support_filament(material, printer_config, support_policy=support_policy)
+        settings["support_strategy"] = "tree_auto"
+        settings["reasons"] = list(settings["reasons"]) + [support_mat_rec.get("note", "Dedicated support filament evaluated.")]
+
+    multi_material = bool(len(getattr(brief, "materials", []) or []) > 1)
+    dedicated_sup = bool(support_mat_rec and support_mat_rec.get("loaded_match"))
+    adv = select_advanced_slicer_settings(
+        brief,
+        objective=objective,
+        material=material,
+        printability=printability,
+        multi_material=multi_material,
+        dedicated_support=dedicated_sup,
+    )
+    settings["advanced_overrides"] = adv["overrides"]
+
     nozzle = _nozzle_choice(brief, objective, printer_config)
     layer = float(settings["layer_height_mm"])
     if not _layer_supported(nozzle["nozzle_mm"], layer):
@@ -336,11 +458,12 @@ def build_manufacturing_configuration(
         layer = replacement
     plate = (printer_config.get("build_plate") or {}).get("selected")
     process = _process_settings(settings)
-    material = material_rec["recommended_material"]
     from studio.slicer import MATERIAL_FILAMENT_MAP
 
     return {
         "objective": objective,
+        "support_policy": support_policy,
+        "support_material_recommendation": support_mat_rec,
         "printer_profile": "Bambu Lab H2D",
         "nozzle_mm": nozzle["nozzle_mm"],
         "nozzle": nozzle,
@@ -361,6 +484,7 @@ def build_manufacturing_configuration(
         "orientation": settings["orientation"],
         "brim_type": settings["brim_type"],
         "mating_clearance_mm": settings["mating_clearance_mm"],
+        "advanced_settings": adv,
         "process_settings": process,
         "supported_process_overrides": [row for row in process if row["status"] == "supported"],
         "unsupported_process_overrides": [row for row in process if row["status"] != "supported"],
@@ -466,6 +590,7 @@ def plan_purpose_driven_manufacturing(
     use_loaded_only: bool | None = None,
     objective: str | None = None,
     simulation_hook: SimulationHook | None = None,
+    printability: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Plan geometry intent and one validated manufacturing configuration."""
     cfg = printer_config or default_printer_config()
@@ -488,6 +613,7 @@ def plan_purpose_driven_manufacturing(
         objective=resolved,
         material_rec=material_rec,
         preserved_calibration=preserved,
+        printability=printability,
     )
     features = _feature_requests(resolved, purpose)
     improvements = list(configuration["reasons"])
@@ -499,6 +625,8 @@ def plan_purpose_driven_manufacturing(
         "purpose_kind": purpose,
         "requested_objective": normalize_manufacturing_objective(objective if objective is not None else brief.manufacturing_objective),
         "resolved_objective": resolved,
+        "support_policy": configuration["support_policy"],
+        "support_material_recommendation": configuration.get("support_material_recommendation"),
         "clarifying_questions": questions,
         "blocking_questions": bool(questions) and resolved in {"strength", "precision"} and not brief.fit_critical_measurements and not brief.known_dimensions_mm,
         "material_recommendation": material_rec,
@@ -517,6 +645,7 @@ def plan_purpose_driven_manufacturing(
             "mating_clearance_mm": configuration["mating_clearance_mm"],
             "gusset_thickness_mm": 3.2 if resolved == "strength" else None,
         },
+        "advanced_settings": configuration["advanced_settings"],
         "manufacturing_configuration": configuration,
         "required_feature_functions": features,
         "evidence": {

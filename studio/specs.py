@@ -250,7 +250,7 @@ def suggest_print_settings(material_key: str, *, structural: bool, wants_support
 # Sources: GM 1967 Camaro AMA specifications (184.6 in L x 72.5 in W x 51.5 in H, 108.1 in wheelbase).
 KNOWN_OBJECT_PROPORTIONS: dict[str, dict[str, Any]] = {
     "1967_camaro": {
-        "keywords": ("1967 camaro", "67 camaro", "1967 chevrolet camaro", "camaro"),
+        "keywords": ("1967 camaro", "67 camaro", "'67 camaro", "1967 chevrolet camaro", "1967 camaro ss", "camaro ss 1967"),
         "source": "GM 1967 Chevrolet Camaro stock coupe specifications (184.6 x 72.5 x 51.5 in; 108.1 in wheelbase)",
         "length_mm": 4688.8,
         "width_mm": 1841.5,
@@ -276,14 +276,16 @@ def assess_dimensional_accuracy(
     dimension_axis: str = "height",
     requested_size_mm: float | None = None,
     max_error_ratio: float = 0.15,
+    wheelbase_measured_mm: float | None = None,
 ) -> dict[str, Any]:
     """Independent dimensional acceptance check against supplied or verified object proportions.
 
-    Rejects replicas whose longest dimension matches the request while secondary
-    axes (width, height) are severely distorted.
+    Distinguishes strict_dimension (user-supplied), approximate_proportion (known spec),
+    and aesthetic_preference. Rejects replicas whose longest dimension matches the request
+    while secondary axes (width, height) are severely distorted.
     """
     if len(extents_mm) != 3:
-        return {"checked": False, "passed": True, "status": "NOT_APPLICABLE", "reason": "Invalid extents."}
+        return {"checked": False, "passed": True, "status": "NOT_APPLICABLE", "requirement_class": "aesthetic_preference", "reason": "Invalid extents."}
     x, y, z = float(extents_mm[0]), float(extents_mm[1]), float(extents_mm[2])
     actual = {
         "length": round(max(x, y), 2),
@@ -293,10 +295,15 @@ def assess_dimensional_accuracy(
 
     expected: dict[str, float] = {}
     source = "none"
+    requirement_class = "aesthetic_preference"
+    wheelbase_expected = None
     supplied = {str(k).lower(): float(v) for k, v in (known_dimensions_mm or {}).items() if v is not None and float(v) > 0}
     if supplied and len(supplied) >= 2:
         expected = {k: round(v, 2) for k, v in supplied.items() if k in {"length", "width", "height"}}
+        if "wheelbase" in supplied:
+            wheelbase_expected = round(supplied["wheelbase"], 2)
         source = "user_supplied_dimensions"
+        requirement_class = "strict_dimension"
     else:
         known = lookup_known_proportions(description)
         if known:
@@ -310,15 +317,22 @@ def assess_dimensional_accuracy(
                 "width": round(ref_w * scale, 2),
                 "height": round(ref_h * scale, 2),
             }
+            if known.get("wheelbase_mm"):
+                wheelbase_expected = round(float(known["wheelbase_mm"]) * scale, 2)
             source = str(known["source"])
+            requirement_class = "approximate_proportion"
 
     if not expected:
         return {
             "checked": False,
             "passed": True,
             "status": "NOT_APPLICABLE",
+            "requirement_class": "aesthetic_preference",
             "actual_mm": actual,
             "expected_mm": None,
+            "wheelbase_expected_mm": None,
+            "wheelbase_measured_mm": None,
+            "wheelbase_verified": False,
             "source": None,
         }
 
@@ -327,14 +341,23 @@ def assess_dimensional_accuracy(
         if exp_val > 0 and axis in actual:
             errors_pct[axis] = round(abs(actual[axis] - exp_val) / exp_val * 100.0, 2)
 
+    wb_verified = False
+    if wheelbase_expected is not None and wheelbase_measured_mm is not None and wheelbase_expected > 0:
+        errors_pct["wheelbase"] = round(abs(float(wheelbase_measured_mm) - wheelbase_expected) / wheelbase_expected * 100.0, 2)
+        wb_verified = True
+
     max_err = max(errors_pct.values()) if errors_pct else 0.0
     passed = max_err <= (max_error_ratio * 100.0)
     return {
         "checked": True,
         "passed": passed,
         "status": "PASS" if passed else "FAIL_PROPORTIONAL_DISTORTION",
+        "requirement_class": requirement_class,
         "actual_mm": actual,
         "expected_mm": expected,
+        "wheelbase_expected_mm": wheelbase_expected,
+        "wheelbase_measured_mm": round(float(wheelbase_measured_mm), 2) if wheelbase_measured_mm is not None else None,
+        "wheelbase_verified": wb_verified,
         "errors_pct": errors_pct,
         "max_error_pct": round(max_err, 2),
         "tolerance_pct": round(max_error_ratio * 100.0, 1),

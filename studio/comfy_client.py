@@ -305,8 +305,12 @@ def handoff_smoke_prompt(image_filename: str | None = None) -> dict[str, Any]:
                 "inputs": {"bg_removal_model": ["1", 0], "image": ["2", 0]},
             },
             "4": {
+                "class_type": "MaskToImage",
+                "inputs": {"mask": ["3", 0]},
+            },
+            "5": {
                 "class_type": "PreviewImage",
-                "inputs": {"images": ["3", 0]},
+                "inputs": {"images": ["4", 0]},
             },
         }
     return {

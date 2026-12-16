@@ -207,6 +207,18 @@ def store_candidate_from_mesh(
         "eligible": eligible,
         "readiness": assessment["readiness"],
         "design_fidelity_status": design_fidelity,
+        "requirements_sha256": (
+            __import__("hashlib")
+            .sha256(
+                json.dumps(
+                    {"description": description, "known_dimensions_mm": known_dimensions_mm or {}, "dimension_axis": dimension_axis, "height_mm": height_mm},
+                    sort_keys=True,
+                ).encode("utf-8")
+            )
+            .hexdigest()[:16]
+            if (description or known_dimensions_mm)
+            else None
+        ),
         "dimensional_accuracy": dim_acc,
         "repair_outcome": repair_report.get("outcome"),
         "stats": assessment["stats"],
@@ -361,12 +373,29 @@ def manual_visual_approval_matches(candidate: dict[str, Any]) -> bool:
     return True
 
 
+def manual_dimension_revision_matches(candidate: dict[str, Any]) -> bool:
+    rev = candidate.get("manual_dimension_revision") or {}
+    sha = rev.get("geometry_sha256")
+    if not sha or sha != candidate.get("stl_sha256") or not str(rev.get("reason") or "").strip():
+        return False
+    cand_req = candidate.get("requirements_sha256") or (candidate.get("visual_review") or {}).get("requirements_sha256")
+    if cand_req and rev.get("requirements_sha256") != cand_req:
+        return False
+    return True
+
+
 def publication_block_reason(candidate: dict[str, Any]) -> str | None:
     """Why this candidate cannot be published. Exploration uses a separate gate."""
     if not candidate.get("eligible"):
         return "Geometry is not eligible for publication."
     if candidate.get("rejected_by_correction_guard"):
         return "Candidate was rejected by the correction guard."
+    dim = candidate.get("dimensional_accuracy") or {}
+    if dim.get("checked") and not dim.get("passed") and not manual_dimension_revision_matches(candidate):
+        return (
+            f"Dimensional accuracy failed ({dim.get('status')}: max error {dim.get('max_error_pct')}%). "
+            "Visual approval cannot override dimensional distortion; provide an explicit dimension revision or regenerate."
+        )
     state = visual_requirement_state(candidate)
     candidate["visual_requirement_state"] = state
     if state == "failed":
@@ -509,6 +538,8 @@ def publish_candidate(
     approved_sha256: str | None = None,
     manual_visual_sha: str | None = None,
     manual_requirements_sha: str | None = None,
+    approved_dimension_revision: bool = False,
+    dimension_revision_reason: str | None = None,
     cancel_event: Any = None,
 ) -> dict[str, Any]:
     """Promote an evaluated candidate to the active published design after live integrity & geometry checks."""
@@ -555,14 +586,44 @@ def publish_candidate(
                 "source": "explicit",
             }
             cjson.write_text(json.dumps(rec, indent=2), encoding="utf-8")
-    block = publication_block_reason(rec)
-    if block:
-        raise PermissionError(block)
-
     dim_axis = str(rec.get("dimension_axis") or "height")
     live_assessment = assess_print_mesh(stl_src, requested_height_mm=rec.get("height_mm"), dimension_axis=dim_axis)
     if live_assessment["readiness"] not in {"GEOMETRY_VALIDATED", "VALIDATED_WITH_WARNINGS"}:
         raise ValueError(f"Live geometry revalidation failed for {candidate_id}: {live_assessment['readiness']}")
+
+    # Live dimensional revalidation on actual manufacturing geometry
+    prior_dim = rec.get("dimensional_accuracy") or {}
+    if prior_dim.get("checked") or rec.get("known_dimensions_mm") or rec.get("description"):
+        from studio.specs import assess_dimensional_accuracy
+
+        live_dim = assess_dimensional_accuracy(
+            live_assessment["stats"]["extents_mm"],
+            description=str(rec.get("description") or ""),
+            known_dimensions_mm=rec.get("known_dimensions_mm"),
+            dimension_axis=dim_axis,
+            requested_size_mm=rec.get("height_mm"),
+        )
+        if live_dim.get("checked"):
+            rec["dimensional_accuracy"] = live_dim
+        effective_dim = live_dim if live_dim.get("checked") else prior_dim
+        if effective_dim.get("checked") and not effective_dim.get("passed"):
+            if approved_dimension_revision and str(dimension_revision_reason or "").strip():
+                cand_req = rec.get("requirements_sha256") or (rec.get("visual_review") or {}).get("requirements_sha256")
+                rec["manual_dimension_revision"] = {
+                    "geometry_sha256": live_stl_sha,
+                    "requirements_sha256": cand_req,
+                    "reason": str(dimension_revision_reason).strip(),
+                }
+                cjson.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+            elif not manual_dimension_revision_matches(rec):
+                raise PermissionError(
+                    f"Dimensional validation failed ({effective_dim.get('status')}: max error {effective_dim.get('max_error_pct')}%). "
+                    "Visual approval cannot override dimensional distortion."
+                )
+
+    block = publication_block_reason(rec)
+    if block:
+        raise PermissionError(block)
 
     revision = new_revision_id(candidate_id)
     staging = project / ".cache" / "staging" / revision

@@ -105,6 +105,7 @@ class DesignRequest:
     hardware_changes_acceptable: bool = False
     reference_views: list[dict[str, Any]] = field(default_factory=list)
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
+    support_policy: str = "automatic"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -146,6 +147,7 @@ class DesignBrief:
     hardware_changes_acceptable: bool = False
     reference_views: list[dict[str, Any]] = field(default_factory=list)
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
+    support_policy: str = "automatic"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -196,7 +198,42 @@ def brief_from_request(request: DesignRequest) -> DesignBrief:
         hardware_changes_acceptable=bool(request.hardware_changes_acceptable),
         reference_views=list(request.reference_views),
         known_dimensions_mm=known,
+        support_policy=normalize_support_policy(request.support_policy, f"{request.description} {request.manufacturing_objectives}"),
     )
+
+
+VALID_SUPPORT_POLICIES = (
+    "automatic",
+    "prefer_support_free",
+    "strict_support_free",
+    "dedicated_support_material",
+)
+
+
+def normalize_support_policy(policy: str | None = None, text: str = "") -> str:
+    """Resolve canonical support policy from explicit field or natural-language requirements."""
+    raw = str(policy or "").strip().lower()
+    if raw in VALID_SUPPORT_POLICIES and raw != "automatic":
+        return raw
+    low = (text or "").lower()
+    if any(
+        kw in low
+        for kw in (
+            "no supports",
+            "no support",
+            "without supports",
+            "without support",
+            "support-free",
+            "support free",
+            "strict_support_free",
+        )
+    ):
+        return "strict_support_free"
+    if any(kw in low for kw in ("minimize supports", "minimal supports", "prefer support-free", "prefer_support_free")):
+        return "prefer_support_free"
+    if any(kw in low for kw in ("dedicated support", "soluble support", "support interface", "breakaway support", "dedicated_support_material")):
+        return "dedicated_support_material"
+    return raw if raw in VALID_SUPPORT_POLICIES else "automatic"
 
 
 def design_brief_path(project: Path) -> Path:

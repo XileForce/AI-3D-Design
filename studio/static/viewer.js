@@ -835,10 +835,12 @@ sliceBtn.addEventListener("click", async () => {
   sliceSummary.textContent = "Slicing in Bambu Studio...";
   sliceBtn.disabled = true;
   try {
+    const policyEl = document.getElementById("newProjSupportPolicy");
+    const policy = policyEl ? policyEl.value : "automatic";
     await apiFetch("/api/slice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ supports: true }),
+      body: JSON.stringify({ supports: policy !== "strict_support_free", support_policy: policy }),
     });
     await refreshAll(false);
   } catch (err) {
@@ -965,6 +967,7 @@ genBtn.addEventListener("click", async () => {
     dimension_axis: document.getElementById("newProjAxis").value,
     quality_mode: document.getElementById("newProjMode").value,
     manufacturing_objective: document.getElementById("newProjObjective").value,
+    support_policy: document.getElementById("newProjSupportPolicy") ? document.getElementById("newProjSupportPolicy").value : "automatic",
     manufacturing_objectives: document.getElementById("newProjObjectives").value,
     time_constraint_hours: document.getElementById("newProjHours").value || null,
     material_limit_grams: document.getElementById("newProjGrams").value || null,
@@ -1147,11 +1150,13 @@ if (printerPlanBtn) {
     try {
       clearError();
       const objEl = document.getElementById("mfgObjective");
+      const policyEl = document.getElementById("newProjSupportPolicy");
       const data = await apiFetch("/api/printer/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           objective: objEl ? objEl.value : "automatic",
+          support_policy: policyEl ? policyEl.value : "automatic",
           use_loaded_only: printerLoadedOnly ? printerLoadedOnly.checked : false,
         }),
       });
@@ -1164,7 +1169,9 @@ if (printerPlanBtn) {
       const grams = m.estimated_filament_grams == null ? "unavailable" : m.estimated_filament_grams;
       const reason = (plan.manufacturing_configuration && plan.manufacturing_configuration.reasons && plan.manufacturing_configuration.reasons[0]) || "";
       const hardware = plan.manufacturing_configuration && plan.manufacturing_configuration.hardware_change_required ? " Hardware change required." : "";
-      printerPlanOut.textContent = `Purpose: ${plan.purpose_kind} | Objective: ${plan.resolved_objective} | Material: ${mat} | Recommended: ${cfg.name || "unverified"} ${cfg.layer_height_mm || "?"}mm walls ${cfg.wall_loops || "?"} | Time: ${minutes} | Filament: ${grams} | slicer_verified=${!!sel.slicer_verified}. ${reason}${hardware}`;
+      const adv = (plan.advanced_settings && plan.advanced_settings.overrides) || {};
+      const advText = adv.ironing_type ? ` | Ironing: ${adv.ironing_type} | Clumping: ${adv.enable_wrapping_detection === "1" ? "on" : "off"} | Walls: ${adv.wall_generator || "classic"}` : "";
+      printerPlanOut.textContent = `Purpose: ${plan.purpose_kind} | Objective: ${plan.resolved_objective} | Supports: ${plan.support_policy || "automatic"} | Material: ${mat}${advText} | Recommended: ${cfg.name || "unverified"} ${cfg.layer_height_mm || "?"}mm walls ${cfg.wall_loops || "?"} | Time: ${minutes} | Filament: ${grams} | slicer_verified=${!!sel.slicer_verified}. ${reason}${hardware}`;
     } catch (err) {
       showError(err.message);
     }

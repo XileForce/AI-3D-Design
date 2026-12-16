@@ -129,7 +129,7 @@ def test_unavailable_vision_requires_manual_approval_and_web_submit(tmp_path: Pa
     from studio.orchestrator import execute_design_request
 
     proj = tmp_path / "projects" / "manual-bracket"
-    staged = _box(proj / "staged" / "mesh.stl")
+    staged = _box(proj / "staged" / "mesh.stl", extents=(143.38, 56.31, 40.0))
     sha = file_sha256(staged)
     (proj / "project.json").write_text(
         json.dumps({"project_type": "generative", "name": "manual-bracket", "published_revision": "kept"}),
@@ -224,7 +224,7 @@ def test_failed_slice_publication_restores_the_previous_project(tmp_path: Path) 
 
     proj = tmp_path / "projects" / "slice-safe"
     previous = _box(proj / "exports" / "stl" / "mesh.stl", extents=(20.0, 20.0, 20.0))
-    staged = _box(proj / ".cache" / "staging" / "staged" / "exports" / "stl" / "mesh.stl")
+    staged = _box(proj / ".cache" / "staging" / "staged" / "exports" / "stl" / "mesh.stl", extents=(143.38, 56.31, 40.0))
     sha = file_sha256(staged)
     (proj / "project.json").write_text(
         json.dumps(

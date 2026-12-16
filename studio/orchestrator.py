@@ -505,6 +505,52 @@ def _commit_standard_result(project: Path, request: DesignRequest, gen_meta: dic
         return {"status": "cancelled", "visual_review": None, "generation": gen_meta, "published": False}
     if not mesh.get("staged"):
         return {"status": "failed", "visual_review": None, "generation": gen_meta, "published": False}
+
+    # Enforce independent dimensional acceptance on staged Standard geometry before review/publication
+    from studio.specs import assess_dimensional_accuracy, lookup_known_proportions
+
+    staged_stl = Path(str(mesh.get("print_stl") or ""))
+    if staged_stl.is_file() and (request.known_dimensions_mm or lookup_known_proportions(request.description)):
+        import trimesh
+
+        try:
+            sm = trimesh.load(staged_stl, force="mesh", process=False)
+            dim_res = assess_dimensional_accuracy(
+                [float(v) for v in sm.extents],
+                description=request.description,
+                known_dimensions_mm=request.known_dimensions_mm,
+                dimension_axis=request.dimension_axis,
+                requested_size_mm=request.size_mm,
+            )
+        except Exception:
+            dim_res = {"checked": False, "passed": True}
+        if dim_res.get("checked") and not dim_res.get("passed"):
+            staged_sha = file_sha256(staged_stl)
+            reports_dir = project / "reports"
+            reports_dir.mkdir(parents=True, exist_ok=True)
+            (reports_dir / "dimensional_acceptance.json").write_text(json.dumps(dim_res, indent=2), encoding="utf-8")
+            pending_dim = {
+                "geometry_sha256": staged_sha,
+                "print_stl": str(staged_stl),
+                "staging_dir": mesh.get("staging_dir"),
+                "manifest_fields": mesh.get("manifest_fields"),
+                "dimensional_failure": True,
+                "requires_dimension_revision": True,
+                "dimensional_accuracy": dim_res,
+                "note": (
+                    f"Dimensional acceptance failed ({dim_res.get('status')}: max error {dim_res.get('max_error_pct')}%). "
+                    "Candidate preserved for inspection; approve an explicit dimension revision to publish."
+                ),
+            }
+            (reports_dir / "manual_review_pending.json").write_text(json.dumps(pending_dim, indent=2), encoding="utf-8")
+            return {
+                "status": "dimensional_validation_failed",
+                "visual_review": None,
+                "generation": gen_meta,
+                "published": False,
+                "dimensional_accuracy": dim_res,
+                "note": pending_dim["note"],
+            }
     decision = _run_standard_visual_review_and_correction(
         project,
         request,
@@ -928,13 +974,36 @@ def execute_design_request(
             mv_cap = assess_multiview_capability(None, None)
 
         if request.references:
+            from studio.multiview import classify_subject, register_reference_set, validate_reference_consistency
+
             ref_meta = _stage_supplied_references(project, list(request.references))
-            supplied_labels = [canonical_view(p.stem) or "unlabeled" for p in [Path(x) for x in request.references]]
+            supplied_records = []
+            supplied_labels = []
+            three_q_path: Path | None = None
             for p_str in request.references:
-                lbl = canonical_view(Path(p_str).stem)
+                p_obj = Path(p_str)
+                lbl = canonical_view(p_obj.stem)
+                supplied_labels.append(lbl or "unlabeled")
+                supplied_records.append({"path": str(p_obj), "view_label": lbl, "origin": "supplied_photograph"})
                 if lbl in CARDINAL_VIEWS:
-                    mv_view_paths[lbl] = Path(p_str)
+                    mv_view_paths[lbl] = p_obj
+                elif lbl == "three_quarter" and three_q_path is None:
+                    three_q_path = p_obj
             wf_choice = select_reconstruction_workflow(request.quality_mode, request.description, supplied_labels, mv_cap)
+            if len(supplied_records) >= 2:
+                reg = register_reference_set(project, supplied_records)
+                cons = validate_reference_consistency(reg["images"], category=classify_subject(request.description))
+                ref_meta["consistency"] = cons
+                if not cons.get("consistent", True):
+                    wf_choice["multiview_reconstruction"] = False
+                    wf_choice["reference_limitation"] = (
+                        "Uploaded multi-view consistency gate failed ("
+                        + "; ".join(cons.get("deterministic_issues") or [])
+                        + ")."
+                    )
+                    ref_meta["limitation"] = wf_choice["reference_limitation"]
+            if three_q_path is not None:
+                ref_meta["image"] = str(three_q_path)
         else:
             wf_choice = select_reconstruction_workflow(
                 request.quality_mode, request.description, list(CARDINAL_VIEWS), mv_cap
@@ -965,7 +1034,9 @@ def execute_design_request(
                 if not mv_consistent:
                     wf_choice["multiview_reconstruction"] = False
                     wf_choice["reference_limitation"] = mv_refs.get("limitation") or "Multi-view reference consistency check failed; using single informative reference."
-                    # Generate or pick an informative 3/4 reference instead of broken cardinal views.
+                    # Generate an informative 3/4 reference and verify suitability + single-panel check.
+                    from studio.multiview import _foreground_mask, _has_multipanel_split
+
                     info_ref = generate_reference_image(
                         project,
                         request.description,
@@ -975,6 +1046,16 @@ def execute_design_request(
                         base_url=base_url,
                         on_submitted=on_prompt_id,
                     )
+                    if not info_ref.get("assessment", {}).get("suitable", True) or _has_multipanel_split(_foreground_mask(Path(info_ref["image"]))):
+                        info_ref = generate_reference_image(
+                            project,
+                            request.description,
+                            style=request.style,
+                            seed=request.seed + 11,
+                            quality=request.quality or cfg["gen_quality"],
+                            base_url=base_url,
+                            on_submitted=on_prompt_id,
+                        )
                     ref_meta = {
                         "image": info_ref["image"],
                         "images": [info_ref["image"]],
@@ -982,13 +1063,19 @@ def execute_design_request(
                         "limitation": wf_choice["reference_limitation"],
                     }
                 else:
-                    # Prefer non-front informative view for single-view competitors if available.
-                    preferred_sv = (
-                        mv_view_paths.get("three_quarter")
-                        or mv_view_paths.get("left")
-                        or mv_view_paths.get("right")
-                        or next(iter(mv_view_paths.values()))
-                    )
+                    # Prefer informative 3/4 view for single-view competitors rather than treating a side profile as 3/4.
+                    preferred_sv = mv_view_paths.get("three_quarter") or next(iter(mv_view_paths.values()))
+                    if "three_quarter" not in mv_view_paths:
+                        info_3q = generate_reference_image(
+                            project,
+                            request.description,
+                            style=request.style,
+                            seed=request.seed,
+                            quality=request.quality or cfg["gen_quality"],
+                            base_url=base_url,
+                            on_submitted=on_prompt_id,
+                        )
+                        preferred_sv = Path(info_3q["image"])
                     ref_meta = {
                         "image": str(preferred_sv),
                         "images": [str(p) for p in mv_view_paths.values()],
