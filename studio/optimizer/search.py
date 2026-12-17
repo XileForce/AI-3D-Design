@@ -89,18 +89,23 @@ def _pool(baseline: dict[str, Any], proposals: list[dict[str, Any]]) -> tuple[li
 def _maximin(pool: list[dict[str, Any]], chosen: list[dict[str, Any]], domains: dict[str, list], count: int) -> list[dict[str, Any]]:
     picked = []
     remaining = list(pool)
+    if not count or not remaining:
+        return picked
+    nearest = [min(_distance(cand, other, domains) for other in chosen) for cand in remaining]
     while remaining and len(picked) < count:
-        best = None
+        best = 0
         best_dist = -1.0
-        for cand in remaining:
-            dist = min(_distance(cand, other, domains) for other in chosen + picked)
+        for index, dist in enumerate(nearest):
             if dist > best_dist + 1e-9:
-                best = cand
+                best = index
                 best_dist = dist
-        if best is None or best_dist < 1e-6:
+        if best_dist < 1e-6:
             break
-        picked.append(best)
-        remaining.remove(best)
+        selected = remaining.pop(best)
+        nearest.pop(best)
+        picked.append(selected)
+        if len(picked) < count:
+            nearest = [min(previous, _distance(candidate, selected, domains)) for candidate, previous in zip(remaining, nearest)]
     return picked
 
 
