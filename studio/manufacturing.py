@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from studio.intent import DesignBrief, persist_design_brief
+from studio.optimizer.flags import HISTORICAL_INFLUENCE_DEFAULT
 from studio.planner import plan_purpose_driven_manufacturing, resolve_manufacturing_objective, write_plan
 from studio.printer_intelligence import load_printer_config, prepare_bambu_project_record, recheck_prepared_project
 
@@ -197,7 +198,7 @@ def _finish_requires_ironing(brief, config) -> bool:
     return ironing != "no ironing" and getattr(brief, "surface_appearance", "") == "high_detail"
 
 
-def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=False, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, **overrides):
+def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=HISTORICAL_INFLUENCE_DEFAULT, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, **overrides):
     """Prepare an accepted model. All alternatives remain isolated until selected."""
     from copy import deepcopy
     from studio.slicer import _publish_slice_result

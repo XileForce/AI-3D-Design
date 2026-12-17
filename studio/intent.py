@@ -375,21 +375,16 @@ def normalize_manufacturing_effort(value: str | None = None, text: str = "") -> 
 
 
 def normalize_manufacturing_engine(value: str | None = None, text: str = "") -> str:
-    raw = str(value or "").strip().lower().replace("-", "_")
-    if raw in {"hybrid", "ahm", "adaptive_hybrid", "adaptive_hybrid_manufacturing"}:
-        return "hybrid"
-    if raw in {"apms", "adaptive", "adaptive_pareto"}:
-        return "apms"
-    if raw in {"track6c", "6c", "legacy", "baseline"}:
-        return "track6c"
+    from studio.optimizer.flags import normalize_engine
+
+    if str(value or "").strip():
+        return normalize_engine(value)
     low = (text or "").lower()
     if "adaptive hybrid" in low or "hybrid manufacturing" in low:
         return "hybrid"
     if "adaptive pareto" in low or "adaptive manufacturing" in low:
         return "apms"
-    if not raw:
-        return ""
-    return "track6c"
+    return ""
 
 
 VALID_PREPARATION_URGENCIES = ("immediate", "balanced", "background")

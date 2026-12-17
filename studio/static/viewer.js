@@ -879,6 +879,22 @@ document.getElementById("optCancelBtn")?.addEventListener("click", async () => {
   }
 });
 
+async function showManufacturingDefault() {
+  const automatic = document.getElementById("sliceEngine")?.options[0];
+  if (!automatic) return;
+  try {
+    const capabilities = await apiFetch("/api/manufacturing/capabilities");
+    const engine = capabilities.effective_default_engine;
+    const options = document.getElementById("sliceEngine").options;
+    const label = Array.from(options).find(option => option.value === engine)?.textContent || engine;
+    if (label) automatic.textContent = `Automatic — Current production default (${label})`;
+  } catch {
+    // An omitted override is compatible with older servers.
+  }
+}
+
+showManufacturingDefault();
+
 sliceBtn.addEventListener("click", async () => {
   sliceSummary.textContent = "Slicing in Bambu Studio...";
   sliceBtn.disabled = true;
@@ -896,7 +912,7 @@ sliceBtn.addEventListener("click", async () => {
         manufacturing_objective: (objective && objective.value) || explicitObjective,
         use_loaded_only: explicitLoadedOnly,
         manufacturing_effort: effort ? effort.value : "standard",
-        manufacturing_engine: engine ? engine.value : "hybrid",
+        manufacturing_engine: engine?.value || undefined,
         preparation_urgency: urgency ? urgency.value : "balanced",
         print_quantity: quantity ? Math.max(1, parseInt(quantity.value || "1", 10)) : 1,
       }),

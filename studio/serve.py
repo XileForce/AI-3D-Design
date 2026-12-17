@@ -425,6 +425,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         if path == "/api/projects":
             self._send_json({"projects": _list_projects()})
             return
+        if path == "/api/manufacturing/capabilities":
+            from studio.optimizer.flags import engine_capabilities
+
+            self._send_json(engine_capabilities())
+            return
         if path == "/api/job-status":
             with _JOB_LOCK:
                 snap = dict(_CURRENT_JOB)
@@ -1211,7 +1216,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 from studio.manufacturing import prepare_design_manufacturing
                 from studio.planner import optimize_slicing_configurations
                 plan = prepare_design_manufacturing(brief, project, persist=False)
-                slicing = optimize_slicing_configurations(project, brief, plan=plan, engine="track6c")
+                slicing = optimize_slicing_configurations(project, brief, plan=plan)
                 self._send_json({"plan": plan, "slicing": slicing})
                 return
 

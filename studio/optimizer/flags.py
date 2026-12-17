@@ -26,6 +26,17 @@ AHM_TRACK7D_VERSION = "7d.ahm.1"
 PRODUCTION_ENGINE = "track6c"
 PROMOTION_STATUS = "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION"
 ENGINES = ("track6c", "apms", "hybrid")
+HISTORICAL_INFLUENCE_DEFAULT = False
+
+
+def engine_capabilities() -> dict:
+    return {
+        "production_engine": PRODUCTION_ENGINE,
+        "effective_default_engine": resolve_engine(),
+        "promotion_status": PROMOTION_STATUS,
+        "available_engines": list(ENGINES),
+        "historical_influence_default": HISTORICAL_INFLUENCE_DEFAULT,
+    }
 
 
 def accepted_algorithms() -> set[str]:
@@ -41,7 +52,9 @@ def normalize_engine(value: str | None) -> str:
         return "hybrid"
     if key in {"apms", "adaptive", "adaptive_pareto"}:
         return "apms"
-    if key in {"", "track6c", "6c", "legacy", "baseline"}:
+    if not key:
+        return PRODUCTION_ENGINE
+    if key in {"track6c", "6c", "legacy", "baseline"}:
         return "track6c"
     raise ValueError("Manufacturing engine must be track6c, apms, or hybrid.")
 
