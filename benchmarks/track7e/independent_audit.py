@@ -516,6 +516,12 @@ def audit_qualification(report, *, expected_jobs=None, require_real=False):
             errors.append(f"{job_id}: mixed execution provenance")
         if digest(row) != (report.get("run_fingerprints") or {}).get(job_id):
             errors.append(f"{job_id}: altered raw record")
+        if job.get("source"):
+            try:
+                if hashlib.sha256(Path(job["source"]).read_bytes()).hexdigest() != job.get("geometry_sha256"):
+                    errors.append(f"{job_id}: source geometry checksum mismatch")
+            except OSError as exc:
+                errors.append(f"{job_id}: source geometry unreadable: {exc}")
         if not row.get("passed"):
             excluded.append(job_id)
             continue
@@ -538,16 +544,31 @@ def audit_qualification(report, *, expected_jobs=None, require_real=False):
             errors.append(f"{job_id}: invocation evidence does not reconcile")
             continue
         try:
-            observed = collect_project_evidence(Path(row["project"]))
+            project = Path(row["project"])
+            observed = collect_project_evidence(project)
             inspected = observed["inspection"]
             if not (observed["execution_kind"] == kind and observed["published"] and observed["verification_complete"]
                     and observed["report_checksum_matches"] and observed["geometry_checksum_matches"]
                     and inspected["checksum_matches"] and inspected["contract_compliant"]
                     and inspected["observed_sha256"] == row.get("artifact_sha256")):
                 raise ValueError("invalid verification evidence")
+            slice_record = _load(project / "reports" / "slice_report.json")
+            config = slice_record["configuration"]
+            if config.get("filament_variant") != job["profile"]:
+                raise ValueError("material variant differs from the published slice")
+            if row.get("configuration_fingerprint") != config.get("configuration_fingerprint"):
+                raise ValueError("selected configuration differs from the published slice")
+            if (row.get("observed_evidence") or {}).get("quality_contract") != observed["quality_contract"]:
+                raise ValueError("quality contract differs from the published project")
+            saved_optimization = slice_record.get("optimization") or {}
+            if any((row.get("optimization") or {}).get(field) != saved_optimization.get(field)
+                   for field in ("engine", "algorithm")):
+                raise ValueError("engine or algorithm differs from the published slice")
             if any(type(row.get(metric)) not in (int, float) or not math.isfinite(row[metric]) or row[metric] <= 0
                    for metric in ("filament_grams", "prediction_seconds")):
                 raise ValueError("required measurements missing")
+            if any(row[metric] != slice_record["stats"].get(metric) for metric in ("filament_grams", "prediction_seconds")):
+                raise ValueError("measurements differ from the published slice")
         except (ValueError, KeyError, OSError, BadZipFile) as exc:
             errors.append(f"{job_id}: {exc}")
         else:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import zipfile
@@ -104,6 +105,30 @@ def test_mock_smoke_and_independent_audit(tmp_path, installation):
     assert report["mock_executor_used"] and not report["production_qualified"]
     assert not audit_qualification(report)["errors"]
     assert audit_qualification(report, require_real=True)["errors"]
+    trusted_jobs = report["jobs"]
+    for field, change, diagnostic in (
+        ("geometry_sha256", lambda _: "untrusted", "source geometry checksum mismatch"),
+        ("profile", lambda _: "Different material", "material variant differs"),
+        ("observed_evidence", lambda evidence: {**evidence, "quality_contract": {}}, "quality contract differs"),
+        ("configuration_fingerprint", lambda _: "untrusted", "selected configuration differs"),
+        ("optimization", lambda optimization: {**optimization, "algorithm": "untrusted"}, "engine or algorithm differs"),
+    ):
+        altered = json.loads(json.dumps(report))
+        row = altered["runs"][0]
+        row[field] = change(row[field])
+        for job in altered["jobs"]:
+            if job["id"] == row["id"] and field in job:
+                job[field] = row[field]
+        for value, location, key in (
+            (row, altered["run_fingerprints"], row["id"]),
+            (altered["jobs"], altered["identity"], "job_manifest_sha256"),
+        ):
+            location[key] = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        assert any(diagnostic in error for error in audit_qualification(altered)["errors"])
+        if field in trusted_jobs[0]:
+            assert "Unexpected job manifest" in audit_qualification(altered, expected_jobs=trusted_jobs)["errors"]
+    assert any("cannot itself establish production qualification" in error for error in
+               audit_qualification({**report, "production_qualified": True}, expected_jobs=trusted_jobs)["errors"])
     report["runs"][0]["prediction_seconds"] += 1
     assert any("altered raw record" in error for error in audit_qualification(report)["errors"])
 
