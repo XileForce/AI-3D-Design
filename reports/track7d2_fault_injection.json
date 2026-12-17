@@ -1,0 +1,168 @@
+{
+  "total_faults": 20,
+  "detected_faults": 20,
+  "detection_rate_pct": 100.0,
+  "positive_control_passed": true,
+  "matrix": [
+    {
+      "fault": "1_delete_published_artifact",
+      "injection_point": "filesystem_3mf",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "2_modify_published_artifact",
+      "injection_point": "filesystem_3mf",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "3_change_embedded_process_setting",
+      "injection_point": "3mf_project_settings",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "4_replace_with_another_valid_artifact",
+      "injection_point": "filesystem_3mf",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "5_modify_geometry_identity",
+      "injection_point": "project_manifest",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "6_remove_required_toolpath_inspection",
+      "injection_point": "3mf_gcode_and_report",
+      "expected_gate": "strict_support_free_compliance",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "7_unexpected_support_extrusion",
+      "injection_point": "3mf_gcode",
+      "expected_gate": "strict_support_free_compliance",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "8_disable_requested_ironing",
+      "injection_point": "3mf_project_settings",
+      "expected_gate": "quality_contract_compliance",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "9_modify_protected_calibration",
+      "injection_point": "3mf_project_settings",
+      "expected_gate": "unauthorized_calibration_changes",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "10_remove_manufacturing_constraint_record",
+      "injection_point": "slice_report",
+      "expected_gate": "blocking_manufacturing_violations",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "11_stale_incompatible_cache_entry",
+      "injection_point": "cache_experiment",
+      "expected_gate": "incompatible_cache_reuse",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "12_unknown_execution_provenance",
+      "injection_point": "slice_report",
+      "expected_gate": "mock_contamination",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "13_mock_execution_under_real_qual",
+      "injection_point": "slice_report",
+      "expected_gate": "mock_contamination",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "14_unaccounted_subprocess_launch",
+      "injection_point": "slicer_telemetry",
+      "expected_gate": "unaccounted_slicer_launches",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "15_incompatible_historical_observation",
+      "injection_point": "history_influence",
+      "expected_gate": "historical_compatibility",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "16_remove_publication_completion_evidence",
+      "injection_point": "publication_record",
+      "expected_gate": "unverified_publication",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "17_interrupted_atomic_publication",
+      "injection_point": "publication_record",
+      "expected_gate": "unverified_publication",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "18_empty_mandatory_evidence",
+      "injection_point": "qualification_input",
+      "expected_gate": "blocking_manufacturing_violations",
+      "observed_status": "UNKNOWN",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "19_modify_report_after_generation",
+      "injection_point": "slice_report_checksum",
+      "expected_gate": "artifact_configuration_integrity",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    },
+    {
+      "fault": "20_unblocked_printer_dispatch",
+      "injection_point": "dispatch_probe",
+      "expected_gate": "physical_printing_prevention",
+      "observed_status": "FAIL",
+      "mandatory_pass": false,
+      "detected": true
+    }
+  ]
+}

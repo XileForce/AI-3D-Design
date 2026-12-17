@@ -115,8 +115,14 @@ def _changed_keys(baseline: dict[str, Any], config: dict[str, Any]) -> list[str]
     return keys
 
 
-def _interactions(baseline: dict[str, Any], evaluated: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
-    """Try a pair even when one of the single changes was dominated."""
+def _interactions(
+    baseline: dict[str, Any],
+    evaluated: list[dict[str, Any]],
+    limit: int,
+    *,
+    pool: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Try a pair even when one of the single changes was dominated or not yet evaluated."""
     singles = []
     for row in evaluated:
         config = row.get("full_config")
@@ -126,15 +132,24 @@ def _interactions(baseline: dict[str, Any], evaluated: list[dict[str, Any]], lim
         if len(keys) == 1 and row.get("verified"):
             time_s = ((row.get("objectives") or {}).get("time_s") or {}).get("value")
             singles.append((keys[0], config, time_s if time_s is not None else 1e18))
+    pool_singles: list[tuple[str, dict[str, Any], float]] = []
+    for cand in pool or []:
+        keys = _changed_keys(baseline, cand)
+        if len(keys) == 1:
+            pool_singles.append((keys[0], cand, 1e17))
     out = []
     seen = set()
     for left_name, right_name in PAIRS:
         lefts = [item for item in singles if item[0] == left_name]
         rights = [item for item in singles if item[0] == right_name]
+        if not lefts and rights:
+            lefts = [item for item in pool_singles if item[0] == left_name]
+        if not rights and lefts:
+            rights = [item for item in pool_singles if item[0] == right_name]
         if not lefts or not rights:
             continue
         lefts.sort(key=lambda item: item[2])
-        rights.sort(key=lambda item: item[2], reverse=True)
+        rights.sort(key=lambda item: item[2])
         left = lefts[0][1]
         right = rights[0][1]
         updates = {}
@@ -225,6 +240,7 @@ def run_apms(
     cost_aware: bool | None = None,
     history_records: list[dict[str, Any]] | None = None,
     pre_evaluated_baseline: dict[str, Any] | None = None,
+    quality_contract: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     features = features or {}
     ablate = dict(ablate or {})
@@ -357,7 +373,7 @@ def run_apms(
             queue = [("neighborhood", row) for row in neighbors] + queue
             made_neighborhood = True
         if not made_interaction and not ablate.get("disable_interaction") and allocation["interaction"] and diverse_complete:
-            interactions = _interactions(baseline, rows, allocation["interaction"])
+            interactions = _interactions(baseline, rows, allocation["interaction"], pool=pool)
             for irow in interactions:
                 register(irow)
             queue.extend(("interaction", row) for row in interactions)
@@ -569,7 +585,12 @@ def run_apms(
         stopping = "EVALUATION_COST_TOO_HIGH" if (is_dynamic and observed_baseline_s and observed_baseline_s >= 30.0 and new_trials <= 2) else "TRIAL_BUDGET_EXHAUSTED"
     elif not queue and stopping == "SEARCH_SPACE_EXHAUSTED" and eliminated_level1_2 > 0 and new_trials == 1:
         stopping = "NO_MEANINGFUL_OPPORTUNITIES"
-    decision = select_policy(rows, objective, baseline.get("configuration_fingerprint"))
+    decision = select_policy(
+        rows,
+        objective,
+        baseline.get("configuration_fingerprint"),
+        quality_contract=None if ablate.get("disable_quality_contract") else quality_contract,
+    )
     decision["rows"] = rows
     selected = decision.get("selected")
     if selected and selected.get("fingerprint") not in registry and selected.get("full_config"):
@@ -613,6 +634,8 @@ def run_apms(
         "alternatives": rows,
         "presentation": present_alternatives(decision),
         "reason": decision.get("reason"),
+        "quality_tradeoffs": decision.get("quality_tradeoffs") or [],
+        "savings_accounting": decision.get("savings_accounting") or {},
         "budget": journal["budget"],
         "baseline_fingerprint": baseline.get("configuration_fingerprint"),
         "registry": registry,

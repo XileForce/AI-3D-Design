@@ -99,6 +99,18 @@ Do not write speculative process overrides. Temperature, flow, pressure advance 
 
 Track 7A hardens adaptive search (`7a.apms.1` in `studio/optimizer/search.py`). A verified slicer flag is not a substitute for `verify_applied_settings` and a toolpath count. The production default is still Track 6C until [Track 7B](docs/TRACK7B_WORKSTATION_RUNBOOK.md).
 
-## Track 7D Adaptive Hybrid Manufacturing
+## Track 7D Adaptive Hybrid Manufacturing & Track 7D.2 Quality Contracts
 
-Adaptive Hybrid Manufacturing (`7d1.ahm.1`, `engine="hybrid"`) adds geometry-aware opportunity assessment (`studio/optimizer/opportunity.py`), cost-sensitive routing (`studio/optimizer/value.py`), batch production economics (`studio/optimizer/economics.py`), experience-based historical warm starts (`studio/optimizer/history.py`, `studio/optimizer/similarity.py`), actual Bambu Studio subprocess telemetry (`studio/slicer_telemetry.py`), and Track 8 physical outcome schemas (`studio/physical_outcomes.py`). Qualification gates read evidence in `studio/optimizer/qualification.py` and do not treat a missing measurement as a pass. `PRODUCTION_ENGINE = "track6c"` remains the safe default per [Track 7D.1](docs/TRACK7D1.md); use `--engine hybrid` or `AI3D_MANUFACTURING_ENGINE=hybrid` to opt in.
+Adaptive Hybrid Manufacturing (`7d2.ahm.1`, `engine="hybrid"`) adds immutable Manufacturing Quality Contracts (`studio/optimizer/quality_contract.py`), independent on-disk artifact and calibration evidence collection (`studio/optimizer/evidence_collector.py`), atomic publication records (`studio/revisions.py`), quality-aware historical filtering (`studio/optimizer/history.py`), geometry-aware opportunity assessment (`studio/optimizer/opportunity.py`), cost-sensitive routing (`studio/optimizer/value.py`), batch production economics (`studio/optimizer/economics.py`), actual Bambu Studio subprocess telemetry (`studio/slicer_telemetry.py`), and Track 8 physical outcome schemas (`studio/physical_outcomes.py`). See [Track 7D.2](docs/TRACK7D2.md).
+
+### Permanent Evidence & Quality Engineering Rules
+
+1. Successful evidence cannot be inferred solely from the presence of an identifier.
+2. Checksum comparison requires independently observed values recomputed from disk.
+3. Empty mandatory evidence populations cannot pass.
+4. Qualification fault injection must cover evidence collection end-to-end upstream of the collector.
+5. Applied settings verification cannot replace complete manufacturing quality contract and requirement verification.
+6. Historical retrieval alone cannot establish learning effectiveness.
+7. Manufacturing improvements must disclose material quality trade-offs (e.g., removing ironing).
+8. Physical quality cannot be claimed solely from slicing outcomes.
+9. Production promotion must match the exact independently qualified policy.

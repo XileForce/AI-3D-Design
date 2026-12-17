@@ -30,13 +30,16 @@ class PhysicalPrintOutcome:
     geometry_sha256: str | None = None
     sliced_3mf_sha256: str | None = None
     settings_fingerprint: str | None = None
+    quality_contract_fingerprint: str | None = None
 
     # Hardware, material & calibration context
     printer_profile: str = "Bambu Lab H2D"
     nozzle_mm: float | None = None
+    build_plate: str | None = None
     material_brand: str | None = None
     material_variant: str | None = None
     calibration_profile: str | None = None
+    ironing_type: str | None = None
     manufacturing_settings: dict[str, Any] = field(default_factory=dict)
 
     # Estimates vs actuals (preserve unknown as None)
@@ -49,6 +52,7 @@ class PhysicalPrintOutcome:
     print_completed: bool | None = None
     user_satisfaction: int | None = None  # 1..5 when supplied
     dimensional_measurements_mm: dict[str, float] = field(default_factory=dict)
+    assembly_fit: str | None = None
     surface_quality: str | None = None
     support_removal_quality: str | None = None
     bed_adhesion: str | None = None

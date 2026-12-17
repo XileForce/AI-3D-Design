@@ -1,0 +1,249 @@
+{
+  "frozen_dev_history_sha256": "a4129b073edf940efb1012f35fe12c99018907d4e066ee4469792d1263825848",
+  "held_out_no_history": {
+    "count": 12,
+    "median_prep_s": 10.886,
+    "mean_prep_s": 9.181,
+    "p90_prep_s": 12.15,
+    "total_prep_s": 110.17,
+    "total_print_s": 35719.0,
+    "total_filament_g": 225.19,
+    "total_slicer_launches": 38,
+    "baseline_only_count": 2
+  },
+  "held_out_with_history": {
+    "count": 12,
+    "median_prep_s": 10.429,
+    "mean_prep_s": 9.141,
+    "p90_prep_s": 12.026,
+    "total_prep_s": 109.69,
+    "total_print_s": 35714.0,
+    "total_filament_g": 225.18,
+    "total_slicer_launches": 38,
+    "baseline_only_count": 2
+  },
+  "bootstrap_ci_print_delta_s": {
+    "n_families": 6,
+    "mean": 0.417,
+    "ci95_low": 0.0,
+    "ci95_high": 1.083
+  },
+  "influence_traces": [
+    {
+      "fixture": "ho_decorative_nameplate_stepped",
+      "material": "pla",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": true,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_decorative_nameplate_stepped",
+      "material": "petg",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_precision_sliding_cover",
+      "material": "pla",
+      "strategy": null,
+      "influence_trace": null
+    },
+    {
+      "fixture": "ho_precision_sliding_cover",
+      "material": "petg",
+      "strategy": null,
+      "influence_trace": null
+    },
+    {
+      "fixture": "ho_ribbed_motor_mount",
+      "material": "pla",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_ribbed_motor_mount",
+      "material": "petg",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_recessed_instrument_bezel",
+      "material": "pla",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": true,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_recessed_instrument_bezel",
+      "material": "petg",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_curved_aero_fairing",
+      "material": "pla",
+      "strategy": "BASELINE_ONLY",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": true,
+        "HISTORY_CHANGED_PRIORITY": true,
+        "HISTORY_GENERATED_CANDIDATE": true,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_curved_aero_fairing",
+      "material": "petg",
+      "strategy": "BASELINE_ONLY",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_lightweight_rib_enclosure",
+      "material": "pla",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_lightweight_rib_enclosure",
+      "material": "petg",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_hinged_retaining_clip",
+      "material": "pla",
+      "strategy": null,
+      "influence_trace": null
+    },
+    {
+      "fixture": "ho_hinged_retaining_clip",
+      "material": "petg",
+      "strategy": null,
+      "influence_trace": null
+    },
+    {
+      "fixture": "ho_architectural_facade_tile",
+      "material": "pla",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": true,
+        "HISTORY_CHANGED_PRIORITY": true,
+        "HISTORY_GENERATED_CANDIDATE": true,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": true,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    },
+    {
+      "fixture": "ho_architectural_facade_tile",
+      "material": "petg",
+      "strategy": "TARGETED_SEARCH",
+      "influence_trace": {
+        "HISTORY_AVAILABLE": true,
+        "HISTORY_RETRIEVED": true,
+        "HISTORY_COMPATIBLE": false,
+        "HISTORY_CHANGED_PRIORITY": false,
+        "HISTORY_GENERATED_CANDIDATE": false,
+        "HISTORY_CHANGED_ROUTE": false,
+        "HISTORY_CANDIDATE_EVALUATED": false,
+        "HISTORY_CANDIDATE_SELECTED": false,
+        "HISTORY_BENEFIT_DEMONSTRATED": false
+      }
+    }
+  ]
+}

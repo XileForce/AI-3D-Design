@@ -1,0 +1,42 @@
+{
+  "selected_option": "A",
+  "production_engine": "track6c",
+  "mandatory_gates_passed": false,
+  "blocking_gate_ids": [
+    "unauthorized_calibration_changes"
+  ],
+  "performance_targets": {
+    "median_prep_reduction_vs_apms_auto_pct": {
+      "value": 32.79,
+      "target": ">= 25%",
+      "passed": true
+    },
+    "aggregate_prep_reduction_vs_apms_std_pct": {
+      "value": 53.05,
+      "target": ">= 50%",
+      "passed": true
+    },
+    "unnecessary_search_reduction_vs_apms_auto_pct": {
+      "value": 44.12,
+      "target": ">= 50%",
+      "passed": false
+    },
+    "heavy_low_opp_dragon_overhead_vs_track6c_pct": {
+      "value": -22.55,
+      "target": "<= 25%",
+      "passed": true
+    },
+    "aggregate_net_benefit_vs_track6c_s": {
+      "value": 691.9,
+      "target": "> 0",
+      "passed": true
+    },
+    "aggregate_net_benefit_vs_apms_auto_s": {
+      "value": 70.69,
+      "target": "> 0",
+      "passed": true
+    }
+  },
+  "all_performance_targets_passed": false,
+  "note": "Retain Track 6C as production default (Option A). Mandatory gates passed=False (blocking=['unauthorized_calibration_changes']), performance targets passed=False."
+}

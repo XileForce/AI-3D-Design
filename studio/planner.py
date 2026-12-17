@@ -101,6 +101,22 @@ def resolve_manufacturing_objective(brief: DesignBrief, requested: str | None = 
 
 def _objective_settings(brief: DesignBrief, objective: str, material: str) -> dict[str, Any]:
     """Settings that differ for every supported objective. Strength never sheds walls to save time."""
+    settings = _objective_settings_base(brief, objective, material)
+    if "aero" in (material or "").lower():
+        settings = dict(settings)
+        settings["layer_height_mm"] = max(0.20, float(settings.get("layer_height_mm", 0.20)))
+        settings["brim_type"] = "outer_only"
+        settings["variable_layer_height_proposed"] = False
+        reasons = list(settings.get("reasons") or [])
+        reasons.append(
+            "Foaming PLA Aero policy: >= 0.20 mm layers, outer brim for Textured PEI adhesion, and no ironing."
+        )
+        settings["reasons"] = reasons
+    return settings
+
+
+def _objective_settings_base(brief: DesignBrief, objective: str, material: str) -> dict[str, Any]:
+    """Base objective settings before foaming-filament overrides."""
     purpose = infer_purpose_kind(brief)
     if objective == "strength":
         walls = 5 if brief.impact_resistance == "high" or brief.expected_loads else 4
@@ -287,7 +303,7 @@ def select_advanced_slicer_settings(
     has_thin = any(f.get("category") in {"thin_features", "nozzle_challenge"} for f in findings)
 
     # 1. Adaptive ironing: never universal; requires large exposed horizontal surface + compatible material + visual/precision goal
-    ironing_compat = not ("tpu" in mat_low)
+    ironing_compat = not ("tpu" in mat_low or "aero" in mat_low)
     intent = f"{brief.description} {brief.surface_appearance} {brief.revision_instructions}".lower()
     visible = objective in {"visual_quality", "precision"} or any(
         word in intent for word in ("decorative", "display base", "smooth", "enable ironing"))

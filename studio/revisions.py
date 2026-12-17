@@ -438,7 +438,10 @@ def publish_slice_transaction(
     `backed_up:slice_report`, `replaced:slice_report`,
     `backed_up:metadata`, `replaced:metadata`.
     """
-    from studio.manifest import update_manifest
+    from studio.manifest import read_manifest, update_manifest
+    import hashlib
+    import time as _time
+    import uuid as _uuid
 
     recover_slice_publication(project)
     backup = _slice_backup_root(project)
@@ -446,6 +449,12 @@ def publish_slice_transaction(
         shutil.rmtree(backup)
     backup.mkdir(parents=True, exist_ok=True)
     events: list[dict[str, str]] = []
+    prev_manifest = read_manifest(project)
+    prev_rev = prev_manifest.get("published_revision") or prev_manifest.get("slice_revision")
+    pub_id = f"pub-{_uuid.uuid4().hex[:12]}"
+    pub_started = _time.time()
+    src_sha = hashlib.sha256(sliced_3mf_src.read_bytes()).hexdigest() if sliced_3mf_src.is_file() else None
+    pub_record_rel = "reports/publication_record.json"
 
     def _backup_target(step_name: str, rel: str, backup_name: str) -> None:
         curr = project / rel
@@ -497,6 +506,34 @@ def publish_slice_transaction(
         _write_slice_journal(project, events)
         if fail_after == "replaced:metadata":
             raise RuntimeError("Injected failure after replacing metadata.")
+
+        published_path = project / sliced_3mf_rel
+        pub_sha = hashlib.sha256(published_path.read_bytes()).hexdigest() if published_path.is_file() else None
+        cfg_body = (report_body.get("configuration") or {}) if isinstance(report_body, dict) else {}
+        pub_record = {
+            "publication_id": pub_id,
+            "candidate_id": cfg_body.get("configuration_fingerprint") or manifest_updates.get("slice_settings_fingerprint"),
+            "selected_configuration_fingerprint": manifest_updates.get("slice_settings_fingerprint") or cfg_body.get("configuration_fingerprint"),
+            "source_artifact_sha256": src_sha,
+            "published_artifact_sha256": pub_sha,
+            "publication_started": pub_started,
+            "publication_completed": _time.time(),
+            "publication_rolled_back": False,
+            "previous_revision_identity": prev_rev,
+            "published_revision_identity": manifest_updates.get("slice_revision") or manifest_updates.get("published_revision") or prev_rev,
+            "verification_reference": {
+                "slice_report": report_rel,
+                "slice_report_checksum": manifest_updates.get("slice_report_checksum"),
+                "verified": bool(report_body.get("verified")) if isinstance(report_body, dict) else False,
+            },
+        }
+        _backup_target("publication_record", pub_record_rel, "publication_record.json")
+        _replace_file(
+            "publication_record",
+            pub_record_rel,
+            "publication_record.json",
+            src_bytes=json.dumps(pub_record, indent=2).encode("utf-8"),
+        )
     except Exception:
         _rollback_slice(project, events)
         _slice_journal_path(project).unlink(missing_ok=True)

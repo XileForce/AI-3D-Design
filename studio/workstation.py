@@ -228,6 +228,8 @@ def _run_slice_arm(
     history_provenance: str = "development_experiment",
     exclude_fixture_ids: set[str] | None = None,
     print_quantity: int = 1,
+    brief_override: DesignBrief | None = None,
+    ablate: dict[str, bool] | None = None,
 ) -> dict[str, Any]:
     geometry_sha = file_sha256(mesh_path)
     slice_call = slicer_fn or slice_artifact
@@ -238,6 +240,8 @@ def _run_slice_arm(
         brief, base, blockers = _production_plan_and_blockers(
             project_dir, mesh_path, geometry_sha, fixture_name, material=material, objective="balanced"
         )
+        if brief_override is not None:
+            brief = brief_override
         planning_s = round(time.perf_counter() - t_plan, 4)
     else:
         support_policy = (
@@ -276,7 +280,7 @@ def _run_slice_arm(
         }
 
     # True end-to-end prepare_project() pathway for production real-slicer runs (when slice_artifact is not monkeypatched)
-    if pipeline == "production" and slicer_fn is None and executor is None and slice_artifact is _ORIG_SLICE_ARTIFACT and arm in {"track6c", "apms_quick", "apms_standard", "apms_exceptional", "apms_automatic", "hybrid_no_history", "hybrid_with_history"}:
+    if pipeline == "production" and slicer_fn is None and executor is None and slice_artifact is _ORIG_SLICE_ARTIFACT and arm in {"track6c", "apms_quick", "apms_standard", "apms_exceptional", "apms_automatic", "hybrid_7d1_ref", "hybrid_no_history", "hybrid_with_history"}:
         import shutil
         import trimesh
         from studio.fingerprint import manufacturing_fingerprint
@@ -308,16 +312,20 @@ def _run_slice_arm(
             },
         )
         effort_name = "standard" if arm == "track6c" else (
-            "automatic" if arm in {"hybrid_no_history", "hybrid_with_history"} else arm.replace("apms_", "").replace("hybrid_", "")
+            "automatic" if arm in {"hybrid_7d1_ref", "hybrid_no_history", "hybrid_with_history"} else arm.replace("apms_", "").replace("hybrid_", "")
         )
         eff_budget = effort_budget(effort_name, max_trials=budget) if budget is not None else effort_budget(effort_name)
         eng_name = "track6c" if arm == "track6c" else ("hybrid" if arm.startswith("hybrid") else "apms")
-        enable_hist = arm != "hybrid_no_history"
+        enable_hist = arm not in {"hybrid_no_history"}
+        run_ablate = dict(ablate or {})
+        if arm == "hybrid_7d1_ref":
+            run_ablate["disable_quality_contract"] = True
         if print_quantity > 1:
             brief.print_quantity = int(print_quantity)
             brief.expected_production_quantity = int(print_quantity)
             brief.expected_repeat_jobs = int(print_quantity)
         from studio.slicer_telemetry import slicer_telemetry_scope
+        from studio.optimizer.evidence_collector import collect_project_evidence
         with slicer_telemetry_scope(purpose=f"qualification:{pipeline}:{arm}") as t_sess:
             try:
                 rep = prepare_project(
@@ -334,6 +342,7 @@ def _run_slice_arm(
                     history_provenance=history_provenance,
                     exclude_fixture_ids=exclude_fixture_ids,
                     fixture_id=fixture_name,
+                    ablate=run_ablate or None,
                 )
                 stats = rep.get("stats") or {}
                 applied = rep.get("applied_settings") or {}
@@ -344,9 +353,11 @@ def _run_slice_arm(
                 t_sum = t_sess.summary()
                 launches = int(t_sum["total_real_launches"])
                 hits = int(t_sum["cache_hits"])
+                observed = collect_project_evidence(e2e_proj)
                 return {
                     "fixture": fixture_name,
                     "arm": arm,
+                    "e2e_project_dir": str(e2e_proj),
                     "slicing_performed": launches > 0 or bool(rep.get("cached")) or t_sum["mock_evaluations"] > 0,
                     "verified": verified,
                     "prediction_seconds": stats.get("prediction_seconds"),
@@ -360,6 +371,10 @@ def _run_slice_arm(
                     "stopping_reason": opt.get("stopping_reason"),
                     "optimization_summary": opt.get("optimization_summary"),
                     "routing": opt.get("routing"),
+                    "quality_contract": rep.get("quality_contract") or opt.get("quality_contract"),
+                    "quality_tradeoffs": opt.get("quality_tradeoffs") or [],
+                    "savings_accounting": opt.get("savings_accounting") or {},
+                    "observed_evidence": observed,
                     "telemetry_summary": t_sum,
                     "rejection_code": None if verified else "verification_failed",
                     "rejection_reason": None if verified else "verification_failed",

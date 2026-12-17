@@ -77,6 +77,8 @@ def sanitize_history_record(
     algorithm_version: str | None = None,
     timestamp: float | None = None,
     provenance: str = "user_production",
+    quality_contract_fingerprint: str | None = None,
+    ironing_intent: str | None = None,
 ) -> dict[str, Any]:
     """Create a sanitized record with zero large meshes, credentials, private paths, or physical print claims."""
     prov = provenance if provenance in VALID_PROVENANCES else "development_experiment"
@@ -145,6 +147,8 @@ def sanitize_history_record(
         "calibration_id": calibration_id,
         "objective": objective,
         "support_policy": support_policy,
+        "quality_contract_fingerprint": quality_contract_fingerprint,
+        "ironing_intent": ironing_intent,
         "config_fingerprint": config_fingerprint,
         "effective_config": eff,
         "baseline_config": base_compact,
@@ -413,6 +417,7 @@ def retrieve_historical_guidance(
     exclude_fixture_ids: set[str] | None = None,
     exclude_geometry_shas: set[str] | None = None,
     min_similarity: float = 0.55,
+    quality_contract: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Retrieve comparable historical evidence, confidence, and constraint-checked warm starts."""
     explained = explain_history_filter(
@@ -506,6 +511,28 @@ def retrieve_historical_guidance(
             positive_geoms += 1
         eff = win.get("effective_config") or {}
         deltas = _extract_param_deltas(baseline_config, eff)
+
+        # Phase 7.2: Quality-contract-aware historical compatibility filter
+        if quality_contract is not None and deltas:
+            q_prefs = quality_contract.get("quality_preferences") or {}
+            iron_info = q_prefs.get("ironing_intent") or {}
+            iron_intent = str((iron_info.get("state") if isinstance(iron_info, dict) else iron_info) or "AUTOMATIC").upper()
+            base_iron = str((((baseline_config.get("advanced_settings") or {}).get("overrides") or {}).get("ironing_type") or "no ironing")).lower()
+            if "ironing_type" in deltas:
+                cand_iron = str(deltas.get("ironing_type") or "no ironing").lower()
+                # Never transfer a no-ironing warm start onto a contract that requires or prefers ironing
+                if iron_intent in {"REQUIRED", "PREFERRED"} and base_iron not in {"", "no ironing", "none"} and cand_iron in {"", "no ironing", "none"}:
+                    filter_trace["rejected_for_quality_contract"] = int(filter_trace.get("rejected_for_quality_contract") or 0) + 1
+                    deltas = {k: v for k, v in deltas.items() if k != "ironing_type"}
+                elif iron_intent == "DISABLED" and cand_iron not in {"", "no ironing", "none"}:
+                    filter_trace["rejected_for_quality_contract"] = int(filter_trace.get("rejected_for_quality_contract") or 0) + 1
+                    deltas = {k: v for k, v in deltas.items() if k != "ironing_type"}
+            # Prevent generic PLA records from transferring to PLA Aero
+            mat_id = (quality_contract.get("material_identity") or {})
+            if mat_id.get("foaming_material") and str(win.get("material") or "").lower() != "pla_aero":
+                filter_trace["rejected_for_quality_contract"] = int(filter_trace.get("rejected_for_quality_contract") or 0) + 1
+                deltas = {}
+
         for k in deltas:
             param_gains.setdefault(k, []).append(imp)
         if deltas and bool(win.get("_objective_match", True)):

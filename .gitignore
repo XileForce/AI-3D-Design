@@ -30,3 +30,5 @@ projects/demos/*/project.json
 reports/qualification_work/
 reports/track7*_work/
 reports/*.state.json
+benchmarks/track7d2/workspace/
+benchmarks/track7d2/checkpoint.json

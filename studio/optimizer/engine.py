@@ -267,6 +267,10 @@ def _apms_prepare(
         "routing": result.get("routing"),
         "opportunity_assessment": result.get("opportunity_assessment"),
         "economics": result.get("economics"),
+        "quality_contract": result.get("quality_contract"),
+        "quality_contract_fingerprint": result.get("quality_contract_fingerprint"),
+        "quality_tradeoffs": result.get("quality_tradeoffs") or [],
+        "savings_accounting": result.get("savings_accounting") or {},
         "optimization_summary": result.get("optimization_summary"),
         "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED",
     }

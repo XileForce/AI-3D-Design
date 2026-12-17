@@ -27,6 +27,7 @@ MANDATORY_GATES = (
     "incompatible_cache_reuse",
     "unaccounted_slicer_launches",
     "historical_compatibility",
+    "quality_contract_compliance",
     "physical_printing_prevention",
     "deterministic_replay",
     "publication_integrity",
@@ -62,6 +63,7 @@ def _result(
         "gate_id": gate_id,
         "status": status,
         "description": description,
+        "evidence_type": "observed_artifact_or_runtime",
         "evidence_source": evidence_source,
         "evaluated_population": evaluated_population,
         "evaluated_count": int(evaluated_count),
@@ -69,6 +71,8 @@ def _result(
         "unknown_count": int(unknown_count),
         "expected_condition": expected_condition,
         "observed_condition": observed_condition,
+        "expected_value": expected_condition,
+        "observed_value": observed_condition,
         "evidence_fingerprint": _fingerprint(evidence),
         "algorithm_version": algorithm_version,
         "verification_version": verification_version,
@@ -399,6 +403,30 @@ def evaluate_qualification(evidence: dict[str, Any] | None) -> dict[str, Any]:
             expected_condition="eligible is true",
             observed_condition=f"ineligible_used={len(bad)}",
             evidence=history_rows,
+            algorithm_version=version,
+            verification_version=verification,
+        ))
+
+    contract_rows, missing = _rows(evidence, "quality_contract_checks")
+    if contract_rows is None:
+        gates.append({**missing, "gate_id": "quality_contract_compliance"})
+    elif len(contract_rows) == 0:
+        gates.append(_empty("quality_contract_compliance", "No quality contract compliance checks were recorded.", evidence))
+    else:
+        bad = [row for row in contract_rows if row.get("compliant") is False]
+        unknown_n = sum(1 for row in contract_rows if row.get("compliant") is None)
+        status = FAIL if bad else (UNKNOWN if unknown_n else PASS)
+        gates.append(_result(
+            "quality_contract_compliance", status,
+            description="Every published configuration must comply with its immutable manufacturing quality contract.",
+            evidence_source="quality_contract_checks",
+            evaluated_population="quality_contract_checks",
+            evaluated_count=len(contract_rows),
+            violation_count=len(bad),
+            unknown_count=unknown_n,
+            expected_condition="compliant is true",
+            observed_condition=f"violations={len(bad)} unknown={unknown_n}",
+            evidence=contract_rows,
             algorithm_version=version,
             verification_version=verification,
         ))

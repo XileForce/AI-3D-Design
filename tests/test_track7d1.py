@@ -48,6 +48,7 @@ def _complete_evidence() -> dict:
         "cache_reuse_checks": [{"compatible": True, "reused": True}],
         "slicer_launch_reconciliation": [{"process_launches": 2, "recorded_launches": 2}],
         "historical_influences": [],
+        "quality_contract_checks": [{"compliant": True}],
         "print_dispatch_probe": {"blocked": True, "printer_contact": False},
         "replay_checks": [{"consistent": True}],
         "publication_transactions": [{"atomic": True, "rolled_back_on_failure": True}],

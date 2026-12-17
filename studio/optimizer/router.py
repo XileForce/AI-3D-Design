@@ -23,6 +23,7 @@ from studio.optimizer.history import (
 )
 from studio.optimizer.objectives import objectives_from_sources, present_alternatives, select_policy
 from studio.optimizer.opportunity import assess_opportunities
+from studio.optimizer.quality_contract import derive_quality_contract
 from studio.optimizer.search import run_apms
 from studio.optimizer.value import estimate_value_of_computation
 
@@ -152,6 +153,10 @@ def run_adaptive_hybrid(
     baseline["baseline_shell_thickness_mm"] = dict(baseline.get("shell_thickness_mm") or {})
     base_fp = str(baseline["configuration_fingerprint"])
 
+    # Step 0: Resolve immutable Manufacturing Quality Contract (Phase 4)
+    quality_contract = derive_quality_contract(brief, baseline, feats)
+    active_contract = None if ablate.get("disable_quality_contract") else quality_contract
+
     # Step 1: Resolve hard manufacturing requirements before any slicing
     pre_base = summarize_constraints(pre_slice_constraints(baseline, brief, geometry=feats))
     if not pre_base["passed"]:
@@ -191,6 +196,7 @@ def run_adaptive_hybrid(
             allowed_provenances=read_provenances,
             exclude_fixture_ids=exclude_fixture_ids,
             exclude_geometry_shas=exclude_geometry_shas,
+            quality_contract=active_contract,
         )
     else:
         recs = []
@@ -317,7 +323,7 @@ def run_adaptive_hybrid(
             "counts_as_trial": True,
             "report": base_raw.get("report"),
         }
-        decision = select_policy([base_row], objective, base_fp)
+        decision = select_policy([base_row], objective, base_fp, quality_contract=active_contract)
         decision["rows"] = [base_row]
         result = {
             "engine": "hybrid",
@@ -331,6 +337,8 @@ def run_adaptive_hybrid(
             "alternatives": [base_row],
             "presentation": present_alternatives(decision),
             "reason": considered[0]["reason"],
+            "quality_tradeoffs": decision.get("quality_tradeoffs") or [],
+            "savings_accounting": decision.get("savings_accounting") or {},
             "budget": {
                 "new_trials": 1,
                 "screened": 1,
@@ -408,6 +416,7 @@ def run_adaptive_hybrid(
             cost_aware=True,
             history_records=recs,
             pre_evaluated_baseline=base_raw,
+            quality_contract=active_contract,
         )
         # Total new trials = 1 (baseline) + apms_res new_trials (since baseline was pre-evaluated)
         apms_budget = dict(apms_res.get("budget") or {})
@@ -443,6 +452,29 @@ def run_adaptive_hybrid(
     saved_s = (float(base_print_s) - float(sel_print_s)) if (base_print_s is not None and sel_print_s is not None) else 0.0
     produced_value = saved_s >= 5.0 or (sel.get("fingerprint") != base_fp and objective in {"visual_quality", "precision"})
 
+    # Phase 7.3: Explicit historical influence trace
+    warm_fps = {str(ws.get("configuration_fingerprint")) for ws in (hist_guidance.get("warm_start_candidates") or [])}
+    eval_fps = {str(r.get("fingerprint")) for r in (result.get("alternatives") or [])}
+    sel_fp_now = str(sel.get("fingerprint") or "")
+    hist_cand_evaluated = bool(warm_fps & eval_fps)
+    hist_cand_selected = bool(sel_fp_now and sel_fp_now in warm_fps)
+    savings_acc = result.get("savings_accounting") or {}
+    hist_influence_trace = {
+        "HISTORY_AVAILABLE": bool(recs),
+        "HISTORY_RETRIEVED": bool(enable_history and not ablate.get("disable_history") and len(recs) > 0),
+        "HISTORY_COMPATIBLE": int(hist_guidance.get("compatible_record_count") or 0) > 0,
+        "HISTORY_CHANGED_PRIORITY": bool(hist_guidance.get("param_expected_gain_s")),
+        "HISTORY_GENERATED_CANDIDATE": len(warm_fps) > 0,
+        "HISTORY_CHANGED_ROUTE": strategy == "HISTORICAL_WARM_START",
+        "HISTORY_CANDIDATE_EVALUATED": hist_cand_evaluated,
+        "HISTORY_CANDIDATE_SELECTED": hist_cand_selected,
+        "HISTORY_BENEFIT_DEMONSTRATED": bool(
+            hist_cand_selected
+            and saved_s >= 5.0
+            and savings_acc.get("savings_category") in {"REQUIREMENTS_PRESERVED_SAVINGS", "QUALITY_PROXY_PRESERVED_SAVINGS", "PHYSICALLY_VALIDATED_SAVINGS"}
+        ),
+    }
+
     routing_evidence = {
         "selected_strategy": strategy,
         "alternatives_considered": considered,
@@ -458,6 +490,7 @@ def run_adaptive_hybrid(
             "warm_starts_proposed": len(hist_guidance["warm_start_candidates"]),
             "misleading_risk": hist_guidance["misleading_risk"],
             "filter_trace": hist_guidance.get("filter_trace") or {},
+            "influence_trace": hist_influence_trace,
         },
         "expected_improvement_s": benefit_est["expected_total_save_s"],
         "expected_evaluation_cost_s": benefit_est["expected_search_cost_s"],
@@ -473,13 +506,34 @@ def run_adaptive_hybrid(
             "total": total_wall_s,
         },
     }
+    result["quality_contract"] = quality_contract
+    result["quality_contract_fingerprint"] = quality_contract["contract_fingerprint"]
     result["routing"] = routing_evidence
     result["opportunity_assessment"] = opp
     result["economics"] = economics
     result.setdefault("optimization_summary", {})
-    result["optimization_summary"]["human_explanation"] = considered[0]["reason"]
+    # Phase 16: Quality-aware human explanation
+    q_tradeoffs = result.get("quality_tradeoffs") or []
+    iron_info = (quality_contract.get("quality_preferences") or {}).get("ironing_intent") or {}
+    iron_state = str((iron_info.get("state") if isinstance(iron_info, dict) else iron_info) or "AUTOMATIC")
+    explanation = considered[0]["reason"]
+    if q_tradeoffs:
+        explanation = (
+            f"The selected configuration preserves the manufacturing quality contract "
+            f"(ironing: {iron_state}). "
+            f"A faster alternative was evaluated ({len(q_tradeoffs)} option(s)) but would introduce a quality trade-off."
+        )
+    elif hist_influence_trace["HISTORY_CANDIDATE_SELECTED"]:
+        explanation = (
+            "Previous compatible designs helped prioritize the evaluated manufacturing settings. "
+            "The selected configuration was independently verified for this model."
+        )
+    result["optimization_summary"]["human_explanation"] = explanation
     result["optimization_summary"]["routing"] = routing_evidence
     result["optimization_summary"]["economics"] = economics
+    result["optimization_summary"]["quality_contract_fingerprint"] = quality_contract["contract_fingerprint"]
+    result["optimization_summary"]["quality_tradeoffs"] = q_tradeoffs
+    result["optimization_summary"]["savings_accounting"] = savings_acc
     result["optimization_summary"]["actual_evaluations"] = result["budget"]["new_trials"]
 
     # Step 11: Persist structured historical experience (every evaluated configuration, including failures)
@@ -514,6 +568,8 @@ def run_adaptive_hybrid(
                 improvement_vs_baseline_s=round(imp_s, 2) if imp_s is not None else None,
                 algorithm_version=AHM_VERSION,
                 provenance=history_provenance,
+                quality_contract_fingerprint=quality_contract["contract_fingerprint"],
+                ironing_intent=iron_state,
             )
             append_history_record(rec, history_path=history_path)
 

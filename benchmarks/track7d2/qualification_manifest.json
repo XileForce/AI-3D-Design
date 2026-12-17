@@ -1,0 +1,251 @@
+{
+  "track": "7D.2",
+  "created_at": "2026-12-17T09:57:44Z",
+  "git_commit": "3a2bb47f3567a8b398f41cbbefa5feaa497c519f",
+  "algorithm_version": "7d2.ahm.1",
+  "apms_version": "7c.apms.1",
+  "production_engine": "track6c",
+  "bambu_studio_version": "02.09.02.65",
+  "bambu_studio_path": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+  "python_version": "3.13.5",
+  "os": "Windows 11",
+  "profile_content_digest": "c66c897a821b8cf959162020461a4bb33727c7746d167bb7e7efb1b3854c6252",
+  "calibration_identities": {
+    "pla": {
+      "resolved": true,
+      "preset": "Bambu PLA Basic @BBL H2D.json",
+      "chain": [
+        "fdm_filament_common.json",
+        "fdm_filament_pla.json",
+        "Bambu PLA Basic @base.json",
+        "fdm_filament_template_direct_dual_e3d.json",
+        "Bambu PLA Basic @BBL H2D.json"
+      ],
+      "values": {
+        "nozzle_temperature": "220",
+        "nozzle_temperature_initial_layer": "220",
+        "filament_flow_ratio": "0.98",
+        "filament_max_volumetric_speed": "25"
+      }
+    },
+    "petg": {
+      "resolved": true,
+      "preset": "Generic PETG @BBL H2D.json",
+      "chain": [
+        "fdm_filament_common.json",
+        "fdm_filament_pet.json",
+        "Generic PETG @base.json",
+        "fdm_filament_template_direct_dual_e3d.json",
+        "Generic PETG @BBL H2D.json"
+      ],
+      "values": {
+        "nozzle_temperature": "255",
+        "nozzle_temperature_initial_layer": "255",
+        "filament_flow_ratio": "0.95",
+        "filament_max_volumetric_speed": "12"
+      }
+    },
+    "pla_aero": {
+      "resolved": true,
+      "preset": "Bambu PLA Aero @BBL H2D.json",
+      "chain": [
+        "fdm_filament_common.json",
+        "fdm_filament_pla.json",
+        "Bambu PLA Aero @base.json",
+        "fdm_filament_template_direct_dual_e3d.json",
+        "Bambu PLA Aero @BBL H2D.json"
+      ],
+      "values": {
+        "nozzle_temperature": "220",
+        "nozzle_temperature_initial_layer": "220",
+        "filament_flow_ratio": "0.6",
+        "filament_max_volumetric_speed": "6"
+      }
+    }
+  },
+  "held_out_families": [
+    {
+      "id": "ho_decorative_nameplate_stepped",
+      "family": "decorative_nameplate",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_decorative_nameplate_stepped.stl",
+      "geometry_sha256": "e2f5a0e6d4dbfe71cb16cb145eaeee0b8907edb2a00c948f824a92e43376e381",
+      "triangle_count": 72,
+      "extents_mm": [
+        110.0,
+        42.0,
+        8.0
+      ],
+      "watertight": false,
+      "description": "decorative nameplate with stepped flat surfaces and crisp lettering",
+      "objective": "balanced",
+      "support_policy": "automatic",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_precision_sliding_cover",
+      "family": "sliding_cover",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_precision_sliding_cover.stl",
+      "geometry_sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+      "triangle_count": 60,
+      "extents_mm": [
+        76.0,
+        48.0,
+        7.2
+      ],
+      "watertight": false,
+      "description": "precision sliding cover with dimensional mating rails",
+      "objective": "precision",
+      "support_policy": "strict_support_free",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_ribbed_motor_mount",
+      "family": "motor_mount",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_ribbed_motor_mount.stl",
+      "geometry_sha256": "fb2081f9a236192127373e2a70666b3f866eedf926e7e21f6839ba35e9006127",
+      "triangle_count": 484,
+      "extents_mm": [
+        68.0,
+        68.0,
+        12.0
+      ],
+      "watertight": true,
+      "description": "structural ribbed motor mounting plate under mechanical load",
+      "objective": "strength",
+      "support_policy": "strict_support_free",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_recessed_instrument_bezel",
+      "family": "instrument_bezel",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_recessed_instrument_bezel.stl",
+      "geometry_sha256": "89f37929dcd32c0f48cee82a6365c3a15e51252f03a70b52962d56b5eaba65ea",
+      "triangle_count": 60,
+      "extents_mm": [
+        86.0,
+        58.0,
+        12.0
+      ],
+      "watertight": false,
+      "description": "recessed instrument bezel with smooth visible top frame",
+      "objective": "balanced",
+      "support_policy": "automatic",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_curved_aero_fairing",
+      "family": "aero_fairing",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_curved_aero_fairing.stl",
+      "geometry_sha256": "22402817428dfdb152ae7d7831b31792c67515432502cc661eb081b50d1affc6",
+      "triangle_count": 144,
+      "extents_mm": [
+        72.0,
+        23.4,
+        13.9
+      ],
+      "watertight": true,
+      "description": "lightweight curved aerodynamic fairing for RC aircraft",
+      "objective": "balanced",
+      "support_policy": "automatic",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_lightweight_rib_enclosure",
+      "family": "rib_enclosure",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_lightweight_rib_enclosure.stl",
+      "geometry_sha256": "ee931404d742e5869d76c41d57f823fac9893c6c4c021911462ab6e307022ff3",
+      "triangle_count": 72,
+      "extents_mm": [
+        72.0,
+        48.0,
+        26.0
+      ],
+      "watertight": false,
+      "description": "thin-wall ribbed storage enclosure with internal divider",
+      "objective": "balanced",
+      "support_policy": "strict_support_free",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_hinged_retaining_clip",
+      "family": "retaining_clip",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_hinged_retaining_clip.stl",
+      "geometry_sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+      "triangle_count": 60,
+      "extents_mm": [
+        34.0,
+        16.0,
+        16.0
+      ],
+      "watertight": false,
+      "description": "batch-produced retaining clip for repeatable assembly fit",
+      "objective": "balanced",
+      "support_policy": "strict_support_free",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    },
+    {
+      "id": "ho_architectural_facade_tile",
+      "family": "architectural_facade",
+      "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d2\\workspace\\held_out_fixtures\\ho_architectural_facade_tile.stl",
+      "geometry_sha256": "9e46be241ae5d322a784b51d14cf013654eb50c1a8112cee39ec5f278707a145",
+      "triangle_count": 96,
+      "extents_mm": [
+        76.0,
+        76.0,
+        8.5
+      ],
+      "watertight": true,
+      "description": "detailed architectural facade relief tile",
+      "objective": "balanced",
+      "support_policy": "automatic",
+      "materials": [
+        "pla",
+        "petg"
+      ]
+    }
+  ],
+  "local_projects": {
+    "original_dragon": {
+      "path": "C:\\Github\\AI-3D-Design\\projects\\demos\\dragon_display_base\\exports\\stl\\artistic_mesh.stl",
+      "available": true,
+      "geometry_sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea"
+    },
+    "saturn_v_rocket_body": {
+      "path": "C:\\Github\\AI-3D-Design\\projects\\saturn_v_180_petg\\exports\\stl\\rocket_body.stl",
+      "available": true,
+      "geometry_sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6"
+    },
+    "original_f1_engine_cluster": {
+      "path": "C:\\Github\\AI-3D-Design\\projects\\saturn_v_180_petg\\archive\\failed\\20261216T060140-421dafec-c680a553\\exports\\stl\\f1_engine_cluster.stl",
+      "available": true,
+      "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d"
+    },
+    "corrected_f1_engine_cluster": {
+      "path": "C:\\Github\\AI-3D-Design\\projects\\saturn_v_180_petg\\exports\\stl\\f1_engine_cluster_print.stl",
+      "available": true,
+      "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f"
+    }
+  },
+  "frozen_dev_history_sha256": "a4129b073edf940efb1012f35fe12c99018907d4e066ee4469792d1263825848"
+}

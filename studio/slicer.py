@@ -79,10 +79,11 @@ def bbl_system_dir() -> Path:
 
 
 def resolve_preset_chain(subdir: str, filename: str, *, system_dir: Path | None = None) -> tuple[dict[str, Any], list[str]]:
-    """Recursively resolve Bambu Studio `inherits` JSON chain for a machine/process/filament preset."""
+    """Recursively resolve Bambu Studio `inherits` and `include` JSON chains for a preset."""
     root = (system_dir or bbl_system_dir()) / subdir
     visited: set[str] = set()
     chain: list[str] = []
+    _TEMPLATE_META_KEYS = {"name", "type", "from", "instantiation", "inherits", "include"}
 
     def _load(name: str) -> dict[str, Any]:
         clean = name if name.endswith(".json") else f"{name}.json"
@@ -95,12 +96,24 @@ def resolve_preset_chain(subdir: str, filename: str, *, system_dir: Path | None 
         data = json.loads(path.read_text(encoding="utf-8"))
         parent = data.get("inherits")
         merged = _load(parent) if parent else {}
+        includes = data.get("include") or []
+        if isinstance(includes, str):
+            includes = [includes]
+        for inc in includes:
+            inc_clean = inc if inc.endswith(".json") else f"{inc}.json"
+            inc_path = root / inc_clean
+            if inc_path.is_file():
+                inc_data = _load(inc_clean)
+                for k, v in inc_data.items():
+                    if k not in _TEMPLATE_META_KEYS:
+                        merged[k] = v
         merged.update(data)
         chain.append(clean)
         return merged
 
     resolved = _load(filename)
     resolved.pop("inherits", None)
+    resolved.pop("include", None)
     return resolved, chain
 
 

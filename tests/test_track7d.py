@@ -356,7 +356,7 @@ def test_capability_matrix_and_engine_rollback():
     assert set(ENGINES) == {"track6c", "apms", "hybrid"}
     assert normalize_engine("hybrid") == "hybrid"
     assert normalize_manufacturing_engine("ahm") == "hybrid"
-    assert AHM_VERSION == "7d1.ahm.1"
+    assert AHM_VERSION == "7d2.ahm.1"
     assert AHM_TRACK7D_VERSION == "7d.ahm.1"
 
 

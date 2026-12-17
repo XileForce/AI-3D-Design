@@ -117,15 +117,67 @@ def required_keys(objective: str) -> list[str]:
     return ["time_s", "material_g"]
 
 
-def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerprint: str | None) -> dict[str, Any]:
+def select_policy(
+    rows: list[dict[str, Any]],
+    objective: str,
+    baseline_fingerprint: str | None,
+    *,
+    quality_contract: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Pick a verified candidate. Keep the baseline when the alternative is not justified."""
     verified = [row for row in rows if row.get("verified") and row.get("constraints", {}).get("passed")]
     baseline = next((row for row in verified if row.get("fingerprint") == baseline_fingerprint), None)
     if not verified:
-        return {"selected": None, "reason": "No fully verified feasible candidate.", "frontier": [], "optimality": "not_claimed"}
+        return {
+            "selected": None,
+            "reason": "No fully verified feasible candidate.",
+            "frontier": [],
+            "optimality": "not_claimed",
+            "quality_tradeoffs": [],
+            "savings_accounting": {"savings_category": "DISALLOWED_SAVINGS", "time_saved_s": 0.0, "material_saved_g": 0.0},
+        }
+
+    # Phase 5: Evaluate manufacturing quality contract for every verified candidate
+    quality_tradeoffs: list[dict[str, Any]] = []
+    if quality_contract is not None and baseline is not None:
+        from studio.optimizer.quality_contract import (
+            QUALITY_REQUIREMENT_VIOLATION,
+            QUALITY_TRADEOFF,
+            evaluate_candidate_quality,
+        )
+        eligible: list[dict[str, Any]] = []
+        for row in verified:
+            qeval = evaluate_candidate_quality(baseline, row, quality_contract)
+            row["quality_evaluation"] = qeval
+            cls = qeval["outcome"]
+            if cls == QUALITY_REQUIREMENT_VIOLATION:
+                continue
+            if cls == QUALITY_TRADEOFF and objective != "fastest":
+                quality_tradeoffs.append({
+                    "fingerprint": row.get("fingerprint"),
+                    "name": row.get("name"),
+                    "classification": cls,
+                    "savings_category": qeval.get("savings_category"),
+                    "time_s": _numeric(row, "time_s"),
+                    "material_g": _numeric(row, "material_g"),
+                    "estimated_time_saved_s": round(
+                        (_numeric(baseline, "time_s") or 0.0) - (_numeric(row, "time_s") or 0.0), 2
+                    ) if (_numeric(baseline, "time_s") is not None and _numeric(row, "time_s") is not None) else None,
+                    "tradeoff_details": qeval.get("tradeoffs") or [],
+                    "config": row.get("config") or {},
+                    "physical_appearance_compared": False,
+                })
+                continue
+            eligible.append(row)
+        if baseline not in eligible:
+            eligible.insert(0, baseline)
+        pool = eligible
+    else:
+        pool = verified
+
     keys = required_keys(objective)
-    frontier = nondominated(verified, keys)
-    chosen = baseline or verified[0]
+    frontier = nondominated(pool, keys)
+    chosen = baseline or pool[0]
     reason = "The validated baseline is retained."
 
     def time_of(row: dict[str, Any]) -> float | None:
@@ -138,19 +190,19 @@ def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerpri
         return _numeric(row, "stair_proxy_mm")
 
     if objective == "fastest":
-        ranked = [row for row in verified if time_of(row) is not None]
+        ranked = [row for row in pool if time_of(row) is not None]
         ranked.sort(key=lambda row: (time_of(row), mass_of(row) if mass_of(row) is not None else 1e18))
         if ranked:
             chosen = ranked[0]
-            reason = "Lowest verified predicted time among candidates that passed every hard constraint."
+            reason = "Lowest verified predicted time among candidates that passed every hard constraint and quality contract."
     elif objective == "minimum_material":
-        ranked = [row for row in verified if mass_of(row) is not None]
+        ranked = [row for row in pool if mass_of(row) is not None]
         ranked.sort(key=lambda row: (mass_of(row), time_of(row) if time_of(row) is not None else 1e18))
         if ranked:
             chosen = ranked[0]
             reason = "Lowest verified filament mass. Support or purge mass is included only when the evaluator reported it inside that total."
     elif objective == "visual_quality":
-        ranked = [row for row in verified if stair_of(row) is not None and time_of(row) is not None]
+        ranked = [row for row in pool if stair_of(row) is not None and time_of(row) is not None]
         ranked.sort(key=lambda row: (stair_of(row), time_of(row)))
         if ranked and (baseline is None or stair_of(ranked[0]) <= (stair_of(baseline) or 1e18)):
             chosen = ranked[0]
@@ -159,7 +211,7 @@ def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerpri
             chosen = baseline
             reason = "Stair-step evidence was incomplete, so the baseline stays."
     elif objective == "precision":
-        ranked = [row for row in verified if stair_of(row) is not None]
+        ranked = [row for row in pool if stair_of(row) is not None]
         ranked.sort(key=lambda row: (stair_of(row), time_of(row) or 1e18))
         if ranked and baseline is not None and stair_of(ranked[0]) < (stair_of(baseline) or 1e18):
             if ranked[0].get("calibration_fingerprint") == baseline.get("calibration_fingerprint"):
@@ -172,7 +224,7 @@ def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerpri
             chosen = baseline
             reason = "Precision keeps the baseline unless a finer verified candidate preserves calibration."
     elif objective == "strength":
-        ranked = [row for row in verified if time_of(row) is not None]
+        ranked = [row for row in pool if time_of(row) is not None]
         ranked.sort(key=lambda row: (time_of(row), mass_of(row) or 1e18))
         if ranked:
             chosen = ranked[0]
@@ -183,7 +235,7 @@ def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerpri
             base_time = time_of(baseline)
             base_mass = mass_of(baseline)
             base_stair = stair_of(baseline)
-            for row in verified:
+            for row in pool:
                 if row is baseline or base_time is None or time_of(row) is None:
                     continue
                 mass = mass_of(row)
@@ -197,16 +249,36 @@ def select_policy(rows: list[dict[str, Any]], objective: str, baseline_fingerpri
             if challengers:
                 challengers.sort(key=lambda row: time_of(row) or 1e18)
                 chosen = challengers[0]
-                reason = "Verified time improved by more than 2 percent without a higher mass or a worse stair-step proxy."
+                reason = "Verified time improved by more than 2 percent without a higher mass, worse stair-step proxy, or quality contract trade-off."
             else:
                 chosen = baseline
-                reason = "No alternative showed a justified time improvement, so the baseline stays."
+                if quality_tradeoffs:
+                    reason = (
+                        "The selected configuration preserves the manufacturing quality contract. "
+                        "A faster alternative was evaluated but would introduce a surface or quality trade-off."
+                    )
+                else:
+                    reason = "No alternative showed a justified time improvement, so the baseline stays."
+
+    sel_qeval = chosen.get("quality_evaluation") if isinstance(chosen, dict) else None
+    b_t = time_of(baseline) if baseline is not None else None
+    c_t = time_of(chosen) if chosen is not None else None
+    b_m = mass_of(baseline) if baseline is not None else None
+    c_m = mass_of(chosen) if chosen is not None else None
+    savings_accounting = {
+        "savings_category": (sel_qeval or {}).get("savings_category", "REQUIREMENTS_PRESERVED_SAVINGS"),
+        "quality_classification": (sel_qeval or {}).get("outcome", "QUALITY_REQUIREMENTS_PRESERVED"),
+        "time_saved_s": round(b_t - c_t, 2) if (b_t is not None and c_t is not None) else 0.0,
+        "material_saved_g": round(b_m - c_m, 3) if (b_m is not None and c_m is not None) else 0.0,
+    }
     return {
         "selected": chosen,
         "reason": reason,
         "frontier": frontier,
         "optimality": "not_claimed",
         "objective": objective,
+        "quality_tradeoffs": quality_tradeoffs,
+        "savings_accounting": savings_accounting,
     }
 
 

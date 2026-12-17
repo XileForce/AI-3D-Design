@@ -300,6 +300,14 @@ def prepare_project(project, brief=None, *, force=False, allow_correction=True, 
     plan["manufacturing_configuration"] = config
     plan["alternatives"] = comparisons
     plan["optimization"] = search_info
+    if search_info.get("quality_contract") is not None:
+        plan["quality_contract"] = search_info["quality_contract"]
+        report["quality_contract"] = search_info["quality_contract"]
+    else:
+        from studio.optimizer.quality_contract import derive_quality_contract
+        qc = derive_quality_contract(brief, config, features)
+        plan["quality_contract"] = qc
+        report["quality_contract"] = qc
     if search_info.get("routing") is not None:
         plan["routing"] = search_info["routing"]
     if search_info.get("economics") is not None:
