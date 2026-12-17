@@ -401,10 +401,26 @@ def reconcile_fresh_production(results_path: Path | None = None) -> dict[str, An
     for row in comparison:
         if row["comparison_status"] != "AGREE":
             row["diagnostic"] = "Same fresh-release source; compare grouping, eligibility rules, and rounding."
+    population = _index(release)
+    identities = sorted({key[:2] for key in population if key[2] == "track6c"})
+    arms = ("track6c", candidate, "apms_standard")
+    independent_excluded = sorted(key for key in identities if not all((*key, arm) in population for arm in arms))
+    production_excluded = sorted((item["fixture"], item["material"]) for item in metrics["population"]["excluded"])
+    independent_opportunities = sorted((row["fixture"], row["material"], row["retained_at_90pct"])
+                                       for row in independent["opportunities"])
+    production_opportunities = sorted((row["fixture"], row["material"], row["retained_at_90pct"])
+                                      for row in retention["opportunities"])
     return {
         "scope": "historical Track 7D.3 fresh release; no new slicer qualification",
         "source": independent["source"], "fresh_release_count": len(release),
         "same_population": comparison, "published_different_population": audit_track7d3(path)["reconciliation"],
+        "excluded_pairs": {"production": production_excluded, "independent": independent_excluded,
+                           "agree": production_excluded == independent_excluded},
+        "opportunity_eligibility_and_retention": {
+            "production": production_opportunities, "independent": independent_opportunities,
+            "agree": production_opportunities == independent_opportunities,
+        },
+        "qualification_decision": "PROMOTION_BLOCKED_NO_COMPLETE_CURRENT_REAL_EVIDENCE",
     }
 
 
@@ -509,6 +525,9 @@ def audit_qualification(report, *, expected_jobs=None, require_real=False):
                 completed += 1
                 continue
             errors.append(f"{job_id}: incorrect rejection")
+            continue
+        if job.get("expected_rejection") or job.get("reject_material_mismatch"):
+            errors.append(f"{job_id}: expected rejection was not observed")
             continue
         expected_event = "MOCK_EVALUATION" if kind == "mock" else "REAL_SLICER_INVOCATION"
         events = [event for event in row.get("events") or [] if event.get("event_kind") == expected_event]

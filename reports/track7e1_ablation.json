@@ -1,85 +1,101 @@
 {
   "evidence_class": "synthetic_not_slicer",
-  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
+  "benchmark_identity": "4227ede3006605ba96c3f47be5de2c8898c431e171bac436b8ace8b616fc8a2d",
   "control": {
     "arm": "hybrid_7e",
     "budget": 8,
-    "instances": 90,
-    "regret_observations": 86,
-    "median_normalized_regret": 0.14172695552571743,
-    "mean_normalized_regret": 0.16249119129442052,
-    "p90_normalized_regret": 0.4196538181514342,
-    "worst_normalized_regret": 0.5970899817972084,
-    "mean_opportunity_retention": 0.2061866020598183,
-    "eligible_candidate_rate": 0.9444444444444444,
+    "instances": 3000,
+    "regret_observations": 2866,
+    "median_normalized_regret": 0.12946704897330757,
+    "mean_normalized_regret": 0.17077933514007565,
+    "held_out_seed_cluster_bootstrap_95": [
+      0.16701492039200197,
+      0.17458021545596303
+    ],
+    "p90_normalized_regret": 0.384736324692963,
+    "worst_normalized_regret": 1.9092974721184233,
+    "mean_opportunity_retention": 0.19079284083100614,
+    "eligible_candidate_rate": 0.9479794107983791,
     "incorrect_acceptances": 0,
-    "average_evaluations": 3.0,
-    "average_simulated_cost_s": 5.215333333333334,
-    "average_execution_wall_s": 0.0012117055555437319
+    "average_evaluations": 3.0436666666666667,
+    "average_simulated_cost_s": 5.147446666666666,
+    "average_execution_wall_s": 0.002451358999996501
   },
   "variants": [
     {
       "arm": "no_interaction_reserve",
       "budget": 8,
-      "instances": 90,
-      "regret_observations": 86,
-      "median_normalized_regret": 0.14172695552571743,
-      "mean_normalized_regret": 0.16249119129442052,
-      "p90_normalized_regret": 0.4196538181514342,
-      "worst_normalized_regret": 0.5970899817972084,
-      "mean_opportunity_retention": 0.2061866020598183,
-      "eligible_candidate_rate": 0.945054945054945,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.17077933514007565,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16701492039200197,
+        0.17458021545596303
+      ],
+      "p90_normalized_regret": 0.384736324692963,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.19079284083100614,
+      "eligible_candidate_rate": 0.9484927347646931,
       "incorrect_acceptances": 0,
-      "average_evaluations": 3.033333333333333,
-      "average_simulated_cost_s": 5.238666666666666,
-      "average_execution_wall_s": 0.0015095977777744136,
-      "paired_regret_observations": 86,
+      "average_evaluations": 3.074,
+      "average_simulated_cost_s": 5.16868,
+      "average_execution_wall_s": 0.002953020566666358,
+      "paired_regret_observations": 2866,
       "mean_paired_regret_difference": 0.0,
       "bootstrap_percentile_95": [
         0.0,
         0.0
       ],
-      "changed_evaluation_trace_count": 3
+      "changed_evaluation_trace_count": 109
     },
     {
       "arm": "no_cost_ranking",
       "budget": 8,
-      "instances": 90,
-      "regret_observations": 86,
-      "median_normalized_regret": 0.14262693687124844,
-      "mean_normalized_regret": 0.17302245993520746,
-      "p90_normalized_regret": 0.4339581983366506,
-      "worst_normalized_regret": 0.5970899817972084,
-      "mean_opportunity_retention": 0.17607013026063145,
-      "eligible_candidate_rate": 0.9457364341085271,
-      "incorrect_acceptances": 0,
-      "average_evaluations": 2.8666666666666667,
-      "average_simulated_cost_s": 5.122,
-      "average_execution_wall_s": 0.0034225588888754524,
-      "paired_regret_observations": 86,
-      "mean_paired_regret_difference": 0.010531268640786944,
-      "bootstrap_percentile_95": [
-        0.003046176973944668,
-        0.01827009882699067
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.13353891499849813,
+      "mean_normalized_regret": 0.17516525907197697,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.171351775091874,
+        0.17883075503416015
       ],
-      "changed_evaluation_trace_count": 45
+      "p90_normalized_regret": 0.3905833433585988,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.17380510431345195,
+      "eligible_candidate_rate": 0.9469369164199499,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 2.9273333333333333,
+      "average_simulated_cost_s": 5.066013333333333,
+      "average_execution_wall_s": 0.0025588471000049444,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.004385923931901338,
+      "bootstrap_percentile_95": [
+        0.0034613654654406566,
+        0.005384341021512496
+      ],
+      "changed_evaluation_trace_count": 1641
     },
     {
       "arm": "no_adaptive_stopping",
       "budget": 8,
-      "instances": 90,
-      "regret_observations": 86,
-      "median_normalized_regret": 0.14172695552571743,
-      "mean_normalized_regret": 0.16249119129442052,
-      "p90_normalized_regret": 0.4196538181514342,
-      "worst_normalized_regret": 0.5970899817972084,
-      "mean_opportunity_retention": 0.2061866020598183,
-      "eligible_candidate_rate": 0.9444444444444444,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.17077933514007565,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16701492039200197,
+        0.17458021545596303
+      ],
+      "p90_normalized_regret": 0.384736324692963,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.19079284083100614,
+      "eligible_candidate_rate": 0.9479794107983791,
       "incorrect_acceptances": 0,
-      "average_evaluations": 3.0,
-      "average_simulated_cost_s": 5.215333333333334,
-      "average_execution_wall_s": 0.0013023722222038083,
-      "paired_regret_observations": 86,
+      "average_evaluations": 3.0436666666666667,
+      "average_simulated_cost_s": 5.147446666666666,
+      "average_execution_wall_s": 0.002639167433338874,
+      "paired_regret_observations": 2866,
       "mean_paired_regret_difference": 0.0,
       "bootstrap_percentile_95": [
         0.0,
@@ -90,32 +106,170 @@
     {
       "arm": "no_neighborhood",
       "budget": 8,
-      "instances": 90,
-      "regret_observations": 86,
-      "median_normalized_regret": 0.14172695552571743,
-      "mean_normalized_regret": 0.1703352201725087,
-      "p90_normalized_regret": 0.4339581983366506,
-      "worst_normalized_regret": 0.5970899817972084,
-      "mean_opportunity_retention": 0.18355094507415337,
-      "eligible_candidate_rate": 0.9404761904761905,
-      "incorrect_acceptances": 0,
-      "average_evaluations": 2.8,
-      "average_simulated_cost_s": 5.075333333333333,
-      "average_execution_wall_s": 0.0009205611111408669,
-      "paired_regret_observations": 86,
-      "mean_paired_regret_difference": 0.007844028878088178,
-      "bootstrap_percentile_95": [
-        0.001551944074954162,
-        0.015421920220130782
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.13183955565596248,
+      "mean_normalized_regret": 0.17369518708437523,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16968961775583707,
+        0.17735592752906415
       ],
-      "changed_evaluation_trace_count": 18
+      "p90_normalized_regret": 0.3893652150951509,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.1808361184324952,
+      "eligible_candidate_rate": 0.9443859032900129,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 2.847,
+      "average_simulated_cost_s": 5.00978,
+      "average_execution_wall_s": 0.0020612178666659323,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.002915851944299582,
+      "bootstrap_percentile_95": [
+        0.0022690861212314776,
+        0.003629493561363034
+      ],
+      "changed_evaluation_trace_count": 590
+    },
+    {
+      "arm": "no_geometry_ranking",
+      "budget": 8,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.17077933514007565,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16701492039200197,
+        0.17458021545596303
+      ],
+      "p90_normalized_regret": 0.384736324692963,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.19079284083100614,
+      "eligible_candidate_rate": 0.9479794107983791,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.0436666666666667,
+      "average_simulated_cost_s": 5.147446666666666,
+      "average_execution_wall_s": 0.002426852800005084,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.0,
+      "bootstrap_percentile_95": [
+        0.0,
+        0.0
+      ],
+      "changed_evaluation_trace_count": 0
+    },
+    {
+      "arm": "no_diversity_ranking",
+      "budget": 8,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.17013942898394832,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.1663948036279378,
+        0.17386716776703878
+      ],
+      "p90_normalized_regret": 0.3811015754669439,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.19191941646125824,
+      "eligible_candidate_rate": 0.9370001095650269,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.042333333333333,
+      "average_simulated_cost_s": 5.146513333333333,
+      "average_execution_wall_s": 0.002692453399994823,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": -0.0006399061561273126,
+      "bootstrap_percentile_95": [
+        -0.001062297814811269,
+        -0.0002835408154833112
+      ],
+      "changed_evaluation_trace_count": 200
+    },
+    {
+      "arm": "no_opportunity_filter",
+      "budget": 8,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.17077933514007565,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16701492039200197,
+        0.17458021545596303
+      ],
+      "p90_normalized_regret": 0.384736324692963,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.19079284083100614,
+      "eligible_candidate_rate": 0.9491489133925703,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.1136666666666666,
+      "average_simulated_cost_s": 5.196446666666667,
+      "average_execution_wall_s": 0.002585363033331305,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.0,
+      "bootstrap_percentile_95": [
+        0.0,
+        0.0
+      ],
+      "changed_evaluation_trace_count": 210
+    },
+    {
+      "arm": "no_quantity_economics",
+      "budget": 8,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.12946704897330757,
+      "mean_normalized_regret": 0.1709412087450843,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.16716798447195239,
+        0.1747409241916444
+      ],
+      "p90_normalized_regret": 0.384736324692963,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.18144704643848278,
+      "eligible_candidate_rate": 0.9475370002208968,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.018,
+      "average_simulated_cost_s": 4.788113333333333,
+      "average_execution_wall_s": 0.004639292933332096,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.00016187360500867688,
+      "bootstrap_percentile_95": [
+        0.00012841249352520774,
+        0.0001952605755931895
+      ],
+      "changed_evaluation_trace_count": 77
+    },
+    {
+      "arm": "no_history",
+      "budget": 8,
+      "instances": 3000,
+      "regret_observations": 2866,
+      "median_normalized_regret": 0.1381613513714563,
+      "mean_normalized_regret": 0.17627230473502226,
+      "held_out_seed_cluster_bootstrap_95": [
+        0.17228695808184247,
+        0.180228805819928
+      ],
+      "p90_normalized_regret": 0.3883764093418234,
+      "worst_normalized_regret": 1.9092974721184233,
+      "mean_opportunity_retention": 0.171665856704022,
+      "eligible_candidate_rate": 0.9472046237634767,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 2.999,
+      "average_simulated_cost_s": 5.11618,
+      "average_execution_wall_s": 0.0038499612666661655,
+      "paired_regret_observations": 2866,
+      "mean_paired_regret_difference": 0.005492969594946605,
+      "bootstrap_percentile_95": [
+        0.004779406072838491,
+        0.006225403878338705
+      ],
+      "changed_evaluation_trace_count": 200
     }
   ],
-  "not_measured": [
-    "geometry_conditioned_ranking",
-    "history",
-    "candidate_diversity",
-    "opportunity_filter",
-    "quantity_economics"
-  ]
+  "notes": {
+    "history": "History is enabled only in the two synthetic transfer scenarios, never by production default.",
+    "opportunity_filter": "Disables APMS Level 1/2 filtering; it does not disable Hybrid routing.",
+    "geometry": "Omits geometry-conditioned ranking features only; all verification inputs are retained.",
+    "quantity": "Routes as one unit without changing the candidate or outcome domain."
+  }
 }

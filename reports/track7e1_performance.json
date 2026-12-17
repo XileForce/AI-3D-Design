@@ -1,10 +1,10 @@
 {
   "evidence_class": "synthetic_not_slicer",
-  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
-  "wall_seconds": 79.09162319999996,
-  "instances_per_second": 1.1379207602354537,
-  "runs_per_second": 76.2406909357754,
+  "benchmark_identity": "4227ede3006605ba96c3f47be5de2c8898c431e171bac436b8ace8b616fc8a2d",
+  "wall_seconds": 305.0572180999998,
+  "instances_per_second": 9.834220670748332,
+  "runs_per_second": 708.0638882938799,
   "full_target_instances": 3000,
-  "linear_full_target_seconds": 2636.3874399999986,
-  "limitation": "Checkpoint rewrites the complete accumulated state per instance; linear projection excludes growth in write cost."
+  "linear_full_target_seconds": 305.0572180999998,
+  "checkpoint": "Atomic per-instance shards; completed shards are not rewritten on resume."
 }

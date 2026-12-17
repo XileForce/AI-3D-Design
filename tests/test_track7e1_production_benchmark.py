@@ -49,6 +49,7 @@ def test_reference_rejects_unsupported_success_and_cancellation():
 
 def test_sharded_resume_and_independent_corruption_checks(tmp_path, monkeypatch):
     from benchmarks.track7e1 import benchmark
+    from benchmarks.track7e.harness import run_harness
 
     monkeypatch.setattr(benchmark, "FAMILIES", ("separable",))
     checkpoint = tmp_path / "other-checkpoint"
@@ -62,6 +63,7 @@ def test_sharded_resume_and_independent_corruption_checks(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match="Incompatible"):
         run(checkpoint, [1])
     assert audit_synthetic(checkpoint)["status"] == "PASS"
+    assert run_harness(tmp_path / "audit.json", "audit", audit_input=checkpoint)["status"] == "INDEPENDENT_AUDIT_PASSED"
     for field, bad, expected in [
         ("trace", ["unknown-configuration"], "outside domain"),
         ("selected_time_s", 1, "incorrect selection metrics"),
@@ -76,6 +78,7 @@ def test_sharded_resume_and_independent_corruption_checks(tmp_path, monkeypatch)
     result = audit_synthetic(checkpoint)
     assert result["status"] == "FAILED"
     assert any("Population mismatch" in error for error in result["errors"])
+    assert run_harness(tmp_path / "audit.json", "audit", audit_input=checkpoint)["status"] == "INDEPENDENT_AUDIT_FAILED"
 
 
 def test_recorded_release_reconciles_from_arbitrary_path(tmp_path):
@@ -91,6 +94,8 @@ def test_recorded_release_reconciles_from_arbitrary_path(tmp_path):
         "aggregate_prep_reduction_vs_standard",
     ]
     assert any(metric["comparison_status"] == "DISAGREE" for metric in result["published_different_population"])
+    assert result["excluded_pairs"]["agree"]
+    assert result["opportunity_eligibility_and_retention"]["agree"]
 
 
 def test_semantic_witnesses_are_sensitive_to_missing_behavior():

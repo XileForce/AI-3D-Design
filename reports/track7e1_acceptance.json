@@ -3,6 +3,11 @@
   "historical_influence_default": false,
   "production_qualified": false,
   "physical_print_jobs": 0,
+  "held_out_instances": 3000,
+  "budgeted_runs": 216000,
+  "verified_distinct_families": 28,
+  "frozen_hybrid_synthetic_runs": 21000,
+  "windows_qualification": "BLOCKED_DEPENDENCY",
   "overall": "PARTIAL",
   "matrix": "docs/TRACK7E1_ACCEPTANCE_MATRIX.md"
 }

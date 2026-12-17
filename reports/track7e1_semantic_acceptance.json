@@ -1,0 +1,229 @@
+{
+  "evidence_class": "synthetic_not_slicer",
+  "benchmark_identity": "4227ede3006605ba96c3f47be5de2c8898c431e171bac436b8ace8b616fc8a2d",
+  "seeds_tested_per_family": 100,
+  "families": {
+    "separable": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "mixed": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "conditional": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "weak_pair": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "strong_pair": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "three_way": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "dominated_pair": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "narrow": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "disconnected": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "baseline_optimal": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "misleading": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "expensive_low_value": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "cheap_high_value": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "variable_cost": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "quality": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "quality_floor": {
+      "status": "FAIL",
+      "failing_seeds": [
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031,
+        2032,
+        2033,
+        2034,
+        2035,
+        2036,
+        2037,
+        2038,
+        2039,
+        2040,
+        2041,
+        2042,
+        2043,
+        2044,
+        2045,
+        2046,
+        2047,
+        2048,
+        2049,
+        2050,
+        2051,
+        2052,
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058,
+        2059,
+        2060,
+        2061,
+        2062,
+        2063,
+        2064,
+        2065,
+        2066,
+        2067,
+        2068,
+        2069,
+        2070,
+        2071,
+        2072,
+        2073,
+        2074,
+        2075,
+        2076,
+        2077,
+        2078,
+        2079,
+        2080,
+        2081,
+        2082,
+        2083,
+        2084,
+        2085,
+        2086,
+        2087,
+        2088,
+        2089,
+        2090,
+        2091,
+        2092,
+        2093,
+        2094,
+        2095,
+        2096,
+        2097,
+        2098,
+        2099
+      ]
+    },
+    "ironing": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "structural": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "support_policy": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "material_incompatible": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "uncertain_geometry": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "missing_evidence": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "warm_start": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "misleading_history": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "batch": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "cancel": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "cache_incompatible": {
+      "status": "UNVERIFIED",
+      "failing_seeds": []
+    },
+    "none_feasible": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "pareto": {
+      "status": "PASS",
+      "failing_seeds": []
+    },
+    "large_conditional": {
+      "status": "PASS",
+      "failing_seeds": []
+    }
+  },
+  "verified_distinct_family_count": 28
+}

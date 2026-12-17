@@ -325,11 +325,19 @@ def run_harness(report_path: Path, mode: str = "preflight", *, resume=False, pop
         from benchmarks.track7e.independent_audit import audit_qualification, audit_track7d3
 
         source = Path(audit_input) if audit_input else report_path
-        if not source.is_file():
+        if source.is_dir():
+            from benchmarks.track7e1.audit import audit_synthetic
+
+            audit = audit_synthetic(source)
+        elif not source.is_file():
             audit = {"errors": [f"Audit input does not exist: {source}"]}
         elif "fresh_runs" in (payload := _read(source)):
             audit = audit_track7d3(source)
             audit["errors"] = ["Historical release promotion metrics disagree"] if audit["disagreement_count"] else []
+        elif "instances" in payload:
+            from benchmarks.track7e1.audit import audit_synthetic
+
+            audit = audit_synthetic(source)
         else:
             audit = audit_qualification(payload)
         result = {**audit, "status": "INDEPENDENT_AUDIT_PASSED" if not audit["errors"] else "INDEPENDENT_AUDIT_FAILED",
