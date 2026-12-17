@@ -362,6 +362,11 @@ def select_advanced_slicer_settings(
 
 
 def _process_settings(settings: dict[str, Any]) -> list[dict[str, Any]]:
+    from studio.slicer import compile_brim_type
+
+    brim = compile_brim_type(str(settings.get("brim_type") or "auto_brim"))
+    brim_status = "supported" if brim["status"] == "supported" else "unsupported"
+    brim_value = brim["applied"] if brim["applied"] is not None else str(settings.get("brim_type") or "")
     proposed = [
         ("layer_height", f"{float(settings['layer_height_mm']):.2f}", "supported"),
         ("wall_loops", str(int(settings["wall_loops"])), "supported"),
@@ -370,7 +375,7 @@ def _process_settings(settings: dict[str, Any]) -> list[dict[str, Any]]:
         ("sparse_infill_density", f"{int(settings['infill_density_pct'])}%", "supported"),
         ("sparse_infill_pattern", str(settings["infill_pattern"]), "supported"),
         ("seam_position", str(settings["seam_position"]), "supported"),
-        ("brim_type", str(settings["brim_type"]), "supported"),
+        ("brim_type", str(brim_value), brim_status),
         ("enable_support", "0" if settings["support_strategy"] in {"none", "off"} else "1", "supported"),
         ("support_type", "tree(auto)" if "tree" in str(settings["support_strategy"]) else "normal(auto)", "supported"),
         ("variable_layer_height", "proposed" if settings.get("variable_layer_height_proposed") else "off", "unsupported"),

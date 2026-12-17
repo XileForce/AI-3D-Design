@@ -1,0 +1,116 @@
+[
+  {
+    "id": "rel_mounting_flange",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_mounting_flange.stl",
+    "geometry_sha256": "27520f189deacb79155c2fc9542d7649be7903a7d37e41e5e79a125b8a29f75f",
+    "triangle_count": 320,
+    "extents_mm": [
+      56.0,
+      56.0,
+      14.0
+    ],
+    "watertight": true,
+    "description": "mounting flange with a raised hub",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  },
+  {
+    "id": "rel_rounded_electronics_cover",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_rounded_electronics_cover.stl",
+    "geometry_sha256": "28663a128c9ada64016a412fd699022a7b3c739ddb7f7a6c526438833b0c93b9",
+    "triangle_count": 12,
+    "extents_mm": [
+      70.0,
+      46.0,
+      16.0
+    ],
+    "watertight": true,
+    "description": "rounded electronics cover",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  },
+  {
+    "id": "rel_ventilated_cable_guide",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_ventilated_cable_guide.stl",
+    "geometry_sha256": "4aa5bed7448842ef4fa4466f3b9acbb320fd11c1d72b4e9504b02c127058b5d7",
+    "triangle_count": 24,
+    "extents_mm": [
+      80.0,
+      18.0,
+      14.0
+    ],
+    "watertight": true,
+    "description": "ventilated cable guide",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  },
+  {
+    "id": "rel_contoured_handle",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_contoured_handle.stl",
+    "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+    "triangle_count": 108,
+    "extents_mm": [
+      90.0,
+      16.0,
+      16.0
+    ],
+    "watertight": true,
+    "description": "contoured handle on a flat foot",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  },
+  {
+    "id": "rel_interlocking_storage_bin",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_interlocking_storage_bin.stl",
+    "geometry_sha256": "316ff74de25c7812e52b331c43f6da7a29c22a45096f99dbb99e0e12e685534a",
+    "triangle_count": 60,
+    "extents_mm": [
+      40.0,
+      40.0,
+      18.0
+    ],
+    "watertight": false,
+    "description": "small interlocking storage bin",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  },
+  {
+    "id": "rel_stepped_decorative_base",
+    "stl_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track7d3\\workspace\\release_fixtures\\rel_stepped_decorative_base.stl",
+    "geometry_sha256": "5805d149862e056fcf2ae3127c7a0a7a08e16e3d2c70970dd6960e91f30a3c62",
+    "triangle_count": 36,
+    "extents_mm": [
+      64.0,
+      64.0,
+      12.0
+    ],
+    "watertight": true,
+    "description": "stepped decorative base",
+    "objective": "balanced",
+    "support_policy": "automatic",
+    "materials": [
+      "pla",
+      "petg"
+    ]
+  }
+]

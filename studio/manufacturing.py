@@ -197,7 +197,7 @@ def _finish_requires_ironing(brief, config) -> bool:
     return ironing != "no ironing" and getattr(brief, "surface_appearance", "") == "high_detail"
 
 
-def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=True, persist_history=True, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, **overrides):
+def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=False, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, **overrides):
     """Prepare an accepted model. All alternatives remain isolated until selected."""
     from copy import deepcopy
     from studio.slicer import _publish_slice_result

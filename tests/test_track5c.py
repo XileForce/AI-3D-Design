@@ -243,7 +243,7 @@ def test_unmet_constraints_are_not_published(tmp_path: Path) -> None:
     assert opt["status"] == "constraints_unmet"
     assert opt["selected"] is None
     assert not (tmp_path / "reports" / "prepared_project.json").exists()
-    unavailable = optimize_slicing_configurations(tmp_path, brief)
+    unavailable = optimize_slicing_configurations(tmp_path, brief, engine="track6c")
     assert unavailable["status"] == "verification_unavailable"
     assert unavailable["selected"] is None
     assert all(row["metrics"].get("source") != "analytical_estimate" for row in unavailable["alternatives"])

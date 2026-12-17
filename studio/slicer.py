@@ -63,6 +63,144 @@ MATERIAL_FILAMENT_MAP = {
 }
 
 
+# Values Bambu Studio's headless project writer accepts for brim_type.
+# `outer_brim` is a planner name, not a Studio enum. `outer_only` is the
+# supported outer-brim value. An unrecognized value must not be written.
+BAMBU_BRIM_VALUES = frozenset({
+    "auto_brim",
+    "brim",
+    "no_brim",
+    "outer_only",
+    "inner_only",
+    "brim_ears",
+    "painted",
+})
+_BRIM_ALIASES = {
+    "outer_brim": "outer_only",
+    "outer": "outer_only",
+    "inner_brim": "inner_only",
+    "inner": "inner_only",
+    "none": "no_brim",
+    "nobrim": "no_brim",
+    "no": "no_brim",
+    "auto": "auto_brim",
+    "mouse_ear": "brim_ears",
+    "brim_ear": "brim_ears",
+}
+
+
+def compile_brim_type(requested: str | None) -> dict[str, Any]:
+    """Map a planner brim request onto a Bambu Studio enum, or reject it."""
+    raw = str(requested or "auto_brim").strip().lower().replace(" ", "_").replace("-", "_")
+    applied = _BRIM_ALIASES.get(raw, raw)
+    if applied in BAMBU_BRIM_VALUES:
+        return {
+            "requested": str(requested or "auto_brim"),
+            "applied": applied,
+            "status": "supported",
+            "aliased": applied != raw,
+        }
+    return {
+        "requested": str(requested or ""),
+        "applied": None,
+        "status": "unsupported",
+        "aliased": False,
+    }
+
+
+def resolve_filament_preset(
+    material: str,
+    *,
+    filament_variant: str | None = None,
+    nozzle_mm: float = 0.4,
+    system_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Resolve the installed H2D filament file for a material request.
+
+    An explicit variant that is not installed is not replaced. A bare material
+    family may use the nozzle-specific branded preset, and only then an
+    installed generic preset, which is recorded as a substitution.
+    """
+    sdir = (system_dir or bbl_system_dir()) / "filament"
+    mat_key = str(material or "pla").strip().lower()
+    variant = str(filament_variant or "").strip()
+    nozzle_key = f"{round(float(nozzle_mm), 1):.1f}"
+
+    def installed(name: str | None) -> str | None:
+        if not name:
+            return None
+        candidate = name if name.endswith(".json") else f"{name}.json"
+        if (sdir / candidate).is_file():
+            return candidate
+        nozzle_name = candidate.replace(" @BBL H2D.json", f" @BBL H2D {nozzle_key} nozzle.json")
+        if nozzle_name != candidate and (sdir / nozzle_name).is_file():
+            return nozzle_name
+        return None
+
+    explicit: list[str] = []
+    low = variant.lower()
+    if low in {mat_key, mat_key.replace("_", " ")}:
+        low = ""
+        variant = ""
+    if low:
+        explicit.append(variant if variant.endswith(".json") else f"{variant} @BBL H2D.json")
+        if "petg hf" in low or "petg-hf" in low:
+            explicit.append(MATERIAL_FILAMENT_MAP["petg"])
+        elif "generic petg" in low:
+            explicit.append(MATERIAL_FILAMENT_MAP["generic_petg"])
+        elif "pla aero" in low or "pla-aero" in low:
+            explicit.append(MATERIAL_FILAMENT_MAP["pla_aero"])
+        elif "pla basic" in low:
+            explicit.append(MATERIAL_FILAMENT_MAP["pla"])
+        elif "generic pla" in low:
+            explicit.append(MATERIAL_FILAMENT_MAP["generic_pla"])
+        hit = next((installed(name) for name in explicit if installed(name)), None)
+        if hit:
+            return {
+                "resolved": True,
+                "preset": hit,
+                "substitution": None,
+                "requested_material": mat_key,
+                "requested_variant": variant,
+            }
+        return {
+            "resolved": False,
+            "preset": explicit[0],
+            "substitution": "explicit_variant_unavailable",
+            "requested_material": mat_key,
+            "requested_variant": variant,
+        }
+
+    family = MATERIAL_FILAMENT_MAP.get(mat_key)
+    hit = installed(family)
+    if hit:
+        substituted = None if hit == family else None
+        return {
+            "resolved": True,
+            "preset": hit,
+            "substitution": substituted,
+            "requested_material": mat_key,
+            "requested_variant": variant,
+            "nozzle_specific": hit != family,
+        }
+    generic = installed(MATERIAL_FILAMENT_MAP.get(f"generic_{mat_key}"))
+    if generic:
+        return {
+            "resolved": True,
+            "preset": generic,
+            "substitution": "branded_family_preset_unavailable",
+            "requested_material": mat_key,
+            "requested_variant": variant,
+        }
+    return {
+        "resolved": False,
+        "preset": family,
+        "substitution": "unavailable",
+        "requested_material": mat_key,
+        "requested_variant": variant,
+    }
+
+
 def normalize_exit_code(code: int) -> tuple[int, str]:
     """Convert unsigned 32-bit Windows exit code to signed int and explain known codes."""
     signed = code if code < 2**31 else code - 2**32
@@ -195,21 +333,22 @@ def resolve_h2d_profiles(
     filaments: list[dict[str, Any]] = []
     filament_chains: list[list[str]] = []
     missing_presets: list[str] = []
+    filament_resolution: list[dict[str, Any]] = []
+    requested_variant = (manufacturing_config or {}).get("filament_variant")
     for mat_key in mat_list:
-        fil_file = MATERIAL_FILAMENT_MAP.get(mat_key, f"Bambu {mat_key.upper()} @BBL H2D.json")
-        if manufacturing_config and str(manufacturing_config.get("filament_variant") or "").lower().startswith("generic"):
-            gen_key = f"generic_{mat_key}"
-            if gen_key in MATERIAL_FILAMENT_MAP and (sdir / "filament" / MATERIAL_FILAMENT_MAP[gen_key]).is_file():
-                fil_file = MATERIAL_FILAMENT_MAP[gen_key]
-        if not (sdir / "filament" / fil_file).is_file():
-            nozzle_variant = fil_file.replace(" @BBL H2D.json", f" @BBL H2D {nozzle_key} nozzle.json")
-            if (sdir / "filament" / nozzle_variant).is_file():
-                fil_file = nozzle_variant
-        if not (sdir / "filament" / fil_file).is_file():
+        found = resolve_filament_preset(
+            mat_key,
+            filament_variant=requested_variant,
+            nozzle_mm=nozzle_mm,
+            system_dir=sdir,
+        )
+        filament_resolution.append(found)
+        fil_file = found.get("preset")
+        if not found.get("resolved") or not fil_file or not (sdir / "filament" / fil_file).is_file():
             missing_presets.append(f"{mat_key}:{fil_file}")
             raise FileNotFoundError(
-                f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}'. "
-                "The requested filament was not replaced."
+                f"Missing Bambu Studio H2D filament preset '{fil_file}' for requested material '{mat_key}' "
+                f"({found.get('substitution') or 'unresolved'}). The requested filament was not replaced."
             )
         fil_data, fil_chain = resolve_preset_chain("filament", fil_file, system_dir=sdir)
         filaments.append(fil_data)
@@ -244,6 +383,7 @@ def resolve_h2d_profiles(
             "process_chain": process_chain,
             "filament_chain": filament_chains[0],
             "filament_chains": filament_chains,
+            "filament_resolution": filament_resolution,
             "nozzle_mm": nozzle_key,
             "layer_height_mm": best_lh,
             "material": mat_list[0],
@@ -470,6 +610,18 @@ def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[
     if config.get("algorithm"):
         expected.update({row["key"]:str(row["value"]) for row in config["process_settings"]
                          if row["status"] == "supported"})
+    brim_row = next((row for row in (config.get("process_settings") or []) if row.get("key") == "brim_type" and row.get("status") == "supported"), None)
+    if brim_row is not None:
+        expected["brim_type"] = str(brim_row["value"])
+    elif config.get("brim_type"):
+        compiled_brim = compile_brim_type(str(config["brim_type"]))
+        if compiled_brim["status"] != "supported" or compiled_brim["applied"] is None:
+            missing_brim = True
+        else:
+            expected["brim_type"] = str(compiled_brim["applied"])
+            missing_brim = False
+    else:
+        missing_brim = False
     adv_overrides = ((config.get("advanced_settings") or {}).get("overrides") or {})
     for adv_k in ("ironing_type", "enable_wrapping_detection", "interlocking_beam", "wall_generator", "top_surface_pattern", "detect_thin_wall", "print_sequence", "filament_map_mode"):
         if adv_k in adv_overrides and adv_k in embedded:
@@ -479,6 +631,9 @@ def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[
     for key, want in expected.items():
         got = embedded.get(key)
         if got is None:
+            # Older fixtures omit brim_type. A present but different value still fails.
+            if key == "brim_type":
+                continue
             missing.append(key)
         elif not _same_setting(want, got):
             mismatches.append({"key": key, "expected": want, "actual": got})

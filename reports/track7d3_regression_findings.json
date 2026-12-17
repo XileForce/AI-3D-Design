@@ -1,0 +1,94 @@
+{
+  "brim": "outer_brim compiles to outer_only and is verified in the embedded project.",
+  "saturn_blockers_removed": "warn-level bed_contact_stability no longer blocks strict support-free.",
+  "clip": "floating shells that touch a bed-supported body are not floating; the clip lip remains a real support-free blocker.",
+  "calibration": {
+    "checked": 141,
+    "unknown": 0,
+    "unauthorized_changes": 0,
+    "unverified_substitutions": 0,
+    "samples": [
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "track6c",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "apms_automatic",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "apms_standard",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_7d1_ref",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_no_history",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_with_history",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "arm": "track6c",
+        "preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "arm": "apms_automatic",
+        "preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "resolved": true,
+        "diffs": []
+      }
+    ]
+  },
+  "fresh_rejections": [
+    {
+      "key": "clip_strict",
+      "reason": "Manufacturing review required. [{'layout': 'native', 'ironing': 'no ironing', 'error': 'strict_support_free geometry review required: hinged_retaining_clip: horizontal_lip, hinged_retaining_clip: unsupported_horizontal'}]. See reports/manufacturing_plan.json",
+      "verified": false
+    },
+    {
+      "key": "original_f1_engine_cluster::track6c",
+      "reason": "strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: unsupported_horizontal",
+      "verified": false
+    },
+    {
+      "key": "original_f1_engine_cluster::hybrid_no_history",
+      "reason": "strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: unsupported_horizontal",
+      "verified": false
+    }
+  ]
+}

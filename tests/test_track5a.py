@@ -450,6 +450,7 @@ def test_exceptional_slicer_ranking_publishes_matching_candidate(tmp_path: Path)
         references=[str(ref)],
         slice_after=True,
         manufacturing_objectives="print in under eight hours and use less than 200 grams",
+        manufacturing_engine="track6c",
     )
     with (
         patch("studio.orchestrator.resolve_project", return_value=proj),

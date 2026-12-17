@@ -32,3 +32,9 @@ reports/track7*_work/
 reports/*.state.json
 benchmarks/track7d2/workspace/
 benchmarks/track7d2/checkpoint.json
+benchmarks/track7d3/workspace/
+benchmarks/track7d3/checkpoint.json
+benchmarks/track7d3/brim_work*/
+benchmarks/track7d3/brim_probe.stl
+benchmarks/track7d3/clip_probe.stl
+benchmarks/track7d3/probe_*/

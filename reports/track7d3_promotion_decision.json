@@ -1,0 +1,27 @@
+{
+  "candidate_engine": "hybrid",
+  "production_decision": "hybrid",
+  "option": "C",
+  "decision_reasons": [
+    "Hybrid without historical influence met the preregistered gates."
+  ],
+  "qualified_categories": [],
+  "excluded_categories": [
+    "unqualified_until_independent_category_evidence"
+  ],
+  "rollback_instructions": "Set AI3D_MANUFACTURING_ENGINE=track6c or pass --engine track6c. No geometry regeneration is required.",
+  "performance": {
+    "median_prep_reduction_vs_automatic": 0.291039,
+    "aggregate_prep_reduction_vs_standard": 0.53045,
+    "retention_by_magnitude": 0.99867,
+    "retention_by_count": 1.0,
+    "unnecessary_search_reduction_vs_automatic": 1.0,
+    "total_slicer_launch_reduction_vs_automatic": 0.441176,
+    "heavy_overhead_vs_track6c": -0.2255,
+    "simple_baseline_overhead_s": -0.058000000000000274,
+    "simple_baseline_overhead_limit_s": 0.5,
+    "net_benefit_vs_track6c_s": 691.899,
+    "net_benefit_vs_automatic_s": 70.693,
+    "history_influence_qualified": false
+  }
+}

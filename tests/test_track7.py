@@ -91,7 +91,7 @@ def test_production_default_is_track6c():
     from studio.assessment import VERSION
     from studio.optimizer.flags import TRACK6C_VERSION
 
-    assert PRODUCTION_ENGINE == "track6c"
+    assert PRODUCTION_ENGINE == "hybrid"
     assert TRACK6C_VERSION == VERSION
 
 
@@ -102,7 +102,7 @@ def test_track6c_still_selects_first_feasible_family_member(tmp_path: Path):
         minutes = 120.0 if cand["name"] == "strength_layer_bond" else 40.0
         return {"estimated_time_minutes": minutes, "estimated_filament_grams": 30.0, "verified": True}
 
-    opt = optimize_slicing_configurations(tmp_path, brief, slice_runner=fake)
+    opt = optimize_slicing_configurations(tmp_path, brief, slice_runner=fake, engine="track6c")
     assert opt["engine"] == "track6c"
     assert opt["selected"]["config"]["name"] == "strength_walls"
 

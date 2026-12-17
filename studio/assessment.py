@@ -11,7 +11,7 @@ from studio.layout import plan_build_plate_layout, check_h2d_nozzle_reach
 from studio.orient import compare_orientations, _pose
 from studio.printability import analyze_printability, resolve_overhang_threshold_deg
 
-VERSION = "6c.6"
+VERSION = "7d3.1"
 RISKS = {"horizontal_lip", "shallow_overhang", "floating_region", "bed_contact_stability",
          "enclosed_cavity"}
 
@@ -44,7 +44,15 @@ def obvious_floating(mesh) -> bool:
 
 
 def blockers(report):
-    issues = [f["category"] for f in report["findings"] if f["category"] in RISKS or f["severity"] == "error"]
+    issues = []
+    for finding in report["findings"]:
+        category = finding["category"]
+        # A tall part with a real footprint is an adhesion caution. It does not
+        # require support and must not block strict support-free slicing.
+        if category == "bed_contact_stability" and finding.get("severity") != "error":
+            continue
+        if category in RISKS or finding.get("severity") == "error":
+            issues.append(category)
     if any(f.get("extrusion_feasibility") == "variable_width_only" for f in report["findings"]):
         issues.append("variable_width_wall_requires_review")
     if report.get("minimum_sampled_wall_mm") is None:

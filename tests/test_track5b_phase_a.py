@@ -253,6 +253,7 @@ def test_failed_slice_publication_restores_the_previous_project(tmp_path: Path) 
         slice_after=True,
         manufacturing_objective="strength",
         manufacturing_objectives="under 8 hours",
+        manufacturing_engine="track6c",
     )
     with (
         patch("studio.orchestrator.resolve_project", return_value=proj),

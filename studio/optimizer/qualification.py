@@ -550,10 +550,14 @@ def promotion_decision(
             "retention_by_count": 0.85,
             "unnecessary_search_reduction_vs_automatic": 0.50,
             "heavy_overhead_vs_track6c": 0.25,
+            "simple_baseline_overhead_s": None,
+            "simple_baseline_overhead_limit_s": None,
             "net_benefit_vs_track6c_s": 0.0,
             "net_benefit_vs_automatic_s": 0.0,
         }
-        unknown = [key for key in required if performance.get(key) is None]
+        unknown = [key for key in required if key not in {"simple_baseline_overhead_s", "simple_baseline_overhead_limit_s"} and performance.get(key) is None]
+        if performance.get("simple_baseline_overhead_s") is None or performance.get("simple_baseline_overhead_limit_s") is None:
+            unknown.append("simple_baseline_overhead")
         held_unknown = held_out.get("constraint_violations") is None
         if unknown or held_unknown:
             reasons.append("Performance or held-out evidence is incomplete.")
@@ -567,6 +571,7 @@ def promotion_decision(
                 and float(performance["retention_by_count"]) >= required["retention_by_count"]
                 and float(performance["unnecessary_search_reduction_vs_automatic"]) >= required["unnecessary_search_reduction_vs_automatic"]
                 and float(performance["heavy_overhead_vs_track6c"]) <= required["heavy_overhead_vs_track6c"]
+                and float(performance["simple_baseline_overhead_s"]) <= float(performance["simple_baseline_overhead_limit_s"])
                 and float(performance["net_benefit_vs_track6c_s"]) > 0
                 and float(performance["net_benefit_vs_automatic_s"]) > 0
                 and int(held_out["constraint_violations"]) == 0

@@ -42,7 +42,7 @@ def optimize_planner_screen(
     manufacturing_effort: str | None = None,
 ) -> dict[str, Any]:
     chosen = resolve_engine(engine, getattr(brief, "manufacturing_engine", None))
-    if chosen == "track6c":
+    if chosen == "track6c" or slice_runner is None:
         return track6c_planner_screen(project, brief, printer_config, slice_runner=slice_runner, plan=plan, objective=objective)
     return _apms_planner_screen(
         project, brief, printer_config, slice_runner=slice_runner, plan=plan, objective=objective, effort=manufacturing_effort,

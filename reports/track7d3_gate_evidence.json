@@ -1,0 +1,76 @@
+{
+  "requalification": {
+    "checked": 141,
+    "unknown": 0,
+    "unauthorized_changes": 0,
+    "unverified_substitutions": 0,
+    "samples": [
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "track6c",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "apms_automatic",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "apms_standard",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_7d1_ref",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_no_history",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "arm": "hybrid_with_history",
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "arm": "track6c",
+        "preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "resolved": true,
+        "diffs": []
+      },
+      {
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "arm": "apms_automatic",
+        "preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "resolved": true,
+        "diffs": []
+      }
+    ]
+  },
+  "release_violations": 0,
+  "correctness_ok": true
+}

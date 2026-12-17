@@ -156,7 +156,7 @@ def test_purpose_driven_plan_evidence_and_slicing_optimization(tmp_path: Path) -
         mins = 120.0 if cand["name"] == "strength_layer_bond" else 55.0
         return {"estimated_time_minutes": mins, "estimated_filament_grams": 42.0, "verified": True}
 
-    opt = optimize_slicing_configurations(tmp_path, brief, cfg, slice_runner=fake_slicer)
+    opt = optimize_slicing_configurations(tmp_path, brief, cfg, slice_runner=fake_slicer, engine="track6c")
     assert opt["resolved_objective"] == "strength"
     assert len(opt["alternatives"]) == 3
     assert all(row["config"]["wall_loops"] >= 4 for row in opt["alternatives"])

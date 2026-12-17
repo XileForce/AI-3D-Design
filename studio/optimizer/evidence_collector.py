@@ -60,30 +60,64 @@ def _same_num_or_str(expected: str | None, actual: str | None) -> bool:
 def resolve_authorized_filament_calibration(
     material: str,
     filament_variant: str | None = None,
+    *,
+    nozzle_mm: float = 0.4,
+    embedded_preset: str | None = None,
 ) -> dict[str, Any]:
-    """Resolve the authorized installed Bambu Studio H2D filament preset values."""
-    mat_key = str(material or "pla").strip().lower()
-    fil_file = MATERIAL_FILAMENT_MAP.get(mat_key)
-    if filament_variant and str(filament_variant).lower().startswith("generic"):
-        gen_key = f"generic_{mat_key}"
-        if gen_key in MATERIAL_FILAMENT_MAP:
-            fil_file = MATERIAL_FILAMENT_MAP[gen_key]
-    if not fil_file:
-        return {"resolved": False, "preset": None, "values": {}}
-    try:
-        data, chain = resolve_preset_chain("filament", fil_file)
+    """Resolve authorized calibration from the profile that was actually used.
+
+    The embedded filament preset name wins. A missing branded file is not
+    silently compared against a different family. Nozzle-specific H2D presets
+    are valid identities.
+    """
+    from studio.slicer import resolve_filament_preset
+
+    def _values(filename: str) -> dict[str, Any]:
+        data, chain = resolve_preset_chain("filament", filename)
         vals = {k: _scalar_str(data.get(k)) for k in PROTECTED_CALIBRATION_KEYS if data.get(k) is not None}
-        return {"resolved": True, "preset": fil_file, "chain": chain, "values": vals}
+        return {"resolved": True, "preset": filename, "chain": chain, "values": vals, "substitution": None}
+
+    embedded_name = _scalar_str(embedded_preset)
+    if embedded_name:
+        filename = embedded_name if embedded_name.endswith(".json") else f"{embedded_name}.json"
+        try:
+            found = _values(filename)
+            found["identity_source"] = "embedded_profile"
+            return found
+        except Exception as exc:
+            return {
+                "resolved": False,
+                "preset": filename,
+                "values": {},
+                "substitution": "embedded_profile_unavailable",
+                "error": str(exc),
+                "identity_source": "embedded_profile",
+            }
+
+    found = resolve_filament_preset(material, filament_variant=filament_variant, nozzle_mm=nozzle_mm)
+    if not found.get("resolved") or not found.get("preset"):
+        return {
+            "resolved": False,
+            "preset": found.get("preset"),
+            "values": {},
+            "substitution": found.get("substitution") or "unavailable",
+            "identity_source": "requested_material",
+        }
+    try:
+        loaded = _values(str(found["preset"]))
     except Exception as exc:
-        gen_file = MATERIAL_FILAMENT_MAP.get(f"generic_{mat_key}")
-        if gen_file and gen_file != fil_file:
-            try:
-                data, chain = resolve_preset_chain("filament", gen_file)
-                vals = {k: _scalar_str(data.get(k)) for k in PROTECTED_CALIBRATION_KEYS if data.get(k) is not None}
-                return {"resolved": True, "preset": gen_file, "chain": chain, "values": vals}
-            except Exception:
-                pass
-        return {"resolved": False, "preset": fil_file, "error": str(exc), "values": {}}
+        return {
+            "resolved": False,
+            "preset": found.get("preset"),
+            "values": {},
+            "substitution": found.get("substitution"),
+            "error": str(exc),
+            "identity_source": "requested_material",
+        }
+    loaded["substitution"] = found.get("substitution")
+    loaded["identity_source"] = "requested_material"
+    loaded["nozzle_specific"] = bool(found.get("nozzle_specific"))
+    return loaded
 
 
 def inspect_published_artifact(
@@ -174,9 +208,14 @@ def inspect_published_artifact(
         errors.append("G-code toolpath inspection unavailable or incomplete.")
 
     # Independent calibration comparison against authorized filament profile
-    mat = str(cfg.get("material") or "pla")
-    variant = cfg.get("filament_variant")
-    auth_cal = resolve_authorized_filament_calibration(mat, variant)
+    mat = str(cfg.get("material") or _scalar_str(embedded.get("filament_type")) or "pla")
+    variant = cfg.get("filament_variant") or _scalar_str(embedded.get("filament_settings_id"))
+    auth_cal = resolve_authorized_filament_calibration(
+        mat,
+        variant,
+        nozzle_mm=nozzle_mm,
+        embedded_preset=_scalar_str(embedded.get("filament_settings_id")),
+    )
     explicit_cal = dict(cfg.get("calibration_profile") or {})
     cal_diffs: list[dict[str, Any]] = []
     if not embedded or not auth_cal.get("resolved"):

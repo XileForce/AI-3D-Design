@@ -490,7 +490,8 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                     journal = {key: raw.get(key) for key in ("algorithm", "stopping_reason", "budget", "frontier", "context_fingerprint")}
                 except (OSError, json.JSONDecodeError):
                     journal = {"status": "corrupt"}
-            self._send_json({"journal": journal, "engine_default": "track6c"})
+            from studio.optimizer.flags import PRODUCTION_ENGINE
+            self._send_json({"journal": journal, "engine_default": PRODUCTION_ENGINE})
             return
         if path == "/api/knowledge":
             from studio.knowledge import knowledge_status
@@ -1210,7 +1211,7 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 from studio.manufacturing import prepare_design_manufacturing
                 from studio.planner import optimize_slicing_configurations
                 plan = prepare_design_manufacturing(brief, project, persist=False)
-                slicing = optimize_slicing_configurations(project, brief, plan=plan)
+                slicing = optimize_slicing_configurations(project, brief, plan=plan, engine="track6c")
                 self._send_json({"plan": plan, "slicing": slicing})
                 return
 

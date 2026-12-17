@@ -115,6 +115,8 @@ def compute_opportunity_retention(
         b_t = float(b["prediction_seconds"])
         c_t = float(c["prediction_seconds"])
         r_t = float(r["prediction_seconds"])
+        if _reference_violates_quality_contract(b, r):
+            continue
         if _is_meaningful(b_t, r_t, thresh):
             ref_saving = b_t - r_t
             raw_cand_saving = b_t - c_t
@@ -327,6 +329,90 @@ def preparation_reduction(
         "aggregate_reduction_ratio": round((ref_prep - cand_prep) / ref_prep, 6) if ref_prep > 0 else None,
         "median_paired_reduction_ratio": round(_percentile(paired, 50), 6) if paired else None,
         "mean_paired_reduction_ratio": round(sum(paired) / len(paired), 6) if paired else None,
+    }
+
+
+_INELIGIBLE_SAVINGS = {
+    "OPTIONAL_QUALITY_TRADEOFF_SAVINGS",
+    "UNVERIFIED_QUALITY_SAVINGS",
+    "DISALLOWED_SAVINGS",
+}
+
+
+def _reference_violates_quality_contract(baseline: dict[str, Any], reference: dict[str, Any]) -> bool:
+    """A faster reference that dropped a required finish is not an opportunity to capture."""
+    category = (reference.get("savings_accounting") or {}).get("savings_category")
+    if category in _INELIGIBLE_SAVINGS:
+        return True
+    base_iron = baseline.get("toolpath_ironing_segments")
+    ref_iron = reference.get("toolpath_ironing_segments")
+    if base_iron is None or ref_iron is None:
+        return False
+    return int(base_iron) > 0 and int(ref_iron) == 0
+
+
+def total_slicer_launch_reduction(reference_launches: int, candidate_launches: int) -> float | None:
+    """Fraction fewer slicer launches. This is not unnecessary-search reduction."""
+    if reference_launches <= 0:
+        return None
+    return round((reference_launches - candidate_launches) / reference_launches, 6)
+
+
+def classify_unnecessary_search(row: dict[str, Any]) -> dict[str, Any]:
+    """Extra launches are unnecessary only when decision-time evidence did not justify them.
+
+    A search that had positive expected value, a required investigation, or an
+    explicit extended-effort request is reasonable even if it later saved no time.
+    An engine with no such decision (fixed-budget APMS) counts its extra launches
+    as unnecessary when they were spent past a verified baseline.
+    """
+    launches = int(row.get("actual_slicer_launches") or 0)
+    verified = bool(row.get("verified"))
+    extra = max(0, launches - 1) if verified else 0
+    routing = row.get("routing") or {}
+    strategy = routing.get("selected_strategy")
+    expected = routing.get("expected_net_benefit_s")
+    highest = str(routing.get("highest_opportunity") or "")
+    if not verified or extra == 0:
+        unnecessary = 0
+        justified = True
+    elif strategy is None:
+        unnecessary = extra
+        justified = False
+    elif strategy == "BASELINE_ONLY":
+        unnecessary = extra
+        justified = extra == 0
+    elif highest == "REQUIRED_INVESTIGATION" or strategy == "EXTENDED_SEARCH" or (expected is not None and float(expected) > 0):
+        unnecessary = 0
+        justified = True
+    else:
+        unnecessary = extra
+        justified = False
+    return {
+        "strategy": strategy,
+        "extra_launches": extra,
+        "unnecessary_launches": unnecessary,
+        "decision_time_justified": justified,
+        "unnecessary_preparation_s": round(_prep_seconds(row), 3) if unnecessary else 0.0,
+    }
+
+
+def unnecessary_search_reduction(reference_rows: list[dict[str, Any]], candidate_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    ref = [classify_unnecessary_search(row) for row in reference_rows]
+    cand = [classify_unnecessary_search(row) for row in candidate_rows]
+    ref_launches = sum(item["unnecessary_launches"] for item in ref)
+    cand_launches = sum(item["unnecessary_launches"] for item in cand)
+    ref_requests = sum(1 for item in ref if item["unnecessary_launches"] > 0)
+    cand_requests = sum(1 for item in cand if item["unnecessary_launches"] > 0)
+    return {
+        "reference_unnecessary_launches": ref_launches,
+        "candidate_unnecessary_launches": cand_launches,
+        "reference_unnecessary_requests": ref_requests,
+        "candidate_unnecessary_requests": cand_requests,
+        "unnecessary_launch_reduction": total_slicer_launch_reduction(ref_launches, cand_launches),
+        "avoided_unnecessary_requests": ref_requests - cand_requests,
+        "reference_classifications": ref,
+        "candidate_classifications": cand,
     }
 
 

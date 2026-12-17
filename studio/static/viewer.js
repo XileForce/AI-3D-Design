@@ -896,7 +896,7 @@ sliceBtn.addEventListener("click", async () => {
         manufacturing_objective: (objective && objective.value) || explicitObjective,
         use_loaded_only: explicitLoadedOnly,
         manufacturing_effort: effort ? effort.value : "standard",
-        manufacturing_engine: engine ? engine.value : "track6c",
+        manufacturing_engine: engine ? engine.value : "hybrid",
         preparation_urgency: urgency ? urgency.value : "balanced",
         print_quantity: quantity ? Math.max(1, parseInt(quantity.value || "1", 10)) : 1,
       }),

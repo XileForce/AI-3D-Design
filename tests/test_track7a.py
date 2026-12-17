@@ -195,7 +195,7 @@ def test_harness_does_not_claim_a_real_slice(tmp_path, monkeypatch):
     assert report["statuses"]["real_slicer_verified"] is False
     assert report["exit_code"] == 2
     assert report["print_job_started"] is False
-    assert PRODUCTION_ENGINE == "track6c"
+    assert PRODUCTION_ENGINE == "hybrid"
 
 
 def test_held_out_dominated_pair_is_investigated():

@@ -109,7 +109,7 @@ class DesignRequest:
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
     support_policy: str | None = None
     manufacturing_effort: str = "standard"
-    manufacturing_engine: str = "track6c"
+    manufacturing_engine: str = ""
     print_quantity: int = 1
     requested_part_count: int | None = None
     expected_production_quantity: int | None = None
@@ -162,7 +162,7 @@ class DesignBrief:
     known_dimensions_mm: dict[str, float] = field(default_factory=dict)
     support_policy: str = "automatic"
     manufacturing_effort: str = "standard"
-    manufacturing_engine: str = "track6c"
+    manufacturing_engine: str = ""
     print_quantity: int = 1
     requested_part_count: int | None = None
     expected_production_quantity: int | None = None
@@ -380,11 +380,15 @@ def normalize_manufacturing_engine(value: str | None = None, text: str = "") -> 
         return "hybrid"
     if raw in {"apms", "adaptive", "adaptive_pareto"}:
         return "apms"
+    if raw in {"track6c", "6c", "legacy", "baseline"}:
+        return "track6c"
     low = (text or "").lower()
     if "adaptive hybrid" in low or "hybrid manufacturing" in low:
         return "hybrid"
     if "adaptive pareto" in low or "adaptive manufacturing" in low:
         return "apms"
+    if not raw:
+        return ""
     return "track6c"
 
 

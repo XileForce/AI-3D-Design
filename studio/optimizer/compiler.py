@@ -73,6 +73,9 @@ def _sync_process(config: dict[str, Any]) -> None:
         support_on = False
         config["supports"] = False
         config["support_strategy"] = "none"
+    from studio.slicer import compile_brim_type
+
+    brim = compile_brim_type(str(config.get("brim_type") or "auto_brim"))
     values = {
         "layer_height": f"{float(config['layer_height_mm']):.2f}",
         "wall_loops": str(int(config["wall_loops"])),
@@ -81,7 +84,7 @@ def _sync_process(config: dict[str, Any]) -> None:
         "sparse_infill_density": f"{int(config['infill_density_pct'])}%",
         "sparse_infill_pattern": str(config["infill_pattern"]),
         "seam_position": str(config.get("seam_position") or "aligned"),
-        "brim_type": str(config.get("brim_type") or "auto_brim"),
+        "brim_type": brim["applied"] or str(config.get("brim_type") or "auto_brim"),
         "enable_support": "1" if support_on else "0",
         "support_type": "tree(auto)" if "tree" in str(config.get("support_strategy")) else "normal(auto)",
         "ironing_type": str(advanced.get("ironing_type") or "no ironing"),

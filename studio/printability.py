@@ -169,22 +169,27 @@ def analyze_printability(
         bed_region = _region_from_points(np.asarray([[float(mesh.centroid[0]), float(mesh.centroid[1]), z_min]]), pad=1.0)
         slenderness = height / min_xy
 
-    if bed_area < 16.0 or slenderness > 4.5:
+    low_contact = bed_area < 16.0
+    tall_contact = slenderness > 4.5
+    if low_contact or tall_contact:
+        # A tall part with a real footprint is an adhesion caution, not proof it
+        # will fall and not a support requirement. Only a tiny footprint is an error.
         findings.append(
             {
                 "id": f"{part_name}:bed_contact_stability",
                 "part": part_name,
                 "category": "bed_contact_stability",
-                "severity": "warn",
+                "severity": "error" if low_contact else "warn",
                 "evidence_class": "inferred_risk",
                 "toolpath_verified": False,
                 "measured": {"bed_contact_area_mm2": round(bed_area, 2), "height_to_bed_span": round(slenderness, 2)},
                 "summary": (
-                    f"Low bed contact ({bed_area:.1f} mm^2) or tall aspect ({slenderness:.1f}:1). "
-                    "Part may tip during travel."
+                    f"Bed contact {bed_area:.1f} mm^2, height-to-span {slenderness:.1f}:1. "
+                    + ("The footprint is too small to treat adhesion as safe." if low_contact
+                       else "Tall contact is an unverified adhesion caution, not a demonstrated failure.")
                 ),
                 "region": bed_region,
-                "recommendation": "Add a brim or reorient a larger flat face onto Z=0.",
+                "recommendation": "A brim can add adhesion. It is not support material. Physical stability still needs a print.",
             }
         )
 
@@ -333,6 +338,21 @@ def analyze_printability(
     except Exception:
         shells = []
     if len(shells) > 1:
+        supported_ids = {idx for idx, sub in enumerate(shells) if float(sub.bounds[0, 2]) <= z_min + 0.6}
+        changed = True
+        while changed:
+            changed = False
+            for idx, sub in enumerate(shells):
+                if idx in supported_ids:
+                    continue
+                sb = sub.bounds
+                for other in list(supported_ids):
+                    ob = shells[other].bounds
+                    touches = all(sb[0, axis] <= ob[1, axis] + 0.4 and ob[0, axis] <= sb[1, axis] + 0.4 for axis in range(3))
+                    if touches:
+                        supported_ids.add(idx)
+                        changed = True
+                        break
         outer_idx = int(np.argmax([float(s.extents.prod()) for s in shells]))
         outer_bounds = shells[outer_idx].bounds
         for idx, sub in enumerate(shells):
@@ -359,7 +379,7 @@ def analyze_printability(
                         }
                     )
                 )
-            elif float(sb[0, 2]) > z_min + 0.6:
+            elif idx not in supported_ids and float(sb[0, 2]) > z_min + 0.6:
                 findings.append(
                     _attach_meta(
                         {
