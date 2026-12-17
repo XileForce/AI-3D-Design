@@ -344,6 +344,25 @@ def run_apms(
         journal["algorithm"] = APMS_VERSION
         save_journal(project, journal)
 
+    def _expand_search() -> None:
+        nonlocal made_neighborhood, made_interaction, queue
+        diverse_complete = phase_counts["diverse"] >= allocation.get("diverse", 0) or (
+            phase_counts["diverse"] > 0 and not any(item[0] == "diverse" for item in queue)
+        )
+        if not made_neighborhood and not ablate.get("disable_neighborhood") and diverse_complete and allocation["neighborhood"]:
+            incumbent = _best_verified(rows) or baseline
+            neighbors = _neighbors(baseline, incumbent, pool, allocation["neighborhood"])
+            for nrow in neighbors:
+                register(nrow)
+            queue = [("neighborhood", row) for row in neighbors] + queue
+            made_neighborhood = True
+        if not made_interaction and not ablate.get("disable_interaction") and allocation["interaction"] and diverse_complete:
+            interactions = _interactions(baseline, rows, allocation["interaction"])
+            for irow in interactions:
+                register(irow)
+            queue.extend(("interaction", row) for row in interactions)
+            made_interaction = True
+
     while queue:
         if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
             stopping = "cancelled"
@@ -370,6 +389,7 @@ def run_apms(
             _persist_journal()
             continue
         if phase_counts[phase] >= allocation.get(phase, 0) and phase != "baseline":
+            _expand_search()
             _persist_journal()
             continue
 
@@ -520,7 +540,9 @@ def run_apms(
         elif record["verified"] and phase != "baseline":
             family_misses[family] = 0
 
-        if is_dynamic and not ablate.get("disable_adaptive_stopping") and non_improving_streak >= 3 and new_trials >= 4:
+        marginal_s = float(observed_baseline_s or 0.0)
+        cheap_remaining = marginal_s > 0 and marginal_s <= 8.0 and any(item[0] in {"diverse", "interaction", "neighborhood"} for item in queue)
+        if is_dynamic and not ablate.get("disable_adaptive_stopping") and non_improving_streak >= 3 and new_trials >= 4 and not cheap_remaining:
             # Opportunity-aware stopping (Phase 7.2): do not stop prematurely if an
             # unexplored parameter family with meaningful benefit_per_second remains in queue.
             tested_keys = {k for r in rows if r.get("full_config") for k in _changed_keys(baseline, r["full_config"])}
@@ -540,19 +562,7 @@ def run_apms(
                 _persist_journal()
                 break
 
-        if not made_neighborhood and not ablate.get("disable_neighborhood") and phase_counts["diverse"] >= allocation.get("diverse", 0) and allocation["neighborhood"]:
-            incumbent = _best_verified(rows) or baseline
-            neighbors = _neighbors(baseline, incumbent, pool, allocation["neighborhood"])
-            for nrow in neighbors:
-                register(nrow)
-            queue = [("neighborhood", row) for row in neighbors] + queue
-            made_neighborhood = True
-        if not made_interaction and not ablate.get("disable_interaction") and allocation["interaction"] and phase_counts["diverse"] >= allocation.get("diverse", 0):
-            interactions = _interactions(baseline, rows, allocation["interaction"])
-            for irow in interactions:
-                register(irow)
-            queue.extend(("interaction", row) for row in interactions)
-            made_interaction = True
+        _expand_search()
         _persist_journal()
 
     if new_trials >= effective_max_trials and stopping == "SEARCH_SPACE_EXHAUSTED":

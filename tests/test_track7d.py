@@ -15,7 +15,7 @@ from studio.optimizer.capabilities import CAPABILITY_MATRIX, UNSUPPORTED
 from studio.optimizer.compiler import compile_configuration
 from studio.optimizer.contract import effort_budget
 from studio.optimizer.economics import break_even_quantity, effective_production_quantity, evaluate_batch_economics
-from studio.optimizer.flags import AHM_VERSION, ENGINES, normalize_engine
+from studio.optimizer.flags import AHM_TRACK7D_VERSION, AHM_VERSION, ENGINES, normalize_engine
 from studio.optimizer.geometry import analyze_mesh
 from studio.optimizer.history import (
     append_history_record,
@@ -356,7 +356,8 @@ def test_capability_matrix_and_engine_rollback():
     assert set(ENGINES) == {"track6c", "apms", "hybrid"}
     assert normalize_engine("hybrid") == "hybrid"
     assert normalize_manufacturing_engine("ahm") == "hybrid"
-    assert AHM_VERSION == "7d.ahm.1"
+    assert AHM_VERSION == "7d1.ahm.1"
+    assert AHM_TRACK7D_VERSION == "7d.ahm.1"
 
 
 def test_track8_physical_outcome_stays_independent_from_slice_verification(tmp_path: Path):

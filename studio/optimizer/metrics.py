@@ -121,6 +121,8 @@ def compute_opportunity_retention(
             capped_cand_saving = max(0.0, min(raw_cand_saving, ref_saving))
             excess_saving = max(0.0, raw_cand_saving - ref_saving)
             retained_flag = _is_meaningful(b_t, c_t, thresh) and capped_cand_saving >= 0.5 * ref_saving
+            discovered = raw_cand_saving > 0 and _is_meaningful(b_t, c_t, thresh)
+            retained_90 = capped_cand_saving >= PRIMARY_RETENTION_FRACTION * ref_saving and raw_cand_saving > 0
             opportunities.append({
                 "fixture": item["fixture"],
                 "material": item["material"],
@@ -132,10 +134,14 @@ def compute_opportunity_retention(
                 "candidate_saving_capped_s": round(capped_cand_saving, 3),
                 "candidate_excess_saving_s": round(excess_saving, 3),
                 "retained": retained_flag,
+                "discovered": discovered,
+                "retained_at_90pct": retained_90,
             })
 
     opp_count = len(opportunities)
     retained_count = sum(1 for o in opportunities if o["retained"])
+    discovered_count = sum(1 for o in opportunities if o["discovered"])
+    retained_90_count = sum(1 for o in opportunities if o["retained_at_90pct"])
     ref_total_s = sum(o["reference_saving_s"] for o in opportunities)
     cand_capped_s = sum(o["candidate_saving_capped_s"] for o in opportunities)
     cand_excess_s = sum(o["candidate_excess_saving_s"] for o in opportunities)
@@ -145,6 +151,10 @@ def compute_opportunity_retention(
         "opportunity_count": opp_count,
         "retained_count": retained_count,
         "retention_by_count": round(retained_count / opp_count, 6) if opp_count > 0 else None,
+        "discovery_count": discovered_count,
+        "discovery_rate": round(discovered_count / opp_count, 6) if opp_count > 0 else None,
+        "retained_at_90pct_count": retained_90_count,
+        "retention_by_count_at_90pct": round(retained_90_count / opp_count, 6) if opp_count > 0 else None,
         "reference_total_savings_s": round(ref_total_s, 3),
         "candidate_capped_savings_s": round(cand_capped_s, 3),
         "candidate_excess_savings_s": round(cand_excess_s, 3),
@@ -273,6 +283,77 @@ def compute_comparative_metrics(
         ],
         "unnecessary_search_count": unnecessary_count,
         "unnecessary_search_rate": round(unnecessary_count / len(comp), 4) if comp else 0.0,
+    }
+
+
+# Preregistered before Track 7D.1 tuning. Historical comparisons keep the 5 second
+# threshold. New retention-by-count uses 90% of the reference improvement.
+PRIMARY_RETENTION_FRACTION = 0.90
+HISTORICAL_THRESHOLD = {"label": "5s", "kind": "seconds", "value": 5.0}
+
+
+def preparation_reduction(
+    runs: list[dict[str, Any]],
+    *,
+    reference_arm: str,
+    candidate_arm: str,
+    pipeline: str = "production",
+) -> dict[str, Any]:
+    """Compare preparation time of two engines directly.
+
+    The reference arm is the population being reduced against. It is not silently
+    replaced by Track 6C.
+    """
+    metrics = compute_comparative_metrics(
+        runs,
+        baseline_arm=reference_arm,
+        candidate_arm=candidate_arm,
+        reference_arm=reference_arm,
+        pipeline=pipeline,
+    )
+    ref_prep = float(metrics["totals"]["baseline_prep_s"])
+    cand_prep = float(metrics["totals"]["candidate_prep_s"])
+    paired = []
+    for item in index_comparable_pairs(runs, baseline_arm=reference_arm, candidate_arm=candidate_arm, reference_arm=reference_arm, pipeline=pipeline)["comparable"]:
+        ref_s = _prep_seconds(item["baseline"])
+        cand_s = _prep_seconds(item["candidate"])
+        paired.append(0.0 if ref_s <= 0 else (ref_s - cand_s) / ref_s)
+    return {
+        "reference_arm": reference_arm,
+        "candidate_arm": candidate_arm,
+        "comparable_count": metrics["population"]["comparable_count"],
+        "reference_prep_s": ref_prep,
+        "candidate_prep_s": cand_prep,
+        "aggregate_reduction_ratio": round((ref_prep - cand_prep) / ref_prep, 6) if ref_prep > 0 else None,
+        "median_paired_reduction_ratio": round(_percentile(paired, 50), 6) if paired else None,
+        "mean_paired_reduction_ratio": round(sum(paired) / len(paired), 6) if paired else None,
+    }
+
+
+def benefit_distribution(comparable: list[dict[str, Any]]) -> dict[str, Any]:
+    """Separate improved, unchanged, and harmed objects. Do not let one case hide the rest."""
+    benefits = []
+    for item in comparable:
+        b_prep = _prep_seconds(item["baseline"])
+        c_prep = _prep_seconds(item["candidate"])
+        b_print = float(item["baseline"]["prediction_seconds"])
+        c_print = float(item["candidate"]["prediction_seconds"])
+        benefits.append((b_prep + b_print) - (c_prep + c_print))
+    ordered = sorted(benefits, reverse=True)
+    improved = sum(1 for value in benefits if value > 1.0)
+    harmed = sum(1 for value in benefits if value < -1.0)
+    unchanged = len(benefits) - improved - harmed
+    excl1 = sum(ordered[1:]) if len(ordered) > 1 else 0.0
+    excl2 = sum(ordered[2:]) if len(ordered) > 2 else 0.0
+    return {
+        "count": len(benefits),
+        "improved_fraction": round(improved / len(benefits), 4) if benefits else None,
+        "unchanged_fraction": round(unchanged / len(benefits), 4) if benefits else None,
+        "harmed_fraction": round(harmed / len(benefits), 4) if benefits else None,
+        "worst_case_s": round(min(benefits), 3) if benefits else None,
+        "aggregate_s": round(sum(benefits), 3),
+        "excluding_largest_s": round(excl1, 3),
+        "excluding_two_largest_s": round(excl2, 3),
     }
 
 

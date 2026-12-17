@@ -1,0 +1,23 @@
+{
+  "method": "Paired fresh Bambu Studio runs of hybrid_no_history and hybrid_with_history on the same meshes.",
+  "history_effect": {
+    "decorative_relief_panel_pla": {
+      "history_off_print_s": 2566,
+      "history_on_print_s": 1597,
+      "history_off_launches": 4,
+      "history_on_launches": 3,
+      "history_off_prep_s": 11.3822,
+      "history_on_prep_s": 7.8701,
+      "classification": "REAL_SLICER_VERIFIED"
+    },
+    "one_second_differences": [
+      "honeycomb_storage_organizer PLA 5293 vs 5292",
+      "knurled_adjustment_knob PLA 1760 vs 1759"
+    ],
+    "one_second_interpretation": "Not treated as a demonstrated history effect."
+  },
+  "components_not_re_sliced": [
+    "A fresh APMS Automatic arm was not repeated in this track.",
+    "A fresh APMS Standard arm was not repeated in this track."
+  ]
+}

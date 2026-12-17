@@ -238,4 +238,4 @@ These are not done. They are not described as working:
 ## Track 7D: Adaptive Hybrid Manufacturing & Experience-Based Optimization
 
 - **Adaptive Hybrid Manufacturing (`7d.ahm.1`, `--engine hybrid`):** Combines Track 6C baseline reliability, opportunity assessment (`studio/optimizer/opportunity.py`), batch production economics (`--quantity`, `--urgency`, `--filament-cost-per-kg`), SQLite/JSONL historical warm starts (`studio/optimizer/history.py`, `studio/optimizer/similarity.py`), and actual subprocess telemetry (`studio/slicer_telemetry.py`).
-- **Production Engine Default:** `PRODUCTION_ENGINE = "track6c"` remains the safe default; `hybrid` and `apms` are selectable via `--engine`, `AI3D_MANUFACTURING_ENGINE`, and the WebViewer advanced engine selector. See `docs/TRACK7D.md` and `docs/TRACK7D_PRODUCTION_ASSESSMENT.md`.
+- **Production Engine Default:** `PRODUCTION_ENGINE = "track6c"` remains the safe default. Track 7D.1 (`7d1.ahm.1`) corrects qualification gates, history provenance, and cost-sensitive routing; `hybrid` is still opt-in via `--engine hybrid` or `AI3D_MANUFACTURING_ENGINE`. See `docs/TRACK7D1.md` and `docs/TRACK7D1_PRODUCTION_ASSESSMENT.md`.

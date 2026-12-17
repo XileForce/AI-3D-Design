@@ -13,7 +13,6 @@ from studio.optimizer.cost_model import estimate_evaluation_cost_s
 from studio.optimizer.economics import (
     effective_production_quantity,
     evaluate_batch_economics,
-    urgency_budget_multiplier,
 )
 from studio.optimizer.flags import AHM_VERSION
 from studio.optimizer.history import (
@@ -25,6 +24,7 @@ from studio.optimizer.history import (
 from studio.optimizer.objectives import objectives_from_sources, present_alternatives, select_policy
 from studio.optimizer.opportunity import assess_opportunities
 from studio.optimizer.search import run_apms
+from studio.optimizer.value import estimate_value_of_computation
 
 STRATEGIES = (
     "BASELINE_ONLY",
@@ -46,94 +46,71 @@ def _select_strategy(
     hist: dict[str, Any],
     brief: Any,
     ablate: dict[str, bool],
+    value: dict[str, Any],
 ) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    """Choose a strategy from expected net benefit, not from the mere availability of a setting."""
     highest = opp["highest_classification"]
-    active_count = int(opp["active_count"])
-    est_max_save_s = float(opp["estimated_max_saving_s"])
-    uncertainty = float(opp["overall_uncertainty"])
     hist_conf = float(hist.get("confidence") or 0.0)
     warm_starts = list(hist.get("warm_start_candidates") or [])
-    urg_mult = urgency_budget_multiplier(urgency)
-    expected_total_save_s = est_max_save_s * max(1, quantity)
-    expected_search_cost_s = max(1.0, observed_baseline_s * max(1, int(opp["recommended_additional_trials"])))
-    expected_net_benefit_s = expected_total_save_s - (expected_search_cost_s / urg_mult)
-
+    net = float(value["expected_net_benefit_s"])
+    extra = int(value["extra_trials"])
     considered: list[dict[str, Any]] = []
+    benefit = {
+        "expected_total_save_s": value["expected_total_save_s"],
+        "expected_search_cost_s": value["expected_search_cost_s"],
+        "expected_net_benefit_s": value["expected_net_benefit_s"],
+        "extra_trials": extra,
+        "probability": value["probability"],
+        "conditional_savings_s": value["conditional_savings_s"],
+    }
     if ablate.get("disable_hybrid_routing"):
         chosen = "ADAPTIVE_SEARCH"
         considered.append({"strategy": "ADAPTIVE_SEARCH", "status": "selected", "reason": "Hybrid routing disabled by ablation."})
-        return chosen, considered, {
-            "expected_total_save_s": round(expected_total_save_s, 2),
-            "expected_search_cost_s": round(expected_search_cost_s, 2),
-            "expected_net_benefit_s": round(expected_net_benefit_s, 2),
-        }
+        return chosen, considered, benefit
 
-    # Explicit non-balanced quality/finish objective with active opportunities still explores
     obj = str(getattr(brief, "manufacturing_objective", "automatic") or "automatic").lower()
     explicit_quality = obj in {"visual_quality", "precision"} or getattr(brief, "surface_appearance", "") == "high_detail"
+    required = highest == "REQUIRED_INVESTIGATION" or explicit_quality
 
-    if highest in {"NEGLIGIBLE", "INAPPLICABLE", "LOCKED"} and active_count == 0:
-        chosen = "BASELINE_ONLY"
-        considered.append({"strategy": "BASELINE_ONLY", "status": "selected", "reason": "No active modifiable manufacturing opportunities."})
-    elif urgency == "immediate" and effort in {"automatic", "quick"} and not explicit_quality:
+    if urgency == "immediate" and effort in {"automatic", "quick"} and not required:
         if warm_starts and hist_conf >= 0.65 and not ablate.get("disable_historical_warm_start"):
             chosen = "HISTORICAL_WARM_START"
-            considered.append({"strategy": "HISTORICAL_WARM_START", "status": "selected", "reason": "Immediate urgency with high-confidence historical warm start."})
+            reason = "Immediate preparation preference keeps a high-confidence historical candidate and skips a broad search."
         else:
             chosen = "BASELINE_ONLY"
-            considered.append({"strategy": "BASELINE_ONLY", "status": "selected", "reason": "Immediate urgency prioritizes baseline responsiveness."})
-    elif observed_baseline_s >= 22.0 and highest not in {"REQUIRED_INVESTIGATION"} and expected_net_benefit_s <= 0.0 and not explicit_quality:
-        chosen = "BASELINE_ONLY"
-        considered.append({
-            "strategy": "BASELINE_ONLY",
-            "status": "selected",
-            "reason": f"Heavy baseline evaluation ({observed_baseline_s:.1f}s) outweighs expected savings ({expected_total_save_s:.1f}s) for quantity={quantity}.",
-        })
-    elif highest == "LOW_VALUE" and expected_net_benefit_s <= 0.0 and effort in {"automatic", "quick"} and not explicit_quality:
-        chosen = "BASELINE_ONLY"
-        considered.append({
-            "strategy": "BASELINE_ONLY",
-            "status": "selected",
-            "reason": f"Low-value opportunities ({est_max_save_s:.1f}s est. max) do not justify extra slicing ({observed_baseline_s:.1f}s/slice).",
-        })
-    elif warm_starts and hist_conf >= 0.55 and not ablate.get("disable_historical_warm_start") and (effort in {"automatic", "quick"} or observed_baseline_s >= 12.0):
+            reason = "Immediate preparation preference keeps the verified baseline."
+    elif warm_starts and hist_conf >= 0.55 and net > 0 and not ablate.get("disable_historical_warm_start"):
         chosen = "HISTORICAL_WARM_START"
-        considered.append({
-            "strategy": "HISTORICAL_WARM_START",
-            "status": "selected",
-            "reason": f"Compatible historical evidence (confidence={hist_conf:.2f}) provides warm-start candidate(s).",
-        })
-    elif effort == "exceptional" or (quantity >= 10 and highest in {"HIGH_VALUE", "REQUIRED_INVESTIGATION"} and urgency != "immediate"):
+        reason = f"Compatible previous results (confidence {hist_conf:.2f}) supplied a warm start with positive expected benefit."
+    elif effort == "exceptional" or (urgency == "background" and net > 0 and extra >= 3):
         chosen = "EXTENDED_SEARCH"
-        considered.append({
-            "strategy": "EXTENDED_SEARCH",
-            "status": "selected",
-            "reason": f"Effort={effort} and quantity={quantity} justify extended exploration.",
-        })
-    elif not ablate.get("disable_targeted_search") and (active_count <= 3 or int(opp["recommended_additional_trials"]) <= 3 or effort == "quick"):
+        reason = f"Requested effort {effort} with expected net benefit {net:.1f}s justifies a broader search."
+    elif not required and net <= 0.0 and effort in {"automatic", "quick", "standard"}:
+        chosen = "BASELINE_ONLY"
+        reason = (
+            f"The verified baseline meets the request. Expected printing savings "
+            f"({value['expected_total_save_s']:.1f}s) do not recover about {value['expected_search_cost_s']:.1f}s of extra slicing."
+        )
+    elif not ablate.get("disable_targeted_search") and extra <= 3 and not value["expensive_mesh"]:
         chosen = "TARGETED_SEARCH"
-        considered.append({
-            "strategy": "TARGETED_SEARCH",
-            "status": "selected",
-            "reason": f"Targeted exploration of {active_count} active opportunity(s) (uncertainty={uncertainty:.2f}).",
-        })
+        reason = f"One bounded check is justified: expected net benefit is {net:.1f}s over {extra} extra evaluation(s)."
+    elif value["expensive_mesh"] and not required and net <= cost_margin(observed_baseline_s):
+        chosen = "BASELINE_ONLY"
+        reason = f"This mesh already took {observed_baseline_s:.1f}s to slice, and further trials are unlikely to pay for themselves."
     else:
         chosen = "ADAPTIVE_SEARCH"
-        considered.append({
-            "strategy": "ADAPTIVE_SEARCH",
-            "status": "selected",
-            "reason": f"Broad adaptive search justified ({highest}, est. max saving={est_max_save_s:.1f}s).",
-        })
+        reason = f"Several inexpensive alternatives remain. Expected net benefit is {net:.1f}s."
 
+    considered.append({"strategy": chosen, "status": "selected", "reason": reason})
     for st in STRATEGIES:
         if st != chosen and st != "MANUFACTURING_REVIEW":
-            considered.append({"strategy": st, "status": "not_selected"})
+            considered.append({"strategy": st, "status": "rejected", "reason": "Lower expected value than the selected strategy."})
+    benefit["reason"] = reason
+    return chosen, considered, benefit
 
-    return chosen, considered, {
-        "expected_total_save_s": round(expected_total_save_s, 2),
-        "expected_search_cost_s": round(expected_search_cost_s, 2),
-        "expected_net_benefit_s": round(expected_net_benefit_s, 2),
-    }
+
+def cost_margin(observed_baseline_s: float) -> float:
+    return 0.0 if observed_baseline_s >= 20.0 else -1.0
 
 
 def run_adaptive_hybrid(
@@ -157,6 +134,7 @@ def run_adaptive_hybrid(
     enable_history: bool = True,
     persist_history: bool = True,
     history_provenance: str = "user_production",
+    history_read_provenances: set[str] | None = None,
     exclude_fixture_ids: set[str] | None = None,
     exclude_geometry_shas: set[str] | None = None,
     fixture_id: str | None = None,
@@ -204,11 +182,13 @@ def run_adaptive_hybrid(
     t_hist0 = time.perf_counter()
     if enable_history and not ablate.get("disable_history"):
         recs = history_records if history_records is not None else load_history_records(history_path=history_path, provenance=history_provenance)
+        read_provenances = set(history_read_provenances) if history_read_provenances else {history_provenance}
         hist_guidance = retrieve_historical_guidance(
             feats,
             brief,
             baseline,
             recs,
+            allowed_provenances=read_provenances,
             exclude_fixture_ids=exclude_fixture_ids,
             exclude_geometry_shas=exclude_geometry_shas,
         )
@@ -297,6 +277,16 @@ def run_adaptive_hybrid(
     opp_s = round(time.perf_counter() - t_opp0, 4)
 
     # Step 8: Select routing strategy
+    value = estimate_value_of_computation(
+        features=feats,
+        config=baseline,
+        baseline_print_s=float(base_print_s) if base_print_s is not None else None,
+        observed_baseline_s=base_eval_s,
+        quantity=int(qty_info["effective_quantity"]),
+        proposal_count=len(proposals),
+        history_summary=hist_guidance,
+        required_investigation=opp["highest_classification"] == "REQUIRED_INVESTIGATION",
+    )
     strategy, considered, benefit_est = _select_strategy(
         effort=effort,
         urgency=urgency,
@@ -306,6 +296,7 @@ def run_adaptive_hybrid(
         hist=hist_guidance,
         brief=brief,
         ablate=ablate,
+        value=value,
     )
 
     # Step 9: Execute selected strategy (reusing verified baseline without re-slicing!)
@@ -367,14 +358,19 @@ def run_adaptive_hybrid(
             cap = min(max_trials or 3, max(2, 1 + len(hist_guidance["warm_start_candidates"])))
             eff_arg = "automatic"
         elif strategy == "TARGETED_SEARCH":
-            cap = min(max_trials or 4, max(2, 1 + int(opp["recommended_additional_trials"])))
+            cap = min(max_trials or max(2, 1 + int(benefit_est.get("extra_trials") or 1)), max(2, 1 + int(benefit_est.get("extra_trials") or 1)))
             eff_arg = "automatic"
         elif strategy == "EXTENDED_SEARCH":
             cap = max_trials or 12
             eff_arg = "exceptional" if effort == "exceptional" else "standard"
         else:
-            cap = max_trials or 8
+            cap = max_trials or max(4, 1 + int(benefit_est.get("extra_trials") or 1))
             eff_arg = effort if effort in {"quick", "standard", "exceptional", "automatic"} else "automatic"
+        if strategy == "ADAPTIVE_SEARCH" and int(benefit_est.get("extra_trials") or 0) >= 4 and base_eval_s <= 8.0:
+            # Cover the short discrete list when each extra slice is cheap.
+            # Early stagnation previously stopped before the later interaction candidates.
+            cap = max(cap, min(len(proposals) + len(hist_guidance.get("warm_start_candidates") or []), 1 + int(benefit_est.get("extra_trials") or 0)))
+            ablate = {**ablate, "disable_adaptive_stopping": True}
 
         if urgency == "immediate":
             cap = max(2, int(round(cap * 0.6)))
@@ -461,6 +457,7 @@ def run_adaptive_hybrid(
             "max_similarity": hist_guidance["max_similarity"],
             "warm_starts_proposed": len(hist_guidance["warm_start_candidates"]),
             "misleading_risk": hist_guidance["misleading_risk"],
+            "filter_trace": hist_guidance.get("filter_trace") or {},
         },
         "expected_improvement_s": benefit_est["expected_total_save_s"],
         "expected_evaluation_cost_s": benefit_est["expected_search_cost_s"],
@@ -480,6 +477,7 @@ def run_adaptive_hybrid(
     result["opportunity_assessment"] = opp
     result["economics"] = economics
     result.setdefault("optimization_summary", {})
+    result["optimization_summary"]["human_explanation"] = considered[0]["reason"]
     result["optimization_summary"]["routing"] = routing_evidence
     result["optimization_summary"]["economics"] = economics
     result["optimization_summary"]["actual_evaluations"] = result["budget"]["new_trials"]

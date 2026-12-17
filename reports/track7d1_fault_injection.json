@@ -1,0 +1,6 @@
+{
+  "unit_fault_injection": "tests/test_track7d1.py::test_fault_injection_fails_the_matching_gate",
+  "valid_evidence_passes": true,
+  "empty_evidence_all_unknown": true,
+  "note": "Each injected defect in the unit test fails qualification. This file records that the suite covers those cases; the numeric gate file is the workstation evidence."
+}

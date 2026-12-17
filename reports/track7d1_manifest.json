@@ -1,0 +1,177 @@
+{
+  "track": "7D.1",
+  "parent_commit": "9b439da31eceea6fd1947da856b8904fe73400e2",
+  "algorithm": "7d1.ahm.1",
+  "production_engine_before_run": "track6c",
+  "python": "3.13.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "slicer": {
+    "executable": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+    "version": "02.09.02.65",
+    "source": "discovered"
+  },
+  "held_out": [
+    {
+      "name": "hinged_instrument_enclosure",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\hinged_instrument_enclosure.stl",
+      "triangle_count": 96,
+      "extents_mm": [
+        70.0,
+        46.0,
+        25.0
+      ],
+      "watertight": true,
+      "sha256": "f08a4fa9a787e1013fb9b09146d126e5d38c66245edd0b0c613c3663b66b1868"
+    },
+    {
+      "name": "recessed_label_plate",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\recessed_label_plate.stl",
+      "triangle_count": 28,
+      "extents_mm": [
+        90.0,
+        36.0,
+        4.0
+      ],
+      "watertight": true,
+      "sha256": "14fdb88dc7f0e7bdedc414091d7901af54bb84123e1dc963080f177931bc67f7"
+    },
+    {
+      "name": "curved_fan_duct",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\curved_fan_duct.stl",
+      "triangle_count": 268,
+      "extents_mm": [
+        36.0,
+        36.0,
+        42.0
+      ],
+      "watertight": true,
+      "sha256": "d7d579313769374b8889db1c2f38c079120601e6e5fc252c44c63dfb1fbec47d"
+    },
+    {
+      "name": "countersunk_mounting_adapter",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\countersunk_mounting_adapter.stl",
+      "triangle_count": 340,
+      "extents_mm": [
+        60.0,
+        30.0,
+        6.0
+      ],
+      "watertight": true,
+      "sha256": "10834ad4eca81f0b4f18c61f55bc6e5d80f2f476f5a93d2b9eb91a3d8b43e7a9"
+    },
+    {
+      "name": "honeycomb_storage_organizer",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\honeycomb_storage_organizer.stl",
+      "triangle_count": 316,
+      "extents_mm": [
+        80.0,
+        50.0,
+        20.0
+      ],
+      "watertight": true,
+      "sha256": "912182ba35553afa24faa6284b53bc1b5c850440404963639874e85838ea586e"
+    },
+    {
+      "name": "knurled_adjustment_knob",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\knurled_adjustment_knob.stl",
+      "triangle_count": 332,
+      "extents_mm": [
+        32.0,
+        32.0,
+        16.0
+      ],
+      "watertight": true,
+      "sha256": "d799fd815d57f5430edf29551072d82cff420393d79ab854c15c64f2c0ed0c4d"
+    },
+    {
+      "name": "socket_tool_rack",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\socket_tool_rack.stl",
+      "triangle_count": 332,
+      "extents_mm": [
+        110.0,
+        22.0,
+        16.0
+      ],
+      "watertight": true,
+      "sha256": "c34ebee223f076cf248e654474515daee6a2527e50303bacb4df13b389f98653"
+    },
+    {
+      "name": "sloped_electronics_cradle",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\sloped_electronics_cradle.stl",
+      "triangle_count": 68,
+      "extents_mm": [
+        70.0,
+        40.0,
+        20.0
+      ],
+      "watertight": true,
+      "sha256": "73d399f589fcf00e09c16e326fba9a5c7f0b3dca31d91c129de97c33a6faa095"
+    },
+    {
+      "name": "decorative_relief_panel",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\decorative_relief_panel.stl",
+      "triangle_count": 60,
+      "extents_mm": [
+        80.0,
+        55.0,
+        4.95
+      ],
+      "watertight": true,
+      "sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46"
+    },
+    {
+      "name": "hollow_curved_lampshade",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\hollow_curved_lampshade.stl",
+      "triangle_count": 320,
+      "extents_mm": [
+        56.0,
+        56.0,
+        36.0
+      ],
+      "watertight": true,
+      "sha256": "36d4bac7241a66f47d7ca00bee3c74a2c98b618d857cc34e54c2f324d8112e2e"
+    },
+    {
+      "name": "multipart_modular_connector",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\multipart_modular_connector.stl",
+      "triangle_count": 44,
+      "extents_mm": [
+        46.0,
+        18.0,
+        14.0
+      ],
+      "watertight": true,
+      "sha256": "08bbc67b0b2017093e67e5b60d8b1b330879b5bd911fd6411f288dd458a71070"
+    },
+    {
+      "name": "tapered_mechanical_spacer",
+      "path": "C:\\Github\\AI-3D-Design\\reports\\track7d1_work\\held_out\\tapered_mechanical_spacer.stl",
+      "triangle_count": 142,
+      "extents_mm": [
+        32.0,
+        32.0,
+        22.0
+      ],
+      "watertight": true,
+      "sha256": "9b33c0a54bac43a47fe912273e10ed85a94774dc7178978ba71d8062f8ef758f"
+    }
+  ],
+  "frozen_track7d_results": "reports/track7d_results.json",
+  "populations": {
+    "historical_training": "sequential plaques written to training_history.jsonl before the related holdout read",
+    "final_held_out": [
+      "hinged_instrument_enclosure",
+      "recessed_label_plate",
+      "curved_fan_duct",
+      "countersunk_mounting_adapter",
+      "honeycomb_storage_organizer",
+      "knurled_adjustment_knob",
+      "socket_tool_rack",
+      "sloped_electronics_cradle",
+      "decorative_relief_panel",
+      "hollow_curved_lampshade",
+      "multipart_modular_connector",
+      "tapered_mechanical_spacer"
+    ]
+  }
+}

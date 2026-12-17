@@ -1,0 +1,18 @@
+{
+  "training_namespace": "development_training",
+  "held_out_read_snapshot_then_excluded_held_out_fixture_ids": true,
+  "history_enabled_runs": 21,
+  "runs_with_compatible_records": 15,
+  "runs_with_warm_starts_proposed": 15,
+  "demonstrated_decision_change": {
+    "fixture": "decorative_relief_panel",
+    "material": "pla",
+    "history_off_print_s": 2566,
+    "history_on_print_s": 1597,
+    "historical_confidence": 0.241,
+    "warm_starts_proposed": 3,
+    "compatible_records": 11,
+    "evidence": "REAL_SLICER_VERIFIED"
+  },
+  "root_cause_of_track7d_zero_retrieval": "Benchmark records were stored as development_experiment and queried with the default allow-list user_production."
+}

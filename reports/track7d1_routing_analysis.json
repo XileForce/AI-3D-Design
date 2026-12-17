@@ -1,0 +1,33 @@
+{
+  "history_enabled_strategy_counts": {
+    "TARGETED_SEARCH": 12,
+    "ADAPTIVE_SEARCH": 3,
+    "BASELINE_ONLY": 5
+  },
+  "track7d_history_enabled_baseline_only_count": 0,
+  "heavy_organic": {
+    "strategy": "BASELINE_ONLY",
+    "overhead_vs_track6c": 0.0256,
+    "print_s": 11015
+  },
+  "flat_plaque_pla": {
+    "track6c_print_s": 1456,
+    "hybrid_print_s": 1379,
+    "launches": 3,
+    "strategy": "TARGETED_SEARCH"
+  },
+  "overhang_pla": {
+    "track6c_print_s": 1492,
+    "hybrid_print_s": 1492,
+    "launches": 5,
+    "strategy": "ADAPTIVE_SEARCH",
+    "track7d_apms_standard_print_s": 1457,
+    "recovered": false,
+    "reason": "CANDIDATE_NOT_GENERATED or screened before evaluation. Five fresh slices exhausted the generated list at the baseline print time."
+  },
+  "functional_bracket_pla": {
+    "print_unchanged_s": 1900,
+    "launches": 3,
+    "classification": "unnecessary search on this single-copy bracket"
+  }
+}

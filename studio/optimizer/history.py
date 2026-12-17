@@ -20,8 +20,12 @@ VALID_PROVENANCES = frozenset({
     "synthetic_benchmark",
     "mock_evaluation",
     "development_experiment",
+    "development_training",
+    "development_validation",
+    "held_out_evaluation",
     "held_out_qualification",
     "physical_outcome",
+    "synthetic_experiment",
 })
 
 
@@ -266,6 +270,91 @@ def load_history_records(
     return rows
 
 
+def _printer_family_compatible(left: str | None, right: str | None) -> bool:
+    if not left or not right:
+        return True
+    a = str(left).lower()
+    b = str(right).lower()
+    if a == b:
+        return True
+    return "h2d" in a and "h2d" in b
+
+
+def explain_history_filter(
+    records: list[dict[str, Any]],
+    *,
+    material: str,
+    nozzle_mm: float,
+    objective: str | None = None,
+    printer_profile: str | None = None,
+    slicer_version: str | None = None,
+    calibration_id: str | None = None,
+    support_policy: str | None = None,
+    allowed_provenances: set[str] | None = None,
+    exclude_fixture_ids: set[str] | None = None,
+    exclude_geometry_shas: set[str] | None = None,
+    max_timestamp: float | None = None,
+) -> dict[str, Any]:
+    """Count why records are rejected. Objective mismatch is informational, not a drop."""
+    excluded_fids = {str(x) for x in (exclude_fixture_ids or set()) if x}
+    excluded_shas = {str(x) for x in (exclude_geometry_shas or set()) if x}
+    allowed_prov = allowed_provenances or {"user_production"}
+    mat_low = str(material or "pla").lower()
+    rejections: dict[str, int] = {}
+    accepted: list[dict[str, Any]] = []
+
+    def reject(reason: str) -> None:
+        rejections[reason] = rejections.get(reason, 0) + 1
+
+    for rec in records:
+        prov = str(rec.get("provenance") or "user_production")
+        if prov not in allowed_prov:
+            reject("provenance")
+            continue
+        fid = rec.get("fixture_id")
+        if fid and str(fid) in excluded_fids:
+            reject("excluded_fixture")
+            continue
+        gsha = rec.get("geometry_sha256")
+        if gsha and str(gsha) in excluded_shas:
+            reject("excluded_geometry")
+            continue
+        if max_timestamp is not None and rec.get("timestamp") is not None:
+            if float(rec["timestamp"]) > float(max_timestamp):
+                reject("future_timestamp")
+                continue
+        if str(rec.get("material") or "").lower() != mat_low:
+            reject("material")
+            continue
+        if abs(float(rec.get("nozzle_mm") or 0.0) - float(nozzle_mm)) > 0.05:
+            reject("nozzle")
+            continue
+        if not _printer_family_compatible(printer_profile, rec.get("printer_profile")):
+            reject("printer_profile")
+            continue
+        if slicer_version and rec.get("slicer_version") and str(rec.get("slicer_version")) != str(slicer_version):
+            reject("slicer_version")
+            continue
+        if calibration_id and rec.get("calibration_id") and str(rec.get("calibration_id")) != str(calibration_id):
+            reject("calibration")
+            continue
+        if support_policy == "strict_support_free" and bool((rec.get("effective_config") or {}).get("supports")):
+            reject("support_policy")
+            continue
+        tagged = dict(rec)
+        tagged["_objective_match"] = (not objective) or (not rec.get("objective")) or str(rec.get("objective")) == str(objective)
+        if not tagged["_objective_match"]:
+            rejections["objective_informational"] = rejections.get("objective_informational", 0) + 1
+        accepted.append(tagged)
+    return {
+        "accepted": accepted,
+        "rejection_counts": rejections,
+        "total_records": len(records),
+        "parsed_records": len(records),
+        "allowed_provenances": sorted(allowed_prov),
+    }
+
+
 def query_compatible_history(
     records: list[dict[str, Any]],
     *,
@@ -282,40 +371,21 @@ def query_compatible_history(
     max_timestamp: float | None = None,
 ) -> list[dict[str, Any]]:
     """Retrieve compatible historical records while preventing held-out leakage and cross-stream contamination."""
-    excluded_fids = {str(x) for x in (exclude_fixture_ids or set()) if x}
-    excluded_shas = {str(x) for x in (exclude_geometry_shas or set()) if x}
-    allowed_prov = allowed_provenances or {"user_production"}
-    mat_low = str(material or "pla").lower()
-    out: list[dict[str, Any]] = []
-    for rec in records:
-        prov = str(rec.get("provenance") or "user_production")
-        if prov not in allowed_prov:
-            continue
-        fid = rec.get("fixture_id")
-        if fid and str(fid) in excluded_fids:
-            continue
-        gsha = rec.get("geometry_sha256")
-        if gsha and str(gsha) in excluded_shas:
-            continue
-        if max_timestamp is not None and rec.get("timestamp") is not None:
-            if float(rec["timestamp"]) > float(max_timestamp):
-                continue
-        if str(rec.get("material") or "").lower() != mat_low:
-            continue
-        if abs(float(rec.get("nozzle_mm") or 0.0) - float(nozzle_mm)) > 0.05:
-            continue
-        if printer_profile and rec.get("printer_profile") and str(rec.get("printer_profile")) != str(printer_profile):
-            continue
-        if objective and rec.get("objective") and str(rec.get("objective")) != str(objective):
-            continue
-        if slicer_version and rec.get("slicer_version") and str(rec.get("slicer_version")) != str(slicer_version):
-            continue
-        if calibration_id and rec.get("calibration_id") and str(rec.get("calibration_id")) != str(calibration_id):
-            continue
-        if support_policy == "strict_support_free" and bool((rec.get("effective_config") or {}).get("supports")):
-            continue
-        out.append(rec)
-    return out
+    explained = explain_history_filter(
+        records,
+        material=material,
+        nozzle_mm=nozzle_mm,
+        objective=objective,
+        printer_profile=printer_profile,
+        slicer_version=slicer_version,
+        calibration_id=calibration_id,
+        support_policy=support_policy,
+        allowed_provenances=allowed_provenances,
+        exclude_fixture_ids=exclude_fixture_ids,
+        exclude_geometry_shas=exclude_geometry_shas,
+        max_timestamp=max_timestamp,
+    )
+    return list(explained["accepted"])
 
 
 def _extract_param_deltas(baseline: dict[str, Any], winner: dict[str, Any]) -> dict[str, Any]:
@@ -345,7 +415,7 @@ def retrieve_historical_guidance(
     min_similarity: float = 0.55,
 ) -> dict[str, Any]:
     """Retrieve comparable historical evidence, confidence, and constraint-checked warm starts."""
-    compat = query_compatible_history(
+    explained = explain_history_filter(
         records,
         material=str(baseline_config.get("material") or getattr(brief, "material", "pla")),
         nozzle_mm=float(baseline_config.get("nozzle_mm") or getattr(brief, "nozzle_mm", 0.4)),
@@ -358,6 +428,13 @@ def retrieve_historical_guidance(
         exclude_fixture_ids=exclude_fixture_ids,
         exclude_geometry_shas=exclude_geometry_shas,
     )
+    compat = list(explained["accepted"])
+    filter_trace = {
+        "total_records": explained["total_records"],
+        "rejection_counts": explained["rejection_counts"],
+        "allowed_provenances": explained["allowed_provenances"],
+        "accepted_before_similarity": len(compat),
+    }
     if not compat:
         return {
             "compatible_record_count": 0,
@@ -370,6 +447,7 @@ def retrieve_historical_guidance(
             "estimated_eval_s": None,
             "misleading_risk": False,
             "neighbors": [],
+            "filter_trace": filter_trace,
         }
 
     target_vec = extract_similarity_vector(
@@ -430,7 +508,7 @@ def retrieve_historical_guidance(
         deltas = _extract_param_deltas(baseline_config, eff)
         for k in deltas:
             param_gains.setdefault(k, []).append(imp)
-        if deltas:
+        if deltas and bool(win.get("_objective_match", True)):
             compiled = compile_configuration(baseline_config, {**deltas, "family": "historical_warm_start", "name": f"hist_{gid[:8]}"})
             compiled["baseline_shell_thickness_mm"] = dict(baseline_config.get("baseline_shell_thickness_mm") or baseline_config.get("shell_thickness_mm") or {})
             pre = summarize_constraints(pre_slice_constraints(compiled, brief, geometry=features or {}))
@@ -466,6 +544,7 @@ def retrieve_historical_guidance(
         "param_expected_gain_s": param_expected_gain_s,
         "estimated_eval_s": round(sorted(eval_times)[len(eval_times) // 2], 3) if eval_times else None,
         "misleading_risk": misleading_risk,
+        "filter_trace": filter_trace,
         "neighbors": [
             {
                 "geometry_sha256": it["record"].get("geometry_sha256"),

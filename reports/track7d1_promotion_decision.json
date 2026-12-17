@@ -1,0 +1,14 @@
+{
+  "candidate_engine": "hybrid",
+  "production_decision": "track6c",
+  "option": "A",
+  "decision_reasons": [
+    "Performance or held-out evidence is incomplete.",
+    "Fresh automatic-control evidence is incomplete, so hybrid is not promoted."
+  ],
+  "qualified_categories": [],
+  "excluded_categories": [
+    "unqualified_until_independent_category_evidence"
+  ],
+  "rollback_instructions": "Set AI3D_MANUFACTURING_ENGINE=track6c or pass --engine track6c. No geometry regeneration is required."
+}
