@@ -225,3 +225,48 @@ def test_full_checkpoint_resume(tmp_path, installation):
     stale = run_harness(path, "full", popen=popen, resume=True)
     assert stale["status"] == "STALE_CHECKPOINT"
     assert len(launches) == report["cumulative_invocations"]
+
+
+def test_full_three_interruptions_match_uninterrupted(tmp_path, installation):
+    def run(path, interruptions=()):
+        launches = []
+        jobs = []
+        sessions = []
+
+        def popen(cmd, **kwargs):
+            launches.append(cmd)
+            return launch(cmd, **kwargs)
+
+        for point in interruptions:
+            def after_job(row):
+                jobs.append(row["id"])
+                if len(jobs) == point:
+                    raise InterruptedError("qualification interrupted")
+
+            before = len(launches)
+            with pytest.raises(InterruptedError):
+                run_harness(path, "full", popen=popen, resume=bool(sessions), after_job=after_job)
+            state = json.loads(path.with_suffix(".full.state.json").read_text())
+            sessions.append(len(launches) - before)
+            assert state["session_invocations"] == sessions[-1]
+            assert state["cumulative_invocations"] == sum(sessions)
+
+        before = len(launches)
+        report = run_harness(path, "full", popen=popen, resume=bool(sessions))
+        assert report["session_invocations"] == len(launches) - before
+        assert report["cumulative_invocations"] == len(launches)
+        assert not audit_qualification(report, expected_jobs=report["jobs"])["errors"]
+        assert not report["production_qualified"]
+        return report
+
+    uninterrupted = run(tmp_path / "base.json")
+    resumed = run(tmp_path / "resume.json", (4, 9, 15))
+    substantive = ("id", "arm", "profile", "passed", "geometry_sha256", "unavailable", "rejection",
+                   "prediction_seconds", "filament_grams", "configuration_fingerprint", "invocations")
+    assert [tuple(row.get(field) for field in substantive) for row in resumed["runs"]] == [
+        tuple(row.get(field) for field in substantive) for row in uninterrupted["runs"]
+    ]
+    assert resumed["status"] == uninterrupted["status"]
+    assert resumed["cumulative_invocations"] == uninterrupted["cumulative_invocations"]
+    assert all(resumed["attempts"][row["id"]] == 1 for row in resumed["runs"] if row["passed"])
+    print(resumed["status"], len(resumed["runs"]), resumed["cumulative_invocations"])

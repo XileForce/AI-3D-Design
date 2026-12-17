@@ -1,0 +1,16 @@
+{
+  "scope": "Simulated Windows Full; available arms and available fixtures only",
+  "status": "MOCK_INCOMPLETE",
+  "planned_jobs": 222,
+  "independently_completed_jobs": 147,
+  "unavailable_jobs": 75,
+  "interruption_points": [4, 9, 15],
+  "completed_outcome_equivalence": true,
+  "invocation_accounting": {
+    "uninterrupted": 541,
+    "interrupted_and_resumed": 541,
+    "successful_jobs_not_retried": true
+  },
+  "production_qualified": false,
+  "verification": "16 passed in 528.88s (0:08:48)"
+}
