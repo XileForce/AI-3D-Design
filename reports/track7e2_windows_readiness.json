@@ -1,0 +1,26 @@
+{
+  "track": "7E.2",
+  "runbook": "docs/TRACK7E3_WINDOWS_RUNBOOK.md",
+  "environment": "Windows cloud host; no real slicer qualification",
+  "preflight": {
+    "status": "BLOCKED_DEPENDENCY",
+    "exit_code": 2,
+    "missing": [
+      "Bambu Studio executable and version",
+      "Required 0.4 mm H2D machine preset",
+      "Required Bambu PLA Basic, Generic PETG and Bambu PETG HF profile combinations"
+    ]
+  },
+  "operator_can_start_without_coding": true,
+  "complete_qualification_demonstrated": false,
+  "outstanding": [
+    "Provide original mandatory fixture artifacts",
+    "Make the frozen Track 7D.3 workstation preparation and slicing path runnable",
+    "Resolve missing historical assignments, profiles and artifacts without guessing",
+    "Obtain fresh real-slicer evidence and independently reconcile the release population"
+  ],
+  "production_engine": "track6c",
+  "historical_influence_default": false,
+  "production_promotion_permitted": false,
+  "physical_print_performed": false
+}
