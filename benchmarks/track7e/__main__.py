@@ -88,7 +88,7 @@ def main() -> None:
         "",
         "The published Track 7D.3 promotion numbers were computed on the earlier held-out population. Reconciliation status is DISAGREE. The hardcoded heavy-object overhead -0.2255 is rejected.",
         "",
-        "Contoured-handle Hybrid rows used ADAPTIVE_SEARCH and stopped with SEARCH_SPACE_EXHAUSTED on a different fingerprint from APMS Standard. Attribution: MISSED_PARAMETER_INTERACTION. The Standard process settings are not in the committed row.",
+        "Contoured-handle Hybrid rows used ADAPTIVE_SEARCH and stopped with SEARCH_SPACE_EXHAUSTED on a different fingerprint from APMS Standard. Attribution: INSUFFICIENT_RECORDED_EVIDENCE. The Standard process settings are not in the committed row.",
         "",
         f"Synthetic families: {synthetic['families']}. Median non-negative regret: {synthetic['median_regret_s']}. Negative regret violations: {len(synthetic['negative_regret_violations'])}.",
         "",

@@ -1,7 +1,9 @@
 param(
     [ValidateSet("Preflight", "Smoke", "AcquireMissingEvidence", "Full", "Audit")]
     [string]$Mode = "Preflight",
-    [switch]$Resume
+    [switch]$Resume,
+    [string]$Report,
+    [string]$AuditInput
 )
 $Root = Split-Path -Parent $PSScriptRoot
 $Python = Join-Path $Root ".venv\Scripts\python.exe"
@@ -10,7 +12,14 @@ if (-not (Test-Path $Python)) {
     exit 2
 }
 $ModeArg = $Mode.ToLower()
-$args = @("-m", "benchmarks.track7e.harness", "--mode", $ModeArg, "--report", (Join-Path $Root "reports\track7e_workstation.json"))
-if ($Resume) { $args += "--resume" }
-& $Python @args
-exit $LASTEXITCODE
+if (-not $Report) { $Report = Join-Path $Root "reports\track7e_workstation.json" }
+$HarnessArgs = @("-m", "benchmarks.track7e.harness", "--mode", $ModeArg, "--report", [IO.Path]::GetFullPath($Report))
+if ($Resume) { $HarnessArgs += "--resume" }
+if ($AuditInput) { $HarnessArgs += @("--audit-input", [IO.Path]::GetFullPath($AuditInput)) }
+Push-Location $Root
+try {
+    & $Python @HarnessArgs
+    exit $LASTEXITCODE
+} finally {
+    Pop-Location
+}

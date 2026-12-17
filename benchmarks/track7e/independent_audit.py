@@ -402,14 +402,8 @@ def handle_forensics(results_path: Path | None = None) -> dict[str, Any]:
         strategy = hybrid.get("strategy")
         if not missed:
             attribution = "NOT_A_MISS"
-        elif strategy == "BASELINE_ONLY":
-            attribution = "EARLY_STOPPING"
-        elif strategy is None:
-            attribution = "INSUFFICIENT_RECORDED_EVIDENCE"
-        elif hybrid.get("config_fingerprint") != standard.get("config_fingerprint"):
-            attribution = "MISSED_PARAMETER_INTERACTION"
         else:
-            attribution = "LOW_EXPECTED_BENEFIT"
+            attribution = "INSUFFICIENT_RECORDED_EVIDENCE"
         findings.append({
             "material": material,
             "track6c_s": base.get("prediction_seconds"),
@@ -421,7 +415,90 @@ def handle_forensics(results_path: Path | None = None) -> dict[str, Any]:
             "standard_fingerprint": standard.get("config_fingerprint"),
             "hybrid_fingerprint": hybrid.get("config_fingerprint"),
             "attribution": attribution,
-            "confidence": "high" if strategy == "BASELINE_ONLY" else "medium",
+            "hypotheses": [
+                "Winning assignment was not generated",
+                "Winning assignment was generated but not scheduled",
+                "Evaluation or quality eligibility differed",
+            ] if missed else [],
             "evidence": "Committed fresh release rows. The Standard winning process settings are not fully stored on the row, so the exact layer/infill assignment is not invented.",
         })
     return {"fixture": "rel_contoured_handle", "records": by_key, "findings": findings}
+
+
+def audit_qualification(report, *, expected_jobs=None, require_real=False):
+    from collections import Counter
+    from zipfile import BadZipFile
+    from studio.optimizer.evidence_collector import collect_project_evidence
+
+    def digest(value):
+        return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    errors = []
+    jobs = report.get("jobs") or []
+    identity = report.get("identity") or {}
+    if not jobs or digest(jobs) != identity.get("job_manifest_sha256"):
+        errors.append("Invalid or absent job manifest")
+    if expected_jobs is not None and jobs != expected_jobs:
+        errors.append("Unexpected job manifest")
+    expected = {job["id"]: job for job in (expected_jobs if expected_jobs is not None else jobs)}
+    rows = report.get("runs") or []
+    row_ids = Counter(row.get("id") for row in rows)
+    if set(row_ids) != set(expected) or any(n != 1 for n in row_ids.values()) or len(expected) != len(jobs):
+        errors.append("Missing, duplicate or unexpected qualification records")
+    kind = report.get("execution_kind")
+    if kind not in {"mock", "real_bambu_studio"} or kind != identity.get("execution_kind") or (require_real and kind != "real_bambu_studio"):
+        errors.append("Incompatible execution provenance")
+
+    completed = 0
+    excluded = []
+    for row in rows:
+        job_id = row.get("id")
+        job = expected.get(job_id)
+        if job is None:
+            continue
+        if any(row.get(k) != v for k, v in job.items() if k != "expected_rejection"):
+            errors.append(f"{job_id}: mismatched job identity")
+        if row.get("execution_kind") != kind:
+            errors.append(f"{job_id}: mixed execution provenance")
+        if digest(row) != (report.get("run_fingerprints") or {}).get(job_id):
+            errors.append(f"{job_id}: altered raw record")
+        if not row.get("passed"):
+            excluded.append(job_id)
+            continue
+        if row.get("rejection"):
+            expected_rejection = "explicit_variant_unavailable" if job.get("reject_material_mismatch") else job.get("expected_rejection")
+            if row["rejection"] == expected_rejection and row.get("invocations") == 0:
+                completed += 1
+                continue
+            errors.append(f"{job_id}: incorrect rejection")
+            continue
+        expected_event = "MOCK_EVALUATION" if kind == "mock" else "REAL_SLICER_INVOCATION"
+        events = [event for event in row.get("events") or [] if event.get("event_kind") == expected_event]
+        if not events or len(events) != row.get("invocations") or any(
+            event.get("event_kind") in {"MOCK_EVALUATION", "REAL_SLICER_INVOCATION"} - {expected_event}
+            for event in row.get("events") or []
+        ):
+            errors.append(f"{job_id}: invocation evidence does not reconcile")
+            continue
+        try:
+            observed = collect_project_evidence(Path(row["project"]))
+            inspected = observed["inspection"]
+            if not (observed["execution_kind"] == kind and observed["published"] and observed["verification_complete"]
+                    and observed["report_checksum_matches"] and observed["geometry_checksum_matches"]
+                    and inspected["checksum_matches"] and inspected["contract_compliant"]
+                    and inspected["observed_sha256"] == row.get("artifact_sha256")):
+                raise ValueError("invalid verification evidence")
+            if any(type(row.get(metric)) not in (int, float) or not math.isfinite(row[metric]) or row[metric] <= 0
+                   for metric in ("filament_grams", "prediction_seconds")):
+                raise ValueError("required measurements missing")
+        except (ValueError, KeyError, OSError, BadZipFile) as exc:
+            errors.append(f"{job_id}: {exc}")
+        else:
+            completed += 1
+    mandatory_exclusions = [job_id for job_id in excluded if not expected[job_id].get("optional")]
+    if report.get("status") in {"REAL_SLICER_VERIFIED", "MOCK_VERIFIED"} and (errors or mandatory_exclusions):
+        errors.append("Reported successful qualification is unsupported")
+    if report.get("production_qualified"):
+        errors.append("Harness evidence cannot itself establish production qualification")
+    return {"errors": errors, "population": len(expected), "independently_completed": completed,
+            "excluded": excluded, "mandatory_exclusions": mandatory_exclusions, "execution_kind": kind}

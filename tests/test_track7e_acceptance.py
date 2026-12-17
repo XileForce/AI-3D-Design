@@ -138,9 +138,9 @@ def test_missing_calibration_value_is_unknown_and_multiple_artifacts_need_identi
     assert select_sliced_artifact(tmp_path)["status"] == "UNKNOWN"
 
 
-def test_contoured_handle_miss_is_attributed_from_committed_rows():
+def test_contoured_handle_miss_cannot_be_attributed_from_winner_only_rows():
     findings = {row["material"]: row for row in handle_forensics()["findings"]}
-    assert findings["pla"]["attribution"] == "MISSED_PARAMETER_INTERACTION"
+    assert findings["pla"]["attribution"] == findings["petg"]["attribution"] == "INSUFFICIENT_RECORDED_EVIDENCE"
     assert findings["pla"]["apms_standard_s"] == 1662
     assert findings["pla"]["hybrid_s"] == 1858
     assert findings["petg"]["apms_standard_s"] == 1803
@@ -155,14 +155,12 @@ def test_synthetic_regret_cannot_be_negative():
     assert optimum > 0
 
 
-def test_production_default_is_track6c_and_mock_harness_does_not_qualify(tmp_path: Path):
+def test_production_default_is_track6c_and_missing_slicer_does_not_qualify(tmp_path: Path, monkeypatch):
     assert PRODUCTION_ENGINE == "track6c"
     assert PROMOTION_STATUS == "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION"
     assert resolve_engine("hybrid") == "hybrid"
-    report = run_harness(tmp_path / "mock.json", "smoke", slicer=lambda name: {"verified": name != "unsupported_island"})
-    assert report["status"] == "MOCK_VERIFIED"
-    assert report["production_qualified"] is False
-    assert report["mock_executor_used"] is True
+    monkeypatch.setattr("benchmarks.track7e.harness.discover_studio", lambda: {"executable": None, "version": None})
     blocked = run_harness(tmp_path / "blocked.json", "full")
     assert blocked["status"] == "BLOCKED_DEPENDENCY"
     assert blocked["exit_code"] == 2
+    assert blocked["production_qualified"] is False

@@ -1,0 +1,18 @@
+{
+  "evidence_class": "planned_windows_acquisition",
+  "historical_attribution": "INSUFFICIENT_RECORDED_EVIDENCE",
+  "jobs": [
+    {"id": "original_pla_apms", "type": "REPRODUCE_REFERENCE_SEARCH", "fixture": "rel_contoured_handle", "material": "pla", "arm": "apms_standard"},
+    {"id": "original_petg_hf_apms", "type": "REPRODUCE_REFERENCE_SEARCH", "fixture": "rel_contoured_handle", "material": "petg_hf", "arm": "apms_standard"},
+    {"id": "trace_current_pla", "type": "CAPTURE_CANDIDATE_TRACE", "fixture": "rel_contoured_handle", "material": "pla", "arm": "apms_standard"},
+    {"id": "trace_current_petg_hf", "type": "CAPTURE_CANDIDATE_TRACE", "fixture": "rel_contoured_handle", "material": "petg_hf", "arm": "apms_standard"},
+    {"id": "trace_current_generic_petg", "type": "CAPTURE_CANDIDATE_TRACE", "fixture": "rel_contoured_handle", "material": "petg", "arm": "hybrid_7e1_no_history"},
+    {"id": "exact_pla_winner", "type": "EVALUATE_EXACT_CONFIGURATION", "fixture": "rel_contoured_handle", "material": "pla", "arm": "apms_standard", "assignment": null},
+    {"id": "exact_petg_hf_winner", "type": "EVALUATE_EXACT_CONFIGURATION", "fixture": "rel_contoured_handle", "material": "petg_hf", "arm": "apms_standard", "assignment": null},
+    {"id": "reinspect_pla_winner", "type": "REINSPECT_EXISTING_ARTIFACT", "fixture": "rel_contoured_handle", "material": "pla", "arm": "apms_standard", "artifact": null},
+    {"id": "reinspect_petg_hf_winner", "type": "REINSPECT_EXISTING_ARTIFACT", "fixture": "rel_contoured_handle", "material": "petg_hf", "arm": "apms_standard", "artifact": null},
+    {"id": "profile_pla", "type": "VERIFY_PROFILE_COMPATIBILITY", "fixture": "rel_contoured_handle", "material": "pla", "arm": "track6c"},
+    {"id": "profile_petg_hf", "type": "VERIFY_PROFILE_COMPATIBILITY", "fixture": "rel_contoured_handle", "material": "petg_hf", "arm": "track6c"},
+    {"id": "profile_generic_petg", "type": "VERIFY_PROFILE_COMPATIBILITY", "fixture": "rel_contoured_handle", "material": "petg", "arm": "track6c"}
+  ]
+}

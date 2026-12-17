@@ -17,12 +17,24 @@ import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
 from studio.bambu import discover_studio
 from studio.fingerprint import file_sha256
 from studio.paths import workspace_root
+
+_SIMULATED_POPEN: ContextVar[Any] = ContextVar("simulated_slicer_popen", default=None)
+
+
+@contextmanager
+def simulated_slicer_process(popen):
+    token = _SIMULATED_POPEN.set(popen)
+    try:
+        yield
+    finally:
+        _SIMULATED_POPEN.reset(token)
 
 NOZZLE_PROCESS_MAP = {
     0.2: {
@@ -890,7 +902,10 @@ def slice_artifact(
                 error_class="reoriented_geometry_blocker",
             )
             raise RuntimeError("Reoriented mesh needs review: " + str(analysis["blockers"]))
-    settings_fp = digest([VERSION, effective_policy, profiles, config, arrange, executor is None])
+    simulated_popen = _SIMULATED_POPEN.get()
+    execution_kind = "mock" if (simulated_popen is not None or executor is not None) else "real_bambu_studio"
+    settings_fp = digest([VERSION, effective_policy, profiles, config, arrange, executor is None]
+                         + (["simulated_subprocess"] if simulated_popen is not None else []))
     slicer_ver = studio_info.get("version") or "unknown"
     cache_key = hashlib.sha256(f"{artifact_sha}:{settings_fp}:{arrange}:{slicer_ver}".encode()).hexdigest()[:16]
     cache_dir = project / ".cache" / "slice" / cache_key
@@ -950,7 +965,7 @@ def slice_artifact(
                 and rep.get("artifact_sha256") == artifact_sha
                 and rep.get("settings_fingerprint") == settings_fp
                 and rep.get("sliced_3mf_sha256") == csha
-                and bool(rep.get("live_slicer", True)) == (executor is None)
+                and bool(rep.get("live_slicer", True)) == (execution_kind == "real_bambu_studio")
                 and (not rep.get("slicer_version") or slicer_ver == "unknown" or rep.get("slicer_version") == slicer_ver)
             ):
                 return rep, c3mf
@@ -1041,14 +1056,16 @@ def slice_artifact(
                 exit_code=0,
             )
         else:
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            popen = simulated_popen if simulated_popen is not None else subprocess.Popen
+            event_kind = "MOCK_EVALUATION" if simulated_popen is not None else "REAL_SLICER_INVOCATION"
+            proc = popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
                 stdout, stderr = proc.communicate(timeout=timeout_s)
             except subprocess.TimeoutExpired as exc:
                 proc.kill()
                 proc.communicate()
                 record_slicer_event(
-                    "REAL_SLICER_INVOCATION",
+                    event_kind,
                     candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
                     algorithm_version=config.get("algorithm"),
                     geometry_fingerprint=artifact_sha,
@@ -1063,7 +1080,7 @@ def slice_artifact(
 
             signed_rc, rc_msg = normalize_exit_code(proc.returncode)
             slicer_event = record_slicer_event(
-                "REAL_SLICER_INVOCATION",
+                event_kind,
                 candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
                 algorithm_version=config.get("algorithm"),
                 geometry_fingerprint=artifact_sha,
@@ -1156,7 +1173,7 @@ def slice_artifact(
                 "sliced_3mf": str(cached_3mf),
                 "sliced_3mf_sha256": sliced_sha,
                 "settings_fingerprint": settings_fp,
-                "provenance": profiles["provenance"],
+                "provenance": {**profiles["provenance"], "execution_environment": execution_kind},
                 "support_policy": effective_policy,
                 "slicer_version": parsed.get("slicer_version") or slicer_ver,
                 "elapsed_s": elapsed,
@@ -1170,7 +1187,7 @@ def slice_artifact(
                 "toolpath_inspection": toolpath_inspection,
                 "applied_settings": applied,
                 "variable_layer_height_applied": bool(applied and applied.get("variable_layer_height_applied")),
-                "live_slicer": executor is None,
+                "live_slicer": execution_kind == "real_bambu_studio",
             }
             tmp_json = cached_json.with_suffix(".json.tmp")
             tmp_json.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -198,7 +198,7 @@ def _finish_requires_ironing(brief, config) -> bool:
     return ironing != "no ironing" and getattr(brief, "surface_appearance", "") == "high_detail"
 
 
-def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=HISTORICAL_INFLUENCE_DEFAULT, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, **overrides):
+def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=HISTORICAL_INFLUENCE_DEFAULT, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, printer_config=None, **overrides):
     """Prepare an accepted model. All alternatives remain isolated until selected."""
     from copy import deepcopy
     from studio.slicer import _publish_slice_result
@@ -206,7 +206,7 @@ def prepare_project(project, brief=None, *, force=False, allow_correction=True, 
     if on_stage:
         on_stage("Planning manufacturing", "Checking bed contact, walls, overhangs and print orientations")
     brief = brief or project_brief(project)
-    plan = prepare_design_manufacturing(brief, project, overrides=overrides, artifact_path=artifact_path, persist=artifact_path is None)
+    plan = prepare_design_manufacturing(brief, project, printer_config, overrides=overrides, artifact_path=artifact_path, persist=artifact_path is None)
     config = plan["manufacturing_configuration"]
     if brief.use_loaded_only and config["material_recommendation"]["status"] != "loaded_match":
         raise RuntimeError("No compatible loaded filament. Check inventory and remaining quantity.")
