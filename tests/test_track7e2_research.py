@@ -2,9 +2,11 @@ import json
 from itertools import product
 
 import numpy as np
+import pytest
 
 from benchmarks.track7e1.problems import Problem
 from benchmarks.track7e2.experiment import instance
+from benchmarks.track7e2.summarize import summarize
 from studio.optimizer.diversity import Acquisition, MixedDistance, Parameter, relevance
 
 
@@ -66,3 +68,24 @@ def test_common_pool_and_expense_caps(tmp_path):
         assert len({candidate[0] for candidate in row["trace"]}) == row["evaluations"]
     assert data["rows"][-1]["expense"] <= 1
     assert data["rows"][2]["evaluations"] > 1
+
+
+def test_summary_rejects_missing_population_and_budget_overruns(tmp_path):
+    family, seed = "separable", 3000
+    suites = [("shared", 3, None, ("maximin", "adaptive"))]
+    (tmp_path / "manifest.json").write_text(json.dumps({
+        "families": [family], "seeds": [seed, seed + 1], "suites": suites, "split": "development", "identity": "test",
+    }))
+    shard = tmp_path / f"{family}-{seed}.json"
+    instance((family, seed, shard, suites))
+    with pytest.raises(ValueError, match="Missing 1 population"):
+        summarize(tmp_path)
+    summary = summarize(tmp_path, allow_incomplete=True)
+    assert summary["completed_design_cells"] == 2
+    assert summary["completed_instances"] == 1
+    assert summary["missing_instances"] == [(family, seed + 1)]
+    data = json.loads(shard.read_text())
+    data["rows"][0]["evaluations"] = 4
+    shard.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Budget violation"):
+        summarize(tmp_path, allow_incomplete=True)
