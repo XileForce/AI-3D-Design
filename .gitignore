@@ -25,3 +25,8 @@ projects/demos/*/exports/
 projects/demos/*/previews/
 projects/demos/*/reports/
 projects/demos/*/project.json
+
+# Workstation qualification scratch directories & resume checkpoints
+reports/qualification_work/
+reports/track7*_work/
+reports/*.state.json
