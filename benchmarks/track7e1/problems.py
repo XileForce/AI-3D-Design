@@ -28,6 +28,8 @@ class Problem:
         self.offset = rng.uniform(600, 1200)
         self.scale = rng.uniform(.85, 1.25)
         self.targets = rng.choice((.16, .24)), rng.choice(("cubic", "grid")), rng.choice((15, 25))
+        if family in {"warm_start", "misleading_history"}:
+            self.targets = .24, "cubic", self.targets[2]
         self.tier = "large" if family == "large_conditional" else "medium" if family in {
             "conditional", "quality", "quality_floor", "ironing", "structural", "support_policy", "material_incompatible"
         } else "small"

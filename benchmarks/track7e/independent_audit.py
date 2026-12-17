@@ -258,7 +258,7 @@ def reconstruct_fresh_release(results_path: Path | None = None) -> dict[str, Any
         "net_benefit_vs_track6c_s": net_elapsed_benefit(release, "track6c", "hybrid_no_history"),
     }
     return {
-        "source": str(path.relative_to(ROOT)).replace("\\", "/"),
+        "source": (path.relative_to(ROOT) if path.is_relative_to(ROOT) else path).as_posix(),
         "fresh_run_count": len(fresh),
         "fresh_release_count": len(release),
         "repaired_fixture_count": len(repaired),
@@ -367,6 +367,44 @@ def audit_track7d3(results_path: Path | None = None) -> dict[str, Any]:
         "promotion_blocked": len(disagreements) > 0,
         "hardcoded_heavy_overhead_detected": fresh["published_promotion_metrics"].get("heavy_overhead_vs_track6c") == -0.2255,
         "cloud_qualification_status": "NOT_A_REAL_SLICER_QUALIFICATION",
+    }
+
+
+def reconcile_fresh_production(results_path: Path | None = None) -> dict[str, Any]:
+    from studio.optimizer.metrics import (
+        compute_comparative_metrics,
+        preparation_reduction,
+        total_slicer_launch_reduction,
+    )
+
+    path = results_path or REPORTS / "track7d3_results.json"
+    independent = reconstruct_fresh_release(path)
+    release = [row for row in _load(path)["fresh_runs"] if classify_record(row) == "FRESH_RELEASE"]
+    candidate = "hybrid_no_history"
+    automatic = preparation_reduction(release, reference_arm="apms_automatic", candidate_arm=candidate)
+    standard = preparation_reduction(release, reference_arm="apms_standard", candidate_arm=candidate)
+    metrics = compute_comparative_metrics(release, candidate_arm=candidate)
+    baseline_pair = compute_comparative_metrics(release, candidate_arm=candidate, reference_arm=candidate)
+    retention = metrics["opportunity_retention"]
+    launches = {arm: sum(int(row["actual_slicer_launches"]) for row in release
+                         if row["arm"] == arm and row["verified"]) for arm in ("apms_automatic", candidate)}
+    production = {
+        "median_prep_reduction_vs_automatic": automatic["median_paired_reduction_ratio"],
+        "aggregate_prep_reduction_vs_standard": standard["aggregate_reduction_ratio"],
+        "retention_by_magnitude": retention["retention_by_magnitude"],
+        "retention_by_count": retention["retention_by_count_at_90pct"],
+        "launch_reduction_vs_automatic": total_slicer_launch_reduction(launches["apms_automatic"], launches[candidate]),
+        "net_benefit_vs_track6c_s": baseline_pair["totals"]["net_elapsed_time_benefit_vs_baseline_s"],
+    }
+    comparison = reconcile(independent["independent_promotion_metrics"], production,
+                           population_fingerprint=independent["population_fingerprint"])
+    for row in comparison:
+        if row["comparison_status"] != "AGREE":
+            row["diagnostic"] = "Same fresh-release source; compare grouping, eligibility rules, and rounding."
+    return {
+        "scope": "historical Track 7D.3 fresh release; no new slicer qualification",
+        "source": independent["source"], "fresh_release_count": len(release),
+        "same_population": comparison, "published_different_population": audit_track7d3(path)["reconciliation"],
     }
 
 

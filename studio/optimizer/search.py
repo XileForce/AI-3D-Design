@@ -288,7 +288,7 @@ def run_apms(
             covered.append(cand)
             seen_keys.add(keys[0])
     rest = _maximin([cand for cand in pool if cand not in covered], [baseline, *covered], domains, max(0, len(pool)))
-    diverse_pool = covered + rest
+    diverse_pool = pool if ablate.get("disable_diversity_ranking") else covered + rest
 
     def register(config: dict[str, Any]) -> str:
         fp = str(config.get("configuration_fingerprint") or fingerprint(config))
@@ -552,9 +552,10 @@ def run_apms(
             if use_cost_aware and not ablate.get("disable_cost_ranking"):
                 diverse_rem = [item for item in queue if item[0] == "diverse"]
                 other_rem = [item for item in queue if item[0] != "diverse"]
+                ranking_features = ({"blockers": features.get("blockers")} if ablate.get("disable_geometry_ranking") else features)
                 diverse_rem.sort(
                     key=lambda item: screen_candidate_multifidelity(
-                        baseline, item[1], brief, features, observed_baseline_s=observed_baseline_s, baseline_config=baseline, history_records=history_records
+                        baseline, item[1], brief, ranking_features, observed_baseline_s=observed_baseline_s, baseline_config=baseline, history_records=history_records
                     )["benefit_per_second"],
                     reverse=True,
                 )

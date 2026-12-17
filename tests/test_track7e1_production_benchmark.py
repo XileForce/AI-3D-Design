@@ -1,6 +1,9 @@
+import json
+
 import pytest
 
-from benchmarks.track7e1.benchmark import evaluate_arm
+from benchmarks.track7e1.audit import audit_synthetic
+from benchmarks.track7e1.benchmark import evaluate_arm, run
 from benchmarks.track7e1.problems import Problem
 from studio.optimizer.search import _interactions
 from studio.optimizer.space import propose_candidates
@@ -42,3 +45,61 @@ def test_reference_rejects_unsupported_success_and_cancellation():
         result = evaluate_arm(problem, proposals, domain, arm, 8)
         assert result["evaluations"] == 1
         assert result["selected"] is None if family == "none_feasible" else result["stopping_reason"] == "cancelled"
+
+
+def test_sharded_resume_and_independent_corruption_checks(tmp_path, monkeypatch):
+    from benchmarks.track7e1 import benchmark
+
+    monkeypatch.setattr(benchmark, "FAMILIES", ("separable",))
+    checkpoint = tmp_path / "other-checkpoint"
+    state = run(checkpoint, [0])
+    assert list(state["instances"]) == ["separable:0"]
+    shard = checkpoint / "separable-0.json"
+    original = shard.read_text(encoding="utf-8")
+    mtime = shard.stat().st_mtime_ns
+    assert run(checkpoint, [0]) == state
+    assert shard.stat().st_mtime_ns == mtime
+    with pytest.raises(ValueError, match="Incompatible"):
+        run(checkpoint, [1])
+    assert audit_synthetic(checkpoint)["status"] == "PASS"
+    for field, bad, expected in [
+        ("trace", ["unknown-configuration"], "outside domain"),
+        ("selected_time_s", 1, "incorrect selection metrics"),
+        ("budget", 999, "incorrect run identity"),
+        ("eligible_evaluations", 999, "incorrect eligibility"),
+    ]:
+        raw = json.loads(original)
+        raw["runs"][0][field] = bad
+        shard.write_text(json.dumps(raw), encoding="utf-8")
+        assert any(expected in error for error in audit_synthetic(checkpoint)["errors"])
+    shard.unlink()
+    result = audit_synthetic(checkpoint)
+    assert result["status"] == "FAILED"
+    assert any("Population mismatch" in error for error in result["errors"])
+
+
+def test_recorded_release_reconciles_from_arbitrary_path(tmp_path):
+    from shutil import copyfile
+
+    from benchmarks.track7e.independent_audit import REPORTS, reconcile_fresh_production
+
+    path = tmp_path / "historical.json"
+    copyfile(REPORTS / "track7d3_results.json", path)
+    result = reconcile_fresh_production(path)
+    assert result["fresh_release_count"] > 0
+    assert [metric["metric_name"] for metric in result["same_population"] if metric["comparison_status"] != "AGREE"] == [
+        "aggregate_prep_reduction_vs_standard",
+    ]
+    assert any(metric["comparison_status"] == "DISAGREE" for metric in result["published_different_population"])
+
+
+def test_semantic_witnesses_are_sensitive_to_missing_behavior():
+    from benchmarks.track7e1.semantics import witness
+
+    problem = Problem("dominated_pair", 2000)
+    assert witness(problem)
+    baseline = problem.score(problem.baseline)
+    problem.score = lambda config: baseline
+    assert not witness(problem)
+    assert witness(Problem("support_policy", 2000))
+    assert witness(Problem("cache_incompatible", 2000)) is None

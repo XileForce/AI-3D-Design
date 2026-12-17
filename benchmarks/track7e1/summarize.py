@@ -8,8 +8,30 @@ from random import Random
 from statistics import mean, median
 
 from benchmarks.track7e.harness import _write
-from benchmarks.track7e1.benchmark import ABLATIONS, ARMS
+from benchmarks.track7e.independent_audit import reconcile_fresh_production
+from benchmarks.track7e1.audit import audit_synthetic
+from benchmarks.track7e1.benchmark import ABLATIONS, ARMS, read_checkpoint
 from benchmarks.track7e1.problems import BUDGETS
+from benchmarks.track7e1.semantics import semantic_acceptance
+
+
+def clustered_interval(observations):
+    blocks = defaultdict(list)
+    for seed, value in observations:
+        if value is not None:
+            blocks[seed].append(value)
+    if not blocks:
+        return None
+    if len(blocks) < 2:
+        return None
+    totals = [(sum(values), len(values)) for _, values in sorted(blocks.items())]
+    rng = Random(701)
+    estimates = []
+    for _ in range(1000):
+        sample = rng.choices(totals, k=len(totals))
+        estimates.append(sum(s for s, _ in sample) / sum(n for _, n in sample))
+    estimates.sort()
+    return [estimates[25], estimates[974]]
 
 
 def summarize(state):
@@ -37,6 +59,7 @@ def summarize(state):
             "arm": arm, "budget": budget, "instances": len(rows), "regret_observations": len(regrets),
             "median_normalized_regret": median(regrets) if regrets else None,
             "mean_normalized_regret": mean(regrets) if regrets else None,
+            "held_out_seed_cluster_bootstrap_95": clustered_interval((row["seed"], regret) for row, regret, _ in rows),
             "p90_normalized_regret": regrets[int(.9 * (len(regrets) - 1))] if regrets else None,
             "worst_normalized_regret": max(regrets, default=None),
             "mean_opportunity_retention": mean(retained) if retained else None,
@@ -49,42 +72,76 @@ def summarize(state):
     expected = {(arm, budget) for arm in ARMS for budget in BUDGETS} | {(arm, 8) for arm in ABLATIONS}
     missing = sorted((arm, budget, len(state["instances"]) - len(paired[arm, budget]))
                      for arm, budget in expected if len(paired[arm, budget]) != len(state["instances"]))
-    rng = Random(701)
     ablations = []
     for arm in ABLATIONS:
         variant = paired[arm, 8]
         control = paired["hybrid_7e", 8]
         both = sorted(variant.keys() & control.keys())
-        deltas = [variant[k]["normalized_regret"] - control[k]["normalized_regret"] for k in both
+        deltas = [(variant[k]["seed"], variant[k]["normalized_regret"] - control[k]["normalized_regret"]) for k in both
                   if variant[k]["normalized_regret"] is not None and control[k]["normalized_regret"] is not None]
-        estimates = sorted(mean(rng.choices(deltas, k=len(deltas))) for _ in range(1000)) if deltas else []
         ablations.append({
             **metrics[arm, 8], "paired_regret_observations": len(deltas),
-            "mean_paired_regret_difference": mean(deltas) if deltas else None,
-            "bootstrap_percentile_95": [estimates[25], estimates[974]] if estimates else None,
+            "mean_paired_regret_difference": mean(delta for _, delta in deltas) if deltas else None,
+            "bootstrap_percentile_95": clustered_interval(deltas),
             "changed_evaluation_trace_count": sum(variant[k]["trace"] != control[k]["trace"] for k in both),
         })
     return metrics, ablations, missing
+
+
+def summarize_frozen(path):
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    report = {"revision": payload["revision"], "runs": len(payload["rows"]), "budgets": []}
+    for budget in BUDGETS:
+        rows = [row for row in payload["rows"] if row[2] == budget]
+        eligible = [row[4] for row in rows if row[4] is not None]
+        within = [row[4] for row in rows if row[3] <= budget and row[4] is not None]
+        report["budgets"].append({
+            "budget": budget, "runs": len(rows), "exceeded_requested_budget": sum(row[3] > budget for row in rows),
+            "eligible_regret": len(eligible), "native_mean_regret": mean(eligible) if eligible else None,
+            "within_budget_observed_mean_regret": mean(within) if within else None,
+            "native_regret_bootstrap_95": clustered_interval((row[1], row[4]) for row in rows),
+        })
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--reports", type=Path, default=Path("reports"))
+    parser.add_argument("--frozen", type=Path)
     args = parser.parse_args()
-    state = json.loads(args.checkpoint.read_text(encoding="utf-8"))
+    state = read_checkpoint(args.checkpoint)
     metrics, ablations, missing = summarize(state)
+    semantics = semantic_acceptance(state["seeds"], state)
+    accepted_instances = {key: row for key, row in state["instances"].items()
+                          if semantics["families"][key.rsplit(":", 1)[0]]["status"] == "PASS"}
+    accepted_metrics, _, _ = summarize({**state, "instances": accepted_instances})
     root = args.reports
     identity = {"evidence_class": "synthetic_not_slicer", "benchmark_identity": state["identity"]}
     n = len(state["instances"])
     rows = sum(len(i["runs"]) for i in state["instances"].values())
-    _write(root / "track7e1_algorithm_comparison.json", {
+    comparisons = {
         **identity, "comparisons": [m for (a, _), m in metrics.items() if a in ARMS],
-        "unavailable": ["frozen_7d3_hybrid", "unmodified_7e_reference", "surrogate_challenger"],
-    })
+        "verified_distinct_cohort": {
+            "instances": len(accepted_instances),
+            "excluded_families": [family for family, row in semantics["families"].items() if row["status"] != "PASS"],
+            "comparisons": [m for (a, _), m in accepted_metrics.items() if a in ARMS],
+        },
+        "unavailable": ["unmodified_7e_reference", "surrogate_challenger"],
+    }
+    if args.frozen:
+        comparisons["frozen_7d3_hybrid_native_budget_policy"] = summarize_frozen(args.frozen)
+    else:
+        comparisons["unavailable"].append("frozen_7d3_hybrid")
+    _write(root / "track7e1_algorithm_comparison.json", comparisons)
     _write(root / "track7e1_ablation.json", {
         **identity, "control": metrics["hybrid_7e", 8], "variants": ablations,
-        "not_measured": ["geometry_conditioned_ranking", "history", "candidate_diversity", "opportunity_filter", "quantity_economics"],
+        "notes": {
+            "history": "History is enabled only in the two synthetic transfer scenarios, never by production default.",
+            "opportunity_filter": "Disables APMS Level 1/2 filtering; it does not disable Hybrid routing.",
+            "geometry": "Omits geometry-conditioned ranking features only; all verification inputs are retained.",
+            "quantity": "Routes as one unit without changing the candidate or outcome domain.",
+        },
     })
     _write(root / "track7e1_synthetic_results.json", {
         **identity, "instances": n, "evaluations_budgeted_runs": rows, "budgets": BUDGETS,
@@ -96,15 +153,18 @@ def main():
         **identity, "wall_seconds": state["elapsed_seconds"], "instances_per_second": n / state["elapsed_seconds"],
         "runs_per_second": rows / state["elapsed_seconds"], "full_target_instances": 3000,
         "linear_full_target_seconds": 3000 * state["elapsed_seconds"] / n,
-        "limitation": "Checkpoint rewrites the complete accumulated state per instance; linear projection excludes growth in write cost.",
+        "checkpoint": "Atomic per-instance shards; completed shards are not rewritten on resume.",
     })
+    audit = audit_synthetic(args.checkpoint)
+    _write(root / "track7e1_semantic_acceptance.json", {**identity, **semantics})
     _write(root / "track7e1_audit_reconciliation.json", {
-        **identity, "regret_recomputed": True, "duplicate_group_rows": 0,
+        **identity, "synthetic_trace_audit": audit,
         "missing_comparison_groups": missing, "optimizer_failures": len(state["failures"]),
-        "production_reconciliation": "NOT_MEASURED_WITH_REAL_SLICER",
+        "production_reconciliation": reconcile_fresh_production(),
     })
     print(f"{n} instances, {rows} runs, {len(missing)} incomplete comparison groups, {len(state['failures'])} failures")
-    return int(bool(missing or state["failures"]))
+    print(f"Independent synthetic audit: {audit['status']}; {semantics['verified_distinct_family_count']} distinct family witnesses passed")
+    return int(bool(missing or state["failures"] or audit["errors"]))
 
 
 if __name__ == "__main__":
