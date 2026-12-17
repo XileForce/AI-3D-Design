@@ -224,6 +224,7 @@ def run_apms(
     ablate: dict[str, bool] | None = None,
     cost_aware: bool | None = None,
     history_records: list[dict[str, Any]] | None = None,
+    pre_evaluated_baseline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     features = features or {}
     ablate = dict(ablate or {})
@@ -414,7 +415,12 @@ def run_apms(
             phase_counts[phase] += 1
             _persist_journal()
             continue
-        if cached_raw is not None:
+        if phase == "baseline" and pre_evaluated_baseline is not None:
+            raw = dict(pre_evaluated_baseline)
+            reused += 1
+            counted = False
+            eval_wall_s = float(raw.get("eval_seconds") or 0.0)
+        elif cached_raw is not None:
             raw = cached_raw
             reused += 1
             counted = False
@@ -515,9 +521,24 @@ def run_apms(
             family_misses[family] = 0
 
         if is_dynamic and not ablate.get("disable_adaptive_stopping") and non_improving_streak >= 3 and new_trials >= 4:
-            stopping = "FRONTIER_STAGNATION"
-            _persist_journal()
-            break
+            # Opportunity-aware stopping (Phase 7.2): do not stop prematurely if an
+            # unexplored parameter family with meaningful benefit_per_second remains in queue.
+            tested_keys = {k for r in rows if r.get("full_config") for k in _changed_keys(baseline, r["full_config"])}
+            unexplored_promising = False
+            for q_phase, q_cfg in queue:
+                q_keys = _changed_keys(baseline, q_cfg)
+                if any(k not in tested_keys for k in q_keys):
+                    q_mf = screen_candidate_multifidelity(
+                        baseline, q_cfg, brief, features,
+                        observed_baseline_s=observed_baseline_s, baseline_config=baseline, history_records=history_records,
+                    )
+                    if q_mf["level1_2_promising"] and q_mf["benefit_per_second"] >= 0.005:
+                        unexplored_promising = True
+                        break
+            if not unexplored_promising:
+                stopping = "FRONTIER_STAGNATION"
+                _persist_journal()
+                break
 
         if not made_neighborhood and not ablate.get("disable_neighborhood") and phase_counts["diverse"] >= allocation.get("diverse", 0) and allocation["neighborhood"]:
             incumbent = _best_verified(rows) or baseline

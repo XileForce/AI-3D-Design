@@ -662,6 +662,14 @@ def slice_artifact(
         analysis = assess(project, artifact_path, artifact_sha, {
             "layer_height_mm": layer_height, **config, **profiles["provenance"], "support_policy":effective_policy})
         if effective_policy == "strict_support_free" and analysis["blockers"]:
+            from studio.slicer_telemetry import record_slicer_event
+            record_slicer_event(
+                "GEOMETRY_REJECTION",
+                candidate_fingerprint=config.get("configuration_fingerprint"),
+                algorithm_version=config.get("algorithm"),
+                geometry_fingerprint=artifact_sha,
+                error_class="strict_support_free_geometry_blocker",
+            )
             raise RuntimeError("strict_support_free geometry review required: " + ", ".join(analysis["blockers"]))
     if config.get("rotation_deg"):
         from studio.orient import _pose
@@ -679,6 +687,14 @@ def slice_artifact(
         posed_sha = file_sha256(pose_file)
         analysis = assess(project, pose_file, posed_sha, config)
         if analysis["blockers"]:
+            from studio.slicer_telemetry import record_slicer_event
+            record_slicer_event(
+                "GEOMETRY_REJECTION",
+                candidate_fingerprint=config.get("configuration_fingerprint"),
+                algorithm_version=config.get("algorithm"),
+                geometry_fingerprint=artifact_sha,
+                error_class="reoriented_geometry_blocker",
+            )
             raise RuntimeError("Reoriented mesh needs review: " + str(analysis["blockers"]))
     settings_fp = digest([VERSION, effective_policy, profiles, config, arrange, executor is None])
     slicer_ver = studio_info.get("version") or "unknown"
@@ -740,6 +756,7 @@ def slice_artifact(
                 and rep.get("artifact_sha256") == artifact_sha
                 and rep.get("settings_fingerprint") == settings_fp
                 and rep.get("sliced_3mf_sha256") == csha
+                and bool(rep.get("live_slicer", True)) == (executor is None)
                 and (not rep.get("slicer_version") or slicer_ver == "unknown" or rep.get("slicer_version") == slicer_ver)
             ):
                 return rep, c3mf
@@ -754,9 +771,17 @@ def slice_artifact(
         if hit is not None and (hit[0].get("support_policy") != effective_policy or not hit[0].get("verified")):
             hit = None
         if hit is not None:
+            from studio.slicer_telemetry import record_slicer_event
             report, cached_3mf = hit
             report["cached"] = True
             report["sliced_3mf"] = str(cached_3mf)
+            record_slicer_event(
+                "CACHE_HIT",
+                candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
+                algorithm_version=config.get("algorithm"),
+                geometry_fingerprint=artifact_sha,
+                artifact_identity=report.get("sliced_3mf_sha256"),
+            )
             if update_project:
                 return _publish_slice_result(
                     project,
@@ -804,10 +829,23 @@ def slice_artifact(
         cmd.extend(["--arrange", "1" if arrange else "0"])
         cmd.extend(["--slice", "0", "--debug", "2", "--export-3mf", str(out_3mf), str(source)])
 
+        from studio.slicer_telemetry import record_slicer_event, sanitize_error_class
+        exec_started_wall = time.time()
+        exec_started_perf = time.perf_counter()
         if executor is not None:
             executor(profiles, artifact_path, out_3mf)
             signed_rc, rc_msg = 0, "fixture"
             stdout, stderr = "", ""
+            slicer_event = record_slicer_event(
+                "MOCK_EVALUATION",
+                candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
+                algorithm_version=config.get("algorithm"),
+                geometry_fingerprint=artifact_sha,
+                started_at=exec_started_wall,
+                ended_at=time.time(),
+                runtime_s=time.perf_counter() - exec_started_perf,
+                exit_code=0,
+            )
         else:
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
@@ -815,9 +853,33 @@ def slice_artifact(
             except subprocess.TimeoutExpired as exc:
                 proc.kill()
                 proc.communicate()
+                record_slicer_event(
+                    "REAL_SLICER_INVOCATION",
+                    candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
+                    algorithm_version=config.get("algorithm"),
+                    geometry_fingerprint=artifact_sha,
+                    started_at=exec_started_wall,
+                    ended_at=time.time(),
+                    runtime_s=time.perf_counter() - exec_started_perf,
+                    exit_code=None,
+                    timed_out=True,
+                    error_class="timeout",
+                )
                 raise TimeoutError(f"Bambu Studio slicing timed out after {timeout_s:.0f}s.") from exc
 
             signed_rc, rc_msg = normalize_exit_code(proc.returncode)
+            slicer_event = record_slicer_event(
+                "REAL_SLICER_INVOCATION",
+                candidate_fingerprint=config.get("configuration_fingerprint") or settings_fp,
+                algorithm_version=config.get("algorithm"),
+                geometry_fingerprint=artifact_sha,
+                started_at=exec_started_wall,
+                ended_at=time.time(),
+                runtime_s=time.perf_counter() - exec_started_perf,
+                exit_code=signed_rc,
+                timed_out=False,
+                error_class=None if signed_rc == 0 else sanitize_error_class(rc_msg or stderr),
+            )
         if signed_rc != 0:
             raise RuntimeError(f"Bambu Studio slicing failed: {rc_msg} (stderr: {(stderr or '')[:300]})")
         slicing_s = time.perf_counter() - started
@@ -886,10 +948,12 @@ def slice_artifact(
 
             elapsed = round(time.perf_counter() - started, 2)
             sliced_sha = file_sha256(cached_3mf)
+            slicer_event.artifact_identity = sliced_sha
             report = {
                 "verified": True,
                 "cached": False,
                 "attempt_id": attempt_id,
+                "execution_id": slicer_event.execution_id,
                 "isolated": not update_project,
                 "project": project.name,
                 "artifact": str(artifact_path),

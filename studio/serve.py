@@ -912,6 +912,15 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                                           use_loaded_only=body.get("use_loaded_only"))
                     if body.get("manufacturing_objective"):
                         brief.manufacturing_objective = normalize_manufacturing_objective(body["manufacturing_objective"])
+                    if body.get("print_quantity") is not None:
+                        qty = max(1, int(body["print_quantity"]))
+                        brief.print_quantity = qty
+                        brief.expected_production_quantity = qty
+                        brief.expected_repeat_jobs = qty
+                    if body.get("preparation_urgency"):
+                        brief.preparation_urgency = str(body["preparation_urgency"])
+                    if body.get("filament_cost_per_kg") is not None:
+                        brief.filament_cost_per_kg = float(body["filament_cost_per_kg"])
                     rep = prepare_project(project, brief, layer_height_mm=body.get("layer_height"),
                                           nozzle_mm=body.get("nozzle_mm"), supports=body.get("supports"),
                                           manufacturing_engine=body.get("manufacturing_engine"),

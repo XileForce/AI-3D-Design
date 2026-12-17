@@ -98,3 +98,7 @@ Ordinary preparation still uses the Track 6C strategy. That is the safe default 
 Do not write speculative process overrides. Temperature, flow, pressure advance and shrinkage stay on the profile or an explicit calibration. Manufacturing effort (`quick`, `standard`, `exceptional`) is independent of artistic `quality_mode`. See [Track 7](docs/TRACK7.md).
 
 Track 7A hardens adaptive search (`7a.apms.1` in `studio/optimizer/search.py`). A verified slicer flag is not a substitute for `verify_applied_settings` and a toolpath count. The production default is still Track 6C until [Track 7B](docs/TRACK7B_WORKSTATION_RUNBOOK.md).
+
+## Track 7D Adaptive Hybrid Manufacturing
+
+Adaptive Hybrid Manufacturing (`7d.ahm.1`, `engine="hybrid"`) adds geometry-aware opportunity assessment (`studio/optimizer/opportunity.py`), batch production economics (`studio/optimizer/economics.py`), experience-based historical warm starts (`studio/optimizer/history.py`, `studio/optimizer/similarity.py`), actual Bambu Studio subprocess telemetry (`studio/slicer_telemetry.py`), and Track 8 physical outcome schemas (`studio/physical_outcomes.py`). `PRODUCTION_ENGINE = "track6c"` remains the safe default per [Track 7D Production Assessment](docs/TRACK7D_PRODUCTION_ASSESSMENT.md); use `--engine hybrid` or `AI3D_MANUFACTURING_ENGINE=hybrid` to opt in. See [Track 7D](docs/TRACK7D.md).

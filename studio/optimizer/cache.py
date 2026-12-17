@@ -29,21 +29,50 @@ def _write(path: Path, body: dict[str, Any]) -> None:
     temp.replace(path)
 
 
-def evaluation_key(geometry_sha: str, candidate_fingerprint: str, slicer_version: str, fidelity: str) -> str:
+VERIFICATION_VERSION = "7d.1"
+
+
+def evaluation_key(
+    geometry_sha: str,
+    candidate_fingerprint: str,
+    slicer_version: str,
+    fidelity: str,
+    *,
+    execution_kind: str = "real",
+    constraints_fingerprint: str = "",
+    transforms: Any = None,
+    verification_version: str = VERIFICATION_VERSION,
+) -> str:
+    """Physical slicing identity (independent of optimization policy / history version)."""
     return fingerprint({
         "geometry": geometry_sha,
         "candidate": candidate_fingerprint,
         "slicer": slicer_version,
         "fidelity": fidelity,
+        "execution_kind": execution_kind,
+        "constraints": constraints_fingerprint,
+        "transforms": transforms,
+        "verification_version": verification_version,
     })
 
 
-def decision_key(evaluation_key_value: str, objective: str, knowledge_fingerprint: str, outcomes_fingerprint: str) -> str:
+def decision_key(
+    evaluation_key_value: str,
+    objective: str,
+    knowledge_fingerprint: str,
+    outcomes_fingerprint: str,
+    *,
+    algorithm_version: str = "",
+    history_version: str = "",
+) -> str:
+    """Optimization policy decision identity (separate from physical slicing identity)."""
     return fingerprint({
         "evaluation": evaluation_key_value,
         "objective": objective,
         "knowledge": knowledge_fingerprint,
         "outcomes": outcomes_fingerprint,
+        "algorithm_version": algorithm_version,
+        "history_version": history_version,
     })
 
 
@@ -69,11 +98,14 @@ def store_decision(project: Path, key: str, body: dict[str, Any]) -> None:
     _write(project / ".cache" / "optimizer" / "decisions" / f"{key}.json", {"key": key, **body})
 
 
-def load_report(project: Path, fp: str) -> dict[str, Any] | None:
+def load_report(project: Path, fp: str, *, require_live_slicer: bool = False) -> dict[str, Any] | None:
     data = _read(project / ".cache" / "optimizer" / "reports" / f"{fp}.json")
-    if data and data.get("fingerprint") == fp and isinstance(data.get("report"), dict):
-        return data["report"]
-    return None
+    if not (data and data.get("fingerprint") == fp and isinstance(data.get("report"), dict)):
+        return None
+    rep = data["report"]
+    if require_live_slicer and rep.get("live_slicer") is False:
+        return None
+    return rep
 
 
 def store_report(project: Path, fp: str, report: dict[str, Any]) -> None:

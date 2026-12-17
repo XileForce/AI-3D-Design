@@ -886,6 +886,8 @@ sliceBtn.addEventListener("click", async () => {
     const effort = document.getElementById("sliceEffort");
     const engine = document.getElementById("sliceEngine");
     const objective = document.getElementById("sliceObjective");
+    const urgency = document.getElementById("sliceUrgency");
+    const quantity = document.getElementById("sliceQuantity");
     await apiFetch("/api/slice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -895,6 +897,8 @@ sliceBtn.addEventListener("click", async () => {
         use_loaded_only: explicitLoadedOnly,
         manufacturing_effort: effort ? effort.value : "standard",
         manufacturing_engine: engine ? engine.value : "track6c",
+        preparation_urgency: urgency ? urgency.value : "balanced",
+        print_quantity: quantity ? Math.max(1, parseInt(quantity.value || "1", 10)) : 1,
       }),
     });
     await refreshAll(false);

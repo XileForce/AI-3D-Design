@@ -1,0 +1,38 @@
+{
+  "full_7d_hybrid": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  },
+  "no_history": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  },
+  "no_historical_warm_start": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  },
+  "no_cost_screening": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  },
+  "no_adaptive_stopping": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 9.0
+  },
+  "no_cost_ranking": {
+    "mean_regret_s": 20.235,
+    "mean_trials": 7.1
+  },
+  "no_interaction": {
+    "mean_regret_s": 22.435,
+    "mean_trials": 7.7
+  },
+  "no_targeted_search": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  },
+  "no_hybrid_routing": {
+    "mean_regret_s": 5.135,
+    "mean_trials": 8.4
+  }
+}

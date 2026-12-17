@@ -13,7 +13,8 @@ from typing import Any
 
 from studio.optimizer.baseline import track6c_planner_screen, track6c_prepare
 from studio.optimizer.contract import effort_budget, fingerprint
-from studio.optimizer.flags import APMS_VERSION, resolve_engine
+from studio.optimizer.flags import AHM_VERSION, APMS_VERSION, resolve_engine
+from studio.optimizer.router import run_adaptive_hybrid
 from studio.optimizer.search import run_apms
 from studio.optimizer.space import propose_candidates
 
@@ -63,6 +64,15 @@ def prepare_with_engine(
     max_seconds: float | None = None,
     mesh: Any = None,
     features: dict[str, Any] | None = None,
+    enable_history: bool = True,
+    persist_history: bool = True,
+    history_records: list[dict[str, Any]] | None = None,
+    history_path: Any = None,
+    history_provenance: str = "user_production",
+    exclude_fixture_ids: set[str] | None = None,
+    exclude_geometry_shas: set[str] | None = None,
+    fixture_id: str | None = None,
+    ablate: dict[str, bool] | None = None,
 ) -> tuple[Any, list[dict[str, Any]], dict[str, Any]]:
     chosen = resolve_engine(engine, getattr(brief, "manufacturing_engine", None))
     if chosen == "track6c":
@@ -73,8 +83,14 @@ def prepare_with_engine(
     with project_lock(project):
         return _apms_prepare(
             project, brief, plan, candidates,
+            engine=chosen,
             effort=effort, artifact_path=artifact_path, force=force, on_stage=on_stage,
             max_trials=max_trials, max_seconds=max_seconds, mesh=mesh, features=features,
+            enable_history=enable_history, persist_history=persist_history,
+            history_records=history_records, history_path=history_path,
+            history_provenance=history_provenance,
+            exclude_fixture_ids=exclude_fixture_ids, exclude_geometry_shas=exclude_geometry_shas,
+            fixture_id=fixture_id, ablate=ablate,
         )
 
 
@@ -143,7 +159,13 @@ def _apms_planner_screen(project, brief, printer_config, *, slice_runner, plan, 
     }
 
 
-def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, force, on_stage, max_trials, max_seconds, mesh, features):
+def _apms_prepare(
+    project, brief, plan, candidates, *,
+    engine="apms", effort, artifact_path, force, on_stage, max_trials, max_seconds, mesh, features,
+    enable_history=True, persist_history=True, history_records=None, history_path=None,
+    history_provenance="user_production", exclude_fixture_ids=None, exclude_geometry_shas=None,
+    fixture_id=None, ablate=None,
+):
     from studio.slicer import slice_artifact
 
     config = dict(candidates[0])
@@ -168,13 +190,14 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
             continue
         seen.add(fp)
         merged.append(compiled)
-    budget = effort_budget(effort or getattr(brief, "manufacturing_effort", None) or "standard", max_trials=max_trials, max_seconds=max_seconds)
+    eff_name = effort or getattr(brief, "manufacturing_effort", None) or ("automatic" if engine == "hybrid" else "standard")
+    budget = effort_budget(eff_name, max_trials=max_trials, max_seconds=max_seconds)
     context = fingerprint({
         "geometry": config.get("geometry_sha256"),
         "brief": config.get("brief"),
         "objective": config.get("objective"),
         "effort": budget["effort"],
-        "algorithm": APMS_VERSION,
+        "algorithm": AHM_VERSION if engine == "hybrid" else APMS_VERSION,
     })
 
     def evaluate(candidate: dict[str, Any]) -> dict[str, Any]:
@@ -195,11 +218,25 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
             "fidelity": "provisional",
         }
 
-    result = run_apms(
-        merged, evaluate, objective=str(config.get("objective") or "balanced"), budget=budget, brief=brief,
-        features=features, mesh=mesh, project=project, context_fingerprint=context,
-        load_direction=getattr(brief, "load_direction", None),
-    )
+    if engine == "hybrid":
+        result = run_adaptive_hybrid(
+            merged, evaluate, objective=str(config.get("objective") or "balanced"), effort=eff_name,
+            brief=brief, features=features, mesh=mesh, project=project, context_fingerprint=context,
+            load_direction=getattr(brief, "load_direction", None),
+            max_trials=max_trials, max_seconds=max_seconds,
+            history_records=history_records, history_path=history_path,
+            enable_history=enable_history, persist_history=persist_history,
+            history_provenance=history_provenance,
+            exclude_fixture_ids=exclude_fixture_ids, exclude_geometry_shas=exclude_geometry_shas,
+            fixture_id=fixture_id, ablate=ablate,
+        )
+    else:
+        result = run_apms(
+            merged, evaluate, objective=str(config.get("objective") or "balanced"), budget=budget, brief=brief,
+            features=features, mesh=mesh, project=project, context_fingerprint=context,
+            load_direction=getattr(brief, "load_direction", None),
+            ablate=ablate,
+        )
     comparisons = []
     selected = None
     chosen_fp = (result.get("selected") or {}).get("fingerprint")
@@ -220,13 +257,16 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
         if config_row is not None and report is not None:
             selected = (config_row, report)
     info = {
-        "engine": "apms",
-        "algorithm": APMS_VERSION,
+        "engine": result.get("engine", engine),
+        "algorithm": result.get("algorithm", APMS_VERSION),
         "stopping_reason": result["stopping_reason"],
         "optimality": "not_claimed",
         "presentation": result["presentation"],
         "reason": result["reason"],
         "budget": result["budget"],
+        "routing": result.get("routing"),
+        "opportunity_assessment": result.get("opportunity_assessment"),
+        "economics": result.get("economics"),
         "optimization_summary": result.get("optimization_summary"),
         "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED",
     }

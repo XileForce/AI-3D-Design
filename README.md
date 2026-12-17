@@ -234,3 +234,8 @@ These are not done. They are not described as working:
   3. Inspect localized DfAM findings (`studio/printability.py`: material-aware overhangs measured from horizontal, bridges vs horizontal lips, socket/pocket wall thickness) and dimensional acceptance (`studio/specs.py`, `studio/candidates.py`).
   4. Review advisory visual findings (unqualified critics never auto-approve or auto-reject), manually approve the candidate checksum in the WebViewer if desired, and slice headlessly in Bambu Studio with G-code toolpath inspection (`studio/slicer.py::inspect_gcode_toolpaths`), adaptive ironing, clumping detection (`enable_wrapping_detection`), and H2D nozzle-reach layout validation (`studio/layout.py`).
 - **Live H2D Telemetry:** Read-only Home Assistant or direct LAN MQTT sync reads from `%APPDATA%\AI-3D-Design\printer_credentials.json` (never committed) and maps loaded filaments (e.g., `Generic PETG` in AMS Slot 1) to matching H2D presets. See `docs/TRACK6B.md`.
+
+## Track 7D: Adaptive Hybrid Manufacturing & Experience-Based Optimization
+
+- **Adaptive Hybrid Manufacturing (`7d.ahm.1`, `--engine hybrid`):** Combines Track 6C baseline reliability, opportunity assessment (`studio/optimizer/opportunity.py`), batch production economics (`--quantity`, `--urgency`, `--filament-cost-per-kg`), SQLite/JSONL historical warm starts (`studio/optimizer/history.py`, `studio/optimizer/similarity.py`), and actual subprocess telemetry (`studio/slicer_telemetry.py`).
+- **Production Engine Default:** `PRODUCTION_ENGINE = "track6c"` remains the safe default; `hybrid` and `apms` are selectable via `--engine`, `AI3D_MANUFACTURING_ENGINE`, and the WebViewer advanced engine selector. See `docs/TRACK7D.md` and `docs/TRACK7D_PRODUCTION_ASSESSMENT.md`.

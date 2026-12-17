@@ -110,6 +110,13 @@ class DesignRequest:
     support_policy: str | None = None
     manufacturing_effort: str = "standard"
     manufacturing_engine: str = "track6c"
+    print_quantity: int = 1
+    requested_part_count: int | None = None
+    expected_production_quantity: int | None = None
+    expected_repeat_jobs: int | None = None
+    fill_plate: bool = False
+    filament_cost_per_kg: float | None = None
+    preparation_urgency: str = "balanced"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -156,6 +163,13 @@ class DesignBrief:
     support_policy: str = "automatic"
     manufacturing_effort: str = "standard"
     manufacturing_engine: str = "track6c"
+    print_quantity: int = 1
+    requested_part_count: int | None = None
+    expected_production_quantity: int | None = None
+    expected_repeat_jobs: int | None = None
+    fill_plate: bool = False
+    filament_cost_per_kg: float | None = None
+    preparation_urgency: str = "balanced"
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -178,6 +192,15 @@ def brief_from_request(request: DesignRequest) -> DesignBrief:
     if grams is None and hard.get("max_grams") is not None:
         grams = float(hard["max_grams"])
     known = {str(k): float(v) for k, v in (request.known_dimensions_mm or {}).items()}
+    combined_text = f"{request.description} {request.intended_use} {request.manufacturing_objectives}"
+    qty_info = interpret_quantity_intent(
+        combined_text,
+        print_quantity=request.print_quantity,
+        requested_part_count=request.requested_part_count,
+        expected_production_quantity=request.expected_production_quantity,
+        expected_repeat_jobs=request.expected_repeat_jobs,
+        fill_plate=request.fill_plate,
+    )
     return DesignBrief(
         description=request.description,
         intended_use=request.intended_use,
@@ -213,6 +236,13 @@ def brief_from_request(request: DesignRequest) -> DesignBrief:
         support_policy=normalize_support_policy(request.support_policy, f"{request.description} {request.manufacturing_objectives}"),
         manufacturing_effort=normalize_manufacturing_effort(request.manufacturing_effort, f"{request.description} {request.manufacturing_objectives}"),
         manufacturing_engine=normalize_manufacturing_engine(request.manufacturing_engine, f"{request.description} {request.manufacturing_objectives}"),
+        print_quantity=qty_info["print_quantity"],
+        requested_part_count=qty_info["requested_part_count"],
+        expected_production_quantity=qty_info["expected_production_quantity"],
+        expected_repeat_jobs=qty_info["expected_repeat_jobs"],
+        fill_plate=qty_info["fill_plate"],
+        filament_cost_per_kg=request.filament_cost_per_kg,
+        preparation_urgency=normalize_preparation_urgency(request.preparation_urgency, combined_text),
     )
 
 
@@ -346,12 +376,92 @@ def normalize_manufacturing_effort(value: str | None = None, text: str = "") -> 
 
 def normalize_manufacturing_engine(value: str | None = None, text: str = "") -> str:
     raw = str(value or "").strip().lower().replace("-", "_")
+    if raw in {"hybrid", "ahm", "adaptive_hybrid", "adaptive_hybrid_manufacturing"}:
+        return "hybrid"
     if raw in {"apms", "adaptive", "adaptive_pareto"}:
         return "apms"
     low = (text or "").lower()
+    if "adaptive hybrid" in low or "hybrid manufacturing" in low:
+        return "hybrid"
     if "adaptive pareto" in low or "adaptive manufacturing" in low:
         return "apms"
     return "track6c"
+
+
+VALID_PREPARATION_URGENCIES = ("immediate", "balanced", "background")
+
+_WORD_NUMBERS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "twelve": 12, "fifteen": 15, "twenty": 20, "twenty-five": 25,
+    "fifty": 50, "hundred": 100,
+}
+
+
+def normalize_preparation_urgency(value: str | None = None, text: str = "") -> str:
+    raw = str(value or "").strip().lower()
+    if raw in VALID_PREPARATION_URGENCIES and raw != "balanced":
+        return raw
+    low = (text or "").lower()
+    if any(tok in low for tok in ("immediately", "right away", "asap", "urgent", "quick prep")):
+        return "immediate"
+    if any(tok in low for tok in ("background", "overnight", "take your time", "no rush", "thorough")):
+        return "background"
+    return raw if raw in VALID_PREPARATION_URGENCIES else "balanced"
+
+
+def interpret_quantity_intent(
+    text: str = "",
+    *,
+    print_quantity: int | None = None,
+    requested_part_count: int | None = None,
+    expected_production_quantity: int | None = None,
+    expected_repeat_jobs: int | None = None,
+    fill_plate: bool = False,
+) -> dict[str, Any]:
+    """Interpret requested part count, repeat production quantity, and fill-plate intent."""
+    low = (text or "").lower()
+    fill = bool(fill_plate) or any(tok in low for tok in ("fill the plate", "fill plate", "as many as possible"))
+
+    parsed_qty: int | None = None
+    m = re.search(r"\b(\d+)\s+(?:identical\s+)?(?:copies|parts|clips|brackets|pieces|units|prints)\b", low)
+    if not m:
+        m = re.search(r"\bprint\s+(\d+)\s+(?:copies|times|of)\b", low)
+    if not m:
+        m = re.search(r"\b(?:need|make|design)\s+(?:me\s+)?(\d+)\b", low)
+    if m:
+        parsed_qty = max(1, int(m.group(1)))
+    else:
+        for word, val in _WORD_NUMBERS.items():
+            if re.search(rf"\b{re.escape(word)}\s+(?:identical\s+)?(?:copies|parts|clips|brackets|pieces|units|prints)\b", low):
+                parsed_qty = val
+                break
+
+    repeat_hint = any(tok in low for tok in ("repeatedly", "repeat", "small-scale production", "small scale production", "batch production", "production run"))
+
+    req_parts = requested_part_count
+    exp_prod = expected_production_quantity
+    exp_rep = expected_repeat_jobs
+    eff_qty = int(print_quantity or 1)
+    if eff_qty <= 1 and parsed_qty is not None and parsed_qty > 1:
+        eff_qty = parsed_qty
+    if req_parts is None and parsed_qty is not None and "copies" not in low and "repeat" not in low:
+        req_parts = parsed_qty
+    if exp_prod is None:
+        exp_prod = max(eff_qty, int(req_parts or 1))
+    if exp_rep is None and repeat_hint and exp_prod <= 1:
+        exp_prod = 10
+        eff_qty = 10
+    if exp_rep is None:
+        exp_rep = max(1, int(exp_prod))
+
+    return {
+        "print_quantity": max(1, int(eff_qty)),
+        "requested_part_count": int(req_parts) if req_parts is not None else None,
+        "expected_production_quantity": max(1, int(exp_prod)),
+        "expected_repeat_jobs": max(1, int(exp_rep)),
+        "fill_plate": fill,
+    }
 
 
 def normalize_manufacturing_objective(value: str | None) -> str:

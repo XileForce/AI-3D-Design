@@ -12,7 +12,14 @@ import pytest
 import trimesh
 
 from studio.intent import DesignBrief, normalize_manufacturing_effort
-from studio.optimizer.capabilities import CAPABILITY_MATRIX, SUPPORTED_AND_VERIFIED, UNSUPPORTED, should_search_ironing
+from studio.optimizer.capabilities import (
+    CAPABILITY_MATRIX,
+    PRODUCTION_VERIFIED,
+    REAL_SLICER_VERIFIED,
+    SUPPORTED_AND_VERIFIED,
+    UNSUPPORTED,
+    should_search_ironing,
+)
 from studio.optimizer.compiler import compile_configuration
 from studio.optimizer.contract import effort_budget
 from studio.optimizer.cost_model import estimate_evaluation_cost_s, recommend_automatic_effort, screen_candidate_multifidelity
@@ -145,7 +152,8 @@ def test_cost_prediction_automatic_effort_and_adaptive_stopping() -> None:
 
 
 def test_capability_matrix_and_geometry_aware_ironing() -> None:
-    assert CAPABILITY_MATRIX["ironing_type"]["status"] == SUPPORTED_AND_VERIFIED
+    assert CAPABILITY_MATRIX["ironing_type"]["status"] in {SUPPORTED_AND_VERIFIED, REAL_SLICER_VERIFIED, PRODUCTION_VERIFIED}
+    assert CAPABILITY_MATRIX["ironing_type"]["legacy_status"] == SUPPORTED_AND_VERIFIED
     assert CAPABILITY_MATRIX["variable_layer_height"]["status"] == UNSUPPORTED
     ok, _ = should_search_ironing({"inferred": {"largest_contiguous_top_area_mm2": 30.0}}, DesignBrief(description="box"), _cfg())
     assert ok is False

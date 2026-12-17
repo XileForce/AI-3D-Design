@@ -46,24 +46,36 @@
     <section class="card actions">
       <button id="sliceBtn" class="btn primary">Estimate Print (Slice)</button>
       <select id="sliceEffort">
-        <option value="automatic">Manufacturing effort: Automatic (recommended by object)</option>
-        <option value="quick">Manufacturing effort: Quick</option>
-        <option value="standard" selected>Manufacturing effort: Standard</option>
-        <option value="exceptional">Manufacturing effort: Exceptional</option>
-      </select>
-      <select id="sliceEngine">
-        <option value="track6c" selected>Engine: Track 6C safe default</option>
-        <option value="apms">Engine: Adaptive search</option>
+        <option value="automatic">Optimization: Automatic (recommended by object)</option>
+        <option value="quick">Optimization: Quick</option>
+        <option value="standard" selected>Optimization: Standard</option>
+        <option value="exceptional">Optimization: Exceptional</option>
       </select>
       <select id="sliceObjective">
-        <option value="">Objective: saved or automatic</option>
-        <option value="strength">Objective: strength</option>
-        <option value="visual_quality">Objective: visible finish</option>
-        <option value="precision">Objective: precision</option>
-        <option value="balanced">Objective: balanced</option>
-        <option value="fastest">Objective: fastest</option>
-        <option value="minimum_material">Objective: minimum material</option>
+        <option value="">Priority: saved or automatic</option>
+        <option value="balanced">Priority: Balanced</option>
+        <option value="visual_quality">Priority: Surface finish</option>
+        <option value="strength">Priority: Strength</option>
+        <option value="fastest">Priority: Fast printing</option>
+        <option value="minimum_material">Priority: Material efficiency</option>
+        <option value="precision">Priority: Precision</option>
       </select>
+      <div class="row">
+        <select id="sliceUrgency" title="Preparation preference">
+          <option value="immediate">Prep: Immediate</option>
+          <option value="balanced" selected>Prep: Balanced</option>
+          <option value="background">Prep: Background</option>
+        </select>
+        <input id="sliceQuantity" type="number" value="1" min="1" max="1000" title="Number of copies">
+      </div>
+      <details>
+        <summary>Advanced manufacturing engine</summary>
+        <select id="sliceEngine">
+          <option value="track6c" selected>Engine: Track 6C safe default</option>
+          <option value="hybrid">Engine: Adaptive Hybrid (AHM)</option>
+          <option value="apms">Engine: Adaptive search (APMS)</option>
+        </select>
+      </details>
       <div id="optProgress" class="meta"></div>
       <div id="optAlternatives" class="meta"></div>
       <button id="optCancelBtn" class="btn" type="button">Cancel optimization</button>

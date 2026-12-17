@@ -224,6 +224,10 @@ def _run_slice_arm(
     slicer_version: str | None = None,
     executor: Any = None,
     slicer_fn: Callable[..., dict[str, Any]] | None = None,
+    history_path: Path | None = None,
+    history_provenance: str = "development_experiment",
+    exclude_fixture_ids: set[str] | None = None,
+    print_quantity: int = 1,
 ) -> dict[str, Any]:
     geometry_sha = file_sha256(mesh_path)
     slice_call = slicer_fn or slice_artifact
@@ -272,7 +276,7 @@ def _run_slice_arm(
         }
 
     # True end-to-end prepare_project() pathway for production real-slicer runs (when slice_artifact is not monkeypatched)
-    if pipeline == "production" and slicer_fn is None and executor is None and slice_artifact is _ORIG_SLICE_ARTIFACT and arm in {"track6c", "apms_quick", "apms_standard", "apms_exceptional", "apms_automatic"}:
+    if pipeline == "production" and slicer_fn is None and executor is None and slice_artifact is _ORIG_SLICE_ARTIFACT and arm in {"track6c", "apms_quick", "apms_standard", "apms_exceptional", "apms_automatic", "hybrid_no_history", "hybrid_with_history"}:
         import shutil
         import trimesh
         from studio.fingerprint import manufacturing_fingerprint
@@ -303,71 +307,91 @@ def _run_slice_arm(
                 "published_manufacturing_fingerprint": manufacturing_fingerprint(),
             },
         )
-        effort_name = "standard" if arm == "track6c" else arm.replace("apms_", "")
+        effort_name = "standard" if arm == "track6c" else (
+            "automatic" if arm in {"hybrid_no_history", "hybrid_with_history"} else arm.replace("apms_", "").replace("hybrid_", "")
+        )
         eff_budget = effort_budget(effort_name, max_trials=budget) if budget is not None else effort_budget(effort_name)
-        eng_name = "track6c" if arm == "track6c" else "apms"
-        try:
-            rep = prepare_project(
-                e2e_proj,
-                brief,
-                force=(cache_mode == "cold"),
-                allow_correction=False,
-                manufacturing_engine=eng_name,
-                manufacturing_effort=effort_name,
-                max_trials=None if arm == "track6c" else (budget if budget is not None else None),
-            )
-            stats = rep.get("stats") or {}
-            applied = rep.get("applied_settings") or {}
-            toolpaths = rep.get("toolpath_inspection") or {}
-            opt = rep.get("optimization") or {}
-            opt_budget = opt.get("budget") or {}
-            verified = bool(rep.get("verified"))
-            launches = 1 if (arm == "track6c" and cache_mode == "cold") else int(opt_budget.get("new_trials", 0 if rep.get("cached") else 1))
-            hits = int(opt_budget.get("reused", 1 if rep.get("cached") else 0))
-            return {
-                "fixture": fixture_name,
-                "arm": arm,
-                "slicing_performed": launches > 0 or bool(rep.get("cached")),
-                "verified": verified,
-                "prediction_seconds": stats.get("prediction_seconds"),
-                "filament_grams": stats.get("filament_grams"),
-                "applied_settings_ok": bool(applied.get("ok")),
-                "toolpath_support_segments": toolpaths.get("support_extrusion_segments"),
-                "toolpath_ironing_segments": toolpaths.get("ironing_extrusion_segments"),
-                "cold_wall_clock_s": round(time.perf_counter() - started, 4),
-                "new_trials": opt_budget.get("new_trials"),
-                "reused_trials": opt_budget.get("reused"),
-                "stopping_reason": opt.get("stopping_reason"),
-                "optimization_summary": opt.get("optimization_summary"),
-                "rejection_code": None if verified else "verification_failed",
-                "rejection_reason": None if verified else "verification_failed",
-                "warnings": list(rep.get("slicer_warnings") or []),
-                **_provenance(rep.get("settings_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=launches, hits=hits),
-            }
-        except Exception as exc:
-            reason = str(exc)
-            strict_blocking = [
-                b for b in blockers
-                if any(tok in str(b) for tok in ("floating_region", "horizontal_lip", "shallow_overhang", "unsupported_horizontal"))
-            ]
-            if expected_policy == "strict_support_free" and strict_blocking:
-                reason = f"strict_support_free geometry review required: {', '.join(strict_blocking)}"
-            return {
-                "fixture": fixture_name,
-                "arm": arm,
-                "slicing_performed": False,
-                "verified": False,
-                "prediction_seconds": None,
-                "filament_grams": None,
-                "applied_settings_ok": False,
-                "toolpath_support_segments": None,
-                "toolpath_ironing_segments": None,
-                "cold_wall_clock_s": round(time.perf_counter() - started, 4),
-                "rejection_code": _classify_rejection_code(reason),
-                "rejection_reason": reason,
-                "warnings": [],
-                **_provenance(base.get("configuration_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=0, hits=0),
-            }
+        eng_name = "track6c" if arm == "track6c" else ("hybrid" if arm.startswith("hybrid") else "apms")
+        enable_hist = arm != "hybrid_no_history"
+        if print_quantity > 1:
+            brief.print_quantity = int(print_quantity)
+            brief.expected_production_quantity = int(print_quantity)
+            brief.expected_repeat_jobs = int(print_quantity)
+        from studio.slicer_telemetry import slicer_telemetry_scope
+        with slicer_telemetry_scope(purpose=f"qualification:{pipeline}:{arm}") as t_sess:
+            try:
+                rep = prepare_project(
+                    e2e_proj,
+                    brief,
+                    force=(cache_mode == "cold"),
+                    allow_correction=False,
+                    manufacturing_engine=eng_name,
+                    manufacturing_effort=effort_name,
+                    max_trials=None if arm == "track6c" else (budget if budget is not None else None),
+                    enable_history=enable_hist,
+                    persist_history=enable_hist,
+                    history_path=history_path,
+                    history_provenance=history_provenance,
+                    exclude_fixture_ids=exclude_fixture_ids,
+                    fixture_id=fixture_name,
+                )
+                stats = rep.get("stats") or {}
+                applied = rep.get("applied_settings") or {}
+                toolpaths = rep.get("toolpath_inspection") or {}
+                opt = rep.get("optimization") or {}
+                opt_budget = opt.get("budget") or {}
+                verified = bool(rep.get("verified"))
+                t_sum = t_sess.summary()
+                launches = int(t_sum["total_real_launches"])
+                hits = int(t_sum["cache_hits"])
+                return {
+                    "fixture": fixture_name,
+                    "arm": arm,
+                    "slicing_performed": launches > 0 or bool(rep.get("cached")) or t_sum["mock_evaluations"] > 0,
+                    "verified": verified,
+                    "prediction_seconds": stats.get("prediction_seconds"),
+                    "filament_grams": stats.get("filament_grams"),
+                    "applied_settings_ok": bool(applied.get("ok")),
+                    "toolpath_support_segments": toolpaths.get("support_extrusion_segments"),
+                    "toolpath_ironing_segments": toolpaths.get("ironing_extrusion_segments"),
+                    "cold_wall_clock_s": round(time.perf_counter() - started, 4),
+                    "new_trials": opt_budget.get("new_trials"),
+                    "reused_trials": opt_budget.get("reused"),
+                    "stopping_reason": opt.get("stopping_reason"),
+                    "optimization_summary": opt.get("optimization_summary"),
+                    "routing": opt.get("routing"),
+                    "telemetry_summary": t_sum,
+                    "rejection_code": None if verified else "verification_failed",
+                    "rejection_reason": None if verified else "verification_failed",
+                    "warnings": list(rep.get("slicer_warnings") or []),
+                    **_provenance(rep.get("settings_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=launches, hits=hits),
+                }
+            except Exception as exc:
+                reason = str(exc)
+                strict_blocking = [
+                    b for b in blockers
+                    if any(tok in str(b) for tok in ("floating_region", "horizontal_lip", "shallow_overhang", "unsupported_horizontal"))
+                ]
+                if expected_policy == "strict_support_free" and strict_blocking:
+                    reason = f"strict_support_free geometry review required: {', '.join(strict_blocking)}"
+                t_sum = t_sess.summary()
+                return {
+                    "fixture": fixture_name,
+                    "arm": arm,
+                    "slicing_performed": t_sum["total_real_launches"] > 0,
+                    "verified": False,
+                    "prediction_seconds": None,
+                    "filament_grams": None,
+                    "applied_settings_ok": False,
+                    "toolpath_support_segments": None,
+                    "toolpath_ironing_segments": None,
+                    "cold_wall_clock_s": round(time.perf_counter() - started, 4),
+                    "telemetry_summary": t_sum,
+                    "rejection_code": _classify_rejection_code(reason),
+                    "rejection_reason": reason,
+                    "warnings": [],
+                    **_provenance(base.get("configuration_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=int(t_sum["total_real_launches"]), hits=int(t_sum["cache_hits"])),
+                }
 
     # In production mode, strict_support_free rejects unprintable floating/lip/overhang geometry before slicing
     strict_blocking = [

@@ -381,6 +381,14 @@ def command_slice(args: argparse.Namespace) -> int:
         brief.support_policy = args.support_policy
     elif args.supports:
         brief.support_policy = "automatic"
+    if getattr(args, "quantity", None) is not None:
+        brief.print_quantity = max(1, int(args.quantity))
+        brief.expected_production_quantity = brief.print_quantity
+        brief.expected_repeat_jobs = brief.print_quantity
+    if getattr(args, "urgency", None) is not None:
+        brief.preparation_urgency = args.urgency
+    if getattr(args, "filament_cost_per_kg", None) is not None:
+        brief.filament_cost_per_kg = float(args.filament_cost_per_kg)
     report = prepare_project(project, brief, force=args.force, nozzle_mm=args.nozzle,
                              layer_height_mm=args.layer_height, wall_loops=args.walls,
                              infill_density_pct=args.infill, supports=args.supports or None,
@@ -397,7 +405,14 @@ def command_slice(args: argparse.Namespace) -> int:
         print(f"3MF:     {report['sliced_3mf']}")
         print(f"Layers:  {st['layer_count']}  |  Time: {st.get('prediction_human')}  |  Filament: {st.get('filament_grams')} g ({st.get('filament_meters')} m)")
         print(f"Supports used: {st.get('support_used')}  |  Nozzles: {st.get('nozzle_diameters')}")
-        print("Readiness: SLICE_VERIFIED (no print job was sent).")
+        opt = report.get("optimization") or {}
+        routing = opt.get("routing") or {}
+        econ = opt.get("economics") or {}
+        if routing.get("selected_strategy"):
+            print(f"Strategy: {routing['selected_strategy']} ({opt.get('stopping_reason')})")
+        if econ.get("quantity", 1) > 1 and econ.get("estimated_total_print_time_saved_s") is not None:
+            print(f"Batch ({econ['quantity']} copies): est. saved {econ['estimated_total_print_time_saved_s']}s, net {econ.get('net_time_benefit_s')}s")
+        print("Readiness: SLICE_VERIFIED (no print job was sent; physical quality/fit requires test print).")
     return 0
 
 
@@ -483,14 +498,20 @@ def main(argv: list[str] | None = None) -> int:
     slice_cmd.add_argument("--ignore-plan", action="store_true")
     slice_cmd.add_argument("--json", action="store_true")
     slice_cmd.add_argument("--effort", choices=("automatic", "quick", "standard", "exceptional"), default=None)
-    slice_cmd.add_argument("--engine", choices=("track6c", "apms"), default=None)
+    slice_cmd.add_argument("--engine", choices=("track6c", "apms", "hybrid"), default=None)
+    slice_cmd.add_argument("--quantity", type=int, default=None)
+    slice_cmd.add_argument("--urgency", choices=("immediate", "balanced", "background"), default=None)
+    slice_cmd.add_argument("--filament-cost-per-kg", type=float, default=None)
     slice_cmd.add_argument("--objective", default=None)
     slice_cmd.add_argument("--max-trials", type=int, default=None)
     slice_cmd.add_argument("--max-seconds", type=float, default=None)
     optimize = sub.add_parser("optimize", help="Prepare with the shared manufacturing optimizer.")
     optimize.add_argument("project")
     optimize.add_argument("--effort", choices=("automatic", "quick", "standard", "exceptional"), default="standard")
-    optimize.add_argument("--engine", choices=("track6c", "apms"), default="apms")
+    optimize.add_argument("--engine", choices=("track6c", "apms", "hybrid"), default="apms")
+    optimize.add_argument("--quantity", type=int, default=None)
+    optimize.add_argument("--urgency", choices=("immediate", "balanced", "background"), default=None)
+    optimize.add_argument("--filament-cost-per-kg", type=float, default=None)
     optimize.add_argument("--objective", default=None)
     optimize.add_argument("--max-trials", type=int, default=None)
     optimize.add_argument("--max-seconds", type=float, default=None)
@@ -500,7 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     opt_resume = sub.add_parser("optimize-resume", help="Resume a compatible optimization journal.")
     opt_resume.add_argument("project")
     opt_resume.add_argument("--effort", choices=("automatic", "quick", "standard", "exceptional"), default="standard")
-    opt_resume.add_argument("--engine", choices=("track6c", "apms"), default="apms")
+    opt_resume.add_argument("--engine", choices=("track6c", "apms", "hybrid"), default="apms")
     opt_resume.add_argument("--json", action="store_true")
     outcome = sub.add_parser("outcome", help="Record a physical print outcome for a prepared artifact.")
     outcome.add_argument("project")

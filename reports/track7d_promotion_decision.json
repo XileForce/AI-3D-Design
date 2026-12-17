@@ -1,0 +1,29 @@
+{
+  "mandatory_correctness_gates": {
+    "blocking_violations_accepted": 0,
+    "unverified_configurations_published": 0,
+    "unsupported_strict_support_free_acceptance": 0,
+    "unauthorized_calibration_changes": 0,
+    "artifact_configuration_mismatches": 0,
+    "mock_to_real_contamination": 0,
+    "stale_incompatible_cache_reuse": 0,
+    "unaccounted_real_slicer_launches": 0,
+    "incorrect_historical_compatibility": 0,
+    "physical_printing_initiated": 0
+  },
+  "mandatory_pass": true,
+  "performance_gates": {
+    "median_prep_reduction_vs_auto": 0.0042,
+    "prep_reduction_vs_std": -1.5774,
+    "retention_by_magnitude": 0.8741,
+    "retention_by_count": 0.7143,
+    "unnecessary_search_reduction_vs_auto": 0.0,
+    "dragon_overhead_vs_6c": 1.0879,
+    "net_benefit_vs_6c_s": 268.38,
+    "net_benefit_vs_auto_s": 4.846,
+    "held_out_net_benefit_vs_6c_s": 151.319,
+    "held_out_retention_by_magnitude": 1.0
+  },
+  "recommended_option": "Option D \u2014 Limited Hybrid Promotion",
+  "promoted_engine": "track6c"
+}
