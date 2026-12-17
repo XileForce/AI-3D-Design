@@ -287,7 +287,11 @@ def run_apms(
         if len(keys) == 1 and keys[0] not in seen_keys:
             covered.append(cand)
             seen_keys.add(keys[0])
-    rest = _maximin([cand for cand in pool if cand not in covered], [baseline, *covered], domains, max(0, len(pool)))
+    remaining = [cand for cand in pool if cand not in covered]
+    if ablate.get("fixed_candidate_universe"):
+        ablate.update(disable_interaction=True, disable_neighborhood=True)
+    rest_limit = max(0, int(budget["max_trials"]) - len(covered)) if ablate.get("fixed_candidate_universe") else len(pool)
+    rest = _maximin(remaining, [baseline, *covered], domains, rest_limit)
     diverse_pool = pool if ablate.get("disable_diversity_ranking") else covered + rest
 
     def register(config: dict[str, Any]) -> str:
