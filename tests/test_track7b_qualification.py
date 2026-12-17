@@ -25,7 +25,8 @@ def _ok_slice(time_s: float = 45.0, grams: float = 11.0) -> dict:
     }
 
 
-def test_canonical_effort_caps_preserved_when_budget_none(tmp_path: Path) -> None:
+def test_canonical_effort_caps_preserved_when_budget_none(tmp_path_factory) -> None:
+    tmp_path = tmp_path_factory.mktemp("t7b")
     def mock_slicer(project_dir: Path, *, artifact_path: Path, manufacturing_config: dict, **kwargs) -> dict:
         if artifact_path.stem == "unsupported_island" and manufacturing_config.get("support_policy") == "strict_support_free":
             raise RuntimeError("strict_support_free geometry review required: floating_region")
@@ -46,7 +47,8 @@ def test_canonical_effort_caps_preserved_when_budget_none(tmp_path: Path) -> Non
     assert caps["apms_exceptional"] == 18
 
 
-def test_production_pipeline_uses_planner_and_assess_for_pla_and_petg(tmp_path: Path) -> None:
+def test_production_pipeline_uses_planner_and_assess_for_pla_and_petg(tmp_path_factory) -> None:
+    tmp_path = tmp_path_factory.mktemp("t7b")
     seen_materials: set[str] = set()
     seen_variants: set[str] = set()
 
@@ -73,7 +75,8 @@ def test_production_pipeline_uses_planner_and_assess_for_pla_and_petg(tmp_path: 
     assert all(any("floating_region" in b for b in (r.get("geometry_blockers") or [])) for r in island_rows)
 
 
-def test_mock_checkpoint_rejected_by_real_resume_and_status_guard(tmp_path: Path, monkeypatch) -> None:
+def test_mock_checkpoint_rejected_by_real_resume_and_status_guard(tmp_path_factory, monkeypatch) -> None:
+    tmp_path = tmp_path_factory.mktemp("t7b")
     def mock_slicer(project_dir: Path, *, artifact_path: Path, manufacturing_config: dict, **kwargs) -> dict:
         if artifact_path.stem == "unsupported_island":
             raise RuntimeError("strict_support_free geometry review required: floating_region")

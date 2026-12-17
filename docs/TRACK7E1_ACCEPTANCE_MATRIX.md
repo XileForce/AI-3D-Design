@@ -12,5 +12,5 @@
 | Ablations | Nine paired variants measured with seed-block intervals. No change under a suppression is not proof that the feature has no impact elsewhere. |
 | Audit | Arbitrary-path synthetic auditing plus separate same-population reconciliation against recorded 7D.3 production metrics. Not new real slicer qualification. |
 | Contoured handle | `INSUFFICIENT_RECORDED_EVIDENCE`; no causal finding or physical quality claim. |
-| Regressions | Targeted optimizer tests pass; broader run not green (legacy Windows long paths and positive-control calibration evidence among failures). |
+| Regressions | All seven prior failures now pass in targeted Windows reruns: the six legacy path cases use short pytest work-directory names; the Track 7D.2 positive control uses an isolated on-disk PLA preset and checks all current mandatory gate IDs. No exclusions were added. |
 | No print or promotion | Zero physical prints; Track 6C remains default. |

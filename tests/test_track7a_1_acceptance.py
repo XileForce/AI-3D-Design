@@ -73,7 +73,8 @@ def _verified_report(time_s: float = 60.0, grams: float = 12.0) -> dict:
     }
 
 
-def test_workstation_harness_mock_slicing_and_resume(tmp_path: Path):
+def test_workstation_harness_mock_slicing_and_resume(tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("t7a")
     calls: list[tuple[str, str]] = []
 
     def mock_slicer(project_dir: Path, *, artifact_path: Path, manufacturing_config: dict, **kwargs) -> dict:
@@ -111,7 +112,8 @@ def test_workstation_harness_mock_slicing_and_resume(tmp_path: Path):
     assert len(calls) < 15 * 3  # skipped the 6 already-completed arms
 
 
-def test_workstation_harness_real_slicer_status_when_studio_present(tmp_path: Path, monkeypatch):
+def test_workstation_harness_real_slicer_status_when_studio_present(tmp_path_factory, monkeypatch):
+    tmp_path = tmp_path_factory.mktemp("t7a")
     fake_exe = tmp_path / "bambu-studio.exe"
     fake_exe.write_text("exe", encoding="utf-8")
     monkeypatch.setattr("studio.workstation.discover_studio", lambda: {"executable": str(fake_exe), "version": "02.09.02.65"})

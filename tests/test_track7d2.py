@@ -237,16 +237,32 @@ def _run_end_to_end_gates(
 # ---------------------------------------------------------------------------
 
 
-def test_positive_control_clean_published_project_passes_all_14_gates(tmp_path: Path):
+@pytest.fixture
+def installed_calibration(tmp_path, monkeypatch):
+    from studio.slicer import MATERIAL_FILAMENT_MAP
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    presets = tmp_path / "BambuStudio" / "system" / "BBL" / "filament"
+    presets.mkdir(parents=True)
+    (presets / MATERIAL_FILAMENT_MAP["pla"]).write_text(json.dumps({
+        "filament_flow_ratio": ["0.98"],
+        "nozzle_temperature": ["220"],
+        "filament_max_volumetric_speed": ["25"],
+    }), encoding="utf-8")
+
+
+def test_positive_control_clean_published_project_passes_all_mandatory_gates(tmp_path: Path, installed_calibration):
+    from studio.optimizer.qualification import MANDATORY_GATES
+
     project = _create_isolated_published_project(tmp_path)
     gates = _run_end_to_end_gates(project)
     assert gates["mandatory_pass"] is True, [
         (g["gate_id"], g["status"], g["diagnostic_details"]) for g in gates["gates"] if g["status"] != "PASS"
     ]
-    assert len(gates["gates"]) == 14
+    assert sorted(g["gate_id"] for g in gates["gates"]) == sorted(MANDATORY_GATES)
 
 
-def test_all_20_end_to_end_fault_injections_detected_upstream_of_collector(tmp_path: Path):
+def test_all_20_end_to_end_fault_injections_detected_upstream_of_collector(tmp_path: Path, installed_calibration):
     """Phase 3.1 & 3.2: Inject all 20 required defects upstream of the evidence collector."""
     matrix: list[dict[str, Any]] = []
 

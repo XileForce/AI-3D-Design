@@ -193,7 +193,8 @@ def test_history_db_sanitization_and_leakage_prevention(tmp_path: Path) -> None:
     assert [r["fixture_id"] for r in filtered] == ["train_plaque"]
 
 
-def test_cold_cache_isolation_and_profile_digest_invalidation(tmp_path: Path, monkeypatch) -> None:
+def test_cold_cache_isolation_and_profile_digest_invalidation(tmp_path_factory, monkeypatch) -> None:
+    tmp_path = tmp_path_factory.mktemp("t7c")
     d1 = _external_profile_digest(("pla",), "02.09.02.65", "production", "cold")
     d2 = _external_profile_digest(("pla", "petg"), "02.09.02.65", "production", "cold")
     assert d1 != d2

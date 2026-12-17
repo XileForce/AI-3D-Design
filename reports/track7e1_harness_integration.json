@@ -29,6 +29,19 @@
     "changed_executable_rejected_as_stale": true,
     "compared_with_uninterrupted_full_run": false
   },
+  "unexpected_smoke_faults": {
+    "test": "tests/test_track7e1_harness.py::test_unexpected_support_or_geometry_cannot_pass_smoke",
+    "support_extrusion": {
+      "harness_status": "MOCK_FAILED",
+      "failed_job_mock_invocations": 1,
+      "reason": "strict_support_free policy violated: support extrusion"
+    },
+    "geometry_rejection": {
+      "harness_status": "MOCK_FAILED",
+      "failed_job_mock_invocations": 0,
+      "reason": "strict_support_free geometry review required: floating_region"
+    }
+  },
   "production_qualified": false,
   "physical_print_jobs": 0
 }
