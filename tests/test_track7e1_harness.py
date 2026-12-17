@@ -71,6 +71,10 @@ class SimulatedProcess:
         mesh.scene().export(out)
         gcode = ["; simulated -- not physical evidence", "M83", "; CHANGE_LAYER", "G1 Z0.2", "; TYPE:Outer wall", "G0 X130 Y130"]
         gcode += ["G1 X145 Y130 E1", "G1 X145 Y145 E1", "G1 X130 Y145 E1", "G1 X130 Y130 E1"]
+        if settings.get("enable_support") == "0":
+            for i in range(2, round(mesh.bounds[1, 2] / .2) + 1):
+                gcode += ["; CHANGE_LAYER", f"G1 Z{i * .2:.2f}", "G1 X145 Y130 E1", "G1 X145 Y145 E1",
+                          "G1 X130 Y145 E1", "G1 X130 Y130 E1"]
         if settings.get("enable_support") == "1" or self.fault == "support":
             gcode += ["; TYPE:Support", "G1 X140 Y130 E1"]
         if settings.get("ironing_type") in ("top", "topmost") and self.fault != "ironing":
@@ -111,6 +115,34 @@ def test_mock_failure_does_not_pass(tmp_path, installation, fault):
     assert report["status"] == "MOCK_FAILED"
     assert not report["production_qualified"]
     assert report["session_invocations"] > 0
+
+
+@pytest.mark.parametrize("fault", ["support", "geometry"])
+def test_unexpected_support_or_geometry_cannot_pass_smoke(tmp_path, installation, monkeypatch, fault):
+    from benchmarks.track7e import harness
+
+    jobs = harness._jobs
+
+    def smoke_strict_positive(mode, paths, release, local, acquisitions):
+        population = jobs(mode, paths, release, local, acquisitions)
+        row = population[0]
+        row["policy"] = "strict_support_free"
+        if fault == "geometry":
+            from studio.fingerprint import file_sha256
+
+            path = paths["unsupported_island"]
+            row.update(source=str(path), geometry_sha256=file_sha256(path))
+        return population
+
+    monkeypatch.setattr(harness, "_jobs", smoke_strict_positive)
+    report = run_harness(tmp_path / "strict.json", "smoke",
+                         popen=lambda cmd, **kw: SimulatedProcess(cmd, "support" if fault == "support" else None))
+    row = report["runs"][0]
+    assert report["status"] == "MOCK_FAILED"
+    assert not row["passed"] and not row.get("rejection")
+    classification = "policy violated: support extrusion" if fault == "support" else "geometry review required: floating_region"
+    assert classification in row["error"]
+    assert row["invocations"] == (1 if fault == "support" else 0)
 
 
 @pytest.mark.parametrize("missing", ["exe", "machine", "filament"])
