@@ -1,0 +1,43 @@
+{
+  "schema": "track7e2.protocol.1",
+  "preregistered_against": "172256e2f4b74dfa1c0d152b671d0f94bdabedfd",
+  "references": {
+    "track6c": "172256e2f4b74dfa1c0d152b671d0f94bdabedfd",
+    "apms_7c_automatic": "49e84970e5b7a6c00bd6660b8d48cb0079fc41c0",
+    "apms_7c_standard": "49e84970e5b7a6c00bd6660b8d48cb0079fc41c0",
+    "hybrid_7d3": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+    "hybrid_7e": "288c0ab1f20fb49b3103e89791755ac6ca5ee36c",
+    "hybrid_7e1": "172256e2f4b74dfa1c0d152b671d0f94bdabedfd",
+    "maximin_7e1": "172256e2f4b74dfa1c0d152b671d0f94bdabedfd"
+  },
+  "legacy_replay": {
+    "source_fingerprint": "4227ede3006605ba96c3f47be5de2c8898c431e171bac436b8ace8b616fc8a2d",
+    "instances": [["separable", 2000], ["dominated_pair", 2001], ["ironing", 2002], ["misleading_history", 2099]]
+  },
+  "candidate_universes": {
+    "shared": "Full canonical synthetic finite domain (identical for all controlled schedulers)",
+    "production": "Only compiled configurations returned by the frozen Track 7E.1 proposal generator",
+    "expanded": "Production proposals plus bounded single changes, relevant supported pairs and selected triples; eligibility and identity deduplicated"
+  },
+  "trial_budgets": [1, 3, 5, 8, 12, 18, 32],
+  "supplemental_trial_budgets": [2, 4, 6, 10],
+  "expense_budgets_seconds": [5, 15, 30, 60, 120, 300],
+  "split_seeds": {
+    "development": [3000, 3099],
+    "validation": [4000, 4099],
+    "final": [5000, 5199],
+    "inclusive": true,
+    "generation": "Independent deterministic Problem(family, seed) within each split; reuse identical instances across arms and budgets"
+  },
+  "primary": ["conditional_normalized_regret", "eligible_selection_rate", "opportunity_retention_by_magnitude"],
+  "secondary": ["median_regret", "p90_regret", "worst_regret", "retention_at_90_percent", "evaluations", "simulated_expense", "algorithm_overhead", "generation_regret", "scheduling_regret", "selection_regret", "net_elapsed_benefit", "interaction_discovery"],
+  "opportunity_threshold_seconds": 5,
+  "retention_count_fraction": 0.9,
+  "paired_inference": "Same-instance paired effects; percentile bootstrap with seed as the block, 1000 draws; exploratory intervals unless multiplicity controlled",
+  "selection": "Preserve hard gates; at budget 8 target >=30% relative regret reduction versus 7E.1 Hybrid, >=20 pp opportunity retention improvement, and <=5% relative regret overhead versus plain Maximin. Consider equal-expense and family heterogeneity. If inconclusive retain current Hybrid.",
+  "budgets_include_baseline": true,
+  "native_policy_exclusion": "Native historical runs exceeding the requested cap are reported separately; do not use the surviving subset for matched claims",
+  "tie_breaking": "Canonical immutable candidate order, seeded from the instance seed; report native policy ties as implemented",
+  "resources": {"max_workers": 6, "cpu_only": true, "atomic_instance_shards": true},
+  "final_freeze": "Record SHA-256 of runnable experimental sources and settings before the first final run. Do not tune from final outcomes."
+}
