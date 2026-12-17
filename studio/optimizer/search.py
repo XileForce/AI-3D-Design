@@ -10,6 +10,8 @@ from __future__ import annotations
 import time
 from typing import Any, Callable
 
+import numpy as np
+
 from studio.optimizer.cache import load_report, store_report
 from studio.optimizer.compiler import compile_configuration
 from studio.optimizer.constraints import post_slice_constraints, pre_slice_constraints, summarize_constraints
@@ -106,6 +108,54 @@ def _maximin(pool: list[dict[str, Any]], chosen: list[dict[str, Any]], domains: 
         picked.append(selected)
         if len(picked) < count:
             nearest = [min(previous, _distance(candidate, selected, domains)) for candidate, previous in zip(remaining, nearest)]
+    return picked
+
+
+def _fixed_pool_maximin(pool, chosen, domains, count):
+    if not pool or not count:
+        return []
+    configs = pool + chosen
+    columns = []
+    size = len(pool)
+    for name, domain in domains.items():
+        if len(domain) <= 1:
+            continue
+        values = [row.get(name) for row in configs]
+        valid = np.asarray([value is not None for value in values])
+        if name in NUMERIC:
+            data = np.asarray([0. if value is None else float(value) for value in values])
+            span = float(max(domain)) - float(min(domain)) or 1.
+        else:
+            data = np.asarray([domain.index(value) if value is not None else -1 for value in values])
+            span = None
+        columns.append((data, valid, span))
+
+    def distance(index):
+        total = np.zeros(size)
+        applicable = np.zeros(size, dtype=int)
+        for data, valid, span in columns:
+            if not valid[index]:
+                continue
+            mask = valid[:size]
+            applicable += mask
+            difference = np.abs(data[:size] - data[index]) / span if span is not None else data[:size] != data[index]
+            total += np.where(mask, difference, 0)
+        return np.divide(total, applicable, out=total, where=applicable > 0)
+
+    nearest = np.full(size, np.inf)
+    for index in range(size, len(configs)):
+        np.minimum(nearest, distance(index), out=nearest)
+    picked = []
+    for _ in range(min(size, count)):
+        best, best_distance = None, -1.
+        for index, score in enumerate(nearest):
+            if score > best_distance + 1e-9:
+                best, best_distance = index, score
+        if best is None or best_distance < 1e-6:
+            break
+        picked.append(pool[best])
+        np.minimum(nearest, distance(best), out=nearest)
+        nearest[best] = -1.
     return picked
 
 
@@ -295,8 +345,9 @@ def run_apms(
     remaining = [cand for cand in pool if cand not in covered]
     if ablate.get("fixed_candidate_universe"):
         ablate.update(disable_interaction=True, disable_neighborhood=True)
-    rest_limit = max(0, int(budget["max_trials"]) - len(covered)) if ablate.get("fixed_candidate_universe") else len(pool)
-    rest = _maximin(remaining, [baseline, *covered], domains, rest_limit)
+        rest = _fixed_pool_maximin(remaining, [baseline, *covered], domains, max(0, int(budget["max_trials"]) - len(covered)))
+    else:
+        rest = _maximin(remaining, [baseline, *covered], domains, len(pool))
     diverse_pool = pool if ablate.get("disable_diversity_ranking") else covered + rest
 
     def register(config: dict[str, Any]) -> str:

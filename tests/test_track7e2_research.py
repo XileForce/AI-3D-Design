@@ -10,6 +10,7 @@ from benchmarks.track7e2.problems import Problem, cache_compatibility_witness, q
 from benchmarks.track7e2.summarize import summarize
 from benchmarks.track7e2.transfer import guidance, synthetic_history
 from studio.optimizer.diversity import Acquisition, MixedDistance, Parameter, relevance
+from studio.optimizer.search import _fixed_pool_maximin, _maximin
 
 
 def test_mixed_distance_symmetry_activation_and_derived_identity():
@@ -47,6 +48,13 @@ def test_rank_scaling_and_incremental_choice():
         acquisition.observe(visit)
     np.testing.assert_allclose(acquisition.nearest, np.minimum(distance.to(0), distance.to(5)))
     assert acquisition.choose(np.ones(6, dtype=bool)) == 1
+
+
+def test_vectorized_apms_preserves_reference_order_and_missing_value_behavior():
+    domains = {"layer_height_mm": [.08, .16, .20, .24], "rotation": [[0, 0, 0], [90, 0, 0]]}
+    data = [{"layer_height_mm": height, "rotation": rotation} for height, rotation in
+            product(domains["layer_height_mm"], [None, *domains["rotation"]])]
+    assert _fixed_pool_maximin(data[1:], data[:1], domains, 8) == _maximin(data[1:], data[:1], domains, 8)
 
 
 def test_geometry_relevance_is_a_bounded_prior():
