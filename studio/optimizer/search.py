@@ -1,8 +1,8 @@
-"""Adaptive Pareto Manufacturing Search, algorithm 7a.apms.1.
+"""Adaptive Pareto Manufacturing Search, algorithm 7c.apms.1.
 
-The search is a project-specific adaptation of diverse sampling, coordinate
-neighborhoods, and bounded interaction trials. It is not NOMAD, ParEGO, SMAC,
-or NSGA-II. A stopping reason is not a proof of global optimality.
+Cost-aware, multi-fidelity manufacturing search combining geometry-conditioned
+parameter relevance, baseline-calibrated runtime estimation, Level 0-2 screening,
+and adaptive stopping. Not NOMAD, ParEGO, SMAC, or NSGA-II.
 """
 
 from __future__ import annotations
@@ -14,7 +14,9 @@ from studio.optimizer.cache import load_report, store_report
 from studio.optimizer.compiler import compile_configuration
 from studio.optimizer.constraints import post_slice_constraints, pre_slice_constraints, summarize_constraints
 from studio.optimizer.contract import fingerprint
+from studio.optimizer.cost_model import recommend_automatic_effort, screen_candidate_multifidelity
 from studio.optimizer.flags import APMS_VERSION
+from studio.optimizer.geometry import classify_manufacturing_behavior, classify_parameter_relevance
 from studio.optimizer.journal import cancel_requested, load_journal, save_journal
 from studio.optimizer.objectives import objectives_from_sources, present_alternatives, required_keys, select_policy
 
@@ -218,11 +220,15 @@ def run_apms(
     load_direction: str | None = None,
     prediction_error_ratio: float | None = None,
     cache_load: Callable[[str], dict[str, Any] | None] | None = None,
-    cache_store: Callable[[str, dict[str, Any]], None] | None = None,
+    cache_store: Callable[[str], dict[str, Any]] | None = None,
     ablate: dict[str, bool] | None = None,
+    cost_aware: bool | None = None,
+    history_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     features = features or {}
     ablate = dict(ablate or {})
+    is_dynamic = bool(budget.get("dynamic"))
+    use_cost_aware = is_dynamic if cost_aware is None else bool(cost_aware)
     started = time.perf_counter()
     journal = load_journal(project, context_fingerprint) if project is not None and context_fingerprint else {
         "evaluations": {}, "rejected": [], "proposals": [], "budget": {}, "stopping_reason": None, "registry": {}, "pending": [],
@@ -303,7 +309,16 @@ def run_apms(
         made_interaction = False
         made_neighborhood = False
 
-    stopping = "candidates_exhausted"
+    stopping = "SEARCH_SPACE_EXHAUSTED"
+    observed_baseline_s: float | None = None
+    auto_rec: dict[str, Any] | None = None
+    effective_max_trials = int(budget["max_trials"])
+    effective_discretionary_s = float(budget["discretionary_seconds"])
+    eliminated_level0 = 0
+    eliminated_level1_2 = 0
+    cost_comparisons: list[dict[str, Any]] = []
+    non_improving_streak = 0
+    best_incumbent_time: float | None = None
 
     def elapsed() -> float:
         return time.perf_counter() - started
@@ -335,14 +350,14 @@ def run_apms(
         if project is not None and cancel_requested(project):
             stopping = "cancelled"
             break
-        if new_trials >= int(budget["max_trials"]):
-            stopping = "trial_budget_exhausted"
+        if new_trials >= effective_max_trials:
+            stopping = "EVALUATION_COST_TOO_HIGH" if (is_dynamic and observed_baseline_s and observed_baseline_s >= 30.0 and new_trials <= 2) else "TRIAL_BUDGET_EXHAUSTED"
             break
-        if new_trials > 0 and elapsed() >= float(budget["discretionary_seconds"]):
-            stopping = "discretionary_time_exhausted"
+        if new_trials > 0 and elapsed() >= effective_discretionary_s:
+            stopping = "TIME_BUDGET_EXHAUSTED"
             break
-        if new_trials > 0 and estimate_seconds and (float(budget["discretionary_seconds"]) - elapsed()) < float(estimate_seconds):
-            stopping = "remaining_budget_too_small"
+        if new_trials > 0 and estimate_seconds and (effective_discretionary_s - elapsed()) < float(estimate_seconds):
+            stopping = "TIME_BUDGET_EXHAUSTED"
             break
         phase, config = queue.pop(0)
         family = str(config.get("family") or phase)
@@ -356,16 +371,37 @@ def run_apms(
         if phase_counts[phase] >= allocation.get(phase, 0) and phase != "baseline":
             _persist_journal()
             continue
-        pre = summarize_constraints(pre_slice_constraints(config, brief, geometry=features, printer=printer))
+
+        cached = (journal.get("evaluations") or {}).get(fp)
+        cached_raw = cache_load(fp) if cache_load is not None else None
+        is_cached = bool((cached and cached.get("fidelity") == "verified") or cached_raw is not None)
+
+        mf = screen_candidate_multifidelity(
+            baseline,
+            config,
+            brief,
+            features,
+            observed_baseline_s=observed_baseline_s,
+            baseline_config=baseline,
+            cached=is_cached,
+            history_records=history_records,
+        )
+        pre = mf["constraints"]
         screened += 1
-        if not pre["passed"] and not ablate.get("disable_prescreen"):
+        if not mf["level0_feasible"] and not ablate.get("disable_prescreen"):
+            eliminated_level0 += 1
             journal.setdefault("rejected", []).append({"fingerprint": fp, "reason": pre["status"]})
             rows.append({"fingerprint": fp, "family": family, "name": config.get("name"), "verified": False, "fidelity": "screen", "constraints": pre, "objectives": {}, "config": _public_config(config), "full_config": config, "counts_as_trial": False})
             phase_counts[phase] += 1
             _persist_journal()
             continue
-        cached = (journal.get("evaluations") or {}).get(fp)
-        cached_raw = cache_load(fp) if cache_load is not None else None
+        if phase != "baseline" and not mf["level1_2_promising"] and use_cost_aware and not ablate.get("disable_cost_screening"):
+            eliminated_level1_2 += 1
+            journal.setdefault("rejected", []).append({"fingerprint": fp, "reason": mf["reason"]})
+            phase_counts[phase] += 1
+            _persist_journal()
+            continue
+
         if cached and cached.get("fidelity") == "verified":
             reused += 1
             restored = dict(cached)
@@ -382,15 +418,24 @@ def run_apms(
             raw = cached_raw
             reused += 1
             counted = False
+            eval_wall_s = 0.0
         else:
+            t_eval = time.perf_counter()
             try:
                 raw = evaluate(config) or {}
             except Exception as exc:
                 raw = {"verified": False, "error": str(exc)}
+            eval_wall_s = round(time.perf_counter() - t_eval, 4)
             counted = True
             new_trials += 1
             if cache_store is not None:
                 cache_store(fp, {key: value for key, value in raw.items() if key != "report"})
+            cost_comparisons.append({
+                "name": config.get("name") or phase,
+                "phase": phase,
+                "predicted_s": mf["predicted_eval_s"],
+                "actual_s": eval_wall_s,
+            })
         if project is not None and isinstance(raw.get("report"), dict):
             store_report(project, fp, raw["report"])
         report = _evidence_report(raw)
@@ -412,7 +457,9 @@ def run_apms(
             "config": _public_config(config),
             "full_config": config,
             "error": raw.get("error"),
-            "eval_seconds": raw.get("eval_seconds"),
+            "eval_seconds": raw.get("eval_seconds") if raw.get("eval_seconds") is not None else eval_wall_s,
+            "predicted_eval_s": mf["predicted_eval_s"],
+            "benefit_per_second": mf["benefit_per_second"],
             "counts_as_trial": counted,
             "report": raw.get("report"),
         }
@@ -421,10 +468,57 @@ def run_apms(
         rows.append(record)
         journal.setdefault("evaluations", {})[fp] = {key: value for key, value in record.items() if key not in {"full_config", "report"}}
         phase_counts[phase] += 1
+
+        # Phase 4.1 & 4.4: Calibrate cost model & dynamic automatic effort after baseline
+        cand_time = ((record.get("objectives") or {}).get("time_s") or {}).get("value")
+        if phase == "baseline":
+            observed_baseline_s = float(record["eval_seconds"] or 0.0)
+            if record["verified"] and cand_time is not None:
+                best_incumbent_time = float(cand_time)
+            if not record["verified"]:
+                stopping = "VERIFICATION_BLOCKED"
+                _persist_journal()
+                break
+            if is_dynamic and not ablate.get("disable_adaptive_stopping"):
+                auto_rec = recommend_automatic_effort(
+                    brief, features, baseline, observed_baseline_s=observed_baseline_s, history_records=history_records
+                )
+                effective_max_trials = min(int(budget["max_trials"]), int(auto_rec["max_trials"]))
+                effective_discretionary_s = min(float(budget["discretionary_seconds"]), float(auto_rec["discretionary_seconds"]))
+                if effective_max_trials <= 1:
+                    stopping = "EVALUATION_COST_TOO_HIGH" if observed_baseline_s >= 30.0 else "BASELINE_SUFFICIENT"
+                    _persist_journal()
+                    break
+            # Rank remaining diverse candidates by cost-normalized benefit_per_second when cost-aware
+            if use_cost_aware and not ablate.get("disable_cost_ranking"):
+                diverse_rem = [item for item in queue if item[0] == "diverse"]
+                other_rem = [item for item in queue if item[0] != "diverse"]
+                diverse_rem.sort(
+                    key=lambda item: screen_candidate_multifidelity(
+                        baseline, item[1], brief, features, observed_baseline_s=observed_baseline_s, baseline_config=baseline, history_records=history_records
+                    )["benefit_per_second"],
+                    reverse=True,
+                )
+                queue = diverse_rem + other_rem
+        elif record["verified"] and cand_time is not None:
+            if best_incumbent_time is None or float(cand_time) < best_incumbent_time * 0.99:
+                best_incumbent_time = float(cand_time)
+                non_improving_streak = 0
+            else:
+                non_improving_streak += 1
+        else:
+            non_improving_streak += 1
+
         if phase != "baseline" and not record["verified"]:
             family_misses[family] = family_misses.get(family, 0) + 1
         elif record["verified"] and phase != "baseline":
             family_misses[family] = 0
+
+        if is_dynamic and not ablate.get("disable_adaptive_stopping") and non_improving_streak >= 3 and new_trials >= 4:
+            stopping = "FRONTIER_STAGNATION"
+            _persist_journal()
+            break
+
         if not made_neighborhood and not ablate.get("disable_neighborhood") and phase_counts["diverse"] >= allocation.get("diverse", 0) and allocation["neighborhood"]:
             incumbent = _best_verified(rows) or baseline
             neighbors = _neighbors(baseline, incumbent, pool, allocation["neighborhood"])
@@ -440,28 +534,42 @@ def run_apms(
             made_interaction = True
         _persist_journal()
 
-    if new_trials >= int(budget["max_trials"]):
-        stopping = "trial_budget_exhausted"
-    elif not queue and stopping == "candidates_exhausted":
-        stopping = "search_complete"
+    if new_trials >= effective_max_trials and stopping == "SEARCH_SPACE_EXHAUSTED":
+        stopping = "EVALUATION_COST_TOO_HIGH" if (is_dynamic and observed_baseline_s and observed_baseline_s >= 30.0 and new_trials <= 2) else "TRIAL_BUDGET_EXHAUSTED"
+    elif not queue and stopping == "SEARCH_SPACE_EXHAUSTED" and eliminated_level1_2 > 0 and new_trials == 1:
+        stopping = "NO_MEANINGFUL_OPPORTUNITIES"
     decision = select_policy(rows, objective, baseline.get("configuration_fingerprint"))
     decision["rows"] = rows
     selected = decision.get("selected")
     if selected and selected.get("fingerprint") not in registry and selected.get("full_config"):
         registry[selected["fingerprint"]] = selected["full_config"]
+    behaviors = classify_manufacturing_behavior(features, brief)["classifications"]
+    relevance = classify_parameter_relevance(baseline, brief, features)
     journal["budget"] = {
         "new_trials": new_trials,
         "screened": screened,
         "reused": reused,
+        "eliminated_level0": eliminated_level0,
+        "eliminated_level1_2": eliminated_level1_2,
         "elapsed_s": round(elapsed(), 4),
-        "max_trials": budget["max_trials"],
-        "discretionary_seconds": budget["discretionary_seconds"],
+        "max_trials": effective_max_trials,
+        "discretionary_seconds": effective_discretionary_s,
         "phase_counts": phase_counts,
         "allocation": allocation,
     }
     journal["stopping_reason"] = stopping
     journal["algorithm"] = APMS_VERSION
     _persist_journal()
+
+    base_row = next((r for r in rows if r.get("phase") == "baseline"), None)
+    base_t = ((base_row or {}).get("objectives") or {}).get("time_s", {}).get("value")
+    sel_t = ((selected or {}).get("objectives") or {}).get("time_s", {}).get("value")
+    time_saved_pct = round(((float(base_t) - float(sel_t)) / float(base_t)) * 100.0, 2) if (base_t and sel_t and float(base_t) > 0) else 0.0
+    human_explanation = (
+        auto_rec["reason"]
+        if auto_rec
+        else f"Screened {screened} configurations, ran {new_trials} slicer evaluations ({reused} cached); stopped with {stopping}."
+    )
     return {
         "engine": "apms",
         "algorithm": APMS_VERSION,
@@ -477,6 +585,20 @@ def run_apms(
         "budget": journal["budget"],
         "baseline_fingerprint": baseline.get("configuration_fingerprint"),
         "registry": registry,
+        "optimization_summary": {
+            "candidates_screened": screened,
+            "actual_evaluations": new_trials,
+            "cached_reuses": reused,
+            "eliminated_level0": eliminated_level0,
+            "eliminated_level1_2": eliminated_level1_2,
+            "classifications": behaviors,
+            "relevance": relevance,
+            "automatic_recommendation": auto_rec,
+            "predicted_vs_actual_costs": cost_comparisons,
+            "estimated_time_saved_pct": time_saved_pct,
+            "stopping_reason": stopping,
+            "human_explanation": human_explanation,
+        },
     }
 
 

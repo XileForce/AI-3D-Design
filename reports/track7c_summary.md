@@ -1,0 +1,103 @@
+# Track 7C Real Workstation Qualification Summary
+
+- **Algorithm:** `7c.apms.1` (`PRODUCTION_ENGINE = track6c`)
+- **Bambu Studio:** `02.09.02.65`
+- **Total Bambu Studio Invocations:** `307`
+- **Warm-Cache `flat_plaque` (`apms_automatic`):** `0.1266 s` (cached hits: `3`)
+
+| Fixture | Mat | Pipe | Arm | Verified | Time (s) | Mass (g) | Wall (s) | Launches | Stop / Rej |
+|---|---|---|---|---|---:|---:|---:|---:|---|
+| `flat_plaque` | `pla` | `production` | `track6c` | `True` | 1456 | 11.68 | 1.8698 | 1 | ok |
+| `flat_plaque` | `pla` | `production` | `apms_automatic` | `True` | 1379 | 11.62 | 5.0508 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `flat_plaque` | `pla` | `production` | `apms_standard` | `True` | 1379 | 11.62 | 11.8503 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `flat_plaque` | `petg` | `production` | `track6c` | `True` | 1463 | 11.51 | 1.7911 | 1 | ok |
+| `flat_plaque` | `petg` | `production` | `apms_automatic` | `True` | 1395 | 11.45 | 5.0419 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `flat_plaque` | `petg` | `production` | `apms_standard` | `True` | 1395 | 11.45 | 11.7669 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `functional_bracket` | `pla` | `production` | `track6c` | `True` | 1900 | 8.2 | 2.2672 | 1 | ok |
+| `functional_bracket` | `pla` | `production` | `apms_automatic` | `True` | 1900 | 8.2 | 6.0623 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `functional_bracket` | `pla` | `production` | `apms_standard` | `True` | 1900 | 8.2 | 14.4426 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `functional_bracket` | `petg` | `production` | `track6c` | `True` | 2898 | 8.08 | 2.2665 | 1 | ok |
+| `functional_bracket` | `petg` | `production` | `apms_automatic` | `True` | 2898 | 8.08 | 6.0925 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `functional_bracket` | `petg` | `production` | `apms_standard` | `True` | 2898 | 8.08 | 14.2595 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `thin_wall_enclosure` | `pla` | `production` | `track6c` | `True` | 1198 | 15.63 | 1.8655 | 1 | ok |
+| `thin_wall_enclosure` | `pla` | `production` | `apms_automatic` | `True` | 1198 | 15.63 | 5.1157 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `thin_wall_enclosure` | `pla` | `production` | `apms_standard` | `True` | 1198 | 15.63 | 11.895 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `thin_wall_enclosure` | `petg` | `production` | `track6c` | `True` | 1964 | 15.4 | 1.8034 | 1 | ok |
+| `thin_wall_enclosure` | `petg` | `production` | `apms_automatic` | `True` | 1964 | 15.4 | 5.1258 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `thin_wall_enclosure` | `petg` | `production` | `apms_standard` | `True` | 1964 | 15.4 | 11.919 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `curved_cosmetic` | `pla` | `production` | `track6c` | `True` | 1689 | 8.98 | 3.1276 | 1 | ok |
+| `curved_cosmetic` | `pla` | `production` | `apms_automatic` | `True` | 1689 | 8.98 | 12.1107 | 4 | SEARCH_SPACE_EXHAUSTED |
+| `curved_cosmetic` | `pla` | `production` | `apms_standard` | `True` | 1689 | 8.98 | 20.2474 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `curved_cosmetic` | `petg` | `production` | `track6c` | `True` | 2292 | 8.85 | 3.1208 | 1 | ok |
+| `curved_cosmetic` | `petg` | `production` | `apms_automatic` | `True` | 2292 | 8.85 | 12.1107 | 4 | SEARCH_SPACE_EXHAUSTED |
+| `curved_cosmetic` | `petg` | `production` | `apms_standard` | `True` | 2292 | 8.85 | 20.2491 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `tall_narrow` | `pla` | `production` | `track6c` | `True` | 2764 | 8.48 | 2.8137 | 1 | ok |
+| `tall_narrow` | `pla` | `production` | `apms_automatic` | `True` | 2764 | 8.48 | 11.6588 | 4 | FRONTIER_STAGNATION |
+| `tall_narrow` | `pla` | `production` | `apms_standard` | `True` | 2764 | 8.48 | 20.0718 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `tall_narrow` | `petg` | `production` | `track6c` | `True` | 5054 | 9.03 | 2.8435 | 1 | ok |
+| `tall_narrow` | `petg` | `production` | `apms_automatic` | `True` | 5054 | 9.03 | 9.0131 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `tall_narrow` | `petg` | `production` | `apms_standard` | `True` | 5054 | 9.03 | 17.6485 | 6 | SEARCH_SPACE_EXHAUSTED |
+| `bridge` | `pla` | `production` | `track6c` | `True` | 1412 | 5.26 | 2.2904 | 1 | ok |
+| `bridge` | `pla` | `production` | `apms_automatic` | `True` | 1412 | 5.26 | 4.5854 | 2 | SEARCH_SPACE_EXHAUSTED |
+| `bridge` | `pla` | `production` | `apms_standard` | `True` | 1412 | 5.26 | 16.3622 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `bridge` | `petg` | `production` | `track6c` | `True` | 2171 | 5.19 | 2.3342 | 1 | ok |
+| `bridge` | `petg` | `production` | `apms_automatic` | `True` | 2171 | 5.19 | 4.5654 | 2 | SEARCH_SPACE_EXHAUSTED |
+| `bridge` | `petg` | `production` | `apms_standard` | `True` | 2171 | 5.19 | 14.1615 | 6 | SEARCH_SPACE_EXHAUSTED |
+| `overhang` | `pla` | `production` | `track6c` | `True` | 1492 | 5.06 | 2.2102 | 1 | ok |
+| `overhang` | `pla` | `production` | `apms_automatic` | `True` | 1492 | 5.06 | 9.5919 | 4 | FRONTIER_STAGNATION |
+| `overhang` | `pla` | `production` | `apms_standard` | `True` | 1457 | 4.61 | 13.3463 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `overhang` | `petg` | `production` | `track6c` | `True` | 1707 | 5.0 | 2.1329 | 1 | ok |
+| `overhang` | `petg` | `production` | `apms_automatic` | `True` | 1707 | 5.0 | 9.3718 | 4 | FRONTIER_STAGNATION |
+| `overhang` | `petg` | `production` | `apms_standard` | `True` | 1672 | 4.54 | 13.5972 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `support_required` | `pla` | `production` | `track6c` | `True` | 1225 | 4.24 | 2.253 | 1 | ok |
+| `support_required` | `pla` | `production` | `apms_automatic` | `True` | 1225 | 4.24 | 4.2696 | 2 | SEARCH_SPACE_EXHAUSTED |
+| `support_required` | `pla` | `production` | `apms_standard` | `True` | 1225 | 4.24 | 15.2569 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `support_required` | `petg` | `production` | `track6c` | `True` | 1884 | 4.18 | 2.2779 | 1 | ok |
+| `support_required` | `petg` | `production` | `apms_automatic` | `True` | 1884 | 4.18 | 4.2342 | 2 | SEARCH_SPACE_EXHAUSTED |
+| `support_required` | `petg` | `production` | `apms_standard` | `True` | 1884 | 4.18 | 13.397 | 6 | SEARCH_SPACE_EXHAUSTED |
+| `support_free_corrected` | `pla` | `production` | `track6c` | `True` | 960 | 3.91 | 1.9374 | 1 | ok |
+| `support_free_corrected` | `pla` | `production` | `apms_automatic` | `True` | 960 | 3.91 | 5.1678 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `support_free_corrected` | `pla` | `production` | `apms_standard` | `True` | 960 | 3.91 | 12.5291 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `support_free_corrected` | `petg` | `production` | `track6c` | `True` | 1884 | 3.86 | 1.8091 | 1 | ok |
+| `support_free_corrected` | `petg` | `production` | `apms_automatic` | `True` | 1884 | 3.86 | 5.1657 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `support_free_corrected` | `petg` | `production` | `apms_standard` | `True` | 1884 | 3.86 | 10.7419 | 6 | SEARCH_SPACE_EXHAUSTED |
+| `multi_part_assembly` | `pla` | `production` | `track6c` | `True` | 1310 | 8.02 | 1.8357 | 1 | ok |
+| `multi_part_assembly` | `pla` | `production` | `apms_automatic` | `True` | 1221 | 7.98 | 5.2062 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `multi_part_assembly` | `pla` | `production` | `apms_standard` | `True` | 1221 | 7.98 | 12.0832 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `multi_part_assembly` | `petg` | `production` | `track6c` | `True` | 1331 | 7.91 | 1.8228 | 1 | ok |
+| `multi_part_assembly` | `petg` | `production` | `apms_automatic` | `True` | 1241 | 7.86 | 5.1789 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `multi_part_assembly` | `petg` | `production` | `apms_standard` | `True` | 1241 | 7.86 | 12.1975 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `mixed_plate` | `pla` | `production` | `track6c` | `True` | 5475 | 34.94 | 2.7185 | 1 | ok |
+| `mixed_plate` | `pla` | `production` | `apms_automatic` | `True` | 5475 | 34.94 | 7.397 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `mixed_plate` | `pla` | `production` | `apms_standard` | `True` | 5475 | 34.94 | 18.1685 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `mixed_plate` | `petg` | `production` | `track6c` | `True` | 5743 | 34.42 | 2.7303 | 1 | ok |
+| `mixed_plate` | `petg` | `production` | `apms_automatic` | `True` | 5743 | 34.42 | 7.4471 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `mixed_plate` | `petg` | `production` | `apms_standard` | `True` | 5743 | 34.42 | 18.1083 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `unsupported_island` | `pla` | `production` | `track6c` | `False` | - | - | 0.0725 | 0 | floating_region |
+| `unsupported_island` | `pla` | `production` | `apms_automatic` | `False` | - | - | 0.0547 | 0 | floating_region |
+| `unsupported_island` | `pla` | `production` | `apms_standard` | `False` | - | - | 0.0512 | 0 | floating_region |
+| `unsupported_island` | `petg` | `production` | `track6c` | `False` | - | - | 0.069 | 0 | floating_region |
+| `unsupported_island` | `petg` | `production` | `apms_automatic` | `False` | - | - | 0.055 | 0 | floating_region |
+| `unsupported_island` | `petg` | `production` | `apms_standard` | `False` | - | - | 0.0507 | 0 | floating_region |
+| `saturn_v_rocket_body` | `petg` | `production` | `track6c` | `True` | 7367 | 11.66 | 6.2324 | 1 | ok |
+| `saturn_v_rocket_body` | `petg` | `production` | `apms_automatic` | `True` | 7205 | 11.4 | 26.86 | 5 | FRONTIER_STAGNATION |
+| `saturn_v_rocket_body` | `petg` | `production` | `apms_standard` | `True` | 7205 | 11.4 | 38.0883 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `original_f1_engine_cluster` | `petg` | `production` | `track6c` | `False` | - | - | 2.6619 | 0 | strict_support_free_geometry_blocker |
+| `original_f1_engine_cluster` | `petg` | `production` | `apms_automatic` | `False` | - | - | 0.0964 | 0 | strict_support_free_geometry_blocker |
+| `original_f1_engine_cluster` | `petg` | `production` | `apms_standard` | `False` | - | - | 0.1146 | 0 | strict_support_free_geometry_blocker |
+| `corrected_f1_engine_cluster` | `petg` | `production` | `track6c` | `True` | 713 | 1.42 | 4.6446 | 1 | ok |
+| `corrected_f1_engine_cluster` | `petg` | `production` | `apms_automatic` | `True` | 713 | 1.42 | 11.6049 | 4 | FRONTIER_STAGNATION |
+| `corrected_f1_engine_cluster` | `petg` | `production` | `apms_standard` | `True` | 713 | 1.42 | 14.3255 | 6 | SEARCH_SPACE_EXHAUSTED |
+| `dragon` | `pla` | `production` | `track6c` | `True` | 33871 | 184.2 | 59.2933 | 1 | ok |
+| `dragon` | `pla` | `production` | `apms_automatic` | `True` | 33868 | 184.2 | 132.541 | 3 | TRIAL_BUDGET_EXHAUSTED |
+| `dragon` | `pla` | `production` | `apms_standard` | `True` | 33870 | 184.2 | 268.0423 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `held_out_flanged_collar` | `pla` | `production` | `track6c` | `True` | 1426 | 7.75 | 3.0092 | 1 | ok |
+| `held_out_flanged_collar` | `pla` | `production` | `apms_automatic` | `True` | 1347 | 7.72 | 7.8144 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `held_out_flanged_collar` | `pla` | `production` | `apms_standard` | `True` | 1347 | 7.72 | 18.6507 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `held_out_heatsink` | `pla` | `production` | `track6c` | `True` | 2635 | 16.11 | 2.487 | 1 | ok |
+| `held_out_heatsink` | `pla` | `production` | `apms_automatic` | `True` | 2635 | 16.11 | 6.842 | 3 | SEARCH_SPACE_EXHAUSTED |
+| `held_out_heatsink` | `pla` | `production` | `apms_standard` | `True` | 2635 | 16.11 | 16.4484 | 7 | SEARCH_SPACE_EXHAUSTED |
+| `flat_plaque` | `pla` | `isolated` | `track6c` | `True` | 1117 | 12.62 | 2.1399 | 1 | ok |
+| `flat_plaque` | `pla` | `isolated` | `apms_automatic` | `True` | 1117.0 | 12.62 | 10.0186 | 0 | FRONTIER_STAGNATION |
+| `flat_plaque` | `pla` | `isolated` | `apms_standard` | `True` | 1117.0 | 12.62 | 12.9765 | 0 | SEARCH_SPACE_EXHAUSTED |
+| `functional_bracket` | `pla` | `production` | `apms_exceptional` | `True` | 1900 | 8.2 | 23.7953 | 10 | SEARCH_SPACE_EXHAUSTED |

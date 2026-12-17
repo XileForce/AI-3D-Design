@@ -339,8 +339,8 @@ def normalize_manufacturing_effort(value: str | None = None, text: str = "") -> 
     if "quick manufacturing" in low:
         return "quick"
     raw = str(value or "").strip().lower()
-    if raw in {"quick", "standard", "exceptional"}:
-        return raw
+    if raw in {"automatic", "auto", "quick", "standard", "exceptional"}:
+        return "automatic" if raw == "auto" else raw
     return "standard"
 
 

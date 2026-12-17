@@ -92,15 +92,14 @@ def build_parameter_space(config: dict[str, Any], brief: Any, features: dict[str
     else:
         variables.append({"name": "seam_position", "kind": "categorical", "domain": ["back", "aligned"], "reason": "A declared visible front makes a seam preference meaningful."})
 
+    from studio.optimizer.capabilities import should_search_ironing
+
     ironing = str(((config.get("advanced_settings") or {}).get("overrides") or {}).get("ironing_type") or "no ironing")
-    top_area = float(inferred.get("top_horizontal_area_mm2") or 0.0)
-    material = str(config.get("material") or "").lower()
-    if "tpu" in material or getattr(brief, "fit_critical_measurements", None) or "no ironing" in text:
-        _exclude(exclusions, "ironing_type", "Ironing is inactive for flexible filament, a fit-critical measurement, or an explicit opt-out.")
-    elif ironing == "no ironing" and top_area < 80.0:
-        _exclude(exclusions, "ironing_type", "No meaningful horizontal top area was measured, so ironing is not searched.")
+    iron_ok, iron_reason = should_search_ironing(features, brief, config)
+    if not iron_ok and ironing == "no ironing":
+        _exclude(exclusions, "ironing_type", iron_reason)
     else:
-        variables.append({"name": "ironing_type", "kind": "categorical", "domain": ["no ironing", ironing if ironing != "no ironing" else "topmost"], "reason": "Ironing is compared only because a compatible top surface exists."})
+        variables.append({"name": "ironing_type", "kind": "categorical", "domain": ["no ironing", ironing if ironing != "no ironing" else "topmost"], "reason": iron_reason})
 
     has_thin = bool(features.get("thin_features"))
     if not has_thin and objective != "visual_quality":

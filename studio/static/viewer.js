@@ -636,10 +636,12 @@ async function refreshState() {
   if (optAlternatives && state.slice && state.slice.optimization) {
     const info = state.slice.optimization;
     const budget = info.budget || {};
+    const summary = info.optimization_summary || {};
     optAlternatives.textContent = [
       info.algorithm ? `Engine ${info.engine || "apms"} ${info.algorithm}` : "",
       budget.new_trials != null ? `Slicing trials ${budget.new_trials} of ${budget.max_trials}. Screened ${budget.screened}.` : "",
-      info.reason ? `Selection: ${info.reason}` : "",
+      summary.estimated_time_saved_pct ? `Estimated print time saved: ${summary.estimated_time_saved_pct}%.` : "",
+      summary.human_explanation || (info.reason ? `Selection: ${info.reason}` : ""),
       "Physical finish remains unverified.",
     ].filter(Boolean).join(" ");
   }

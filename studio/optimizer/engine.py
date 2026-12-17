@@ -227,6 +227,7 @@ def _apms_prepare(project, brief, plan, candidates, *, effort, artifact_path, fo
         "presentation": result["presentation"],
         "reason": result["reason"],
         "budget": result["budget"],
+        "optimization_summary": result.get("optimization_summary"),
         "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED",
     }
     return selected, comparisons, info

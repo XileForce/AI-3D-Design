@@ -27,6 +27,7 @@ from studio.optimizer.track7a_bench import run_track7a_suite
 from studio.paths import projects_dir, workspace_root
 from studio.qualification.fixtures import build_fixtures, optional_local_projects
 from studio.slicer import file_sha256, slice_artifact
+_ORIG_SLICE_ARTIFACT = slice_artifact
 
 FIXTURES = (
     "projects/samples/mounting_bracket",
@@ -180,6 +181,34 @@ def _production_plan_and_blockers(
     return brief, compiled, blockers
 
 
+def _external_profile_digest(materials: tuple[str, ...], slicer_version: str | None, pipeline: str, cache_mode: str) -> str:
+    """Hash resolved H2D profiles, assessment version, and optimizer version so stale checkpoints invalidate."""
+    from studio.assessment import VERSION as ASSESS_VER
+    from studio.slicer import resolve_h2d_profiles
+
+    resolved: dict[str, Any] = {}
+    for mat in materials:
+        try:
+            prof = resolve_h2d_profiles(
+                nozzle_mm=0.4,
+                layer_height=0.20,
+                material=mat,
+                manufacturing_config={"nozzle_mm": 0.4, "layer_height_mm": 0.20, "material": mat, "filament_variant": "Generic PETG" if mat == "petg" else "Bambu PLA Basic", "supports": False},
+            )
+            resolved[mat] = prof.get("settings_fingerprint")
+        except Exception:
+            resolved[mat] = "unavailable"
+    return fingerprint({
+        "resolved_profiles": resolved,
+        "assessment_version": ASSESS_VER,
+        "apms_version": APMS_VERSION,
+        "slicer_version": slicer_version,
+        "pipeline": pipeline,
+        "cache_mode": cache_mode,
+        "materials": list(materials),
+    })
+
+
 def _run_slice_arm(
     project_dir: Path,
     mesh_path: Path,
@@ -189,6 +218,8 @@ def _run_slice_arm(
     budget: int | None = None,
     material: str = "pla",
     pipeline: str = "production",
+    cache_mode: str = "cold",
+    profile_digest: str | None = None,
     execution_kind: str = "real_bambu_studio",
     slicer_version: str | None = None,
     executor: Any = None,
@@ -199,9 +230,11 @@ def _run_slice_arm(
     started = time.perf_counter()
 
     if pipeline == "production":
+        t_plan = time.perf_counter()
         brief, base, blockers = _production_plan_and_blockers(
             project_dir, mesh_path, geometry_sha, fixture_name, material=material, objective="balanced"
         )
+        planning_s = round(time.perf_counter() - t_plan, 4)
     else:
         support_policy = (
             "strict_support_free"
@@ -211,23 +244,130 @@ def _run_slice_arm(
         brief = DesignBrief(description=f"qualification {fixture_name}", material=material, manufacturing_objective="balanced", support_policy=support_policy)
         base = _base_config(fixture_name, objective="balanced", material=material)
         blockers = []
+        planning_s = 0.0
 
+    # Isolated cache directory per arm when cache_mode == "cold" so Track 6C and APMS never share cache
+    arm_dir = (project_dir / arm) if cache_mode == "cold" else project_dir
+    arm_dir.mkdir(parents=True, exist_ok=True)
     features = {"blockers": blockers}
     expected_policy = base.get("support_policy", "automatic")
 
-    def _provenance(cfg_fp: str | None, max_trials: int = 1) -> dict[str, Any]:
+    def _provenance(cfg_fp: str | None, max_trials: int = 1, *, launches: int = 0, hits: int = 0) -> dict[str, Any]:
         return {
             "execution_kind": execution_kind,
             "slicer_version": slicer_version,
             "apms_version": APMS_VERSION,
             "pipeline": pipeline,
+            "cache_mode": cache_mode,
             "material": material,
             "max_trials": max_trials,
+            "actual_slicer_launches": launches,
+            "cache_hits": hits,
+            "planning_s": planning_s,
+            "profile_content_digest": profile_digest,
             "profile_fingerprint": base.get("configuration_fingerprint"),
             "config_fingerprint": cfg_fp,
             "geometry_sha256": geometry_sha,
             "geometry_blockers": blockers,
         }
+
+    # True end-to-end prepare_project() pathway for production real-slicer runs (when slice_artifact is not monkeypatched)
+    if pipeline == "production" and slicer_fn is None and executor is None and slice_artifact is _ORIG_SLICE_ARTIFACT and arm in {"track6c", "apms_quick", "apms_standard", "apms_exceptional", "apms_automatic"}:
+        import shutil
+        import trimesh
+        from studio.fingerprint import manufacturing_fingerprint
+        from studio.manifest import write_manifest
+        from studio.manufacturing import prepare_project
+        from studio.optimizer.geometry import analyze_mesh
+
+        e2e_proj = arm_dir / "e2e_project"
+        (e2e_proj / "exports" / "stl").mkdir(parents=True, exist_ok=True)
+        (e2e_proj / "exports" / "3mf").mkdir(parents=True, exist_ok=True)
+        (e2e_proj / "reports").mkdir(parents=True, exist_ok=True)
+        dest_stl = e2e_proj / "exports" / "stl" / f"{fixture_name}.stl"
+        shutil.copy2(mesh_path, dest_stl)
+        val_path = e2e_proj / "reports" / "mesh_validation.json"
+        val_path.write_text(json.dumps({"readiness": "GEOMETRY_VALIDATED", "revision": "r1"}), encoding="utf-8")
+        write_manifest(
+            e2e_proj,
+            {
+                "name": f"{fixture_name}_{arm}",
+                "project_type": "cad",
+                "published_revision": "r1",
+                "published_readiness": "GEOMETRY_VALIDATED",
+                "materials": [material],
+                "manufacturing_artifact": f"exports/stl/{fixture_name}.stl",
+                "manufacturing_checksum": geometry_sha,
+                "validation": "reports/mesh_validation.json",
+                "validation_checksum": file_sha256(val_path),
+                "published_manufacturing_fingerprint": manufacturing_fingerprint(),
+            },
+        )
+        effort_name = "standard" if arm == "track6c" else arm.replace("apms_", "")
+        eff_budget = effort_budget(effort_name, max_trials=budget) if budget is not None else effort_budget(effort_name)
+        eng_name = "track6c" if arm == "track6c" else "apms"
+        try:
+            rep = prepare_project(
+                e2e_proj,
+                brief,
+                force=(cache_mode == "cold"),
+                allow_correction=False,
+                manufacturing_engine=eng_name,
+                manufacturing_effort=effort_name,
+                max_trials=None if arm == "track6c" else (budget if budget is not None else None),
+            )
+            stats = rep.get("stats") or {}
+            applied = rep.get("applied_settings") or {}
+            toolpaths = rep.get("toolpath_inspection") or {}
+            opt = rep.get("optimization") or {}
+            opt_budget = opt.get("budget") or {}
+            verified = bool(rep.get("verified"))
+            launches = 1 if (arm == "track6c" and cache_mode == "cold") else int(opt_budget.get("new_trials", 0 if rep.get("cached") else 1))
+            hits = int(opt_budget.get("reused", 1 if rep.get("cached") else 0))
+            return {
+                "fixture": fixture_name,
+                "arm": arm,
+                "slicing_performed": launches > 0 or bool(rep.get("cached")),
+                "verified": verified,
+                "prediction_seconds": stats.get("prediction_seconds"),
+                "filament_grams": stats.get("filament_grams"),
+                "applied_settings_ok": bool(applied.get("ok")),
+                "toolpath_support_segments": toolpaths.get("support_extrusion_segments"),
+                "toolpath_ironing_segments": toolpaths.get("ironing_extrusion_segments"),
+                "cold_wall_clock_s": round(time.perf_counter() - started, 4),
+                "new_trials": opt_budget.get("new_trials"),
+                "reused_trials": opt_budget.get("reused"),
+                "stopping_reason": opt.get("stopping_reason"),
+                "optimization_summary": opt.get("optimization_summary"),
+                "rejection_code": None if verified else "verification_failed",
+                "rejection_reason": None if verified else "verification_failed",
+                "warnings": list(rep.get("slicer_warnings") or []),
+                **_provenance(rep.get("settings_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=launches, hits=hits),
+            }
+        except Exception as exc:
+            reason = str(exc)
+            strict_blocking = [
+                b for b in blockers
+                if any(tok in str(b) for tok in ("floating_region", "horizontal_lip", "shallow_overhang", "unsupported_horizontal"))
+            ]
+            if expected_policy == "strict_support_free" and strict_blocking:
+                reason = f"strict_support_free geometry review required: {', '.join(strict_blocking)}"
+            return {
+                "fixture": fixture_name,
+                "arm": arm,
+                "slicing_performed": False,
+                "verified": False,
+                "prediction_seconds": None,
+                "filament_grams": None,
+                "applied_settings_ok": False,
+                "toolpath_support_segments": None,
+                "toolpath_ironing_segments": None,
+                "cold_wall_clock_s": round(time.perf_counter() - started, 4),
+                "rejection_code": _classify_rejection_code(reason),
+                "rejection_reason": reason,
+                "warnings": [],
+                **_provenance(base.get("configuration_fingerprint"), max_trials=1 if arm == "track6c" else int(eff_budget["max_trials"]), launches=0, hits=0),
+            }
 
     # In production mode, strict_support_free rejects unprintable floating/lip/overhang geometry before slicing
     strict_blocking = [
@@ -264,14 +404,11 @@ def _run_slice_arm(
         }
         if slicer_fn is None and executor is not None:
             kwargs["executor"] = executor
-        return slice_call(project_dir, **kwargs)
+        return slice_call(arm_dir, **kwargs)
 
     if arm == "track6c":
         try:
-            rep = _invoke(base, force=True)
-            warm_started = time.perf_counter()
-            warm_rep = _invoke(base, force=False)
-            warm_s = round(time.perf_counter() - warm_started, 4)
+            rep = _invoke(base, force=(cache_mode == "cold"))
             stats = rep.get("stats") or {}
             applied = rep.get("applied_settings") or {}
             toolpaths = rep.get("toolpath_inspection") or {}
@@ -288,15 +425,20 @@ def _run_slice_arm(
                 "toolpath_support_segments": toolpaths.get("support_extrusion_segments"),
                 "toolpath_ironing_segments": toolpaths.get("ironing_extrusion_segments"),
                 "cold_wall_clock_s": round(time.perf_counter() - started, 4),
-                "warm_wall_clock_s": warm_s,
-                "warm_verified": bool(warm_rep.get("verified")),
+                "warm_wall_clock_s": None,
                 "rejection_code": _classify_rejection_code(reason),
                 "rejection_reason": reason,
                 "warnings": list(rep.get("warnings") or []),
-                **_provenance(base.get("configuration_fingerprint"), max_trials=1),
+                **_provenance(base.get("configuration_fingerprint"), max_trials=1, launches=0 if rep.get("cached") else 1, hits=1 if rep.get("cached") else 0),
             }
         except Exception as exc:
             reason = str(exc)
+            strict_blocking = [
+                b for b in blockers
+                if any(tok in str(b) for tok in ("floating_region", "horizontal_lip", "shallow_overhang", "unsupported_horizontal"))
+            ]
+            if expected_policy == "strict_support_free" and strict_blocking:
+                reason = f"strict_support_free geometry review required: {', '.join(strict_blocking)}"
             return {
                 "fixture": fixture_name,
                 "arm": arm,
@@ -343,7 +485,7 @@ def _run_slice_arm(
             "fidelity": "provisional",
         }
 
-    ctx = fingerprint({"fixture": fixture_name, "arm": arm, "material": material, "pipeline": pipeline, "geometry_sha256": geometry_sha, "algorithm": APMS_VERSION})
+    ctx = fingerprint({"fixture": fixture_name, "arm": arm, "material": material, "pipeline": pipeline, "cache_mode": cache_mode, "geometry_sha256": geometry_sha, "algorithm": APMS_VERSION})
     res = run_apms(
         proposals,
         evaluate,
@@ -351,7 +493,7 @@ def _run_slice_arm(
         budget=eff_budget,
         brief=brief,
         features=features,
-        project=project_dir,
+        project=arm_dir,
         context_fingerprint=ctx,
     )
     selected = res.get("selected") or {}
@@ -433,6 +575,7 @@ def run_harness(
     resume: bool = False,
     *,
     pipeline: str = "production",
+    cache_mode: str = "cold",
     materials: tuple[str, ...] = ("pla",),
     include_local_models: bool = False,
     executor: Any = None,
@@ -447,6 +590,7 @@ def run_harness(
     can_slice = installed or is_mock
     execution_kind = "mock" if is_mock else "real_bambu_studio"
     slicer_ver = "mock" if is_mock else (studio.get("version") if installed else None)
+    prof_digest = _external_profile_digest(materials, slicer_ver, pipeline, cache_mode)
 
     benchmark = run_benchmark_suite(budget or 8)
     bench7a = run_track7a_suite(seeds=(0, 1), held_out=(100, 101), include_challengers=False)
@@ -475,6 +619,10 @@ def run_harness(
                 mismatch = f"apms_version mismatch ({saved.get('apms_version')} != {APMS_VERSION})"
             elif saved.get("pipeline") != pipeline:
                 mismatch = f"pipeline mismatch ({saved.get('pipeline')} != {pipeline})"
+            elif saved.get("cache_mode") != cache_mode:
+                mismatch = f"cache_mode mismatch ({saved.get('cache_mode')} != {cache_mode})"
+            elif saved.get("profile_content_digest") != prof_digest:
+                mismatch = "profile_content_digest mismatch (external H2D profile, assessment, or optimizer changed)"
             elif saved.get("budget_override") != budget:
                 mismatch = f"budget_override mismatch ({saved.get('budget_override')} != {budget})"
 
@@ -519,6 +667,8 @@ def run_harness(
                     and cached_row.get("slicer_version") == slicer_ver
                     and cached_row.get("geometry_sha256") == mesh_sha
                     and cached_row.get("pipeline") == pipeline
+                    and cached_row.get("cache_mode") == cache_mode
+                    and cached_row.get("profile_content_digest") == prof_digest
                     and cached_row.get("material") == mat
                 ):
                     slicing_runs.append(cached_row)
@@ -532,6 +682,8 @@ def run_harness(
                     budget=budget,
                     material=mat,
                     pipeline=pipeline,
+                    cache_mode=cache_mode,
+                    profile_digest=prof_digest,
                     execution_kind=execution_kind,
                     slicer_version=slicer_ver,
                     executor=executor,
@@ -548,6 +700,8 @@ def run_harness(
                             "slicer_version": slicer_ver,
                             "apms_version": APMS_VERSION,
                             "pipeline": pipeline,
+                            "cache_mode": cache_mode,
+                            "profile_content_digest": prof_digest,
                             "budget_override": budget,
                             "completed": completed_map,
                         },
