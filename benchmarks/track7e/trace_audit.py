@@ -13,6 +13,22 @@ from studio.optimizer.contract import fingerprint
 from studio.optimizer.space import propose_candidates
 
 
+def _expanded_pool(keys, baseline, production):
+    signatures = {(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (2, 3), (7, 8), (6, 8), (0, 1, 2)}
+    ranked = []
+    occurrences = {}
+    for position, key in enumerate(keys):
+        changed = tuple(index for index, value in enumerate(key) if value != baseline[index])
+        if len(changed) == 1 or changed in signatures:
+            rank, first = occurrences.get(changed, (0, position))
+            ranked.append((rank, first, key))
+            occurrences[changed] = rank + 1, first
+    rounds = max(map(len, occurrences), default=0)
+    return production | {fingerprint(key)[:16] for _, _, key in sorted(
+        entry for entry in ranked if entry[0] < rounds
+    )[:64]}
+
+
 def _key(row):
     return row["universe"], row["budget"], row["expense_budget"], row["arm"]
 
@@ -34,9 +50,16 @@ def validate_instance(shard, identity, expected):
                summarize_constraints(pre_slice_constraints(cfg, problem.brief, geometry=problem.features))["passed"]}
     outcomes = {fingerprint(key)[:16]: problem.score(config) for key, config in configs.items()}
     production = {fingerprint(problem.key(cfg))[:16] for cfg in proposed if problem.key(cfg) in configs}
+    pools = {
+        "shared": set(outcomes),
+        "production": production,
+        "expanded": _expanded_pool(configs, baseline_key, production),
+    }
+    attainable = {name: min((outcomes[cid][0] for cid in pool if all(outcomes[cid][3:])), default=None)
+                  for name, pool in pools.items()}
     baseline_id = fingerprint(baseline_key)[:16]
     baseline = outcomes[baseline_id][0]
-    exact = min((outcome[0] for outcome in outcomes.values() if all(outcome[3:])), default=None)
+    exact = attainable["shared"]
     errors = []
     by_group = {}
     for row in shard["rows"]:
@@ -54,8 +77,9 @@ def validate_instance(shard, identity, expected):
             errors.append(f"{group}: incorrect baseline order")
         if len(set(ids)) != len(ids) or any(cid not in outcomes for cid in ids):
             errors.append(f"{group}: duplicate or unknown candidate")
-        if row["universe"] == "production" and not set(ids).issubset(production):
-            errors.append(f"{group}: evaluation outside production pool")
+        universe = row["universe"]
+        if universe in pools and not set(ids).issubset(pools[universe]):
+            errors.append(f"{group}: evaluation outside {universe} pool")
         if any(tuple(event[1:]) != outcomes.get(event[0]) for event in trace):
             errors.append(f"{group}: evaluator outcome mismatch")
         expense = sum(event[3] for event in trace)
@@ -78,12 +102,8 @@ def validate_instance(shard, identity, expected):
         if row["generated"] is not None and (exact is None or row["generated"] < exact - 1e-9 or
                                              evaluated is not None and row["generated"] > evaluated + 1e-9):
             errors.append(f"{group}: inconsistent generated reference")
-        if row["universe"] == "shared" and not _equal(row["generated"], exact):
-            errors.append(f"{group}: incorrect shared attainable objective")
-        if row["universe"] == "production":
-            generated = min((outcomes[cid][0] for cid in production if all(outcomes[cid][3:])), default=None)
-            if not _equal(row["generated"], generated):
-                errors.append(f"{group}: incorrect production attainable objective")
+        if universe in attainable and not _equal(row["generated"], attainable[universe]):
+            errors.append(f"{group}: incorrect {universe} attainable objective")
         denominator = baseline - exact if exact is not None else 0
         retention = min(1., max(0., (baseline - predicted) / denominator)) if denominator >= 5 and predicted is not None else (
             0. if denominator >= 5 else None)

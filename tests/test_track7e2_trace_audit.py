@@ -7,7 +7,7 @@ from studio.optimizer.contract import fingerprint
 
 def test_audit_reconstructs_outcomes_and_detects_individual_corruptions(tmp_path):
     family, seed = "separable", 3000
-    suites = [("shared", 5, None, ("maximin", "random"))]
+    suites = [("shared", 5, None, ("maximin", "random")), ("expanded", 5, None, ("maximin",))]
     body = {"families": [family], "seeds": [seed], "suites": suites, "sources": {}}
     identity = fingerprint(body)
     manifest = tmp_path / "manifest.json"
@@ -30,6 +30,11 @@ def test_audit_reconstructs_outcomes_and_detects_individual_corruptions(tmp_path
     corrupt(lambda row: row.update(budget=2), "trial accounting mismatch")
     corrupt(lambda row: row.update(expense=10000), "expense or trial accounting mismatch")
     corrupt(lambda row: row.update(selected=["bogus"]), "invalid selected configuration")
+
+    shard = json.loads(pristine)
+    shard["rows"][-1]["generated"] = None
+    path.write_text(json.dumps(shard))
+    assert any("incorrect expanded attainable objective" in error for error in audit(tmp_path, identity)["errors"])
 
     path.unlink()
     assert any("Missing population" in error for error in audit(tmp_path, identity)["errors"])
