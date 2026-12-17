@@ -43,6 +43,11 @@ def layer_time_prior(
     support_dominated = bool(supports) and over >= 0.08 and (tris >= 20000 or curved >= 70.0)
     if support_dominated:
         return 0.08, min(12.0, print_s * 0.001)
+    # Curved functional parts can hide a layer/pattern interaction that is
+    # invisible in the best single-parameter change. The prior stays bounded
+    # and does not apply to very long sculptures, which stay on the expensive-mesh path.
+    if curved >= 15.0 and 400.0 <= print_s <= 8000.0:
+        return 0.35, min(180.0, max(30.0, print_s * 0.06))
     if over >= 0.04:
         return 0.55, min(80.0, max(25.0, print_s * 0.03))
     if top >= 800.0 and curved < 30.0:

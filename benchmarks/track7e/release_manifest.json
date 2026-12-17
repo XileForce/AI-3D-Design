@@ -1,0 +1,17 @@
+{
+  "track": "7E.1",
+  "population_class": "INDEPENDENT_FINAL_QUALIFICATION",
+  "development_feedback": false,
+  "families": [
+    {"id": "rel7e_curved_grip", "extents_mm": [28, 28, 90], "eligible": true},
+    {"id": "rel7e_recessed_panel", "extents_mm": [80, 50, 12], "eligible": true},
+    {"id": "rel7e_angled_vent", "extents_mm": [70, 40, 30], "eligible": true},
+    {"id": "rel7e_cable_organizer", "extents_mm": [60, 24, 16], "eligible": true},
+    {"id": "rel7e_instrument_case", "extents_mm": [50, 40, 28], "eligible": true},
+    {"id": "rel7e_sloped_adapter", "extents_mm": [40, 30, 24], "eligible": true},
+    {"id": "rel7e_curved_handle", "extents_mm": [110, 22, 28], "eligible": true},
+    {"id": "rel7e_stepped_foot", "extents_mm": [36, 36, 18], "eligible": true},
+    {"id": "rel7e_ribbed_enclosure", "extents_mm": [64, 48, 32], "eligible": true},
+    {"id": "rel7e_storage_divider", "extents_mm": [90, 40, 20], "eligible": true}
+  ]
+}

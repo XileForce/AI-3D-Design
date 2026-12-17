@@ -20,24 +20,38 @@ from studio.optimizer.flags import PRODUCTION_ENGINE, resolve_engine
 from studio.slicer import compile_brim_type, resolve_filament_preset
 
 
-def test_generic_and_hf_petg_profiles_stay_distinct():
-    hf = resolve_filament_preset("petg", nozzle_mm=0.4)
-    generic = resolve_filament_preset("petg", filament_variant="Generic PETG", nozzle_mm=0.4)
-    missing = resolve_filament_preset("petg", filament_variant="Bambu PETG Does Not Exist", nozzle_mm=0.4)
+def test_generic_and_hf_petg_profiles_stay_distinct(tmp_path: Path):
+    filament = tmp_path / "filament"
+    filament.mkdir()
+    (filament / "Generic PETG @BBL H2D.json").write_text('{"filament_flow_ratio": "0.95", "name": "Generic PETG"}', encoding="utf-8")
+    (filament / "Bambu PETG HF @BBL H2D 0.4 nozzle.json").write_text('{"filament_flow_ratio": "0.95", "name": "Bambu PETG HF"}', encoding="utf-8")
+    bare = resolve_filament_preset("petg", nozzle_mm=0.4, system_dir=tmp_path)
+    generic = resolve_filament_preset("petg", filament_variant="Generic PETG", nozzle_mm=0.4, system_dir=tmp_path)
+    hf = resolve_filament_preset("petg", filament_variant="Bambu PETG HF", nozzle_mm=0.4, system_dir=tmp_path)
+    missing = resolve_filament_preset("petg", filament_variant="Bambu PETG Does Not Exist", nozzle_mm=0.4, system_dir=tmp_path)
+    assert bare["resolved"] is True
+    assert bare["preset"] == "Generic PETG @BBL H2D.json"
+    assert bare["substitution"] is None
+    assert generic["preset"] == bare["preset"]
     assert hf["resolved"] is True
-    assert hf["preset"] == "Bambu PETG HF @BBL H2D 0.4 nozzle.json"
-    assert hf["substitution"] is None
-    assert generic["preset"] == "Generic PETG @BBL H2D.json"
-    assert generic["preset"] != hf["preset"]
+    assert "PETG HF" in hf["preset"]
+    assert hf["preset"] != bare["preset"]
     assert missing["resolved"] is False
     assert missing["substitution"] == "explicit_variant_unavailable"
 
 
-def test_embedded_petg_hf_calibration_matches_the_nozzle_preset():
+def test_embedded_petg_hf_calibration_matches_the_nozzle_preset(tmp_path: Path):
+    filament = tmp_path / "filament"
+    filament.mkdir()
+    (filament / "Bambu PETG HF @BBL H2D 0.4 nozzle.json").write_text(
+        '{"filament_flow_ratio": "0.95", "name": "Bambu PETG HF"}',
+        encoding="utf-8",
+    )
     cal = resolve_authorized_filament_calibration(
         "petg",
         nozzle_mm=0.4,
         embedded_preset="Bambu PETG HF @BBL H2D 0.4 nozzle",
+        system_dir=tmp_path,
     )
     assert cal["resolved"] is True
     assert cal["identity_source"] == "embedded_profile"
@@ -92,8 +106,9 @@ def test_launch_reduction_is_not_the_unnecessary_search_metric():
         "routing": {"selected_strategy": "TARGETED_SEARCH", "expected_net_benefit_s": 40.0, "highest_opportunity": "MODERATE_VALUE"},
     }]
     reduction = unnecessary_search_reduction(reference, candidate)
-    assert reduction["reference_unnecessary_launches"] == 4
-    assert reduction["candidate_unnecessary_launches"] == 0
+    assert reduction["unknown_decision_justification"] is True
+    assert reduction["unnecessary_launch_reduction"] is None
+    assert classify_unnecessary_search(reference[0])["decision_justification"] == "UNKNOWN"
     assert classify_unnecessary_search(candidate[0])["decision_time_justified"] is True
 
 
@@ -111,11 +126,12 @@ def test_ironing_removal_is_not_a_required_opportunity():
     assert retention["opportunity_count"] == 0
 
 
-def test_unspecified_engine_uses_the_qualified_production_default_and_track6c_still_overrides():
-    assert PRODUCTION_ENGINE == "hybrid"
-    assert resolve_engine(None, "") == "hybrid"
-    assert resolve_engine("track6c", "") == "track6c"
-    assert resolve_engine(None, "track6c") == "track6c"
+def test_unspecified_engine_uses_the_conservative_production_default_and_hybrid_stays_selectable():
+    assert PRODUCTION_ENGINE == "track6c"
+    assert resolve_engine(None, "") == "track6c"
+    assert resolve_engine("hybrid", "") == "hybrid"
+    assert resolve_engine("track6c", "hybrid") == "track6c"
+    assert resolve_engine(None, "hybrid") == "hybrid"
 
 
 def test_incomplete_performance_evidence_cannot_promote_hybrid():

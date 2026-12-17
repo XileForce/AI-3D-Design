@@ -1,0 +1,20 @@
+{
+  "mechanisms": [
+    {
+      "name": "interaction_reserve",
+      "kept": true,
+      "reason": "The fresh handle rows show Standard found a different fingerprint after Hybrid exhausted its generated set."
+    },
+    {
+      "name": "curved_surface_prior",
+      "kept": true,
+      "reason": "The previous prior treated a long curved part like a flat plaque unless overhang or top area was already high."
+    },
+    {
+      "name": "historical_warm_start",
+      "kept": false,
+      "active_by_default": false,
+      "reason": "Historical influence stays experimental. The fresh with-history and without-history print times were identical."
+    }
+  ]
+}

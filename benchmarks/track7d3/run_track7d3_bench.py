@@ -29,6 +29,7 @@ from studio.optimizer.metrics import (
     total_slicer_launch_reduction,
     unnecessary_search_reduction,
 )
+from studio.optimizer.evidence_collector import select_sliced_artifact
 from studio.optimizer.qualification import evaluate_qualification, promotion_decision
 from studio.slicer import file_sha256, read_embedded_process_settings
 from studio.workstation import _run_slice_arm
@@ -91,11 +92,11 @@ def reinspect_prior_artifacts(runs: list[dict[str, Any]]) -> dict[str, Any]:
         project = row.get("e2e_project_dir")
         if not project:
             continue
-        artifacts = list(Path(project).rglob("*sliced.3mf"))
-        if not artifacts:
+        selected = select_sliced_artifact(Path(project), expected_sha256=row.get("sliced_3mf_sha256"))
+        if selected["status"] != "RESOLVED":
             unknown += 1
             continue
-        embedded = read_embedded_process_settings(artifacts[0])
+        embedded = read_embedded_process_settings(selected["path"])
         preset = _scalar(embedded.get("filament_settings_id"))
         cal = resolve_authorized_filament_calibration(
             str(row.get("material") or "pla"),

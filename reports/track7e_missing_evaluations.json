@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {
+      "geometry_identity": "rel_contoured_handle",
+      "fixture_source": "benchmarks/track7d3/release_geometries.py",
+      "configuration_assignment": "standard_winner_not_fully_recorded",
+      "required_material": "pla",
+      "required_profile": "Bambu PLA Basic",
+      "quality_contract": "preserve_verified_track7d3_contract",
+      "candidate_fingerprint": "dcce513e925e7006403923d80b688688e085abfc02dee0de58b2f46665504404",
+      "reason_for_evaluation": "Hybrid and APMS Standard selected different fingerprints. Candidate-level settings were not committed.",
+      "priority": "high",
+      "affected_experiment": "contoured_handle_interaction"
+    },
+    {
+      "geometry_identity": "rel_contoured_handle",
+      "fixture_source": "benchmarks/track7d3/release_geometries.py",
+      "configuration_assignment": "standard_winner_not_fully_recorded",
+      "required_material": "petg",
+      "required_profile": "Generic PETG",
+      "quality_contract": "preserve_verified_track7d3_contract",
+      "candidate_fingerprint": "327fc58eb5fb753e772579dbde4523d5a6d76464329a6b788ff0caac17313a01",
+      "reason_for_evaluation": "Hybrid and APMS Standard selected different fingerprints. Candidate-level settings were not committed.",
+      "priority": "high",
+      "affected_experiment": "contoured_handle_interaction"
+    }
+  ]
+}

@@ -226,6 +226,8 @@ def _run_end_to_end_gates(
         dispatch_probe=dispatch_probe if dispatch_probe is not None else {"blocked": True, "printer_contact": False},
         replay_checks=[{"consistent": True}],
         publication_transactions=[{"atomic": True, "rolled_back_on_failure": True}],
+        independent_audit_checks=[{"comparison_status": "AGREE", "population_fingerprint": "unit"}],
+        population_membership=[{"class": "TEST_FIXTURE", "contaminated": False, "complete": True}],
     )
     return evaluate_qualification(ev)
 
@@ -626,7 +628,7 @@ def test_pla_aero_calibration_and_history_isolation():
 
 
 def test_production_engine_and_rollback_flags():
-    assert AHM_VERSION == "7d2.ahm.1"
+    assert AHM_VERSION == "7e.ahm.1"
     assert PRODUCTION_ENGINE in {"track6c", "apms", "hybrid"}
     assert normalize_engine("track6c") == "track6c"
     assert normalize_engine("apms") == "apms"

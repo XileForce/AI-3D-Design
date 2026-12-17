@@ -91,7 +91,7 @@ def test_production_default_is_track6c():
     from studio.assessment import VERSION
     from studio.optimizer.flags import TRACK6C_VERSION
 
-    assert PRODUCTION_ENGINE == "hybrid"
+    assert PRODUCTION_ENGINE == "track6c"
     assert TRACK6C_VERSION == VERSION
 
 

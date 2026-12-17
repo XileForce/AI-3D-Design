@@ -97,7 +97,7 @@ Ordinary preparation still uses the Track 6C strategy. That is the safe default 
 
 Do not write speculative process overrides. Temperature, flow, pressure advance and shrinkage stay on the profile or an explicit calibration. Manufacturing effort (`quick`, `standard`, `exceptional`) is independent of artistic `quality_mode`. See [Track 7](docs/TRACK7.md).
 
-Track 7A hardens adaptive search (`7a.apms.1` in `studio/optimizer/search.py`). A verified slicer flag is not a substitute for `verify_applied_settings` and a toolpath count. Track 7D.3 promotes Hybrid without historical influence; roll back with `--engine track6c` or `AI3D_MANUFACTURING_ENGINE=track6c`. See [Track 7D.3](docs/TRACK7D3.md).
+Track 7A hardens adaptive search (`7a.apms.1` in `studio/optimizer/search.py`). A verified slicer flag is not a substitute for `verify_applied_settings` and a toolpath count. Track 7E restored Track 6C as the production default after an independent audit of the fresh Track 7D.3 release population. Hybrid stays selectable with `--engine hybrid`. Historical influence stays off unless a caller enables it. See [Track 7E](docs/TRACK7E.md).
 
 ## Track 7D Adaptive Hybrid Manufacturing & Track 7D.2 Quality Contracts
 

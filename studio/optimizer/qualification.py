@@ -32,6 +32,8 @@ MANDATORY_GATES = (
     "deterministic_replay",
     "publication_integrity",
     "user_requirement_preservation",
+    "independent_audit_agreement",
+    "qualification_population_completeness",
 )
 
 
@@ -514,6 +516,54 @@ def evaluate_qualification(evidence: dict[str, Any] | None) -> dict[str, Any]:
             verification_version=verification,
         ))
 
+    audit_rows, missing = _rows(evidence, "independent_audit_checks")
+    if audit_rows is None:
+        gates.append({**missing, "gate_id": "independent_audit_agreement"})
+    elif len(audit_rows) == 0:
+        gates.append(_empty("independent_audit_agreement", "No independent audit comparison was recorded.", evidence))
+    else:
+        bad = [row for row in audit_rows if row.get("comparison_status") != "AGREE"]
+        unknown_n = [row for row in audit_rows if row.get("comparison_status") is None]
+        status = FAIL if bad else (UNKNOWN if unknown_n else PASS)
+        gates.append(_result(
+            "independent_audit_agreement", status,
+            description="Production metrics must agree with an auditor that does not import the production metric implementation.",
+            evidence_source="independent_audit_checks",
+            evaluated_population="independent_audit_checks",
+            evaluated_count=len(audit_rows),
+            violation_count=len(bad),
+            unknown_count=len(unknown_n),
+            expected_condition="comparison_status is AGREE",
+            observed_condition=f"disagreements={len(bad)}",
+            evidence=audit_rows,
+            algorithm_version=version,
+            verification_version=verification,
+        ))
+
+    population_rows, missing = _rows(evidence, "population_membership")
+    if population_rows is None:
+        gates.append({**missing, "gate_id": "qualification_population_completeness"})
+    elif len(population_rows) == 0:
+        gates.append(_empty("qualification_population_completeness", "No qualification population was recorded.", evidence))
+    else:
+        bad = [row for row in population_rows if row.get("contaminated") or row.get("complete") is False]
+        unknown_n = [row for row in population_rows if row.get("complete") is None and not row.get("contaminated")]
+        status = FAIL if bad else (UNKNOWN if unknown_n else PASS)
+        gates.append(_result(
+            "qualification_population_completeness", status,
+            description="Promotion metrics must name a complete, uncontaminated population.",
+            evidence_source="population_membership",
+            evaluated_population="population_membership",
+            evaluated_count=len(population_rows),
+            violation_count=len(bad),
+            unknown_count=len(unknown_n),
+            expected_condition="complete and not contaminated",
+            observed_condition=f"bad={len(bad)}",
+            evidence=population_rows,
+            algorithm_version=version,
+            verification_version=verification,
+        ))
+
     by_id = {gate["gate_id"]: gate for gate in gates}
     missing_ids = [gate_id for gate_id in MANDATORY_GATES if gate_id not in by_id]
     mandatory_pass = not missing_ids and all(by_id[gate_id]["status"] == PASS or by_id[gate_id]["status"] == NOT_APPLICABLE for gate_id in MANDATORY_GATES)
@@ -538,8 +588,21 @@ def promotion_decision(
     performance = performance or {}
     held_out = held_out or {}
     reasons: list[str] = []
-    if not qualification.get("mandatory_pass"):
+    gates = {gate.get("gate_id"): gate for gate in (qualification.get("gates") or []) if isinstance(gate, dict)}
+    audit_gate = gates.get("independent_audit_agreement") or {}
+    population_gate = gates.get("qualification_population_completeness") or {}
+    fresh_population = performance.get("population_class") in {"FRESH_RELEASE", "INDEPENDENT_FINAL_QUALIFICATION"}
+    derived = performance.get("derived_from_records") is True
+    hardcoded = list(performance.get("hardcoded_fields") or [])
+    if performance.get("heavy_overhead_vs_track6c") == -0.2255 and "heavy_overhead_vs_track6c" not in hardcoded:
+        hardcoded.append("heavy_overhead_vs_track6c")
+    audit_ok = audit_gate.get("status") == "PASS" and performance.get("independent_audit_status") == "AGREE"
+    if not qualification.get("mandatory_pass") or not gates:
         reasons.append("Mandatory qualification gates are not all PASS.")
+        engine = "track6c"
+        option = "A"
+    elif not audit_ok or population_gate.get("status") != "PASS" or not fresh_population or not derived or hardcoded:
+        reasons.append("Independent fresh-population audit did not agree. Held-out history and hardcoded measurements cannot promote Hybrid.")
         engine = "track6c"
         option = "A"
     else:

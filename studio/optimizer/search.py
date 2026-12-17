@@ -139,19 +139,8 @@ def _interactions(
             pool_singles.append((keys[0], cand, 1e17))
     out = []
     seen = set()
-    for left_name, right_name in PAIRS:
-        lefts = [item for item in singles if item[0] == left_name]
-        rights = [item for item in singles if item[0] == right_name]
-        if not lefts and rights:
-            lefts = [item for item in pool_singles if item[0] == left_name]
-        if not rights and lefts:
-            rights = [item for item in pool_singles if item[0] == right_name]
-        if not lefts or not rights:
-            continue
-        lefts.sort(key=lambda item: item[2])
-        rights.sort(key=lambda item: item[2])
-        left = lefts[0][1]
-        right = rights[0][1]
+
+    def _emit(left_name: str, right_name: str, left: dict[str, Any], right: dict[str, Any]) -> None:
         updates = {}
         for name in (left_name, right_name):
             source = left if name == left_name else right
@@ -162,12 +151,38 @@ def _interactions(
         compiled = _assignment_from(baseline, updates, family="interaction", name=f"{left_name}+{right_name}")
         fp = compiled["configuration_fingerprint"]
         if fp in seen:
-            continue
+            return
         seen.add(fp)
         out.append(compiled)
-        if len(out) >= limit:
+
+    # Keep one slot for a combination that is not the best single on both axes.
+    # Individually dominated settings can still be the useful pair.
+    reserved = 1 if limit >= 2 else 0
+    primary_limit = max(0, limit - reserved)
+    for left_name, right_name in PAIRS:
+        if len(out) >= primary_limit:
             break
-    return out
+        lefts = [item for item in singles if item[0] == left_name]
+        rights = [item for item in singles if item[0] == right_name]
+        if not lefts and rights:
+            lefts = [item for item in pool_singles if item[0] == left_name]
+        if not rights and lefts:
+            rights = [item for item in pool_singles if item[0] == right_name]
+        if not lefts or not rights:
+            continue
+        lefts.sort(key=lambda item: item[2])
+        rights.sort(key=lambda item: item[2])
+        _emit(left_name, right_name, lefts[0][1], rights[0][1])
+
+    if reserved and len(out) < limit:
+        layers = [item for item in singles + pool_singles if item[0] == "layer_height_mm"]
+        patterns = [item for item in singles + pool_singles if item[0] == "infill_pattern"]
+        if layers and len(patterns) >= 2:
+            layers.sort(key=lambda item: item[2])
+            patterns.sort(key=lambda item: item[2])
+            # The second pattern is the one a best-single pairing would skip.
+            _emit("layer_height_mm", "infill_pattern", layers[0][1], patterns[1][1])
+    return out[:limit]
 
 
 def _neighbors(baseline: dict[str, Any], incumbent: dict[str, Any], pool: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:

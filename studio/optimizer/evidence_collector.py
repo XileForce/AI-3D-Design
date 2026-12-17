@@ -48,13 +48,41 @@ def _scalar_str(val: Any) -> str | None:
     return s
 
 
-def _same_num_or_str(expected: str | None, actual: str | None) -> bool:
-    if expected is None or actual is None:
-        return True
+def classify_calibration_parameter(authorized: str | None, observed: str | None, *, applicable: bool = True) -> str:
+    """A missing applicable value is UNKNOWN. It is not a successful match."""
+    if not applicable:
+        return "NOT_APPLICABLE"
+    if authorized is None or observed is None:
+        return "UNKNOWN"
     try:
-        return abs(float(expected) - float(actual)) <= 1e-4
+        same = abs(float(authorized) - float(observed)) <= 1e-4
     except ValueError:
-        return expected.strip().lower() == actual.strip().lower()
+        same = authorized.strip().lower() == observed.strip().lower()
+    return "VERIFIED_MATCH" if same else "VERIFIED_MISMATCH"
+
+
+def select_sliced_artifact(
+    project: Path,
+    *,
+    expected_sha256: str | None = None,
+    expected_relative: str | None = None,
+) -> dict[str, Any]:
+    """Identify one sliced 3MF. Filesystem order is not an identity."""
+    artifacts = [path for path in project.rglob("*sliced.3mf") if path.is_file()]
+    if expected_relative:
+        target = (project / expected_relative).resolve()
+        matches = [path for path in artifacts if path.resolve() == target]
+        if len(matches) == 1:
+            return {"status": "RESOLVED", "path": matches[0], "identity": "publication_path"}
+        return {"status": "UNKNOWN", "reason": "published path is not a sliced artifact", "count": len(artifacts)}
+    if expected_sha256:
+        matches = [path for path in artifacts if file_sha256(path) == expected_sha256]
+        if len(matches) == 1:
+            return {"status": "RESOLVED", "path": matches[0], "identity": "checksum"}
+        return {"status": "UNKNOWN", "reason": "checksum did not identify one artifact", "count": len(matches)}
+    if len(artifacts) == 1:
+        return {"status": "RESOLVED", "path": artifacts[0], "identity": "sole_artifact"}
+    return {"status": "UNKNOWN", "reason": "multiple artifacts and no identity", "count": len(artifacts)}
 
 
 def resolve_authorized_filament_calibration(
@@ -63,6 +91,7 @@ def resolve_authorized_filament_calibration(
     *,
     nozzle_mm: float = 0.4,
     embedded_preset: str | None = None,
+    system_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Resolve authorized calibration from the profile that was actually used.
 
@@ -73,7 +102,7 @@ def resolve_authorized_filament_calibration(
     from studio.slicer import resolve_filament_preset
 
     def _values(filename: str) -> dict[str, Any]:
-        data, chain = resolve_preset_chain("filament", filename)
+        data, chain = resolve_preset_chain("filament", filename, system_dir=system_dir)
         vals = {k: _scalar_str(data.get(k)) for k in PROTECTED_CALIBRATION_KEYS if data.get(k) is not None}
         return {"resolved": True, "preset": filename, "chain": chain, "values": vals, "substitution": None}
 
@@ -94,7 +123,7 @@ def resolve_authorized_filament_calibration(
                 "identity_source": "embedded_profile",
             }
 
-    found = resolve_filament_preset(material, filament_variant=filament_variant, nozzle_mm=nozzle_mm)
+    found = resolve_filament_preset(material, filament_variant=filament_variant, nozzle_mm=nozzle_mm, system_dir=system_dir)
     if not found.get("resolved") or not found.get("preset"):
         return {
             "resolved": False,
@@ -221,13 +250,23 @@ def inspect_published_artifact(
     if not embedded or not auth_cal.get("resolved"):
         calibration_changed: bool | None = None if not explicit_cal else True
     else:
-        for key, auth_val in (auth_cal.get("values") or {}).items():
+        cal_statuses: list[dict[str, Any]] = []
+        for key in PROTECTED_CALIBRATION_KEYS:
+            auth_val = (auth_cal.get("values") or {}).get(key)
             obs_val = _scalar_str(embedded.get(key))
-            if obs_val is None:
-                continue
-            if not _same_num_or_str(auth_val, obs_val):
+            applicable = auth_val is not None or obs_val is not None or key in {"filament_flow_ratio", "nozzle_temperature"}
+            status = classify_calibration_parameter(
+                None if auth_val is None else str(auth_val),
+                obs_val,
+                applicable=applicable,
+            )
+            cal_statuses.append({"key": key, "status": status, "authorized": auth_val, "observed": obs_val})
+            if status == "VERIFIED_MISMATCH":
                 cal_diffs.append({"key": key, "authorized": auth_val, "observed": obs_val})
-        calibration_changed = bool(cal_diffs) or bool(explicit_cal)
+        if any(item["status"] == "UNKNOWN" for item in cal_statuses):
+            calibration_changed = None
+        else:
+            calibration_changed = bool(cal_diffs) or bool(explicit_cal)
 
     # Independent quality contract verification against actual embedded settings + G-code
     contract_violations: list[str] = []
@@ -285,6 +324,7 @@ def inspect_published_artifact(
         "ironing_type": embedded.get("ironing_type"),
         "calibration_preset": auth_cal.get("preset"),
         "calibration_changed": calibration_changed,
+        "calibration_parameters": cal_statuses if "cal_statuses" in locals() else [],
         "calibration_diffs": cal_diffs,
         "contract_compliant": contract_compliant,
         "contract_violations": contract_violations,
@@ -411,6 +451,8 @@ def assemble_qualification_evidence(
     replay_checks: list[dict[str, Any]] | None = None,
     publication_transactions: list[dict[str, Any]] | None = None,
     historical_influences: list[dict[str, Any]] | None = None,
+    independent_audit_checks: list[dict[str, Any]] | None = None,
+    population_membership: list[dict[str, Any]] | None = None,
     algorithm_version: str = "7d2.ahm.1",
     verification_version: str = "7d2.qual.1",
 ) -> dict[str, Any]:
@@ -554,4 +596,6 @@ def assemble_qualification_evidence(
         "print_dispatch_probe": dispatch_probe,
         "replay_checks": list(replay_checks) if replay_checks is not None else None,
         "publication_transactions": list(publication_transactions) if publication_transactions is not None else None,
+        "independent_audit_checks": list(independent_audit_checks) if independent_audit_checks is not None else None,
+        "population_membership": list(population_membership) if population_membership is not None else None,
     }

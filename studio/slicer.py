@@ -171,6 +171,31 @@ def resolve_filament_preset(
             "requested_variant": variant,
         }
 
+    # Bare PETG is the material family, not Bambu PETG HF. A specialized
+    # high-flow preset is used only when the request names that variant.
+    if mat_key == "petg" and not variant:
+        generic = installed(MATERIAL_FILAMENT_MAP.get("generic_petg"))
+        if generic:
+            return {
+                "resolved": True,
+                "preset": generic,
+                "substitution": None,
+                "requested_material": mat_key,
+                "requested_variant": "Generic PETG",
+                "material_family": "PETG",
+                "product_variant": "Generic PETG",
+                "confidence": "family_default",
+            }
+        return {
+            "resolved": False,
+            "preset": MATERIAL_FILAMENT_MAP.get("generic_petg"),
+            "substitution": "variant_unspecified",
+            "requested_material": mat_key,
+            "requested_variant": "",
+            "material_family": "PETG",
+            "product_variant": None,
+            "confidence": "unresolved",
+        }
     family = MATERIAL_FILAMENT_MAP.get(mat_key)
     hit = installed(family)
     if hit:

@@ -52,6 +52,8 @@ def _complete_evidence() -> dict:
         "print_dispatch_probe": {"blocked": True, "printer_contact": False},
         "replay_checks": [{"consistent": True}],
         "publication_transactions": [{"atomic": True, "rolled_back_on_failure": True}],
+        "independent_audit_checks": [{"comparison_status": "AGREE", "population_fingerprint": "unit"}],
+        "population_membership": [{"class": "TEST_FIXTURE", "contaminated": False, "complete": True}],
     }
 
 

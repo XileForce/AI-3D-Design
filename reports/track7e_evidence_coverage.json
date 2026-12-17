@@ -1,0 +1,7 @@
+{
+  "track7d3_fresh_release": "WINNER_ONLY",
+  "reason": "Committed rows store the selected configuration and aggregate trial counts. They do not store every candidate the optimizer could have requested.",
+  "fully_replayable_problems": 0,
+  "winner_only_release_pairs": 60,
+  "selection_bias": "Recorded APMS candidates were chosen by APMS. Replaying only those rows would favor the strategy that generated them."
+}

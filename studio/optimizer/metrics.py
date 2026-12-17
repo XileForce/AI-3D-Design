@@ -376,41 +376,67 @@ def classify_unnecessary_search(row: dict[str, Any]) -> dict[str, Any]:
     if not verified or extra == 0:
         unnecessary = 0
         justified = True
+        justification = "NO_EXTRA_WORK"
     elif strategy is None:
-        unnecessary = extra
-        justified = False
+        # Missing routing metadata is not evidence that the work was unjustified.
+        unnecessary = None
+        justified = None
+        justification = "UNKNOWN"
     elif strategy == "BASELINE_ONLY":
         unnecessary = extra
         justified = extra == 0
+        justification = "BASELINE_ONLY_WITH_EXTRA_LAUNCHES" if extra else "BASELINE_ONLY"
     elif highest == "REQUIRED_INVESTIGATION" or strategy == "EXTENDED_SEARCH" or (expected is not None and float(expected) > 0):
         unnecessary = 0
         justified = True
+        justification = "POSITIVE_EXPECTED_BENEFIT"
     else:
         unnecessary = extra
         justified = False
+        justification = "NO_POSITIVE_EXPECTED_BENEFIT"
     return {
         "strategy": strategy,
         "extra_launches": extra,
         "unnecessary_launches": unnecessary,
         "decision_time_justified": justified,
+        "decision_justification": justification,
+        "retrospective_value": classify_retrospective_value(row),
         "unnecessary_preparation_s": round(_prep_seconds(row), 3) if unnecessary else 0.0,
     }
+
+
+def classify_retrospective_value(row: dict[str, Any], baseline: dict[str, Any] | None = None) -> str:
+    """Engine-neutral outcome of an investigation. Missing telemetry is not waste."""
+    if not row.get("verified") or row.get("prediction_seconds") is None:
+        return "INSUFFICIENT_EVIDENCE"
+    if baseline is None or baseline.get("prediction_seconds") is None:
+        return "INSUFFICIENT_EVIDENCE"
+    delta = float(baseline["prediction_seconds"]) - float(row["prediction_seconds"])
+    if delta >= 5.0:
+        return "MEANINGFUL_ELIGIBLE_IMPROVEMENT"
+    if delta > 1.0:
+        return "MINOR_ELIGIBLE_IMPROVEMENT"
+    if delta < -1.0:
+        return "NEGATIVE_OUTCOME"
+    return "NO_OBSERVED_IMPROVEMENT"
 
 
 def unnecessary_search_reduction(reference_rows: list[dict[str, Any]], candidate_rows: list[dict[str, Any]]) -> dict[str, Any]:
     ref = [classify_unnecessary_search(row) for row in reference_rows]
     cand = [classify_unnecessary_search(row) for row in candidate_rows]
-    ref_launches = sum(item["unnecessary_launches"] for item in ref)
-    cand_launches = sum(item["unnecessary_launches"] for item in cand)
-    ref_requests = sum(1 for item in ref if item["unnecessary_launches"] > 0)
-    cand_requests = sum(1 for item in cand if item["unnecessary_launches"] > 0)
+    unknown = any(item["unnecessary_launches"] is None for item in ref + cand)
+    ref_launches = None if unknown else sum(int(item["unnecessary_launches"]) for item in ref)
+    cand_launches = None if unknown else sum(int(item["unnecessary_launches"]) for item in cand)
+    ref_requests = sum(1 for item in ref if (item["unnecessary_launches"] or 0) > 0)
+    cand_requests = sum(1 for item in cand if (item["unnecessary_launches"] or 0) > 0)
     return {
         "reference_unnecessary_launches": ref_launches,
         "candidate_unnecessary_launches": cand_launches,
         "reference_unnecessary_requests": ref_requests,
         "candidate_unnecessary_requests": cand_requests,
-        "unnecessary_launch_reduction": total_slicer_launch_reduction(ref_launches, cand_launches),
-        "avoided_unnecessary_requests": ref_requests - cand_requests,
+        "unnecessary_launch_reduction": None if unknown else total_slicer_launch_reduction(int(ref_launches), int(cand_launches)),
+        "unknown_decision_justification": unknown,
+        "avoided_unnecessary_requests": None if unknown else ref_requests - cand_requests,
         "reference_classifications": ref,
         "candidate_classifications": cand,
     }

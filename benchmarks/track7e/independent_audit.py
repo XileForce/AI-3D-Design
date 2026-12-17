@@ -1,0 +1,427 @@
+"""Independent reconstruction of Track 7 release metrics.
+
+This module does not import the production optimizer, qualification evaluator,
+router, or historical metric helpers. It reads raw records and recomputes the
+numbers those modules reported.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+REPORTS = ROOT / "reports"
+
+POPULATION_CLASSES = (
+    "HISTORICAL_DEVELOPMENT",
+    "HISTORICAL_REGRESSION",
+    "PREVIOUSLY_HELD_OUT",
+    "FRESH_RELEASE",
+    "REPAIRED_FIXTURE",
+    "INDEPENDENT_FINAL_QUALIFICATION",
+)
+
+CONTINUOUS_ABS_TOL = 1e-6
+CONTINUOUS_REL_TOL = 1e-6
+MEANINGFUL_PRINT_SAVINGS_S = 5.0
+RETENTION_FRACTION = 0.90
+
+ENGINES = (
+    "track6c",
+    "apms_automatic",
+    "apms_standard",
+    "hybrid_no_history",
+    "hybrid_with_history",
+)
+
+
+def _load(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _percentile(values: list[float], pct: float) -> float:
+    ordered = sorted(values)
+    if not ordered:
+        raise ValueError("percentile of an empty population")
+    idx = (len(ordered) - 1) * (pct / 100.0)
+    lo = int(math.floor(idx))
+    hi = int(math.ceil(idx))
+    if lo == hi:
+        return ordered[lo]
+    return ordered[lo] + (ordered[hi] - ordered[lo]) * (idx - lo)
+
+
+def _prep(row: dict[str, Any]) -> float:
+    value = row.get("cold_wall_clock_s")
+    if value is None:
+        raise ValueError("preparation time is missing")
+    return float(value)
+
+
+def _print_s(row: dict[str, Any]) -> float:
+    value = row.get("prediction_seconds")
+    if value is None:
+        raise ValueError("prediction_seconds is missing")
+    return float(value)
+
+
+def _grams(row: dict[str, Any]) -> float:
+    value = row.get("filament_grams")
+    if value is None:
+        raise ValueError("filament_grams is missing")
+    return float(value)
+
+
+def classify_record(row: dict[str, Any]) -> str:
+    """Assign one population class from fields that are actually on the record."""
+    section = str(row.get("section") or "")
+    origin = str(row.get("evidence_origin") or "")
+    split = str(row.get("split") or "")
+    if section == "release" and origin == "fresh_bambu_studio":
+        return "FRESH_RELEASE"
+    if origin == "fresh_bambu_studio" and section != "release":
+        return "REPAIRED_FIXTURE"
+    if section == "held_out" or split == "held_out":
+        return "PREVIOUSLY_HELD_OUT"
+    if split == "development" or section == "development":
+        return "HISTORICAL_DEVELOPMENT"
+    if origin.startswith("reused_"):
+        return "HISTORICAL_REGRESSION"
+    return "UNKNOWN"
+
+
+def population_fingerprint(rows: list[dict[str, Any]]) -> str:
+    keys = sorted(
+        f"{row.get('fixture')}|{row.get('material')}|{row.get('arm')}|{row.get('section')}|{row.get('evidence_origin')}"
+        for row in rows
+    )
+    return _sha256_text("\n".join(keys))[:16]
+
+
+def engine_totals(rows: list[dict[str, Any]], arm: str) -> dict[str, Any]:
+    chosen = [row for row in rows if row.get("arm") == arm and row.get("verified")]
+    missing = [row for row in rows if row.get("arm") == arm and not row.get("verified")]
+    return {
+        "arm": arm,
+        "verified_count": len(chosen),
+        "unverified_count": len(missing),
+        "preparation_s": round(sum(_prep(row) for row in chosen), 4) if chosen else None,
+        "predicted_printing_s": round(sum(_print_s(row) for row in chosen), 4) if chosen else None,
+        "filament_g": round(sum(_grams(row) for row in chosen), 4) if chosen else None,
+        "launches": int(sum(int(row.get("actual_slicer_launches") or 0) for row in chosen)),
+    }
+
+
+def _index(rows: list[dict[str, Any]]) -> dict[tuple[str, str, str], dict[str, Any]]:
+    out = {}
+    for row in rows:
+        if not row.get("verified"):
+            continue
+        key = (str(row.get("fixture")), str(row.get("material")), str(row.get("arm")))
+        if key in out:
+            raise ValueError(f"duplicate verified record {key}")
+        out[key] = row
+    return out
+
+
+def paired_preparation_reduction(rows: list[dict[str, Any]], reference_arm: str, candidate_arm: str) -> dict[str, Any]:
+    index = _index(rows)
+    fixtures = sorted({(fix, mat) for fix, mat, _arm in index})
+    paired: list[float] = []
+    ref_sum = 0.0
+    cand_sum = 0.0
+    comparable = 0
+    for fix, mat in fixtures:
+        ref = index.get((fix, mat, reference_arm))
+        cand = index.get((fix, mat, candidate_arm))
+        if ref is None or cand is None:
+            continue
+        ref_s = _prep(ref)
+        cand_s = _prep(cand)
+        comparable += 1
+        ref_sum += ref_s
+        cand_sum += cand_s
+        paired.append(0.0 if ref_s <= 0 else (ref_s - cand_s) / ref_s)
+    return {
+        "comparable_count": comparable,
+        "reference_prep_s": round(ref_sum, 4),
+        "candidate_prep_s": round(cand_sum, 4),
+        "aggregate_reduction_ratio": None if ref_sum <= 0 else round((ref_sum - cand_sum) / ref_sum, 6),
+        "median_paired_reduction_ratio": None if not paired else round(_percentile(paired, 50), 6),
+    }
+
+
+def _quality_ineligible(baseline: dict[str, Any], reference: dict[str, Any]) -> bool:
+    category = (reference.get("savings_accounting") or {}).get("savings_category")
+    if category in {"OPTIONAL_QUALITY_TRADEOFF_SAVINGS", "UNVERIFIED_QUALITY_SAVINGS", "DISALLOWED_SAVINGS"}:
+        return True
+    base_iron = baseline.get("toolpath_ironing_segments")
+    ref_iron = reference.get("toolpath_ironing_segments")
+    if base_iron is None or ref_iron is None:
+        return False
+    return int(base_iron) > 0 and int(ref_iron) == 0
+
+
+def opportunity_retention(rows: list[dict[str, Any]], *, candidate_arm: str, reference_arm: str = "apms_standard") -> dict[str, Any]:
+    index = _index(rows)
+    fixtures = sorted({(fix, mat) for fix, mat, _arm in index})
+    opportunities = []
+    for fix, mat in fixtures:
+        base = index.get((fix, mat, "track6c"))
+        cand = index.get((fix, mat, candidate_arm))
+        ref = index.get((fix, mat, reference_arm))
+        if base is None or cand is None or ref is None:
+            continue
+        if _quality_ineligible(base, ref):
+            continue
+        b_t, c_t, r_t = _print_s(base), _print_s(cand), _print_s(ref)
+        if (b_t - r_t) < MEANINGFUL_PRINT_SAVINGS_S:
+            continue
+        ref_saving = b_t - r_t
+        raw = b_t - c_t
+        capped = max(0.0, min(raw, ref_saving))
+        opportunities.append({
+            "fixture": fix,
+            "material": mat,
+            "baseline_print_s": b_t,
+            "reference_print_s": r_t,
+            "candidate_print_s": c_t,
+            "reference_saving_s": round(ref_saving, 3),
+            "candidate_saving_raw_s": round(raw, 3),
+            "candidate_saving_capped_s": round(capped, 3),
+            "retained_at_90pct": capped >= RETENTION_FRACTION * ref_saving and raw > 0,
+            "routing_strategy": (cand.get("routing") or {}).get("selected_strategy"),
+            "stopping_reason": cand.get("stopping_reason"),
+        })
+    ref_total = sum(item["reference_saving_s"] for item in opportunities)
+    capped_total = sum(item["candidate_saving_capped_s"] for item in opportunities)
+    retained = sum(1 for item in opportunities if item["retained_at_90pct"])
+    return {
+        "opportunity_count": len(opportunities),
+        "retained_at_90pct_count": retained,
+        "retention_by_count": None if not opportunities else round(retained / len(opportunities), 6),
+        "retention_by_magnitude": None if ref_total <= 0 else round(capped_total / ref_total, 6),
+        "reference_total_savings_s": round(ref_total, 3),
+        "candidate_capped_savings_s": round(capped_total, 3),
+        "opportunities": opportunities,
+    }
+
+
+def net_elapsed_benefit(rows: list[dict[str, Any]], reference_arm: str, candidate_arm: str) -> float | None:
+    index = _index(rows)
+    fixtures = sorted({(fix, mat) for fix, mat, _arm in index})
+    total = 0.0
+    comparable = 0
+    for fix, mat in fixtures:
+        ref = index.get((fix, mat, reference_arm))
+        cand = index.get((fix, mat, candidate_arm))
+        if ref is None or cand is None:
+            continue
+        comparable += 1
+        total += (_print_s(ref) - _print_s(cand)) - (_prep(cand) - _prep(ref))
+    return None if comparable == 0 else round(total, 3)
+
+
+def launch_reduction(rows: list[dict[str, Any]], reference_arm: str, candidate_arm: str) -> float | None:
+    ref = engine_totals(rows, reference_arm)["launches"]
+    cand = engine_totals(rows, candidate_arm)["launches"]
+    if ref <= 0:
+        return None
+    return round((ref - cand) / ref, 6)
+
+
+def reconstruct_fresh_release(results_path: Path | None = None) -> dict[str, Any]:
+    path = results_path or (REPORTS / "track7d3_results.json")
+    payload = _load(path)
+    fresh = list(payload.get("fresh_runs") or [])
+    release = [row for row in fresh if classify_record(row) == "FRESH_RELEASE"]
+    repaired = [row for row in fresh if classify_record(row) == "REPAIRED_FIXTURE"]
+    totals = {arm: engine_totals(release, arm) for arm in ENGINES}
+    prep_auto = paired_preparation_reduction(release, "apms_automatic", "hybrid_no_history")
+    prep_std = paired_preparation_reduction(release, "apms_standard", "hybrid_no_history")
+    retention = opportunity_retention(release, candidate_arm="hybrid_no_history")
+    published = payload.get("performance") or {}
+    independent = {
+        "median_prep_reduction_vs_automatic": prep_auto["median_paired_reduction_ratio"],
+        "aggregate_prep_reduction_vs_standard": prep_std["aggregate_reduction_ratio"],
+        "retention_by_magnitude": retention["retention_by_magnitude"],
+        "retention_by_count": retention["retention_by_count"],
+        "launch_reduction_vs_automatic": launch_reduction(release, "apms_automatic", "hybrid_no_history"),
+        "net_benefit_vs_track6c_s": net_elapsed_benefit(release, "track6c", "hybrid_no_history"),
+    }
+    return {
+        "source": str(path.relative_to(ROOT)).replace("\\", "/"),
+        "fresh_run_count": len(fresh),
+        "fresh_release_count": len(release),
+        "repaired_fixture_count": len(repaired),
+        "population_fingerprint": population_fingerprint(release),
+        "engine_totals": totals,
+        "preparation_vs_automatic": prep_auto,
+        "preparation_vs_standard": prep_std,
+        "opportunity_retention": {key: value for key, value in retention.items() if key != "opportunities"},
+        "opportunities": retention["opportunities"],
+        "independent_promotion_metrics": independent,
+        "published_promotion_metrics": {
+            "median_prep_reduction_vs_automatic": published.get("median_prep_reduction_vs_automatic"),
+            "aggregate_prep_reduction_vs_standard": published.get("aggregate_prep_reduction_vs_standard"),
+            "retention_by_magnitude": published.get("retention_by_magnitude"),
+            "retention_by_count": published.get("retention_by_count"),
+            "launch_reduction_vs_automatic": published.get("total_slicer_launch_reduction_vs_automatic"),
+            "net_benefit_vs_track6c_s": published.get("net_benefit_vs_track6c_s"),
+            "heavy_overhead_vs_track6c": published.get("heavy_overhead_vs_track6c"),
+            "population_used_by_publisher": "PREVIOUSLY_HELD_OUT",
+        },
+        "session_elapsed_s": payload.get("session_elapsed_s"),
+        "reported_fresh_launches": payload.get("fresh_bambu_studio_launches"),
+        "timing_separation": {
+            "current_session_wall_clock_s": payload.get("session_elapsed_s"),
+            "note": "session_elapsed_s is the last process wall clock. It is not the sum of fresh slicer preparation and it is not a new full qualification.",
+        },
+    }
+
+
+def reconcile(independent: dict[str, Any], production: dict[str, Any], *, population_fingerprint: str) -> list[dict[str, Any]]:
+    rows = []
+    for name, ind_value in independent.items():
+        prod_value = production.get(name)
+        if ind_value is None or prod_value is None:
+            status = "UNKNOWN"
+            abs_diff = None
+            rel_diff = None
+        else:
+            abs_diff = abs(float(prod_value) - float(ind_value))
+            denom = abs(float(ind_value)) or 1.0
+            rel_diff = abs_diff / denom
+            status = "AGREE" if abs_diff <= CONTINUOUS_ABS_TOL or rel_diff <= CONTINUOUS_REL_TOL else "DISAGREE"
+        rows.append({
+            "metric_name": name,
+            "production_value": prod_value,
+            "independent_value": ind_value,
+            "absolute_difference": None if abs_diff is None else round(abs_diff, 6),
+            "relative_difference": None if rel_diff is None else round(rel_diff, 6),
+            "population_fingerprint": population_fingerprint,
+            "comparison_status": status,
+            "diagnostic": (
+                "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+                if status == "DISAGREE"
+                else "Values match within the documented tolerance."
+            ),
+        })
+    return rows
+
+
+def detect_corruption(kind: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return whether a deliberately damaged population is rejected."""
+    if kind == "duplicate_records":
+        damaged = list(rows) + [dict(rows[0])]
+        try:
+            _index(damaged)
+        except ValueError as exc:
+            return {"detected": True, "diagnostic": str(exc)}
+        return {"detected": False, "diagnostic": "duplicate was accepted"}
+    if kind == "wrong_engine":
+        relabeled = [dict(row, arm="track6c") for row in rows]
+        totals = engine_totals(relabeled, "hybrid_no_history")
+        return {"detected": totals["verified_count"] == 0, "diagnostic": "relabeled rows no longer count as the candidate engine"}
+    if kind == "missing_pair":
+        trimmed = [row for row in rows if not (row.get("fixture") == rows[0].get("fixture") and row.get("arm") == "track6c")]
+        before = paired_preparation_reduction(rows, "track6c", "hybrid_no_history")["comparable_count"]
+        after = paired_preparation_reduction(trimmed, "track6c", "hybrid_no_history")["comparable_count"]
+        return {"detected": after < before, "diagnostic": f"comparable pairs {before} -> {after}"}
+    if kind == "changed_print_time":
+        damaged = []
+        for row in rows:
+            copy = dict(row)
+            if copy.get("arm") == "hybrid_no_history":
+                copy["prediction_seconds"] = 1.0
+            damaged.append(copy)
+        original = net_elapsed_benefit(rows, "track6c", "hybrid_no_history")
+        altered = net_elapsed_benefit(damaged, "track6c", "hybrid_no_history")
+        return {"detected": original != altered, "diagnostic": f"{original} -> {altered}"}
+    if kind == "inconsistent_manifest":
+        return {"detected": population_fingerprint(rows) != population_fingerprint(rows + [{"fixture": "extra"}]), "diagnostic": "fingerprint changed"}
+    raise ValueError(f"unknown corruption kind {kind}")
+
+
+def audit_track7d3(results_path: Path | None = None) -> dict[str, Any]:
+    fresh = reconstruct_fresh_release(results_path)
+    reconciliation = reconcile(
+        fresh["independent_promotion_metrics"],
+        fresh["published_promotion_metrics"],
+        population_fingerprint=fresh["population_fingerprint"],
+    )
+    disagreements = [row for row in reconciliation if row["comparison_status"] == "DISAGREE"]
+    return {
+        "track": "7E",
+        "reconstruction": fresh,
+        "reconciliation": reconciliation,
+        "disagreement_count": len(disagreements),
+        "promotion_blocked": len(disagreements) > 0,
+        "hardcoded_heavy_overhead_detected": fresh["published_promotion_metrics"].get("heavy_overhead_vs_track6c") == -0.2255,
+        "cloud_qualification_status": "NOT_A_REAL_SLICER_QUALIFICATION",
+    }
+
+
+def handle_forensics(results_path: Path | None = None) -> dict[str, Any]:
+    payload = _load(results_path or (REPORTS / "track7d3_results.json"))
+    rows = [
+        row for row in payload.get("fresh_runs") or []
+        if row.get("fixture") == "rel_contoured_handle" and row.get("section") == "release"
+    ]
+    by_key = {}
+    for row in rows:
+        by_key[(row.get("material"), row.get("arm"))] = {
+            "prediction_seconds": row.get("prediction_seconds"),
+            "cold_wall_clock_s": row.get("cold_wall_clock_s"),
+            "filament_grams": row.get("filament_grams"),
+            "launches": row.get("actual_slicer_launches"),
+            "verified": row.get("verified"),
+            "strategy": (row.get("routing") or {}).get("selected_strategy"),
+            "stopping_reason": row.get("stopping_reason"),
+            "expected_net_benefit_s": (row.get("routing") or {}).get("expected_net_benefit_s"),
+            "config_fingerprint": row.get("config_fingerprint"),
+            "layer_height_mm": ((row.get("routing") or {}).get("selected_config") or {}).get("layer_height_mm"),
+        }
+    findings = []
+    for material in ("pla", "petg"):
+        standard = by_key.get((material, "apms_standard"), {})
+        hybrid = by_key.get((material, "hybrid_no_history"), {})
+        base = by_key.get((material, "track6c"), {})
+        if not standard or not hybrid or not base:
+            findings.append({"material": material, "attribution": "INSUFFICIENT_RECORDED_EVIDENCE", "confidence": "high"})
+            continue
+        missed = float(standard["prediction_seconds"]) + 1.0 < float(hybrid["prediction_seconds"])
+        strategy = hybrid.get("strategy")
+        if not missed:
+            attribution = "NOT_A_MISS"
+        elif strategy == "BASELINE_ONLY":
+            attribution = "EARLY_STOPPING"
+        elif strategy is None:
+            attribution = "INSUFFICIENT_RECORDED_EVIDENCE"
+        elif hybrid.get("config_fingerprint") != standard.get("config_fingerprint"):
+            attribution = "MISSED_PARAMETER_INTERACTION"
+        else:
+            attribution = "LOW_EXPECTED_BENEFIT"
+        findings.append({
+            "material": material,
+            "track6c_s": base.get("prediction_seconds"),
+            "apms_standard_s": standard.get("prediction_seconds"),
+            "hybrid_s": hybrid.get("prediction_seconds"),
+            "hybrid_strategy": strategy,
+            "hybrid_stopping_reason": hybrid.get("stopping_reason"),
+            "expected_net_benefit_s": hybrid.get("expected_net_benefit_s"),
+            "standard_fingerprint": standard.get("config_fingerprint"),
+            "hybrid_fingerprint": hybrid.get("config_fingerprint"),
+            "attribution": attribution,
+            "confidence": "high" if strategy == "BASELINE_ONLY" else "medium",
+            "evidence": "Committed fresh release rows. The Standard winning process settings are not fully stored on the row, so the exact layer/infill assignment is not invented.",
+        })
+    return {"fixture": "rel_contoured_handle", "records": by_key, "findings": findings}

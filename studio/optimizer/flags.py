@@ -1,9 +1,10 @@
 """Manufacturing engine selection.
 
-Track 7D.3 qualified Hybrid without historical influence as the production
-default. Track 6C remains available with --engine track6c or
-AI3D_MANUFACTURING_ENGINE=track6c. Historical influence stays off unless
-a caller explicitly enables it.
+Track 7E rolled the production default back to Track 6C. The Track 7D.3
+Hybrid promotion used previously held-out rows and does not survive an
+independent reconstruction of the fresh release population. Hybrid remains
+selectable. Historical influence stays off unless a caller explicitly
+enables it. No cloud result promotes an engine.
 """
 
 from __future__ import annotations
@@ -18,16 +19,20 @@ TRACK6C_6_VERSION = "6c.6"
 TRACK7_APMS_VERSION = "7.apms.1"
 TRACK7A_APMS_VERSION = "7a.apms.1"
 APMS_VERSION = "7c.apms.1"
-AHM_VERSION = "7d2.ahm.1"
+AHM_TRACK7D2_VERSION = "7d2.ahm.1"
+AHM_VERSION = "7e.ahm.1"
 AHM_TRACK7D1_VERSION = "7d1.ahm.1"
 AHM_TRACK7D_VERSION = "7d.ahm.1"
-PRODUCTION_ENGINE = "hybrid"
-PROMOTION_STATUS = "QUALIFIED_7D3_HYBRID_NO_HISTORY"
+PRODUCTION_ENGINE = "track6c"
+PROMOTION_STATUS = "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION"
 ENGINES = ("track6c", "apms", "hybrid")
 
 
 def accepted_algorithms() -> set[str]:
-    return {TRACK6C_VERSION, TRACK6C_6_VERSION, TRACK7_APMS_VERSION, TRACK7A_APMS_VERSION, APMS_VERSION, AHM_VERSION, AHM_TRACK7D1_VERSION, AHM_TRACK7D_VERSION}
+    return {
+        TRACK6C_VERSION, TRACK6C_6_VERSION, TRACK7_APMS_VERSION, TRACK7A_APMS_VERSION,
+        APMS_VERSION, AHM_VERSION, AHM_TRACK7D2_VERSION, AHM_TRACK7D1_VERSION, AHM_TRACK7D_VERSION,
+    }
 
 
 def normalize_engine(value: str | None) -> str:

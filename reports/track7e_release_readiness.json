@@ -1,0 +1,20 @@
+{
+  "production_engine": "track6c",
+  "promotion_status": "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION",
+  "historical_influence_default": false,
+  "cloud_promotion": false,
+  "windows_command": ".\\scripts\\Validate-Track7E.ps1 -Mode Preflight",
+  "frozen_release_families": [
+    "rel7e_curved_grip",
+    "rel7e_recessed_panel",
+    "rel7e_angled_vent",
+    "rel7e_cable_organizer",
+    "rel7e_instrument_case",
+    "rel7e_sloped_adapter",
+    "rel7e_curved_handle",
+    "rel7e_stepped_foot",
+    "rel7e_ribbed_enclosure",
+    "rel7e_storage_divider"
+  ],
+  "real_slicer_status": "WINDOWS_VERIFICATION_REQUIRED"
+}

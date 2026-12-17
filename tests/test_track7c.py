@@ -75,7 +75,7 @@ def test_effort_selection_automatic_and_cli_normalization() -> None:
     b = effort_budget("automatic")
     assert b["max_trials"] == 18
     assert b["dynamic"] is True
-    assert PRODUCTION_ENGINE == "hybrid"
+    assert PRODUCTION_ENGINE == "track6c"
 
 
 def test_geometry_features_behavior_classification_and_relevance() -> None:

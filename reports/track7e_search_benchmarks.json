@@ -1,0 +1,15 @@
+{
+  "families": 30,
+  "instances_per_family": 4,
+  "instance_target": 100,
+  "instance_target_note": "100 instances per family were not executed in this cloud pass. The generator is deterministic and can be scaled later.",
+  "budgets": [
+    3,
+    8
+  ],
+  "samples": 222,
+  "median_regret_s": 9.0,
+  "negative_regret_violations": [],
+  "physical_manufacturing_claim": false,
+  "evidence_class": "SYNTHETIC_VERIFIED"
+}

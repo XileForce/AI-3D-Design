@@ -1,0 +1,77 @@
+{
+  "source_commit_under_review": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "published_population": "PREVIOUSLY_HELD_OUT",
+  "independent_population": "FRESH_RELEASE",
+  "engine_totals": {
+    "track6c": {
+      "arm": "track6c",
+      "verified_count": 12,
+      "unverified_count": 0,
+      "preparation_s": 41.2102,
+      "predicted_printing_s": 25265.0,
+      "filament_g": 131.41,
+      "launches": 14
+    },
+    "apms_automatic": {
+      "arm": "apms_automatic",
+      "verified_count": 12,
+      "unverified_count": 0,
+      "preparation_s": 189.5235,
+      "predicted_printing_s": 25113.0,
+      "filament_g": 131.28,
+      "launches": 76
+    },
+    "apms_standard": {
+      "arm": "apms_standard",
+      "verified_count": 12,
+      "unverified_count": 0,
+      "preparation_s": 234.6895,
+      "predicted_printing_s": 24793.0,
+      "filament_g": 130.66,
+      "launches": 90
+    },
+    "hybrid_no_history": {
+      "arm": "hybrid_no_history",
+      "verified_count": 12,
+      "unverified_count": 0,
+      "preparation_s": 132.1513,
+      "predicted_printing_s": 25113.0,
+      "filament_g": 131.28,
+      "launches": 52
+    },
+    "hybrid_with_history": {
+      "arm": "hybrid_with_history",
+      "verified_count": 12,
+      "unverified_count": 0,
+      "preparation_s": 131.6649,
+      "predicted_printing_s": 25113.0,
+      "filament_g": 131.28,
+      "launches": 52
+    }
+  },
+  "independent_metrics": {
+    "median_prep_reduction_vs_automatic": 0.372904,
+    "aggregate_prep_reduction_vs_standard": 0.43691,
+    "retention_by_magnitude": 0.323467,
+    "retention_by_count": 0.5,
+    "launch_reduction_vs_automatic": 0.315789,
+    "net_benefit_vs_track6c_s": 61.059
+  },
+  "published_metrics": {
+    "median_prep_reduction_vs_automatic": 0.291039,
+    "aggregate_prep_reduction_vs_standard": 0.53045,
+    "retention_by_magnitude": 0.99867,
+    "retention_by_count": 1.0,
+    "launch_reduction_vs_automatic": 0.441176,
+    "net_benefit_vs_track6c_s": 691.899,
+    "heavy_overhead_vs_track6c": -0.2255,
+    "population_used_by_publisher": "PREVIOUSLY_HELD_OUT"
+  },
+  "disagreement_count": 6,
+  "hardcoded_heavy_overhead_detected": true,
+  "session_elapsed_s": 100.694,
+  "timing_separation": {
+    "current_session_wall_clock_s": 100.694,
+    "note": "session_elapsed_s is the last process wall clock. It is not the sum of fresh slicer preparation and it is not a new full qualification."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "rows": [
+    {
+      "metric_name": "median_prep_reduction_vs_automatic",
+      "production_value": 0.291039,
+      "independent_value": 0.372904,
+      "absolute_difference": 0.081865,
+      "relative_difference": 0.219534,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    },
+    {
+      "metric_name": "aggregate_prep_reduction_vs_standard",
+      "production_value": 0.53045,
+      "independent_value": 0.43691,
+      "absolute_difference": 0.09354,
+      "relative_difference": 0.214094,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    },
+    {
+      "metric_name": "retention_by_magnitude",
+      "production_value": 0.99867,
+      "independent_value": 0.323467,
+      "absolute_difference": 0.675203,
+      "relative_difference": 2.087394,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    },
+    {
+      "metric_name": "retention_by_count",
+      "production_value": 1.0,
+      "independent_value": 0.5,
+      "absolute_difference": 0.5,
+      "relative_difference": 1.0,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    },
+    {
+      "metric_name": "launch_reduction_vs_automatic",
+      "production_value": 0.441176,
+      "independent_value": 0.315789,
+      "absolute_difference": 0.125387,
+      "relative_difference": 0.397059,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    },
+    {
+      "metric_name": "net_benefit_vs_track6c_s",
+      "production_value": 691.899,
+      "independent_value": 61.059,
+      "absolute_difference": 630.84,
+      "relative_difference": 10.331646,
+      "population_fingerprint": "1a630e04aacad542",
+      "comparison_status": "DISAGREE",
+      "diagnostic": "Published Track 7D.3 performance was computed on previously held-out Track 7D.2 rows, not on the fresh release population."
+    }
+  ],
+  "promotion_blocked": true
+}
