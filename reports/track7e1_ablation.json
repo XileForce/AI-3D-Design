@@ -1,0 +1,121 @@
+{
+  "evidence_class": "synthetic_not_slicer",
+  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
+  "control": {
+    "arm": "hybrid_7e",
+    "budget": 8,
+    "instances": 90,
+    "regret_observations": 86,
+    "median_normalized_regret": 0.14172695552571743,
+    "mean_normalized_regret": 0.16249119129442052,
+    "p90_normalized_regret": 0.4196538181514342,
+    "worst_normalized_regret": 0.5970899817972084,
+    "mean_opportunity_retention": 0.2061866020598183,
+    "eligible_candidate_rate": 0.9444444444444444,
+    "incorrect_acceptances": 0,
+    "average_evaluations": 3.0,
+    "average_simulated_cost_s": 5.215333333333334,
+    "average_execution_wall_s": 0.0012117055555437319
+  },
+  "variants": [
+    {
+      "arm": "no_interaction_reserve",
+      "budget": 8,
+      "instances": 90,
+      "regret_observations": 86,
+      "median_normalized_regret": 0.14172695552571743,
+      "mean_normalized_regret": 0.16249119129442052,
+      "p90_normalized_regret": 0.4196538181514342,
+      "worst_normalized_regret": 0.5970899817972084,
+      "mean_opportunity_retention": 0.2061866020598183,
+      "eligible_candidate_rate": 0.945054945054945,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.033333333333333,
+      "average_simulated_cost_s": 5.238666666666666,
+      "average_execution_wall_s": 0.0015095977777744136,
+      "paired_regret_observations": 86,
+      "mean_paired_regret_difference": 0.0,
+      "bootstrap_percentile_95": [
+        0.0,
+        0.0
+      ],
+      "changed_evaluation_trace_count": 3
+    },
+    {
+      "arm": "no_cost_ranking",
+      "budget": 8,
+      "instances": 90,
+      "regret_observations": 86,
+      "median_normalized_regret": 0.14262693687124844,
+      "mean_normalized_regret": 0.17302245993520746,
+      "p90_normalized_regret": 0.4339581983366506,
+      "worst_normalized_regret": 0.5970899817972084,
+      "mean_opportunity_retention": 0.17607013026063145,
+      "eligible_candidate_rate": 0.9457364341085271,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 2.8666666666666667,
+      "average_simulated_cost_s": 5.122,
+      "average_execution_wall_s": 0.0034225588888754524,
+      "paired_regret_observations": 86,
+      "mean_paired_regret_difference": 0.010531268640786944,
+      "bootstrap_percentile_95": [
+        0.003046176973944668,
+        0.01827009882699067
+      ],
+      "changed_evaluation_trace_count": 45
+    },
+    {
+      "arm": "no_adaptive_stopping",
+      "budget": 8,
+      "instances": 90,
+      "regret_observations": 86,
+      "median_normalized_regret": 0.14172695552571743,
+      "mean_normalized_regret": 0.16249119129442052,
+      "p90_normalized_regret": 0.4196538181514342,
+      "worst_normalized_regret": 0.5970899817972084,
+      "mean_opportunity_retention": 0.2061866020598183,
+      "eligible_candidate_rate": 0.9444444444444444,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 3.0,
+      "average_simulated_cost_s": 5.215333333333334,
+      "average_execution_wall_s": 0.0013023722222038083,
+      "paired_regret_observations": 86,
+      "mean_paired_regret_difference": 0.0,
+      "bootstrap_percentile_95": [
+        0.0,
+        0.0
+      ],
+      "changed_evaluation_trace_count": 0
+    },
+    {
+      "arm": "no_neighborhood",
+      "budget": 8,
+      "instances": 90,
+      "regret_observations": 86,
+      "median_normalized_regret": 0.14172695552571743,
+      "mean_normalized_regret": 0.1703352201725087,
+      "p90_normalized_regret": 0.4339581983366506,
+      "worst_normalized_regret": 0.5970899817972084,
+      "mean_opportunity_retention": 0.18355094507415337,
+      "eligible_candidate_rate": 0.9404761904761905,
+      "incorrect_acceptances": 0,
+      "average_evaluations": 2.8,
+      "average_simulated_cost_s": 5.075333333333333,
+      "average_execution_wall_s": 0.0009205611111408669,
+      "paired_regret_observations": 86,
+      "mean_paired_regret_difference": 0.007844028878088178,
+      "bootstrap_percentile_95": [
+        0.001551944074954162,
+        0.015421920220130782
+      ],
+      "changed_evaluation_trace_count": 18
+    }
+  ],
+  "not_measured": [
+    "geometry_conditioned_ranking",
+    "history",
+    "candidate_diversity",
+    "opportunity_filter",
+    "quantity_economics"
+  ]
+}

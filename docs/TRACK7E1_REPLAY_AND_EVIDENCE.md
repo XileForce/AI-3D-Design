@@ -1,0 +1,7 @@
+# Track 7E.1 replay and evidence
+
+The Track 7D.3 evidence is winner-only. Neither a different fingerprint nor exhaustion of generated candidates establishes a missed interaction. Historical PLA used Bambu PLA Basic, historical PETG used Bambu PETG HF; Generic PETG is a separate current validation case. An absent winner assignment is not an executable configuration.
+
+The typed queue separates reference reproduction, current candidate traces, exact assignments, artifact reinspection and profile verification. Original reference reproduction remains unavailable without the historical implementation and profile payload. Do not fill in missing assignments from hashes.
+
+Harness qualification records distinguish mock and real execution and independently re-read published output. Synthetic results are separate from both. There is no candidate-level historical replay claim.

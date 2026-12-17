@@ -1,0 +1,10 @@
+{
+  "evidence_class": "synthetic_not_slicer",
+  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
+  "wall_seconds": 79.09162319999996,
+  "instances_per_second": 1.1379207602354537,
+  "runs_per_second": 76.2406909357754,
+  "full_target_instances": 3000,
+  "linear_full_target_seconds": 2636.3874399999986,
+  "limitation": "Checkpoint rewrites the complete accumulated state per instance; linear projection excludes growth in write cost."
+}

@@ -1,0 +1,9 @@
+{
+  "evidence_class": "synthetic_not_slicer",
+  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
+  "regret_recomputed": true,
+  "duplicate_group_rows": 0,
+  "missing_comparison_groups": [],
+  "optimizer_failures": 0,
+  "production_reconciliation": "NOT_MEASURED_WITH_REAL_SLICER"
+}

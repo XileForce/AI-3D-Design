@@ -1,0 +1,770 @@
+{
+  "evidence_class": "synthetic_not_slicer",
+  "benchmark_identity": "b8f98834ab364be96e9a5d2435548865ec1801128fb35938c45cb21395204bf7",
+  "instances": 90,
+  "evaluations_budgeted_runs": 6030,
+  "budgets": [
+    1,
+    3,
+    5,
+    8,
+    12,
+    18,
+    32
+  ],
+  "families": [
+    "baseline_optimal",
+    "batch",
+    "cache_incompatible",
+    "cancel",
+    "cheap_high_value",
+    "conditional",
+    "disconnected",
+    "dominated_pair",
+    "expensive_low_value",
+    "ironing",
+    "large_conditional",
+    "material_incompatible",
+    "misleading",
+    "misleading_history",
+    "missing_evidence",
+    "mixed",
+    "narrow",
+    "none_feasible",
+    "pareto",
+    "quality",
+    "quality_floor",
+    "separable",
+    "strong_pair",
+    "structural",
+    "support_policy",
+    "three_way",
+    "uncertain_geometry",
+    "variable_cost",
+    "warm_start",
+    "weak_pair"
+  ],
+  "references": {
+    "separable:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 868.4904839650197,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 988.6580218776187,
+      "elapsed_seconds": 0.4528832999999395
+    },
+    "mixed:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 966.4257973740623,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1083.4295779918077,
+      "elapsed_seconds": 0.30614420000028986
+    },
+    "conditional:2000": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 748.2064574432671,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 888.9096781715809,
+      "elapsed_seconds": 2.264280300000337
+    },
+    "weak_pair:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 740.3790228691365,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 785.1232436031332,
+      "elapsed_seconds": 0.2988191000004008
+    },
+    "strong_pair:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 948.410750517314,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1183.3932325258484,
+      "elapsed_seconds": 0.2629746999996314
+    },
+    "three_way:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 458.2618860452866,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 700.8942795467988,
+      "elapsed_seconds": 0.32584189999988666
+    },
+    "dominated_pair:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 577.3592120191179,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 819.6502097878441,
+      "elapsed_seconds": 0.3374251000000186
+    },
+    "narrow:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 996.2371086935086,
+      "minimum_material_g": 13.0,
+      "baseline_time_s": 1048.7707459772835,
+      "elapsed_seconds": 0.274145999999746
+    },
+    "disconnected:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1027.9081274522628,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1155.9446721996796,
+      "elapsed_seconds": 0.3471705000001748
+    },
+    "baseline_optimal:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1051.6730843167716,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1051.6730843167716,
+      "elapsed_seconds": 0.31988579999961075
+    },
+    "misleading:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 703.8160843928054,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 925.1411702478515,
+      "elapsed_seconds": 0.2929813999999169
+    },
+    "expensive_low_value:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 979.720472069178,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 980.9299253536728,
+      "elapsed_seconds": 0.24019769999995333
+    },
+    "cheap_high_value:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 623.665258053853,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 978.6404640951264,
+      "elapsed_seconds": 0.2286778999996386
+    },
+    "variable_cost:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 609.1255599065447,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 728.8916061250001,
+      "elapsed_seconds": 0.2560263999998824
+    },
+    "quality:2000": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 711.3421231978631,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1023.0066078235383,
+      "elapsed_seconds": 0.6258387000002585
+    },
+    "quality_floor:2000": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 815.814380492436,
+      "minimum_material_g": 10.5,
+      "baseline_time_s": 962.3683909362853,
+      "elapsed_seconds": 0.7899259999999231
+    },
+    "ironing:2000": {
+      "tier": "medium",
+      "reference_domain_size": 540,
+      "minimum_time_s": 724.0119605612483,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 847.292776866937,
+      "elapsed_seconds": 1.2954303999999865
+    },
+    "structural:2000": {
+      "tier": "medium",
+      "reference_domain_size": 180,
+      "minimum_time_s": 713.4580738664819,
+      "minimum_material_g": 11.5,
+      "baseline_time_s": 825.8866823251785,
+      "elapsed_seconds": 0.3292410000003656
+    },
+    "support_policy:2000": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 643.4649227511562,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 739.7597010575614,
+      "elapsed_seconds": 0.49615910000011354
+    },
+    "material_incompatible:2000": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 789.4017233423984,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 858.3290272430827,
+      "elapsed_seconds": 0.48515390000011394
+    },
+    "uncertain_geometry:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 584.760652513997,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 711.1627744734657,
+      "elapsed_seconds": 0.22480819999964297
+    },
+    "missing_evidence:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 922.79278961124,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 943.3768690388225,
+      "elapsed_seconds": 0.22640329999967435
+    },
+    "warm_start:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 819.5607928273281,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 962.5142227196102,
+      "elapsed_seconds": 0.5995291999997789
+    },
+    "misleading_history:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 710.1830681200785,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 883.9224709121158,
+      "elapsed_seconds": 0.22505679999994754
+    },
+    "batch:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 913.4896288434119,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 927.1257742438347,
+      "elapsed_seconds": 0.23423910000019532
+    },
+    "cancel:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 549.6837108179705,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 648.2633818869584,
+      "elapsed_seconds": 0.023293899999771384
+    },
+    "cache_incompatible:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 720.8666204041264,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 863.6601530573934,
+      "elapsed_seconds": 0.23005830000010974
+    },
+    "none_feasible:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": null,
+      "minimum_material_g": null,
+      "baseline_time_s": 685.0104560903034,
+      "elapsed_seconds": 0.2173729999999523
+    },
+    "pareto:2000": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 884.581493547016,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1030.6158981088354,
+      "elapsed_seconds": 0.24473420000003898
+    },
+    "large_conditional:2000": {
+      "tier": "large",
+      "reference_domain_size": 3240,
+      "minimum_time_s": 670.4165785205303,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 960.1349551500791,
+      "elapsed_seconds": 6.265778400000272
+    },
+    "separable:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 741.9226563366826,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 874.8840892045101,
+      "elapsed_seconds": 0.4021969000000354
+    },
+    "mixed:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1066.221381816682,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1172.4815723623908,
+      "elapsed_seconds": 0.25356449999981123
+    },
+    "conditional:2001": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 818.1747392712642,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 978.263082022246,
+      "elapsed_seconds": 0.522151500000291
+    },
+    "weak_pair:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 629.69973890769,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 675.0786350929855,
+      "elapsed_seconds": 0.3203757000001133
+    },
+    "strong_pair:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 707.8491660543764,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 899.284487731345,
+      "elapsed_seconds": 0.2231234000000768
+    },
+    "three_way:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 636.2099482390813,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 926.8559051166535,
+      "elapsed_seconds": 0.29452889999993204
+    },
+    "dominated_pair:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 778.9825021068079,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 964.8245067252396,
+      "elapsed_seconds": 0.33556129999988116
+    },
+    "narrow:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 842.671008063649,
+      "minimum_material_g": 13.0,
+      "baseline_time_s": 902.3277525607042,
+      "elapsed_seconds": 0.3238089999999829
+    },
+    "disconnected:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 554.2004962689713,
+      "minimum_material_g": 10.0,
+      "baseline_time_s": 657.7355587880037,
+      "elapsed_seconds": 0.21048070000006192
+    },
+    "baseline_optimal:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 840.24754675692,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 840.24754675692,
+      "elapsed_seconds": 0.2517007999999805
+    },
+    "misleading:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 442.5584958203238,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 634.6103833250896,
+      "elapsed_seconds": 0.2184759000001577
+    },
+    "expensive_low_value:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 737.8876928519541,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 739.1950752080107,
+      "elapsed_seconds": 0.22423619999972288
+    },
+    "cheap_high_value:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 703.19293457606,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1099.3728460376442,
+      "elapsed_seconds": 0.23560129999987112
+    },
+    "variable_cost:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 674.2870597713402,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 800.0128662644835,
+      "elapsed_seconds": 0.24222269999972923
+    },
+    "quality:2001": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 455.04730051519596,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 686.5357915444434,
+      "elapsed_seconds": 0.522905400000127
+    },
+    "quality_floor:2001": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 793.7712587580537,
+      "minimum_material_g": 10.5,
+      "baseline_time_s": 1059.9378392321198,
+      "elapsed_seconds": 0.7741097999996782
+    },
+    "ironing:2001": {
+      "tier": "medium",
+      "reference_domain_size": 540,
+      "minimum_time_s": 562.5970391698295,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 670.233000819279,
+      "elapsed_seconds": 1.364639299999908
+    },
+    "structural:2001": {
+      "tier": "medium",
+      "reference_domain_size": 180,
+      "minimum_time_s": 989.2609661441744,
+      "minimum_material_g": 11.5,
+      "baseline_time_s": 1093.1752954866117,
+      "elapsed_seconds": 0.4282687999998416
+    },
+    "support_policy:2001": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 932.5170946737373,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1036.3986713811105,
+      "elapsed_seconds": 0.6853743000001487
+    },
+    "material_incompatible:2001": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 720.8355010217977,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 802.7916297216884,
+      "elapsed_seconds": 0.7880311999997502
+    },
+    "uncertain_geometry:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 963.1756335273931,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1068.4340403247788,
+      "elapsed_seconds": 0.23111799999969662
+    },
+    "missing_evidence:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 611.8430958205995,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 634.2087841689976,
+      "elapsed_seconds": 0.22907480000003488
+    },
+    "warm_start:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 606.3875150052895,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 792.7670037814698,
+      "elapsed_seconds": 0.26944500000035987
+    },
+    "misleading_history:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 759.5823046590576,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 947.4216926841876,
+      "elapsed_seconds": 0.4118519000003289
+    },
+    "batch:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1144.860266820476,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1158.0695840439978,
+      "elapsed_seconds": 0.30500990000018646
+    },
+    "cancel:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 621.8420009425398,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 745.5246821786549,
+      "elapsed_seconds": 0.024102399999719637
+    },
+    "cache_incompatible:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 963.4544497471909,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1098.5765278864662,
+      "elapsed_seconds": 0.2440254999996796
+    },
+    "none_feasible:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": null,
+      "minimum_material_g": null,
+      "baseline_time_s": 957.5184933278467,
+      "elapsed_seconds": 0.2780544999995982
+    },
+    "pareto:2001": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 854.0626100193989,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1029.935813718215,
+      "elapsed_seconds": 0.2648408999998537
+    },
+    "large_conditional:2001": {
+      "tier": "large",
+      "reference_domain_size": 3240,
+      "minimum_time_s": 385.61942953361415,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 634.142844684915,
+      "elapsed_seconds": 10.504966500000137
+    },
+    "separable:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 866.7460682019562,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 965.1119419161838,
+      "elapsed_seconds": 0.3200145999999222
+    },
+    "mixed:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1006.4592313208037,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1043.8997048476408,
+      "elapsed_seconds": 0.2584283000001051
+    },
+    "conditional:2002": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 599.350102201307,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 744.1225214951928,
+      "elapsed_seconds": 0.7721695999998701
+    },
+    "weak_pair:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 683.4522013939281,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 721.6669561287954,
+      "elapsed_seconds": 0.2855627999997523
+    },
+    "strong_pair:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 719.0059503837626,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 918.0878098287919,
+      "elapsed_seconds": 0.2636691999996401
+    },
+    "three_way:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 480.40075963058996,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 767.243240453784,
+      "elapsed_seconds": 0.2513695999996344
+    },
+    "dominated_pair:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 937.2151323811928,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1154.4530846523003,
+      "elapsed_seconds": 0.22914940000009665
+    },
+    "narrow:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1117.0181651423052,
+      "minimum_material_g": 13.0,
+      "baseline_time_s": 1172.5731181073743,
+      "elapsed_seconds": 0.37874850000025617
+    },
+    "disconnected:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 780.1824104755113,
+      "minimum_material_g": 10.0,
+      "baseline_time_s": 910.112459759247,
+      "elapsed_seconds": 0.4135662999997294
+    },
+    "baseline_optimal:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 919.8926361040596,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 919.8926361040596,
+      "elapsed_seconds": 0.34835249999969164
+    },
+    "misleading:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 787.225744411467,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 954.531872873016,
+      "elapsed_seconds": 0.36796149999963745
+    },
+    "expensive_low_value:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 880.8304504125155,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 882.0847032172758,
+      "elapsed_seconds": 0.22528270000020711
+    },
+    "cheap_high_value:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 399.1727505789891,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 799.0269282854782,
+      "elapsed_seconds": 0.2345788000002358
+    },
+    "variable_cost:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 811.4068313275874,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 929.0659934012381,
+      "elapsed_seconds": 0.23684270000012475
+    },
+    "quality:2002": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 431.5760902759119,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 674.1854080692044,
+      "elapsed_seconds": 0.4812997999997606
+    },
+    "quality_floor:2002": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 645.7483911991073,
+      "minimum_material_g": 10.5,
+      "baseline_time_s": 784.4907034834989,
+      "elapsed_seconds": 0.4730008000001362
+    },
+    "ironing:2002": {
+      "tier": "medium",
+      "reference_domain_size": 540,
+      "minimum_time_s": 1017.27034205128,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1117.1810151788077,
+      "elapsed_seconds": 0.954589599999963
+    },
+    "structural:2002": {
+      "tier": "medium",
+      "reference_domain_size": 180,
+      "minimum_time_s": 747.474753832568,
+      "minimum_material_g": 11.5,
+      "baseline_time_s": 847.1543523888997,
+      "elapsed_seconds": 0.3202745999997205
+    },
+    "support_policy:2002": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 719.1886201521046,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 824.4719789989695,
+      "elapsed_seconds": 0.528320000000349
+    },
+    "material_incompatible:2002": {
+      "tier": "medium",
+      "reference_domain_size": 270,
+      "minimum_time_s": 540.3154300247028,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 643.63685979802,
+      "elapsed_seconds": 0.45942939999986265
+    },
+    "uncertain_geometry:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 591.8085316668743,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 689.2204411489851,
+      "elapsed_seconds": 0.22614160000011907
+    },
+    "missing_evidence:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 806.0974992914664,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 825.7805633636722,
+      "elapsed_seconds": 0.2281766000000971
+    },
+    "warm_start:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 518.971413113753,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 684.3487591847822,
+      "elapsed_seconds": 0.23484750000034182
+    },
+    "misleading_history:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 897.6671790234066,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1097.8529181279728,
+      "elapsed_seconds": 0.23197809999965102
+    },
+    "batch:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 913.8792245834494,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 928.0149974109597,
+      "elapsed_seconds": 0.2305343999996694
+    },
+    "cancel:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 1002.3899960793947,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1109.7825036205027,
+      "elapsed_seconds": 0.024589300000116054
+    },
+    "cache_incompatible:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 703.6826175591646,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 821.8063616510742,
+      "elapsed_seconds": 0.2306495999996514
+    },
+    "none_feasible:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": null,
+      "minimum_material_g": null,
+      "baseline_time_s": 647.8577906845629,
+      "elapsed_seconds": 0.21835109999983615
+    },
+    "pareto:2002": {
+      "tier": "small",
+      "reference_domain_size": 135,
+      "minimum_time_s": 834.3422987488686,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 1033.3396548420587,
+      "elapsed_seconds": 0.23249639999994542
+    },
+    "large_conditional:2002": {
+      "tier": "large",
+      "reference_domain_size": 3240,
+      "minimum_time_s": 725.3799106954202,
+      "minimum_material_g": 9.5,
+      "baseline_time_s": 981.2571326986574,
+      "elapsed_seconds": 5.863995700000032
+    }
+  },
+  "failures": {}
+}

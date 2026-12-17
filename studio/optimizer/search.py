@@ -121,6 +121,7 @@ def _interactions(
     limit: int,
     *,
     pool: list[dict[str, Any]] | None = None,
+    reserve: bool = True,
 ) -> list[dict[str, Any]]:
     """Try a pair even when one of the single changes was dominated or not yet evaluated."""
     singles = []
@@ -157,7 +158,7 @@ def _interactions(
 
     # Keep one slot for a combination that is not the best single on both axes.
     # Individually dominated settings can still be the useful pair.
-    reserved = 1 if limit >= 2 else 0
+    reserved = 1 if reserve and limit >= 2 else 0
     primary_limit = max(0, limit - reserved)
     for left_name, right_name in PAIRS:
         if len(out) >= primary_limit:
@@ -341,7 +342,7 @@ def run_apms(
         made_interaction = False
         made_neighborhood = False
 
-    stopping = "SEARCH_SPACE_EXHAUSTED"
+    stopping = "GENERATED_CANDIDATES_EXHAUSTED"
     observed_baseline_s: float | None = None
     auto_rec: dict[str, Any] | None = None
     effective_max_trials = int(budget["max_trials"])
@@ -388,7 +389,8 @@ def run_apms(
             queue = [("neighborhood", row) for row in neighbors] + queue
             made_neighborhood = True
         if not made_interaction and not ablate.get("disable_interaction") and allocation["interaction"] and diverse_complete:
-            interactions = _interactions(baseline, rows, allocation["interaction"], pool=pool)
+            interactions = _interactions(baseline, rows, allocation["interaction"], pool=pool,
+                                         reserve=not ablate.get("disable_interaction_reserve"))
             for irow in interactions:
                 register(irow)
             queue.extend(("interaction", row) for row in interactions)
@@ -401,7 +403,7 @@ def run_apms(
         if project is not None and cancel_requested(project):
             stopping = "cancelled"
             break
-        if new_trials >= effective_max_trials:
+        if new_trials >= effective_max_trials and not (queue[0][0] == "baseline" and pre_evaluated_baseline is not None):
             stopping = "EVALUATION_COST_TOO_HIGH" if (is_dynamic and observed_baseline_s and observed_baseline_s >= 30.0 and new_trials <= 2) else "TRIAL_BUDGET_EXHAUSTED"
             break
         if new_trials > 0 and elapsed() >= effective_discretionary_s:
@@ -542,7 +544,7 @@ def run_apms(
                 )
                 effective_max_trials = min(int(budget["max_trials"]), int(auto_rec["max_trials"]))
                 effective_discretionary_s = min(float(budget["discretionary_seconds"]), float(auto_rec["discretionary_seconds"]))
-                if effective_max_trials <= 1:
+                if int(auto_rec["max_trials"]) <= 1 or effective_max_trials <= new_trials:
                     stopping = "EVALUATION_COST_TOO_HIGH" if observed_baseline_s >= 30.0 else "BASELINE_SUFFICIENT"
                     _persist_journal()
                     break
@@ -596,9 +598,9 @@ def run_apms(
         _expand_search()
         _persist_journal()
 
-    if new_trials >= effective_max_trials and stopping == "SEARCH_SPACE_EXHAUSTED":
+    if new_trials >= effective_max_trials and stopping == "GENERATED_CANDIDATES_EXHAUSTED":
         stopping = "EVALUATION_COST_TOO_HIGH" if (is_dynamic and observed_baseline_s and observed_baseline_s >= 30.0 and new_trials <= 2) else "TRIAL_BUDGET_EXHAUSTED"
-    elif not queue and stopping == "SEARCH_SPACE_EXHAUSTED" and eliminated_level1_2 > 0 and new_trials == 1:
+    elif not queue and stopping == "GENERATED_CANDIDATES_EXHAUSTED" and eliminated_level1_2 > 0 and new_trials == 1:
         stopping = "NO_MEANINGFUL_OPPORTUNITIES"
     decision = select_policy(
         rows,

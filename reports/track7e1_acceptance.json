@@ -1,0 +1,8 @@
+{
+  "production_default": "track6c",
+  "historical_influence_default": false,
+  "production_qualified": false,
+  "physical_print_jobs": 0,
+  "overall": "PARTIAL",
+  "matrix": "docs/TRACK7E1_ACCEPTANCE_MATRIX.md"
+}

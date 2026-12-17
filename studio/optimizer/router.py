@@ -385,7 +385,9 @@ def run_adaptive_hybrid(
         elif urgency == "background" and max_trials is None:
             cap = min(18, int(round(cap * 1.5)))
 
-        budget = effort_budget(eff_arg, max_trials=cap, max_seconds=max_seconds)
+        if max_trials is not None:
+            cap = min(cap, max(1, int(max_trials)))
+        budget = effort_budget(eff_arg, max_trials=max(0, cap - 1), max_seconds=max_seconds)
         merged: list[dict[str, Any]] = [baseline]
         seen_fps = {base_fp}
         for ws in hist_guidance.get("warm_start_candidates") or []:
@@ -421,6 +423,7 @@ def run_adaptive_hybrid(
         # Total new trials = 1 (baseline) + apms_res new_trials (since baseline was pre-evaluated)
         apms_budget = dict(apms_res.get("budget") or {})
         apms_budget["new_trials"] = 1 + int(apms_budget.get("new_trials") or 0)
+        apms_budget["max_trials"] = 1 + int(apms_budget.get("max_trials") or 0)
         apms_budget["reused"] = max(0, int(apms_budget.get("reused") or 0) - 1)
         apms_budget["elapsed_s"] = round(time.perf_counter() - started, 4)
 
