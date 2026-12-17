@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from pathlib import Path
 from random import Random
+from tempfile import TemporaryDirectory
 from threading import Event
 from time import perf_counter
 
@@ -14,7 +15,8 @@ import numpy as np
 from benchmarks.track7e.harness import _write
 from benchmarks.track7e2.replay import PROTOCOL
 from benchmarks.track7e1.benchmark import evaluate_arm
-from benchmarks.track7e1.problems import FAMILIES, Problem
+from benchmarks.track7e1.problems import FAMILIES
+from benchmarks.track7e2.problems import Problem, cache_compatibility_witness, quality_floor_witness
 from studio.optimizer.constraints import pre_slice_constraints, summarize_constraints
 from studio.optimizer.contract import effort_budget, fingerprint
 from studio.optimizer.diversity import Acquisition, MixedDistance, Parameter, relevance
@@ -230,7 +232,16 @@ def instance(job):
                 if metrics["invalid_selection"] or (metrics["regret"] is not None and metrics["regret"] < -1e-9):
                     raise ValueError(f"Invalid selection {family}:{seed}/{universe}/{name}")
             rows.append({"universe": universe, "budget": budget, "expense_budget": expense, "arm": name, **metrics})
+    semantics = {}
+    if family == "quality_floor":
+        semantics = quality_floor_witness(problem)
+    if family == "cache_incompatible":
+        with TemporaryDirectory(prefix="t7cache") as temporary:
+            semantics = cache_compatibility_witness(problem, Path(temporary))
+    if semantics and not all(semantics.values()):
+        raise ValueError(f"Semantic witness failed: {family}:{seed}: {semantics}")
     row = {"family": family, "seed": seed, "tier": problem.tier, "pool_sizes": {k: len(v) for k, v in pools.items()},
+           "semantic_witness": semantics,
            "wall_seconds": perf_counter() - stamp, "rows": rows}
     _write(output, row)
 
@@ -249,9 +260,11 @@ def main():
     suites += [("shared", 32, cap, ("random", "maximin", "geometry", "cost", "adaptive")) for cap in protocol["expense_budgets_seconds"]]
     suites += [("shared", 8, None, tuple(ABLATIONS))]
     suites += [("production", budget, None, ("track6c", "apms_automatic", "apms_standard", "hybrid_7e")) for budget in protocol["trial_budgets"]]
-    sources = [Path(__file__), PROTOCOL, *sorted(Path("studio/optimizer").glob("*.py")), *sorted(Path("benchmarks/track7e1").glob("*.py"))]
+    sources = [Path(__file__), Path(__file__).with_name("problems.py"), PROTOCOL,
+               Path("studio/slicer.py"), Path("studio/assessment.py"),
+               *sorted(Path("studio/optimizer").glob("*.py")), *sorted(Path("benchmarks/track7e1").glob("*.py"))]
     context = {"split": args.split, "seeds": seeds, "suites": suites, "families": FAMILIES,
-               "sources": {p.as_posix().split("/")[-1]: fingerprint(p.read_text(encoding="utf-8")) for p in sources}}
+               "sources": {p.resolve().relative_to(Path.cwd()).as_posix(): fingerprint(p.read_text(encoding="utf-8")) for p in sources}}
     identity = fingerprint(context)
     root = args.output
     manifest = root / "manifest.json"

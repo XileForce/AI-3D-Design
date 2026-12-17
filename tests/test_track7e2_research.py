@@ -4,8 +4,8 @@ from itertools import product
 import numpy as np
 import pytest
 
-from benchmarks.track7e1.problems import Problem
 from benchmarks.track7e2.experiment import instance
+from benchmarks.track7e2.problems import Problem, cache_compatibility_witness, quality_floor_witness
 from benchmarks.track7e2.summarize import summarize
 from studio.optimizer.diversity import Acquisition, MixedDistance, Parameter, relevance
 
@@ -89,3 +89,15 @@ def test_summary_rejects_missing_population_and_budget_overruns(tmp_path):
     shard.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="Budget violation"):
         summarize(tmp_path, allow_incomplete=True)
+
+
+def test_quality_floor_repair_does_not_authorize_ineligible_coarse_layer():
+    problem = Problem("quality_floor", 3000)
+    witnesses = quality_floor_witness(problem)
+    assert all(witnesses.values()), witnesses
+
+
+def test_incompatible_slicer_cache_reassesses_same_geometry(tmp_path):
+    problem = Problem("cache_incompatible", 3000)
+    witnesses = cache_compatibility_witness(problem, tmp_path)
+    assert all(witnesses.values()), witnesses
