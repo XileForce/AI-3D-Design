@@ -31,9 +31,23 @@ The mean selection gap was zero in these arms except expanded controlled Hybrid 
 
 Use a fresh checkpoint directory after changing experiment sources. A development checkpoint may be summarized with `--allow-incomplete`, which records the missing population and must not be presented as a completed run.
 
-## Not yet demonstrated
+## Completed legacy development sweep
 
-- Completed development, validation, or final held-out populations; one million meaningful executions; paired held-out conclusions; exhaustive interaction, quantity, stopping, and historical transfer comparisons.
-- Independently validated repairs to `quality_floor` and `cache_incompatible`; an independent 7E.2 trace/qualification audit with all corruption controls.
-- New frozen-reference execution, typed acquisition closure, or uninterrupted/resumed complete simulated Full. The earlier synthetic 7D.3 execution and partial harness are Track 7E.1 evidence only.
+The original development run completed all 3,000 instances (30 families × 100 seeds), 957,000 design cells, in 1,904.67 seconds. Aggregation accounted for all 319 comparison groups. Checkpoint identity: `583b09f18b21b4fa52960d7d5a5aead4598c93ecb5d092b29491e79109f40d6b`. This predates the repaired families and the matched-trial, quantity, and history suites; it is not interchangeable with a current-protocol checkpoint.
+
+Budget-8 conditional mean normalized regret by candidate pool:
+
+| Universe | Random | Maximin | Mixed | Geometry-weighted | Adaptive | Controlled Hybrid |
+|---|---:|---:|---:|---:|---:|---:|
+| Shared | 10.37% | 6.94% | 6.49% | 4.63% | 8.19% | 19.13% |
+| Production | 15.68% | 15.64% | 15.64% | 15.64% | 15.64% | 18.83% |
+| Expanded | 15.42% | 14.43% | 16.15% | 16.18% | 15.77% | 19.37% |
+
+The production pool left a mean generation gap of 97.16 seconds, versus 81.43 in the expanded pool. Shared-pool Maximin and Hybrid still used different mean realized trial counts (7.77 vs. 2.30), so this sweep does not isolate ordering from budget. Geometry weighting helped in the shared pool but not in the expanded pool. These are development observations, not strategy-selection results.
+
+## Qualification progress and outstanding gates
+
+- The newer validation protocol and the final held-out population have not been observed complete. The current protocol does not yet cover every required frozen arm, supplemental budget, or ablation. The 30-instance updated development pilot is not a full current-protocol development sweep.
+- Compiler/quality-floor and cache-invalidation witnesses pass targeted tests, but no complete current-protocol independent family acceptance has been reported. The independent trace audit reconstructs controlled outcomes and checks order on deterministic replay samples; native rows are not fully audited, and the historical-snapshot corruption control remains missing.
+- Uninterrupted simulated Full and resume after jobs 4, 9, and 15 matched outcomes and 541 mock launches, but both were `MOCK_INCOMPLETE`: 147 of 222 jobs passed, with 75 unavailable. Original fixtures, frozen workstation execution, and typed acquisition closure remain outstanding.
 - Production integration of a new engine, real Bambu Studio results, physical finish/fit/strength, or permission to change the production default.
