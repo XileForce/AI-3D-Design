@@ -5,8 +5,10 @@ import numpy as np
 import pytest
 
 from benchmarks.track7e2.experiment import instance
+from benchmarks.track7e2.policy import InteractionCoverage, Progress
 from benchmarks.track7e2.problems import Problem, cache_compatibility_witness, quality_floor_witness
 from benchmarks.track7e2.summarize import summarize
+from benchmarks.track7e2.transfer import guidance, synthetic_history
 from studio.optimizer.diversity import Acquisition, MixedDistance, Parameter, relevance
 
 
@@ -101,3 +103,54 @@ def test_incompatible_slicer_cache_reassesses_same_geometry(tmp_path):
     problem = Problem("cache_incompatible", 3000)
     witnesses = cache_compatibility_witness(problem, tmp_path)
     assert all(witnesses.values()), witnesses
+
+
+def test_interaction_reserve_keeps_pair_after_both_singles_fail():
+    keys = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    coverage = InteractionCoverage(keys, ((0, 1),))
+    for index in (0, 1, 2):
+        coverage.observe(index)
+    assert coverage.trials == 0
+    assert coverage.novelty().tolist() == [0, 0, 0, 1]
+    coverage.observe(3)
+    assert coverage.trials == 1
+    assert not coverage.novelty().any()
+
+
+def test_cost_aware_stopping_respects_quantity_and_coverage():
+    for quantity, should_stop in ((1, True), (100, False)):
+        progress = Progress(quantity)
+        for index in range(4):
+            progress.observe(index, (500, 5, 20, True, True))
+        assert not progress.stop("adaptive", 20, .5, 0)
+        assert progress.stop("adaptive", 20, .5, 1) == should_stop
+        assert progress.heuristic_value(20, .5) < 0 if should_stop else progress.heuristic_value(20, .5) > 0
+
+
+def test_comparison_matches_hybrid_realized_trials(tmp_path):
+    path = tmp_path / "experiment.json"
+    instance(("expensive_low_value", 3000, path, [("shared", 8, None,
+              ("hybrid_fixed_pool", "matched_maximin", "matched_random", "matched_adaptive"))]))
+    hybrid, *matched = json.loads(path.read_text())["rows"]
+    assert hybrid["evaluations"] < 8
+    assert all(row["evaluations"] == row["matched_realized_trials"] == hybrid["evaluations"] for row in matched)
+
+
+@pytest.mark.parametrize("scenario", ["conflicting", "sparse", "unknown_geometry", "variant", "calibration", "quality"])
+def test_protected_history_rejects_unreliable_guidance(scenario):
+    problem = Problem("warm_start", 3000)
+    baseline = problem.key(problem.baseline)
+    candidates = [baseline, *(problem.key(config) for config in problem.domain() if problem.key(config) != baseline)]
+    target, records, identity = synthetic_history(problem, candidates, scenario)
+    assert guidance(target, records, candidates, identity, protected=True) == (None, 0)
+
+
+def test_history_shrinkage_preserves_reasonable_guidance():
+    problem = Problem("warm_start", 3000)
+    baseline = problem.key(problem.baseline)
+    candidates = [baseline, *(problem.key(config) for config in problem.domain() if problem.key(config) != baseline)]
+    target, records, identity = synthetic_history(problem, candidates, "relevant")
+    candidate, influence = guidance(target, records, candidates, identity, protected=True)
+    assert candidate[:3] == problem.targets
+    assert 0 < influence < 1
+    assert guidance(target, [records[0]] * 20, candidates, identity, protected=True) == (None, 0)

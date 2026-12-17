@@ -13,7 +13,9 @@ from time import perf_counter
 import numpy as np
 
 from benchmarks.track7e.harness import _write
+from benchmarks.track7e2.policy import InteractionCoverage, Progress
 from benchmarks.track7e2.replay import PROTOCOL
+from benchmarks.track7e2.transfer import SCENARIOS, guidance, synthetic_history
 from benchmarks.track7e1.benchmark import evaluate_arm
 from benchmarks.track7e1.problems import FAMILIES
 from benchmarks.track7e2.problems import Problem, cache_compatibility_witness, quality_floor_witness
@@ -30,7 +32,7 @@ ORDERED = {"layer_height_mm", "infill_density_pct", "wall_loops"}
 PROJECTIONS = ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (3, 2), (8, 7), (8, 6), (0, 1, 2))
 INTERACTIONS = {tuple(sorted(pair)) for pair in PROJECTIONS}
 ARMS = ("random", "coordinate", "cost_threshold", "maximin", "mixed", "geometry", "projection", "cost",
-        "local", "adaptive", "apms_fixed_pool", "hybrid_fixed_pool")
+        "pairwise", "local", "adaptive", "apms_fixed_pool", "hybrid_fixed_pool")
 ABLATIONS = {
     "no_numeric": {"numeric": False},
     "no_categorical": {"categorical": False},
@@ -41,7 +43,11 @@ ABLATIONS = {
     "no_cost": {"cost": False},
     "no_stopping": {"stopping": False},
     "no_quantity": {"quantity": False},
+    "no_interactions": {"interaction": False},
 }
+STOPPING = ("fixed", "stagnation", "diversity", "interactions", "expected_improvement", "cost_adjusted", "opportunity_bound")
+QUANTITIES = (1, 5, 10, 25, 100)
+MATCHED = ("maximin", "random", "adaptive")
 
 
 def expanded_keys(keys, baseline):
@@ -121,7 +127,8 @@ def schedule(problem, keys, possible, trial_budget, expense_budget, arm, *, vari
     options = {"numeric": arm not in {"maximin", "random", "coordinate", "cost_threshold"},
                "geometry": arm in {"geometry", "cost", "adaptive"}, "cost": arm in {"cost", "adaptive"},
                "projection": arm in {"projection", "adaptive"}, "local": arm in {"coordinate", "local", "adaptive"},
-               "quantity": True, "stopping": arm in {"adaptive", "cost_threshold"}, **(variant or {})}
+               "interaction": arm in {"pairwise", "adaptive"},
+               "quantity": problem.brief.expected_production_quantity, "stopping": arm == "adaptive", **(variant or {})}
     distance_id = tuple(options.get(k, True) for k in ("numeric", "geometry", "categorical", "conditional"))
     if distance_cache is None:
         distance_cache = {}
@@ -135,13 +142,21 @@ def schedule(problem, keys, possible, trial_budget, expense_budget, arm, *, vari
         distance_cache[distance_id] = MixedDistance(assignments, parameters, weights=weights, numeric=options["numeric"],
                                                     categorical=options.get("categorical", True),
                                                     conditional=options.get("conditional", True))
-    projections = tuple(tuple(tuple(key[i] for i in fields) for key in keys) for fields in PROJECTIONS) if options["projection"] else ()
+    if options["projection"] and "projections" not in distance_cache:
+        distance_cache["projections"] = tuple(tuple(tuple(key[i] for i in fields) for key in keys) for fields in PROJECTIONS)
+    projections = distance_cache["projections"] if options["projection"] else ()
     acquisition = Acquisition(distance_cache[distance_id], projections)
     allowed = np.ones(len(keys), dtype=bool)
     best, incumbent, choice = None, None, 0
     costs = None
-    stale = 0
-    quantity = problem.brief.expected_production_quantity if options["quantity"] else 1
+    progress = Progress(int(options["quantity"] or 1))
+    interactions = InteractionCoverage(keys, PROJECTIONS) if options["interaction"] else None
+    history_index, history_weight = None, 0.
+    if options.get("history"):
+        target, observations, identity = synthetic_history(problem, keys, options["history"])
+        recommended, history_weight = guidance(target, observations, keys, identity, protected=options["protected"])
+        if recommended is not None:
+            history_index = keys.index(recommended)
     stopping = "BUDGET_OR_POOL"
     for index in range(trial_budget):
         if choice is None:
@@ -151,9 +166,10 @@ def schedule(problem, keys, possible, trial_budget, expense_budget, arm, *, vari
             stopping = "EXPENSE_BUDGET"
             break
         if all(outcome[3:]) and (best is None or outcome[0] < best):
-            incumbent, best, stale = choice, outcome[0], 0
-        else:
-            stale += 1
+            incumbent, best = choice, outcome[0]
+        progress.observe(choice, outcome)
+        if interactions is not None:
+            interactions.observe(choice)
         acquisition.observe(choice)
         if not index and options["cost"]:
             changes = acquisition.distance.to(0)
@@ -161,19 +177,47 @@ def schedule(problem, keys, possible, trial_budget, expense_budget, arm, *, vari
         if problem.family == "cancel":
             stopping = "CANCELLED"
             break
-        if options["stopping"] and ((arm == "cost_threshold" and outcome[2] > 8)
-                or (stale >= 4 and quantity * max(0, oracle.trace[0][1][0] - (best or oracle.trace[0][1][0])) < 2 * oracle.spent)):
-            stopping = "HEURISTIC_LOW_VALUE"
-            break
         if index + 1 == trial_budget:
             break
-        center = incumbent if options["local"] and (arm == "coordinate" or index % 3 == 2) else None
-        choice = int(np.argmax(acquisition.available)) if arm in {"random", "cost_threshold"} and acquisition.available.any() else (
-            acquisition.choose(allowed, estimated_cost=costs, center=center, projection=options["projection"]))
+        center = None
+        if options["local"]:
+            if arm == "coordinate":
+                center = incumbent
+            elif arm == "local":
+                center = incumbent if index >= 2 else None
+            elif progress.gains and any(gain > 0 for gain in progress.gains[-3:]):
+                center = progress.center(index, adaptive=True)
+        if interactions is not None and (arm == "pairwise" or index % 3 == 1):
+            interaction_novelty = interactions.novelty()
+            interaction_pool = acquisition.available & (interaction_novelty > 0)
+        else:
+            interaction_pool = np.zeros(len(keys), dtype=bool)
+        if interaction_pool.any():
+            best_novelty = np.max(interaction_novelty[interaction_pool])
+            choice = acquisition.choose(interaction_pool & (interaction_novelty == best_novelty), estimated_cost=costs)
+        else:
+            choice = int(np.argmax(acquisition.available)) if arm in {"random", "cost_threshold"} and acquisition.available.any() else (
+                acquisition.choose(allowed, estimated_cost=costs, center=center, projection=options["projection"]))
+        if (index == 1 and history_index is not None and acquisition.available[history_index]
+                and (not options["protected"] or acquisition.nearest[history_index] + history_weight >= acquisition.nearest[choice])):
+            choice = history_index
+        if choice is None:
+            break
+        predicted = costs[choice] if costs is not None else sum(progress.costs) / len(progress.costs)
+        policy = options.get("stop_policy", "adaptive" if options["stopping"] else "fixed")
+        if (arm == "cost_threshold" and progress.costs[0] > 8) or progress.stop(
+            policy, predicted, acquisition.nearest[choice], interactions.trials if interactions else 0,
+        ):
+            stopping = "HEURISTIC_LOW_VALUE"
+            break
     return oracle, keys[incumbent] if incumbent is not None else None, stopping
 
 
-def summarize_run(oracle, pick, stopping, pool, exact, baseline, seconds, targets):
+def has_target(config, targets):
+    return bool(targets and tuple(config[:len(targets)]) == targets)
+
+
+def summarize_run(oracle, pick, stopping, pool, exact, baseline, seconds, targets, *, candidates=(), quantity=1):
     eligible = [value[0] for _, value in oracle.trace if all(value[3:])]
     evaluated = min(eligible, default=None)
     selected = next((value[0] for key, value in oracle.trace if key == pick and all(value[3:])), None)
@@ -185,7 +229,16 @@ def summarize_run(oracle, pick, stopping, pool, exact, baseline, seconds, target
         "evaluations": len(oracle.trace), "expense": oracle.spent, "overhead": seconds, "stopping": stopping,
         "retention": min(1., max(0., (baseline - selected) / (baseline - exact))) if selected is not None and exact is not None and baseline - exact >= 5 else
                      (0. if exact is not None and baseline - exact >= 5 else None),
-        "interaction_selected": tuple(pick[:len(targets)]) == targets if pick and targets else None,
+        "quantity": quantity,
+        "net_elapsed_benefit_s": (baseline - selected) * quantity - oracle.spent if selected is not None else None,
+        "candidate_coverage": len(oracle.trace) / len(candidates) if candidates else None,
+        "interaction_generated": any(has_target(key, targets) for key in candidates) if targets else None,
+        "interaction_evaluated": any(has_target(key, targets) for key, _ in oracle.trace) if targets else None,
+        "interaction_discovered": any(has_target(key, targets) and all(value[3:]) and value[0] < baseline
+                                      for key, value in oracle.trace) if targets else None,
+        "interaction_selected": has_target(pick, targets) if pick and targets else None,
+        "unsuccessful_interaction_cost_s": sum(value[2] for key, value in oracle.trace if has_target(key, targets)
+                                               and (not all(value[3:]) or value[0] >= baseline)) if targets else None,
         "trace": [[fingerprint(key)[:16], *outcome] for key, outcome in oracle.trace],
     }
 
@@ -213,12 +266,34 @@ def instance(job):
     baseline = domain[baseline_key][0]
     targets = problem.targets[:3 if family == "three_way" else 2] if family in {"weak_pair", "strong_pair", "dominated_pair", "three_way"} else ()
     rows = []
+    universe_caches = {}
     for universe, budget, expense, arms in suites:
         pool = pools[universe]
         attainable = min((domain[k][0] for k in pool if all(domain[k][3:])), default=None)
-        caches = {}
+        caches = universe_caches.setdefault(universe, {})
+        hybrid_trials = None
         for name in arms:
             variant = ABLATIONS.get(name)
+            arm = name
+            quantity = problem.brief.expected_production_quantity
+            actual_cap = budget
+            if name.startswith("history_"):
+                label, scenario = name.removeprefix("history_").split("_", 1)
+                variant = {"history": scenario, "protected": label == "protected"}
+            if name.startswith("stop_"):
+                variant = {"stop_policy": name.removeprefix("stop_")}
+            if name.startswith("q"):
+                tag, arm = name.split("_", 1)
+                quantity = int(tag[1:])
+                variant = {"quantity": quantity} if arm == "adaptive" else None
+            if name.startswith("matched_"):
+                arm = name.removeprefix("matched_")
+                if hybrid_trials is None:
+                    raise ValueError("Matched trials require a preceding Hybrid control")
+                actual_cap = hybrid_trials
+                variant = {"stopping": False} if arm == "adaptive" else None
+            if variant is not None:
+                arm = "adaptive"
             start = perf_counter()
             if name in {"track6c", "apms_automatic", "apms_standard", "hybrid_7e"}:
                 native = evaluate_arm(problem, proposed["proposals"], domain, name, budget)
@@ -226,9 +301,16 @@ def instance(job):
                            "evaluations": native["evaluations"], "expense": native["simulated_cost_s"],
                            "overhead": native["wall_seconds"], "selected_seconds": native["selected_time_s"], "native": True}
             else:
-                oracle, pick, stop = schedule(problem, pool, domain, budget, expense, "adaptive" if variant else name,
+                oracle, pick, stop = schedule(problem, pool, domain, actual_cap, expense, arm,
                                               variant=variant, distance_cache=caches)
-                metrics = summarize_run(oracle, pick, stop, attainable, exact, baseline, perf_counter() - start, targets)
+                if name == "hybrid_fixed_pool":
+                    hybrid_trials = len(oracle.trace)
+                if name.startswith("matched_") and len(oracle.trace) != actual_cap:
+                    raise ValueError(f"Unmatched realized trials: {family}:{seed}/{universe}/{name}")
+                metrics = summarize_run(oracle, pick, stop, attainable, exact, baseline, perf_counter() - start, targets,
+                                        candidates=pool, quantity=quantity)
+                if name.startswith("matched_"):
+                    metrics["matched_realized_trials"] = actual_cap
                 if metrics["invalid_selection"] or (metrics["regret"] is not None and metrics["regret"] < -1e-9):
                     raise ValueError(f"Invalid selection {family}:{seed}/{universe}/{name}")
             rows.append({"universe": universe, "budget": budget, "expense_budget": expense, "arm": name, **metrics})
@@ -256,11 +338,17 @@ def main():
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     first, last = protocol["split_seeds"][args.split]
     seeds = list(range(first, last + 1))[:args.limit]
-    suites = [(pool, budget, None, ARMS) for pool, budget in product(("shared", "production", "expanded"), protocol["trial_budgets"])]
-    suites += [("shared", 32, cap, ("random", "maximin", "geometry", "cost", "adaptive")) for cap in protocol["expense_budgets_seconds"]]
+    suites = [(pool, budget, None, ARMS + tuple(f"matched_{arm}" for arm in MATCHED))
+              for pool, budget in product(("shared", "production", "expanded"), protocol["trial_budgets"])]
+    suites += [("shared", 32, cap, ("random", "maximin", "geometry", "cost", "adaptive", "apms_fixed_pool", "hybrid_fixed_pool"))
+               for cap in protocol["expense_budgets_seconds"]]
     suites += [("shared", 8, None, tuple(ABLATIONS))]
+    suites += [("shared", 18, None, tuple(f"stop_{p}" for p in STOPPING) +
+                tuple(f"q{q}_{arm}" for q, arm in product(QUANTITIES, ("adaptive", "maximin", "random"))))]
+    suites += [("shared", 8, None, tuple(f"history_{mode}_{scenario}" for mode, scenario in
+                                       product(("protected", "raw"), SCENARIOS)))]
     suites += [("production", budget, None, ("track6c", "apms_automatic", "apms_standard", "hybrid_7e")) for budget in protocol["trial_budgets"]]
-    sources = [Path(__file__), Path(__file__).with_name("problems.py"), PROTOCOL,
+    sources = [PROTOCOL, *sorted(Path(__file__).parent.glob("*.py")),
                Path("studio/slicer.py"), Path("studio/assessment.py"),
                *sorted(Path("studio/optimizer").glob("*.py")), *sorted(Path("benchmarks/track7e1").glob("*.py"))]
     context = {"split": args.split, "seeds": seeds, "suites": suites, "families": FAMILIES,

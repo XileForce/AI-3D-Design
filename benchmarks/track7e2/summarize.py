@@ -43,6 +43,12 @@ def metrics(rows):
         "mean_generation_regret_s": average(delta(row, "generated", "reference") for row in rows),
         "mean_scheduling_regret_s": average(delta(row, "evaluated", "generated") for row in rows),
         "mean_selection_regret_s": average(delta(row, "selected_seconds", "evaluated") for row in rows),
+        "mean_net_elapsed_benefit_s": average(row.get("net_elapsed_benefit_s") for row in rows),
+        "mean_candidate_coverage": average(row.get("candidate_coverage") for row in rows),
+        "interaction_generation_rate": average(row.get("interaction_generated") for row in rows),
+        "interaction_evaluation_rate": average(row.get("interaction_evaluated") for row in rows),
+        "interaction_discovery_rate": average(row.get("interaction_discovered") for row in rows),
+        "mean_unsuccessful_interaction_cost_s": average(row.get("unsuccessful_interaction_cost_s") for row in rows),
         "interaction_selections": sum(bool(row.get("interaction_selected")) for row in rows) if not rows[0].get("native") else None,
     }
 
@@ -101,6 +107,7 @@ def summarize(root, *, allow_incomplete=False):
             **result,
             "paired_vs_maximin": paired(rows, grouped.get((pool, budget, expense, "maximin"), {})),
             "paired_vs_adaptive": paired(rows, grouped.get((pool, budget, expense, "adaptive"), {})),
+            "paired_vs_hybrid": paired(rows, grouped.get((pool, budget, expense, "hybrid_fixed_pool"), {})),
         })
     return {
         "evidence": "SYNTHETIC", "checkpoint": manifest["identity"], "split": manifest["split"],
