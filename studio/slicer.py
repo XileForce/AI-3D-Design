@@ -50,6 +50,7 @@ NOZZLE_PROCESS_MAP = {
 
 MATERIAL_FILAMENT_MAP = {
     "pla": "Bambu PLA Basic @BBL H2D.json",
+    "pla_aero": "Bambu PLA Aero @BBL H2D.json",
     "generic_pla": "Generic PLA @BBL H2D.json",
     "pla_cf": "Bambu PLA-CF @BBL H2D.json",
     "petg": "Bambu PETG HF @BBL H2D.json",

@@ -46,6 +46,7 @@ def _num(record: dict[str, Any], key: str, default: float = 0.0) -> float:
 # the bond itself is then an assumption.
 FAMILIES: dict[str, str] = {
     "pla": "pla",
+    "pla_aero": "pla",
     "pla_cf": "pla",
     "support_pla": "pla",
     "pva": "pla",

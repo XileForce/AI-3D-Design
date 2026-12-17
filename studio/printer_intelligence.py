@@ -291,6 +291,8 @@ def _material_key_from_type(material_name: str) -> str:
         return "pva"
     if "tpu" in text:
         return "tpu_90a" if "90" in text else "tpu_95a"
+    if "pla" in text and "aero" in text:
+        return "pla_aero"
     if "pla" in text and "cf" in text:
         return "pla_cf"
     if "pa" in text and "cf" in text:
@@ -590,7 +592,10 @@ def plan_dual_nozzle_assignment(
         materials_used.append(mat)
         size = tuple(float(v) for v in (part.get("printable_size_mm") or (0, 0, 0)))
         # Match loaded spool first
-        matched_spool = next((s for s in spools if _material_key_from_type(str(s.get("material"))) == mat), None)
+        matched_spool = next(
+            (s for s in spools if _material_key_from_type(f"{s.get('brand') or ''} {s.get('material') or ''}") == mat),
+            None,
+        )
         reported_side = None
         if matched_spool and matched_spool.get("routing_known") is not False and matched_spool.get("nozzle_target") in {"left", "right"}:
             reported_side = str(matched_spool["nozzle_target"])
@@ -717,7 +722,10 @@ def recheck_prepared_project(record: dict[str, Any], current_printer_config: dic
     if prepared_checksum and live_checksum and prepared_checksum != live_checksum:
         mismatches.append("Published geometry changed after this project was prepared.")
     wanted = [str(item) for item in (record.get("filament_assignments") or []) if item]
-    loaded = {_material_key_from_type(str(spool.get("material") or "")) for spool in _loaded_spools(current_printer_config)}
+    loaded = {
+        _material_key_from_type(f"{spool.get('brand') or ''} {spool.get('material') or ''}")
+        for spool in _loaded_spools(current_printer_config)
+    }
     if wanted and loaded:
         for material in wanted:
             if _material_key_from_type(material) not in loaded:
