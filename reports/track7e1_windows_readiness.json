@@ -1,0 +1,16 @@
+{
+  "evidence_class": "observed_windows_cloud_preflight",
+  "command": ".\\scripts\\Validate-Track7E.ps1 -Mode Preflight",
+  "status": "BLOCKED_DEPENDENCY",
+  "exit_code": 2,
+  "production_engine": "track6c",
+  "historical_influence_default": false,
+  "promotion_status": "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION",
+  "missing": [
+    "Bambu Studio executable and version",
+    "Bambu Lab H2D 0.4 mm machine preset",
+    "H2D 0.4 mm process/material combinations for Bambu PLA Basic, Generic PETG, and Bambu PETG HF"
+  ],
+  "production_qualified": false,
+  "physical_print_jobs": 0
+}
