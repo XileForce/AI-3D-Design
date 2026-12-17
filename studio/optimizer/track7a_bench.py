@@ -232,6 +232,19 @@ def _evaluate(scenario: str, seed: int) -> Callable[[dict[str, Any]], dict[str, 
     return evaluate
 
 
+REGRET_TOLERANCE = 1e-6
+
+
+def _compute_regret(value: float | None, optimum: float | None, *, context: str) -> float | None:
+    """Compute non-negative regret; fail loudly on materially negative regret."""
+    if value is None or optimum is None:
+        return None
+    diff = float(value) - float(optimum)
+    if diff < -REGRET_TOLERANCE:
+        raise ValueError(f"Benchmark integrity failure ({context}): negative regret {diff:.6g} < -{REGRET_TOLERANCE}")
+    return 0.0 if diff < 0.0 else diff
+
+
 def _selected_time(result: dict[str, Any]) -> float | None:
     selected = result.get("selected") or {}
     value = ((selected.get("objectives") or {}).get("time_s") or {}).get("value")
@@ -368,8 +381,8 @@ def run_track7a_suite(
             previous = run_track7_apms(proposals, _evaluate(scenario, seed), objective="fastest", budget=budget, brief=brief, features={"blockers": []})
             t7a = _selected_time(current)
             t7 = _selected_time(previous)
-            r7a = None if optimum is None or t7a is None else max(0.0, t7a - optimum)
-            r7 = None if optimum is None or t7 is None else max(0.0, t7 - optimum)
+            r7a = _compute_regret(t7a, optimum, context=f"{scenario}:seed={seed}:track7a")
+            r7 = _compute_regret(t7, optimum, context=f"{scenario}:seed={seed}:track7")
             row_entry: dict[str, Any] = {
                 "seed": seed,
                 "held_out": seed in held_out,
@@ -398,7 +411,9 @@ def run_track7a_suite(
                 if optimum is not None:
                     for opt_name, val in c_res.items():
                         if val is not None:
-                            challenger_regrets[opt_name].append(max(0.0, val - optimum))
+                            reg = _compute_regret(val, optimum, context=f"{scenario}:seed={seed}:{opt_name}")
+                            if reg is not None:
+                                challenger_regrets[opt_name].append(reg)
             rows.append(row_entry)
 
         held = [row for row in rows if row["held_out"] and row["track7a_regret_s"] is not None and row["track7_regret_s"] is not None]
@@ -422,7 +437,9 @@ def run_track7a_suite(
                     res = run_apms(proposals, _evaluate(scenario, seed), objective="fastest", budget=b_cfg, brief=brief, features={"blockers": []})
                     val = _selected_time(res)
                     if opt is not None and val is not None:
-                        regrets_7a.append(max(0.0, val - opt))
+                        reg = _compute_regret(val, opt, context=f"sweep:{scenario}:seed={seed}:budget={b_count}")
+                        if reg is not None:
+                            regrets_7a.append(reg)
             budget_sweep[str(b_count)] = {
                 "mean_regret_s": None if not regrets_7a else round(sum(regrets_7a) / len(regrets_7a), 4),
                 "samples": len(regrets_7a),

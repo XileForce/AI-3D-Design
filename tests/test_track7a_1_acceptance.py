@@ -100,7 +100,8 @@ def test_workstation_harness_mock_slicing_and_resume(tmp_path: Path):
     state = json.loads(state_path.read_text(encoding="utf-8"))
     keys = list(state["completed"].keys())
     trimmed = {k: state["completed"][k] for k in keys[:6]}
-    state_path.write_text(json.dumps({"mode": "smoke", "completed": trimmed}), encoding="utf-8")
+    state["completed"] = trimmed
+    state_path.write_text(json.dumps(state), encoding="utf-8")
 
     calls.clear()
     resumed = run_harness(report_path, budget=3, mode="smoke", resume=True, slicer=mock_slicer)

@@ -127,10 +127,28 @@ def _support_required() -> trimesh.Trimesh:
 
 
 def _support_free_corrected() -> trimesh.Trimesh:
-    # Same envelope as _support_required, with a 45-degree chamfered support rib underneath.
-    column = trimesh.creation.box(extents=(12.0, 14.0, 24.0)).apply_translation((-12.0, 0.0, 12.0))
-    arm = trimesh.creation.box(extents=(24.0, 14.0, 6.0)).apply_translation((6.0, 0.0, 19.0))
-    rib = _triangular_prism(-7.0, 18.0, 0.0, 17.0, 14.0)
+    # Vertical column with a 51-deg chamfered support rib fully supporting the arm underside.
+    column = trimesh.creation.box(extents=(12.0, 14.0, 28.0)).apply_translation((-12.0, 0.0, 14.0))
+    arm = trimesh.creation.box(extents=(18.0, 14.0, 6.0)).apply_translation((3.0, 0.0, 25.0))
+    # Right-triangle gusset with vertical leg along x=-6.5 (z=0..22.5) and top leg supporting arm up to x=12, z=22.5
+    hy = 7.0
+    verts = np.array([
+        [-6.5, -hy, 0.0],
+        [-6.5, -hy, 22.5],
+        [12.0, -hy, 22.5],
+        [-6.5, hy, 0.0],
+        [-6.5, hy, 22.5],
+        [12.0, hy, 22.5],
+    ])
+    faces = np.array([
+        [0, 1, 2],
+        [3, 5, 4],
+        [0, 4, 1], [0, 3, 4],
+        [1, 5, 2], [1, 4, 5],
+        [2, 3, 0], [2, 5, 3],
+    ])
+    rib = trimesh.Trimesh(vertices=verts, faces=faces, process=True)
+    rib.fix_normals()
     return _ground(_union([column, arm, rib]))
 
 
@@ -214,15 +232,44 @@ def build_fixtures(folder: Path) -> list[dict[str, Any]]:
 
 
 def optional_local_projects() -> list[dict[str, Any]]:
-    names = (
-        "projects/saturn_v_180_petg",
-        "projects/demos/dragon_display_base",
-    )
-    rows = []
     root = Path(__file__).resolve().parents[2]
-    for name in names:
-        path = root / name
-        rows.append({"name": name, "present": path.is_dir(), "status": "AVAILABLE" if path.is_dir() else "FIXTURE_UNAVAILABLE"})
-    rows.append({"name": "original_f1_engine_cluster", "present": False, "status": "FIXTURE_UNAVAILABLE", "note": "Local archive only."})
-    rows.append({"name": "corrected_f1_engine_cluster", "present": False, "status": "FIXTURE_UNAVAILABLE", "note": "Local archive only."})
+    candidates = [
+        ("saturn_v_rocket_body", root / "projects" / "saturn_v_180_petg" / "exports" / "stl" / "rocket_body.stl", "petg", "automatic"),
+        (
+            "original_f1_engine_cluster",
+            root / "projects" / "saturn_v_180_petg" / "archive" / "failed" / "20261216T060140-421dafec-c680a553" / "exports" / "stl" / "f1_engine_cluster.stl",
+            "petg",
+            "strict_support_free",
+        ),
+        ("corrected_f1_engine_cluster", root / "projects" / "saturn_v_180_petg" / "exports" / "stl" / "f1_engine_cluster_print.stl", "petg", "strict_support_free"),
+    ]
+    dragon_path = None
+    for ddir in (
+        root / "projects" / "track6c-dragon" / "exports" / "stl",
+        root / "projects" / "demos" / "dragon_display_base" / "exports" / "stl",
+        root / "projects" / "medieval-dragon" / "exports" / "stl",
+    ):
+        if ddir.is_dir():
+            stls = sorted(ddir.glob("*.stl"))
+            if stls:
+                dragon_path = stls[0]
+                break
+    candidates.append(("dragon", dragon_path or (root / "projects" / "track6c-dragon" / "exports" / "stl" / "mesh.stl"), "pla", "automatic"))
+
+    rows: list[dict[str, Any]] = []
+    for name, path, mat, policy in candidates:
+        present = bool(path and path.is_file())
+        rows.append(
+            {
+                "name": name,
+                "path": str(path) if present else None,
+                "present": present,
+                "material": mat,
+                "support_policy": policy,
+                "status": "AVAILABLE" if present else "FIXTURE_UNAVAILABLE",
+            }
+        )
+    for dname in ("projects/saturn_v_180_petg", "projects/demos/dragon_display_base"):
+        dpath = root / dname
+        rows.append({"name": dname, "present": dpath.is_dir(), "status": "AVAILABLE" if dpath.is_dir() else "FIXTURE_UNAVAILABLE"})
     return rows

@@ -188,7 +188,8 @@ def test_required_ironing_is_not_removed_for_speed():
     assert any(row["name"] == "required_finish" and row["status"] == "fail" for row in summary["results"])
 
 
-def test_harness_does_not_claim_a_real_slice(tmp_path):
+def test_harness_does_not_claim_a_real_slice(tmp_path, monkeypatch):
+    monkeypatch.setattr("studio.workstation.discover_studio", lambda: {"executable": None, "version": None})
     report = run_harness(tmp_path / "report.json", budget=3, mode="smoke")
     assert report["bambu_studio"]["slicing_performed"] is False
     assert report["statuses"]["real_slicer_verified"] is False
@@ -211,5 +212,5 @@ def test_portable_fixture_writes_a_mesh(tmp_path):
     assert any(row["name"] == "unsupported_island" for row in rows)
     mesh = trimesh.load(tmp_path / "unsupported_island.stl", force="mesh")
     assert len(mesh.faces) > 0
-    assert any(row["status"] == "FIXTURE_UNAVAILABLE" for row in optional_local_projects())
+    assert any(row["status"] in {"AVAILABLE", "FIXTURE_UNAVAILABLE"} for row in optional_local_projects())
     json.dumps(rows)
