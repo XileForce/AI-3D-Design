@@ -1,0 +1,32 @@
+{
+  "telemetry": {
+    "provider": "home_assistant",
+    "configured": true,
+    "base_url_present": true,
+    "token_present": true,
+    "printer_entity_present": false,
+    "camera_entity_present": false,
+    "credentials_disclosed": false,
+    "print_commands_issued": 0,
+    "status": "LIVE_TELEMETRY_VERIFIED",
+    "connection_status": "online",
+    "printer_model": "Bambu Lab H2D",
+    "telemetry_stale": false,
+    "job_state_available": false,
+    "state": "UNKNOWN",
+    "live": true,
+    "confirmed_physical_success": false,
+    "error": null
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 5080",
+    "vram_mb": 16303,
+    "band": "workstation",
+    "weights_loaded": false,
+    "gaming_deferral": true,
+    "simulated_lower_vram": false
+  },
+  "camera": "BLOCKED_DEPENDENCY",
+  "automatic_print_detection": "INCOMPLETE",
+  "model_inference": "DEFERRED_GAMING"
+}

@@ -1,0 +1,15 @@
+{
+  "track": "8B",
+  "production_default": "track6c",
+  "promoted": false,
+  "identity_corrections": "IMPLEMENTED",
+  "h2d_connection": "LIVE_TELEMETRY_VERIFIED",
+  "job_state": "INCOMPLETE",
+  "camera": "BLOCKED_DEPENDENCY",
+  "automatic_capture": "INCOMPLETE",
+  "vision_model": "DEFERRED_GAMING",
+  "physical_print": "PHYSICAL_VALIDATION_PENDING",
+  "printer_commands": 0,
+  "external_image_transfers": 0,
+  "qualification_matrix": "INCOMPLETE"
+}

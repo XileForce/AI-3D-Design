@@ -268,6 +268,14 @@ MIGRATIONS: dict[int, str] = {
     INSERT INTO schema_migrations(version, applied_at)
       SELECT 2, strftime('%s','now') WHERE NOT EXISTS (SELECT 1 FROM schema_migrations WHERE version = 2);
     """,
+    3: """
+    ALTER TABLE physical_prints ADD COLUMN occurrence_id TEXT;
+    ALTER TABLE physical_prints ADD COLUMN association_confidence TEXT;
+    ALTER TABLE physical_outcomes ADD COLUMN submission_id TEXT;
+    CREATE INDEX IF NOT EXISTS idx_outcomes_submission ON physical_outcomes(submission_id);
+    INSERT INTO schema_migrations(version, applied_at)
+      SELECT 3, strftime('%s','now') WHERE NOT EXISTS (SELECT 1 FROM schema_migrations WHERE version = 3);
+    """,
 }
 
 
@@ -397,6 +405,20 @@ class ExperienceStore:
         observed = hashlib.sha256(path.read_bytes()).hexdigest()
         intact = observed == row["sha256"]
         return {"intact": intact, "reason": None if intact else "checksum_mismatch", "photo_id": photo_id, "sha256": observed}
+
+    def find_submission(self, submission_id: str | None) -> dict[str, Any] | None:
+        if not submission_id:
+            return None
+        return self.one(
+            """
+            SELECT o.outcome_id, o.attempt_id, a.physical_print_id
+            FROM physical_outcomes o
+            JOIN print_attempts a ON a.attempt_id = o.attempt_id
+            WHERE o.submission_id = ?
+            LIMIT 1
+            """,
+            (submission_id,),
+        )
 
     def find_feedback(self, *, project_id: str | None, fingerprint: str, sliced_artifact_sha256: str | None) -> dict[str, Any] | None:
         rows = self.read(
@@ -687,7 +709,7 @@ class ExperienceStore:
         if not isinstance(document, dict) or document.get("format") != FORMAT_NAME:
             raise ExperienceError("This file is not an experience export.")
         version = document.get("schema_version")
-        if version not in {1, 2}:
+        if version not in {1, 2, 3}:
             raise ExperienceError("Unsupported experience export version.")
         tables = document.get("tables")
         if not isinstance(tables, dict):

@@ -118,3 +118,7 @@ Adaptive Hybrid Manufacturing (`7d2.ahm.1`, `engine="hybrid"`) adds immutable Ma
 ## Track 8A physical print feedback
 
 `studio/experience/` records physical attempts, photographs, measurements, and advisory diagnoses in a local SQLite store. It does not start a print or change calibration. Slicer verification stays out of physical-success counts. See `docs/TRACK8A.md`.
+
+## Track 8B observation
+
+`studio/observation/` and `studio/inspection/` add read-only H2D status, capture policy, and advisory image checks. They do not control the printer or load vision weights during a deferred session. Track 6C stays the production default. See `docs/TRACK8B.md`.

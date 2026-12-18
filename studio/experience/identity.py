@@ -16,6 +16,18 @@ def _filter_project(candidates: list[dict[str, Any]], query: dict[str, Any]) -> 
     return [row for row in candidates if not row.get("project_id") or str(row.get("project_id")) == str(project)]
 
 
+_CONFIDENCE = {
+    "sliced_artifact_sha256": "EXACT_ARTIFACT",
+    "explicit_revision": "EXPLICITLY_CONFIRMED_REVISION",
+    "timestamp": "PROBABLE_JOB_ASSOCIATION",
+    "geometry_sha256": "GEOMETRY_ONLY",
+    "unmatched_sliced_artifact": "CONFLICT",
+    "imported_third_party": "UNRESOLVED",
+    "revision_not_specified": "AMBIGUOUS",
+    "no_matching_revision": "UNRESOLVED",
+}
+
+
 def _result(
     level: str,
     matches: list[dict[str, Any]],
@@ -24,9 +36,11 @@ def _result(
     inherit: bool,
     uncertainty: list[str] | None = None,
     question: str | None = None,
+    confidence: str | None = None,
 ) -> dict[str, Any]:
     return {
         "level": level,
+        "confidence": confidence or _CONFIDENCE.get(basis, "UNRESOLVED"),
         "matches": matches,
         "basis": basis,
         "inherit_manufacturing": bool(inherit and len(matches) == 1 and level in {"EXACT_MATCH", "STRONG_MATCH"}),
@@ -76,8 +90,18 @@ def resolve_identity(candidates: list[dict[str, Any]], query: dict[str, Any] | N
                 hits,
                 basis="sliced_artifact_sha256",
                 inherit=False,
+                confidence="AMBIGUOUS",
                 question="More than one record shares that sliced file.",
             )
+        return _result(
+            "CONFLICT" if pool else "UNRESOLVED",
+            [],
+            basis="unmatched_sliced_artifact",
+            inherit=False,
+            confidence="CONFLICT" if pool else "UNRESOLVED",
+            uncertainty=["supplied_checksum_unmatched"],
+            question="That sliced file is not one of the saved versions. It was not matched to a weaker revision.",
+        )
 
     if explicit and (design or manufacturing):
         hits = pool
@@ -141,8 +165,9 @@ def resolve_identity(candidates: list[dict[str, Any]], query: dict[str, Any] | N
                 "STRONG_MATCH",
                 hits,
                 basis="geometry_sha256",
-                inherit=bool(hits[0].get("manufacturing")),
-                uncertainty=uncertainty,
+                inherit=False,
+                confidence="GEOMETRY_ONLY",
+                uncertainty=uncertainty + ["geometry_does_not_authorize_manufacturing_settings"],
             )
         if len(hits) > 1:
             return _result(

@@ -13,6 +13,7 @@ from time import perf_counter
 import numpy as np
 
 from benchmarks.track7e.harness import _write
+from benchmarks.track7e2.population import execution_account
 from benchmarks.track7e2.policy import InteractionCoverage, Progress
 from benchmarks.track7e2.replay import PROTOCOL
 from benchmarks.track7e2.transfer import SCENARIOS, guidance, synthetic_history
@@ -335,9 +336,14 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--workers", type=int, choices=range(1, 7), default=1)
     args = parser.parse_args()
+    import os
+    if os.environ.get("AI3D_GAMING") == "1":
+        args.workers = min(args.workers, 2)
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     first, last = protocol["split_seeds"][args.split]
-    seeds = list(range(first, last + 1))[:args.limit]
+    registered = list(range(first, last + 1))
+    seeds = registered[:args.limit] if args.limit is not None else registered
+    population = execution_account(protocol, split=args.split, families=list(FAMILIES), requested_limit=args.limit, present_seeds=seeds)
     suites = [(pool, budget, None, ARMS + tuple(f"matched_{arm}" for arm in MATCHED))
               for pool, budget in product(("shared", "production", "expanded"), protocol["trial_budgets"])]
     suites += [("shared", 32, cap, ("random", "maximin", "geometry", "cost", "adaptive", "apms_fixed_pool", "hybrid_fixed_pool"))
@@ -351,7 +357,7 @@ def main():
     sources = [PROTOCOL, *sorted(Path(__file__).parent.glob("*.py")),
                Path("studio/slicer.py"), Path("studio/assessment.py"),
                *sorted(Path("studio/optimizer").glob("*.py")), *sorted(Path("benchmarks/track7e1").glob("*.py"))]
-    context = {"split": args.split, "seeds": seeds, "suites": suites, "families": FAMILIES,
+    context = {"split": args.split, "seeds": seeds, "population": population, "suites": suites, "families": FAMILIES,
                "sources": {p.resolve().relative_to(Path.cwd()).as_posix(): fingerprint(p.read_text(encoding="utf-8")) for p in sources}}
     identity = fingerprint(context)
     root = args.output

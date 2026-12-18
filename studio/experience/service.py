@@ -108,16 +108,8 @@ def record_feedback(
     ]
     observations = stated + inferred
     fingerprint = _fingerprint(rating, text or "", list(categories or []), stated, query.get("design_revision_id"))
-    sliced = None
-    if resolution["level"] == "EXACT_MATCH":
-        sliced = resolution["matches"][0].get("sliced_artifact_sha256")
-    elif query.get("sliced_artifact_sha256"):
-        sliced = query.get("sliced_artifact_sha256")
-    existing = store.find_feedback(
-        project_id=query.get("project_id"),
-        fingerprint=fingerprint,
-        sliced_artifact_sha256=sliced if resolution["level"] == "EXACT_MATCH" else None,
-    )
+    submission_id = str(query.get("submission_id") or "") or None
+    existing = store.find_submission(submission_id) if submission_id else None
     if existing and not synthetic:
         bundle = store.bundle(existing["attempt_id"])
         return {
@@ -131,8 +123,9 @@ def record_feedback(
             "automatic_calibration_change": False,
             "print_commands_issued": PRINT_COMMANDS_ISSUED,
         }
-    identified = resolution["matches"][0] if resolution["level"] in {"EXACT_MATCH", "STRONG_MATCH"} else None
-    inherit = bool(resolution["inherit_manufacturing"] and identified and identified.get("manufacturing"))
+    authoritative = resolution.get("confidence") in {"EXACT_ARTIFACT", "EXPLICITLY_CONFIRMED_REVISION"}
+    identified = resolution["matches"][0] if authoritative else None
+    inherit = bool(authoritative and resolution["inherit_manufacturing"] and identified and identified.get("manufacturing"))
     if resolution["basis"] == "timestamp":
         inherit = False
     attempt_number = store.attempt_count(
@@ -192,6 +185,8 @@ def record_feedback(
             "inherited_manufacturing": 1 if inherit else 0,
             "synthetic": 1 if synthetic else 0,
             "created_at": now,
+            "occurrence_id": str(query.get("occurrence_id") or new_id("occr")),
+            "association_confidence": resolution.get("confidence"),
         })
         store.insert(conn, "print_attempts", {
             "attempt_id": attempt_id,
@@ -214,6 +209,7 @@ def record_feedback(
             "feedback_fingerprint": fingerprint,
             "counts_toward_learning": counts,
             "created_at": now,
+            "submission_id": submission_id,
         })
         if rating or fit_class:
             store.insert(conn, "user_assessments", {

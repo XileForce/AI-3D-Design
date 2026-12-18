@@ -524,6 +524,10 @@ def main(argv: list[str] | None = None) -> int:
     opt_resume.add_argument("--effort", choices=("automatic", "quick", "standard", "exceptional"), default="standard")
     opt_resume.add_argument("--engine", choices=ENGINES)
     opt_resume.add_argument("--json", action="store_true")
+    observe = sub.add_parser("observe", help="Read-only printer observation. Does not start or change a print.")
+    observe.add_argument("observe_action", choices=("capabilities", "status", "start", "stop", "history"))
+    hardware = sub.add_parser("hardware", help="Report local GPU capability without loading model weights.")
+    hardware.add_argument("hardware_action", nargs="?", choices=("capabilities",), default="capabilities")
     experience = sub.add_parser("experience", help="Record local physical print feedback. Does not print or change calibration.")
     experience.add_argument("action", choices=("feedback", "history", "summary", "export", "import", "delete"))
     experience.add_argument("--project", default="")
@@ -649,6 +653,24 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "optimize-cancel":
             from studio.optimizer.journal import request_cancel
             print(request_cancel(resolve_project(args.project)))
+            return 0
+        if args.command == "observe":
+            from studio.observation.lifecycle import reduce_state
+            from studio.observation.providers import home_assistant_capabilities, live_status
+            if args.observe_action == "capabilities":
+                print(json.dumps(home_assistant_capabilities(), indent=2))
+                return 0
+            if args.observe_action == "status":
+                print(json.dumps(live_status(), indent=2))
+                return 0
+            if args.observe_action == "stop":
+                print(json.dumps({"observer": "stopped", "printer_changed": False}))
+                return 0
+            print(json.dumps({"observer": args.observe_action, "printer_changed": False, "state": reduce_state("UNKNOWN", {"state": "IDLE"}, now=0)["state"]}))
+            return 0
+        if args.command == "hardware":
+            from studio.inspection.hardware import discover_hardware
+            print(json.dumps(discover_hardware(), indent=2))
             return 0
         if args.command == "experience":
             from studio.experience.service import open_store, record_feedback

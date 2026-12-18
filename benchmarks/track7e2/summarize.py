@@ -8,7 +8,10 @@ from pathlib import Path
 from statistics import mean, median
 
 from benchmarks.track7e.harness import _write
+from benchmarks.track7e1.problems import FAMILIES
 from benchmarks.track7e1.summarize import clustered_interval
+from benchmarks.track7e2.population import audit_checkpoint
+from benchmarks.track7e2.replay import PROTOCOL
 
 
 def average(values):
@@ -94,8 +97,12 @@ def summarize(root, *, allow_incomplete=False):
             grouped[group][identity] = {**row, "seed": seed, "tier": shard["tier"]}
         if groups != expected_groups:
             raise ValueError(f"Missing runs in {path}: {expected_groups - groups}")
+    protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    audit = audit_checkpoint(root, protocol, list(FAMILIES))
     if incomplete and not allow_incomplete:
         raise ValueError(f"Missing {len(incomplete)} population members")
+    if not incomplete and audit["qualification"] != "QUALIFICATION_PASSED" and not allow_incomplete:
+        raise ValueError(f"Population is not a complete qualification: {audit['problems'] or audit['account']['designation']}")
     if not grouped:
         raise ValueError("No completed runs")
     comparisons = []
@@ -112,6 +119,7 @@ def summarize(root, *, allow_incomplete=False):
     return {
         "evidence": "SYNTHETIC", "checkpoint": manifest["identity"], "split": manifest["split"],
         "expected_instances": len(population), "completed_instances": len(elapsed),
+        "qualification": audit["qualification"], "population_audit": audit,
         "completed_design_cells": sum(len(rows) for rows in grouped.values()),
         "summed_instance_wall_s": sum(elapsed), "missing_instances": incomplete, "comparisons": comparisons,
     }

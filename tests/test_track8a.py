@@ -109,8 +109,9 @@ def test_geometry_material_attempts_and_duplicate_feedback(tmp_path: Path):
     second = record_feedback(store, candidates=[pla], identity={"project_id": "saturn", "sliced_artifact_sha256": "slice-a"}, rating="poor", text="Second try")
     assert store.bundle(first["attempt_id"])["print"]["attempt_number"] == 1
     assert store.bundle(second["attempt_id"])["print"]["attempt_number"] == 2
-    duplicate = record_feedback(store, candidates=[pla], identity={"project_id": "saturn", "sliced_artifact_sha256": "slice-a"}, rating="good", text="First try")
-    assert duplicate["duplicate"] is True
+    separate = record_feedback(store, candidates=[pla], identity={"project_id": "saturn", "sliced_artifact_sha256": "slice-a"}, rating="good", text="First try")
+    assert separate["duplicate"] is False
+    assert separate["physical_print_id"] != first["physical_print_id"]
 
 
 def test_missing_file_timestamp_and_third_party_identity():

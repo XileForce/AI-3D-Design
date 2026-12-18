@@ -5,7 +5,7 @@ Advisory records only. Nothing in this package starts a print or edits calibrati
 
 from __future__ import annotations
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 FORMAT_NAME = "ai3d.experience"
 PROCESSING_VERSION = "8a.1"
 
