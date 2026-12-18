@@ -52,6 +52,11 @@ SUPPORTED_PROCESS_KEYS = {
     "fuzzy_skin",
     "print_sequence",
     "filament_map_mode",
+    "initial_layer_print_height",
+    "initial_layer_speed",
+    "initial_layer_infill_speed",
+    "brim_width",
+    "brim_object_gap",
 }
 # Never applied as invented overrides. User calibration is referenced, not rewritten.
 UNAPPLIED_OVERRIDE_KEYS = {
@@ -349,14 +354,30 @@ def select_advanced_slicer_settings(
         "print_sequence": print_sequence,
         "fuzzy_skin": "none",
     }
+    reasons = {
+        "ironing_type": ironing_reason,
+        "enable_wrapping_detection": clumping_reason,
+        "interlocking_beam": interlocking_reason,
+        "wall_generator": f"Selected '{wall_generator}' based on thin-feature findings and objective '{objective}'.",
+    }
+    if "aero" in mat_low:
+        overrides.update(
+            {
+                "initial_layer_print_height": "0.24",
+                "initial_layer_speed": "20",
+                "initial_layer_infill_speed": "30",
+                "brim_width": "6",
+                "brim_object_gap": "0",
+                "elefant_foot_compensation": "0",
+            }
+        )
+        reasons["first_layer_adhesion"] = (
+            "Foaming PLA Aero adhesion defaults: 0.24 mm initial layer, 20/30 mm/s initial speeds, "
+            "6 mm outer brim with 0 mm gap, and 0 mm elephant-foot compensation."
+        )
     return {
         "overrides": overrides,
-        "reasons": {
-            "ironing_type": ironing_reason,
-            "enable_wrapping_detection": clumping_reason,
-            "interlocking_beam": interlocking_reason,
-            "wall_generator": f"Selected '{wall_generator}' based on thin-feature findings and objective '{objective}'.",
-        },
+        "reasons": reasons,
         "note": "Calibrated ironing flow/speed/spacing/inset are preserved from user/system presets and never invented.",
     }
 

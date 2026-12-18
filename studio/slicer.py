@@ -362,7 +362,13 @@ def resolve_h2d_profiles(
     if wall_loops is not None:
         process["wall_loops"] = str(int(wall_loops))
     if manufacturing_config and overrides:
-        process.update({k: str(v) if not isinstance(v, (list, dict)) else v for k, v in overrides.items()})
+        for k, v in overrides.items():
+            if isinstance(v, (list, dict)):
+                process[k] = v
+            elif isinstance(process.get(k), list):
+                process[k] = [str(v)] * max(1, len(process[k]))
+            else:
+                process[k] = str(v)
 
     mat_list = [m.lower().strip() for m in (materials or [material]) if str(m).strip()]
     if not mat_list:
@@ -630,10 +636,19 @@ def read_embedded_process_settings(threemf_path: Path) -> dict[str, str]:
 
 
 def _same_setting(expected: str, actual: str) -> bool:
+    act = str(actual).strip()
+    if act.startswith("[") and act.endswith("]"):
+        try:
+            import ast
+            parsed = ast.literal_eval(act)
+            if isinstance(parsed, list) and parsed and all(str(x) == str(parsed[0]) for x in parsed):
+                act = str(parsed[0]).strip()
+        except (ValueError, SyntaxError):
+            pass
     try:
-        return abs(float(expected) - float(str(actual).rstrip("%"))) < 0.001 or expected.rstrip("%") == actual.rstrip("%")
+        return abs(float(expected) - float(act.rstrip("%"))) < 0.001 or expected.rstrip("%") == act.rstrip("%")
     except ValueError:
-        return expected.strip() == actual.strip()
+        return expected.strip() == act
 
 
 def verify_applied_settings(threemf_path: Path, config: dict[str, Any]) -> dict[str, Any]:
