@@ -1,1 +1,268 @@
-{"status": "NOT_EXECUTED", "reason": "Deferred while the workstation was in use. This file is not a qualification result."}
+{
+  "track": "7E.1",
+  "mode": "preflight",
+  "execution_kind": "real_bambu_studio",
+  "mock_executor_used": false,
+  "production_qualified": false,
+  "print_job_started": false,
+  "production_engine": "track6c",
+  "effective_default_engine": "track6c",
+  "promotion_status": "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION",
+  "available_engines": [
+    "track6c",
+    "apms",
+    "hybrid"
+  ],
+  "historical_influence_default": false,
+  "observations": {
+    "python": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]"
+    },
+    "numpy": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "2.5.5"
+    },
+    "scipy": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1.18.1"
+    },
+    "trimesh": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "5.2.5"
+    },
+    "rtree": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1.4.1"
+    },
+    "manifold3d": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "build123d": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "0.14.0"
+    },
+    "lxml": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "6.2.1"
+    },
+    "benchmarks.track7e.release_geometries": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "benchmarks.track7e.independent_audit": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "benchmarks.track7d3.release_geometries": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "studio.manufacturing": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "bambu_executable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "3701d9c0fc8004943227927427008a8d84286b43dfaeba694c124bfe6e003129"
+    },
+    "bambu_version": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "02.09.02.65"
+    },
+    "h2d_machine_0.2": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.2 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.4": {
+      "mandatory": true,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.6": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.6 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.8": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.8 nozzle.json"
+      ]
+    },
+    "Bambu PLA Basic:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "15238f94411ece788886fe30ad50cbd86352fd0afc5ad88ef5aa23472f917836"
+    },
+    "Bambu PLA Basic:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "9e5b727ec106ee5d13d9f2dac1cab3442bc1481139d24ffb1f090ac196aff400"
+    },
+    "Bambu PLA Basic:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "e8ab7bc993ceb2da3dbc61cde25fb6f0aa93e177540568e558fce45626ed86a9"
+    },
+    "Bambu PLA Basic:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "52e0301cf74d3385d401418c15e5d45e7b0b1ef4a756e12a6c95cb62240c0bff"
+    },
+    "Bambu PLA Basic:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "65f35ec2ac0bedf678ac28c70e7a00046bba4d097a895755465c69518ecc352e"
+    },
+    "Generic PETG:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "cb3830a482cf6826a31878960780cb9ab5a23e78216e778f458ade8177f8d97c"
+    },
+    "Generic PETG:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "b395466b54e1c0b8ad6979cd63a7d6e7f67d48592202ecd3a338ccd8e455d2be"
+    },
+    "Generic PETG:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "69e45d119378cdd1ce0d82ea35989bccf9000d2da0f4762209edd08ea20d52b7"
+    },
+    "Generic PETG:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "50be33f1c469ea72f4b148890120a29dfd86bb57f8dfa6efcbd8b230a080f5a4"
+    },
+    "Generic PETG:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "b316d998d93dcc6c42c2ccecb528167c6b54ae703b81ea1cdba6b72dbfa9a567"
+    },
+    "Bambu PETG HF:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "ad6c56c92003709a8fb497bbb033de0b6763d2d050017444b86986b6aca5959e"
+    },
+    "Bambu PETG HF:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "35b986e049a02afffe6f230d4d7ea9ca3ed5ae429a2693eb0aa034666ef2daa5"
+    },
+    "Bambu PETG HF:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "42a8636be5b0e3904f09d65ddc871e2ca87f5806c7ea211026f2388e262aae8e"
+    },
+    "Bambu PETG HF:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "350475d6e978b0eea4985a1181ff01ba1d991822ee4e585f6a542f16d1894d65"
+    },
+    "Bambu PETG HF:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1a4e79cc7594855ceb060593d0eb565daa4ce37936361748e91a5071aaed32ab"
+    },
+    "release_manifest": {
+      "mandatory": true,
+      "ok": true,
+      "observed": {
+        "families": 10,
+        "sha256": "693e39a0984ffcf5a4ded3634ad40d51a70ce3c664440fea8d507ee7080883ff"
+      }
+    },
+    "report_writable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "C:\\Github\\AI-3D-Design\\reports"
+    },
+    "temporary_writable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "C:\\Users\\rdagu\\AppData\\Local\\Temp"
+    },
+    "reports_disk_bytes_free": {
+      "mandatory": true,
+      "ok": true,
+      "observed": 219961339904
+    },
+    "temporary_disk_bytes_free": {
+      "mandatory": true,
+      "ok": true,
+      "observed": 219961339904
+    },
+    "checkpoint_schema": {
+      "mandatory": false,
+      "ok": true,
+      "observed": "not present"
+    }
+  },
+  "bambu_studio": {
+    "installed": true,
+    "version": "02.09.02.65"
+  },
+  "runs": [],
+  "blocked": [],
+  "status": "WINDOWS_PREFLIGHT_PASSED",
+  "exit_code": 0
+}

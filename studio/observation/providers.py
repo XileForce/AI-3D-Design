@@ -27,8 +27,9 @@ def home_assistant_capabilities() -> dict:
         "configured": bool(url and token),
         "base_url_present": bool(url),
         "token_present": bool(token),
-        "printer_entity_present": bool(home.get("entity_id")),
+        "printer_entity_present": bool(home.get("entity_id") or home.get("entity_prefix")),
         "camera_entity_present": bool(home.get("camera_entity_id")),
+        "job_sensors_configured": bool(home.get("entity_prefix")),
         "credentials_disclosed": False,
         "print_commands_issued": PRINT_COMMANDS_ISSUED,
     }
@@ -45,16 +46,29 @@ def live_status() -> dict:
         payload = fetch_printer_telemetry()
     except Exception as exc:
         return {**capabilities, "status": "BLOCKED_DEPENDENCY", "state": "DISCONNECTED", "error": exc.__class__.__name__, "live": False}
-    job = (payload or {}).get("gcode_state") or (payload or {}).get("print_state")
+    from studio.observation.home_assistant import read_job
+
+    job = read_job()
     return {
         **capabilities,
-        "status": "LIVE_TELEMETRY_VERIFIED" if payload else "BLOCKED_DEPENDENCY",
+        "status": "LIVE_TELEMETRY_VERIFIED" if payload else job.get("status", "BLOCKED_DEPENDENCY"),
         "connection_status": (payload or {}).get("connection_status"),
         "printer_model": (payload or {}).get("printer_model"),
         "telemetry_stale": (payload or {}).get("stale"),
-        "job_state_available": job is not None,
-        "state": str(job).upper() if job else "UNKNOWN",
-        "live": bool(payload),
+        "job_state_available": bool(job.get("job_state_available")),
+        "state": job.get("state") or "UNKNOWN",
+        "print_status": job.get("print_status"),
+        "progress": job.get("progress"),
+        "gcode_filename": job.get("gcode_filename"),
+        "task_name": job.get("task_name"),
+        "elapsed": job.get("elapsed"),
+        "remaining": job.get("remaining"),
+        "layers": job.get("layers"),
+        "bed_type": job.get("bed_type"),
+        "sd_card_status": job.get("sd_card_status"),
+        "timelapse": "unavailable_no_sd_card",
+        "live": bool(payload) or job.get("status") == "LIVE_TELEMETRY_VERIFIED",
+        "printer_reported_complete": bool(job.get("printer_reported_complete")),
         "confirmed_physical_success": False,
-        "error": None if payload else "telemetry_unavailable",
+        "error": None if payload or job.get("status") == "LIVE_TELEMETRY_VERIFIED" else job.get("reason"),
     }

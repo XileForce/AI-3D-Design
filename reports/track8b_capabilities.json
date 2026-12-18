@@ -12,8 +12,12 @@
     "connection_status": "online",
     "printer_model": "Bambu Lab H2D",
     "telemetry_stale": false,
-    "job_state_available": false,
-    "state": "UNKNOWN",
+    "job_state_available": true,
+    "state": "PRINTING",
+    "print_status": "running",
+    "progress": 49,
+    "timelapse": "unavailable_no_sd_card",
+    "sd_card_status": "missing",
     "live": true,
     "confirmed_physical_success": false,
     "error": null
@@ -23,10 +27,10 @@
     "vram_mb": 16303,
     "band": "workstation",
     "weights_loaded": false,
-    "gaming_deferral": true,
+    "gaming_deferral": false,
     "simulated_lower_vram": false
   },
   "camera": "LIVE_CAMERA_VERIFIED",
-  "automatic_print_detection": "INCOMPLETE",
-  "model_inference": "DEFERRED_GAMING"
+  "automatic_print_detection": "LIVE_TELEMETRY_VERIFIED",
+  "model_inference": "NOT_RUN"
 }

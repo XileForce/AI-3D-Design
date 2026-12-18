@@ -5,7 +5,7 @@
 | Feedback identity | IMPLEMENTED |
 | Duplicate submissions | IMPLEMENTED |
 | H2D connection | LIVE_TELEMETRY_VERIFIED |
-| Job progress | INCOMPLETE |
+| Job progress | LIVE_TELEMETRY_VERIFIED |
 | Camera | LIVE_CAMERA_VERIFIED |
 | Automatic capture | INCOMPLETE |
 | Vision model | DEFERRED_GAMING |

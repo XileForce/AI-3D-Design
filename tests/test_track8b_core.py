@@ -27,6 +27,16 @@ from studio.optimizer.generator import generate_hierarchical_candidates
 from studio.optimizer.regret import decompose_regret
 
 
+def test_print_status_maps_without_treating_progress_as_success():
+    from studio.observation.home_assistant import map_print_status
+
+    assert map_print_status("running", online="on") == "PRINTING"
+    assert map_print_status("idle", online="on") == "IDLE"
+    assert map_print_status("finish", online="on") == "COMPLETED"
+    assert map_print_status("idle", online="off") == "DISCONNECTED"
+    assert map_print_status("running", error="on") == "FAILED"
+
+
 def test_snapshot_refuses_a_camera_that_is_not_the_h2d(monkeypatch):
     from studio.observation.camera import capture_h2d_snapshot
 
