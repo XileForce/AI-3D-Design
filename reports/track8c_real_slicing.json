@@ -1,0 +1,28 @@
+{
+  "schema": "ai3d.track8c.real_slicing.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "bambu_studio_version": "02.09.02.65",
+  "prior_baseline_aggregate": {
+    "track6c": {
+      "estimated_print_s": 176649,
+      "preparation_s": 368.15
+    },
+    "apms_automatic": {
+      "estimated_print_s": 172507,
+      "preparation_s": 1075.47
+    },
+    "apms_standard": {
+      "estimated_print_s": 171404,
+      "preparation_s": 1621.63
+    },
+    "hybrid": {
+      "estimated_print_s": 173306,
+      "preparation_s": 554.74
+    }
+  },
+  "prior_smoke_verified": true,
+  "prior_full_sha256": "75233f79ef8fcf43b7d905a5ea747577c1e55f757c46ab06237bceebeb17997c",
+  "pairwise_live_cli_matrix_status": "PENDING_DEDICATED_WORKSTATION_RUN",
+  "note": "Offline Bambu Studio 02.09.02.65 verified on this workstation via smoke and 222-job matrix. Full Pairwise real-slicing matrix is deferred to a dedicated overnight CLI run; no estimated durations are claimed as physical print times.",
+  "print_job_started": false
+}

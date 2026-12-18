@@ -525,7 +525,16 @@ def main(argv: list[str] | None = None) -> int:
     opt_resume.add_argument("--engine", choices=ENGINES)
     opt_resume.add_argument("--json", action="store_true")
     observe = sub.add_parser("observe", help="Read-only printer observation. Does not start or change a print.")
-    observe.add_argument("observe_action", choices=("capabilities", "status", "snapshot", "start", "stop", "history"))
+    observe.add_argument(
+        "observe_action",
+        choices=("capabilities", "status", "snapshot", "start", "stop", "history", "health", "inspect", "sessions", "diagnostics"),
+    )
+    observe.add_argument("--root", default=None, help="Override local observation storage directory.")
+    observe.add_argument("--occurrence", default=None, help="Occurrence ID for history/inspect.")
+    observe.add_argument("--model", default="qwen3.5:9b", help="Local Ollama model name.")
+    observe.add_argument("--resource-mode", default=None, help="Optional resource mode override.")
+    observe.add_argument("--limit", type=int, default=20)
+    observe.add_argument("--skip-model", action="store_true", help="Run deterministic quality checks only.")
     hardware = sub.add_parser("hardware", help="Report local GPU capability without loading model weights.")
     hardware.add_argument("hardware_action", nargs="?", choices=("capabilities",), default="capabilities")
     experience = sub.add_parser("experience", help="Record local physical print feedback. Does not print or change calibration.")
@@ -655,23 +664,103 @@ def main(argv: list[str] | None = None) -> int:
             print(request_cancel(resolve_project(args.project)))
             return 0
         if args.command == "observe":
-            from studio.observation.lifecycle import reduce_state
+            from studio.observation.configuration import default_observation_root, load_config
+            from studio.observation.health import build_health_report
             from studio.observation.providers import home_assistant_capabilities, live_status
-            if args.observe_action == "capabilities":
-                print(json.dumps(home_assistant_capabilities(), indent=2))
+            from studio.observation.repository import ObservationRepository
+            from studio.observation.supervisor import start_observer, stop_observer
+
+            obs_root = Path(args.root) if args.root else default_observation_root()
+            action = args.observe_action
+            if action == "capabilities":
+                from studio.inspection.ollama import list_local_models
+                caps = home_assistant_capabilities()
+                cfg = load_config(obs_root)
+                caps["ollama"] = list_local_models(cfg.ollama_endpoint)
+                caps["observation_root_exists"] = obs_root.is_dir()
+                caps["resource_mode"] = cfg.resource_mode
+                print(json.dumps(caps, indent=2))
                 return 0
-            if args.observe_action == "status":
-                print(json.dumps(live_status(), indent=2))
+            if action == "start":
+                print(json.dumps(start_observer(obs_root), indent=2))
                 return 0
-            if args.observe_action == "snapshot":
+            if action == "stop":
+                print(json.dumps(stop_observer(obs_root), indent=2))
+                return 0
+            if action == "health":
+                print(json.dumps(build_health_report(obs_root), indent=2))
+                return 0
+            if action == "status":
+                status = live_status()
+                status["observer"] = build_health_report(obs_root)
+                print(json.dumps(status, indent=2))
+                return 0
+            if action == "snapshot":
                 from studio.observation.camera import capture_h2d_snapshot
                 print(json.dumps(capture_h2d_snapshot(), indent=2))
                 return 0
-            if args.observe_action == "stop":
-                print(json.dumps({"observer": "stopped", "printer_changed": False}))
+            if action == "sessions":
+                repo = ObservationRepository(obs_root)
+                print(json.dumps(repo.list_sessions(limit=args.limit), indent=2, default=str))
                 return 0
-            print(json.dumps({"observer": args.observe_action, "printer_changed": False, "state": reduce_state("UNKNOWN", {"state": "IDLE"}, now=0)["state"]}))
-            return 0
+            if action == "history":
+                repo = ObservationRepository(obs_root)
+                if args.occurrence:
+                    print(json.dumps({
+                        "session": repo.get_session(args.occurrence),
+                        "frames": repo.list_frames(args.occurrence, limit=args.limit),
+                        "inspections": repo.list_inspections(args.occurrence, limit=args.limit),
+                    }, indent=2, default=str))
+                else:
+                    print(json.dumps({
+                        "sessions": repo.list_sessions(limit=args.limit),
+                        "alerts": repo.list_alerts(limit=args.limit),
+                    }, indent=2, default=str))
+                return 0
+            if action == "inspect":
+                from studio.inspection.service import inspect_image
+                from studio.observation.evidence import store_inspection
+                cfg = load_config(obs_root)
+                latest = obs_root / "latest.jpg"
+                if not latest.is_file():
+                    from studio.observation.camera import capture_h2d_snapshot
+                    cap = capture_h2d_snapshot()
+                    if not cap.get("saved"):
+                        print(json.dumps(cap, indent=2))
+                        return 1
+                data = latest.read_bytes()
+                result = inspect_image(
+                    data,
+                    occurrence_id=args.occurrence,
+                    resource_mode=args.resource_mode or cfg.resource_mode,
+                    run_model=not args.skip_model,
+                    endpoint=cfg.ollama_endpoint,
+                    model=args.model or cfg.ollama_model,
+                    timeout_s=cfg.ollama_timeout_s,
+                    retries=cfg.ollama_retries,
+                )
+                if args.occurrence:
+                    store_inspection(obs_root, args.occurrence, result)
+                print(json.dumps(result, indent=2, default=str))
+                return 0
+            if action == "diagnostics":
+                from studio.inspection.ollama import list_local_models, query_ollama_ps
+                from studio.inspection.resources import compute_resource_policy, sample_gpu_utilization, sample_system_memory
+                cfg = load_config(obs_root)
+                repo = ObservationRepository(obs_root)
+                print(json.dumps({
+                    "health": build_health_report(obs_root),
+                    "config": cfg.to_dict(),
+                    "gpu": sample_gpu_utilization(),
+                    "memory": sample_system_memory(),
+                    "resource_policy": compute_resource_policy(cfg.resource_mode).to_dict(),
+                    "ollama_models": list_local_models(cfg.ollama_endpoint),
+                    "ollama_ps": query_ollama_ps(cfg.ollama_endpoint),
+                    "session_count": len(repo.list_sessions(limit=200)),
+                    "alert_count": len(repo.list_alerts(limit=200)),
+                    "printer_commands_issued": 0,
+                }, indent=2, default=str))
+                return 0
         if args.command == "hardware":
             from studio.inspection.hardware import discover_hardware
             print(json.dumps(discover_hardware(), indent=2))

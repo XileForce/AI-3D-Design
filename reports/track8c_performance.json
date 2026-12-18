@@ -1,0 +1,14 @@
+{
+  "schema": "ai3d.track8c.performance.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "supersedes_stale_flag": {
+    "path": "reports/track7e2b_protocol.json",
+    "stale_status": "NOT_EXECUTED",
+    "actual_evidence": [
+      "reports/track7e2b_development.json",
+      "reports/track7e2b_validation.json",
+      "reports/track7e2b_final.json"
+    ]
+  },
+  "track8c_benchmark_workers": 4
+}

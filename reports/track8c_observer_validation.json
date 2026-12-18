@@ -1,0 +1,24 @@
+{
+  "schema": "ai3d.track8c.observer_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "ha_capabilities": {
+    "provider": "home_assistant",
+    "configured": true,
+    "base_url_present": true,
+    "token_present": true,
+    "printer_entity_present": true,
+    "camera_entity_present": true,
+    "job_sensors_configured": true,
+    "credentials_disclosed": false,
+    "print_commands_issued": 0
+  },
+  "live_start_stop_verified": true,
+  "telemetry_mode_observed": "websocket",
+  "sessions_recorded": 1,
+  "latest_session_id": "occ-20261218T183235-26a5dc2e",
+  "latest_lifecycle_state": "PRINTING",
+  "connectivity": "ONLINE",
+  "startup_persistence_auto_enabled": false,
+  "printer_commands_issued": 0,
+  "read_only": true
+}

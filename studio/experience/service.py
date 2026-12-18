@@ -5,9 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Any
+
+_FEEDBACK_LOCK = threading.RLock()
 
 from studio.experience.diagnostics import diagnose, joint_context_from_measurements, label_defects
 from studio.experience.feedback import extract_feedback
@@ -109,20 +112,50 @@ def record_feedback(
     observations = stated + inferred
     fingerprint = _fingerprint(rating, text or "", list(categories or []), stated, query.get("design_revision_id"))
     submission_id = str(query.get("submission_id") or "") or None
-    existing = store.find_submission(submission_id) if submission_id else None
-    if existing and not synthetic:
-        bundle = store.bundle(existing["attempt_id"])
-        return {
-            "duplicate": True,
-            "physical_print_id": existing["physical_print_id"],
-            "attempt_id": existing["attempt_id"],
-            "identity": resolution,
-            "diagnosis": diagnose(_context_from_bundle(bundle or {}, rating=rating, fit_class=fit_class)),
-            "extracted": extracted,
-            "automatic_manufacturing_change": False,
-            "automatic_calibration_change": False,
-            "print_commands_issued": PRINT_COMMANDS_ISSUED,
-        }
+    with _FEEDBACK_LOCK:
+        existing = store.find_submission(submission_id) if submission_id else None
+        if existing and not synthetic:
+            bundle = store.bundle(existing["attempt_id"])
+            return {
+                "duplicate": True,
+                "physical_print_id": existing["physical_print_id"],
+                "attempt_id": existing["attempt_id"],
+                "identity": resolution,
+                "diagnosis": diagnose(_context_from_bundle(bundle or {}, rating=rating, fit_class=fit_class)),
+                "extracted": extracted,
+                "automatic_manufacturing_change": False,
+                "automatic_calibration_change": False,
+                "print_commands_issued": PRINT_COMMANDS_ISSUED,
+            }
+        return _record_feedback_unlocked(
+            store, resolution=resolution, query=query, rating=rating, text=text,
+            extracted=extracted, observations=observations, fingerprint=fingerprint,
+            submission_id=submission_id, material=material, printer=printer,
+            environment=environment, measurements=measurements, overrides=overrides,
+            fit_class=fit_class, intended_behavior=intended_behavior, synthetic=synthetic,
+        )
+
+
+def _record_feedback_unlocked(
+    store: ExperienceStore,
+    *,
+    resolution: dict[str, Any],
+    query: dict[str, Any],
+    rating: str | None,
+    text: str,
+    extracted: dict[str, Any],
+    observations: list[dict[str, Any]],
+    fingerprint: str,
+    submission_id: str | None,
+    material: dict[str, Any] | None,
+    printer: dict[str, Any] | None,
+    environment: dict[str, Any] | None,
+    measurements: list[dict[str, Any]] | None,
+    overrides: list[dict[str, Any]] | None,
+    fit_class: str | None,
+    intended_behavior: str | None,
+    synthetic: bool,
+) -> dict[str, Any]:
     authoritative = resolution.get("confidence") in {"EXACT_ARTIFACT", "EXPLICITLY_CONFIRMED_REVISION"}
     identified = resolution["matches"][0] if authoritative else None
     inherit = bool(authoritative and resolution["inherit_manufacturing"] and identified and identified.get("manufacturing"))

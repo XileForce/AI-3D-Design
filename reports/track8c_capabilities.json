@@ -1,0 +1,188 @@
+{
+  "schema": "ai3d.track8c.capabilities.v1",
+  "generated_at_utc": "2026-12-18T18:39:56Z",
+  "capabilities": [
+    {
+      "capability": "persistent_h2d_observer",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "8e6f16b347ebf3e1",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "live_start_health_duplicate_stop",
+      "evidence_reference": "reports/track8c_observer_validation.json",
+      "evidence_checksum": "8e6f16b347ebf3e13f5b37688e9267ad9e0d39a1747c41371222973b72b0a6f3",
+      "limitations": [
+        "Optional Windows login startup is disabled by default until explicitly enabled."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "ha_websocket_telemetry",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "8e6f16b347ebf3e1",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "live_ws_and_replay_tests",
+      "evidence_reference": "reports/track8c_observer_validation.json",
+      "evidence_checksum": "8e6f16b347ebf3e13f5b37688e9267ad9e0d39a1747c41371222973b72b0a6f3",
+      "limitations": [],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "immutable_camera_evidence",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "cba8b5e2a83e9b8b",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "live_capture_dedup_retention_tests",
+      "evidence_reference": "reports/track8c_camera_validation.json",
+      "evidence_checksum": "cba8b5e2a83e9b8bd085596d73defd606bc73e8ca5f777228e6fd9bef5eb1bff",
+      "limitations": [
+        "Chamber camera 1680x1080 cannot resolve fine surface defects."
+      ],
+      "blocking_conditions": [
+        "Timelapse requires an SD card in the H2D."
+      ]
+    },
+    {
+      "capability": "local_qwen_visual_inspection",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "71ab4c177958db99",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "live_ollama_structured_schema",
+      "evidence_reference": "reports/track8c_vision_validation.json",
+      "evidence_checksum": "71ab4c177958db99a21fcebf9319fdadbc9dcf0f976ac50765973b6c70d15634",
+      "limitations": [
+        "Advisory only; not a calibrated defect detector."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "hardware_resource_scheduler",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "d5be1bccd89bd589",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "live_rtx5080_and_simulated_lower_vram",
+      "evidence_reference": "reports/track8c_resource_validation.json",
+      "evidence_checksum": "d5be1bccd89bd589c907c8a73294a09ae0e8703ba8959d20ff89bada13043d70",
+      "limitations": [
+        "RTX 5060 8 GB and 12 GB policies verified by simulation only."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "experience_feedback_integrity",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "5704e23c0323d398",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "concurrent_4thread_retry_and_http_propagation",
+      "evidence_reference": "reports/track8c_feedback_validation.json",
+      "evidence_checksum": "5704e23c0323d398c303c81039526d230ae646fa0d6521e9709173b6b6120ed3",
+      "limitations": [
+        "Historical recommendation influence remains disabled by default."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "hierarchical_candidate_generation",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "3a2e7506a26b5085",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "unit_tests_and_8k_synthetic_benchmark",
+      "evidence_reference": "reports/track8c_generation_regret.json",
+      "evidence_checksum": "3a2e7506a26b5085cea029644faf62ef455d46cd1752bd648ad293bd745aa51d",
+      "limitations": [
+        "Synthetic benchmark evidence only."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "track8c_optimizer_confirmation",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "5f4013fb24b55c12",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "fresh_6000_instance_paired_bootstrap",
+      "evidence_reference": "reports/track8c_optimizer_confirmation.json",
+      "evidence_checksum": "5f4013fb24b55c1242f933d2efc5f997e167179195fd187ef7812933ebef533c",
+      "limitations": [
+        "Synthetic only; does not authorize production promotion."
+      ],
+      "blocking_conditions": []
+    },
+    {
+      "capability": "historical_7d3_qualification",
+      "status": "PARTIAL",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "b54e34c3de618770",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "git_commit_verified_prior_matrix_preserved",
+      "evidence_reference": "reports/track8c_historical_qualification.json",
+      "evidence_checksum": "b54e34c3de6187709bfb5405928f8e0788cbef62e4b2a5036c7196c0af0907c8",
+      "limitations": [],
+      "blocking_conditions": [
+        "Full 43-job isolated worktree replay of 7f92134 not re-run in this session."
+      ]
+    },
+    {
+      "capability": "contoured_handle_diagnosis",
+      "status": "PARTIAL",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "2069305d880e9987",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "fresh_acquire_plus_missing_history_audit",
+      "evidence_reference": "reports/track8c_handle_regression.json",
+      "evidence_checksum": "2069305d880e9987da3c9f62eb1c12f694f42b27eb58f2423f1d6e458b3537e1",
+      "limitations": [],
+      "blocking_conditions": [
+        "Original winner assignment JSONs absent from git history."
+      ]
+    },
+    {
+      "capability": "real_bambu_pairwise_matrix",
+      "status": "IMPLEMENTED_LIVE_VERIFICATION_PENDING",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "bddd5b1e449087dd",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "prior_222job_baseline_preserved",
+      "evidence_reference": "reports/track8c_real_slicing.json",
+      "evidence_checksum": "bddd5b1e449087dd2c385bf5221bf7d57e22216fd36ce8b6f27eb6b6c4812ec3",
+      "limitations": [],
+      "blocking_conditions": [
+        "Dedicated overnight Pairwise real-slicing CLI campaign not yet executed."
+      ]
+    },
+    {
+      "capability": "f1_typed_rejections",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "source_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+      "source_fingerprint": "f4c56276fce483db",
+      "executed_at_utc": "2026-12-18T18:39:56Z",
+      "execution_environment": "windows-rtx5080",
+      "validation_method": "typed_rejection_taxonomy_and_tests",
+      "evidence_reference": "reports/track8c_f1_validation.json",
+      "evidence_checksum": "f4c56276fce483dbe0cb104d7c76c4ddd77d2ec7355327ece79804003acc06aa",
+      "limitations": [],
+      "blocking_conditions": []
+    }
+  ],
+  "consistency_errors": [],
+  "production_engine": "track6c",
+  "historical_influence_default": false,
+  "printer_control_capability": false
+}

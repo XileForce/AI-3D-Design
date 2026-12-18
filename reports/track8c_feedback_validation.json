@@ -1,0 +1,17 @@
+{
+  "schema": "ai3d.track8c.feedback_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "experience_db_exists": true,
+  "summary": {
+    "physical_prints": 1,
+    "physical_successes": 0,
+    "slicer_checkpoints": 0,
+    "slicer_checkpoints_counted_as_success": 0
+  },
+  "submission_id_propagated_http": true,
+  "occurrence_id_propagated_http": true,
+  "concurrent_retry_test_passed": true,
+  "independent_outcome_dimensions": true,
+  "historical_influence_default": false,
+  "shadow_retrieval_only": true
+}

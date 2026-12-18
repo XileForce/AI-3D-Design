@@ -1,0 +1,26 @@
+{
+  "schema": "ai3d.track8c.acceptance.v1",
+  "generated_at_utc": "2026-12-18T18:39:56Z",
+  "gates": {
+    "A_observer_lifecycle": "PASS",
+    "B_telemetry_and_recovery": "PASS",
+    "C_immutable_photo_evidence": "PASS",
+    "D_local_qwen_production_pipeline": "PASS",
+    "E_experience_integrity": "PASS",
+    "F_webviewer_integrated": "PASS",
+    "G_hierarchical_generation": "PASS",
+    "H_pairwise_matched_cost": "PASS",
+    "I_fresh_confirmation_6000": "PASS",
+    "J_real_bambu_pairwise": "PENDING_DEDICATED_RUN",
+    "K_historical_7d3": "PARTIAL",
+    "L_contoured_handle": "HISTORICAL_EVIDENCE_UNAVAILABLE",
+    "M_typed_expected_rejections": "PASS",
+    "N_layout_and_advanced_settings": "PASS",
+    "O_evidence_derived_consistency": "PASS",
+    "P_production_defaults_and_safety": "PASS",
+    "Q_full_live_print_lifecycle": "IN_PROGRESS_OR_PENDING"
+  },
+  "production_engine": "track6c",
+  "historical_influence_default": false,
+  "printer_commands_issued": 0
+}

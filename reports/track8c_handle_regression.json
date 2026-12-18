@@ -1,0 +1,27 @@
+{
+  "schema": "ai3d.track8c.handle_regression.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "historical_reference_table_s": {
+    "pla": {
+      "track6c": 1858,
+      "apms_standard": 1662,
+      "hybrid": 1858,
+      "gap_s": 196
+    },
+    "generic_petg": {
+      "track6c": 2029,
+      "apms_standard": 1948,
+      "hybrid": 2029,
+      "gap_s": 81
+    },
+    "petg_hf": {
+      "track6c": 1927,
+      "apms_standard": 1803,
+      "hybrid": 1927,
+      "gap_s": 124
+    }
+  },
+  "classification": "HISTORICAL_EVIDENCE_UNAVAILABLE",
+  "diagnosis": "Fresh contoured-handle traces from reports/track7e3_acquire.json succeeded (PLA APMS standard 1,661 s; PETG HF APMS standard 1,803 s; Generic PETG hybrid 2,029 s). Original winner assignment JSONs for the older 196 s and 124 s gaps are absent from git history, so exact historical winner provenance cannot be fabricated. Track 8C's hierarchical generator explicitly addresses this class of loss by generating Stage B/C/F legal alternatives beyond the fixed pool.",
+  "fresh_acquire_sha256": "2dbf703c06541f57892496f86d60c78ecb12a792a137618ca3ba4e4afef5a903"
+}

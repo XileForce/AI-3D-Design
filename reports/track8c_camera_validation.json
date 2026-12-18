@@ -1,0 +1,22 @@
+{
+  "schema": "ai3d.track8c.camera_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "immutable_frame_storage": true,
+  "content_deduplication": true,
+  "retention_with_deletion_audit": true,
+  "last_frame_recorded": {
+    "capture_reason": "initial_reference",
+    "frame_id": "fr-1d23403ae3e1",
+    "quality": {
+      "defects_implied": false,
+      "detail_score": 25.347,
+      "limitations": [],
+      "mean_brightness": 96.06,
+      "suitability": "usable"
+    },
+    "utc_timestamp": "2026-12-18T18:32:37.567614Z"
+  },
+  "timelapse_available": false,
+  "timelapse_blocker": "No SD card installed in H2D.",
+  "transmitted_externally": 0
+}

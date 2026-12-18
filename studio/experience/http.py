@@ -129,6 +129,8 @@ def handle_post(handler: Any, body: dict[str, Any]) -> None:
                 "explicit_revision": bool(revision),
                 "sliced_artifact_sha256": body.get("sliced_artifact_sha256") or None,
                 "geometry_sha256": body.get("geometry_sha256") or None,
+                "submission_id": body.get("submission_id") or None,
+                "occurrence_id": body.get("occurrence_id") or None,
                 "source": body.get("source"),
             }
             result = record_feedback(

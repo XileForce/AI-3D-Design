@@ -1,0 +1,92 @@
+{
+  "schema": "ai3d.track8c.baseline_audit.v1",
+  "captured_at_utc": "2026-12-18T18:30:00Z",
+  "git_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+  "branch": "main",
+  "dirty_working_tree": false,
+  "historical_track7d3_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "historical_revision_present_in_git": true,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.5 (MSC v.1943 64 bit AMD64)",
+    "cpu_count": 16,
+    "dependencies": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "PIL": "13.0.0",
+      "websockets": "17.4",
+      "pytest": "9.2.0",
+      "build123d": "0.14.0",
+      "trimesh": "5.2.5",
+      "sklearn": null,
+      "cv2": null,
+      "aiohttp": null,
+      "torch": null
+    }
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 5080",
+    "vram_mb": 16303,
+    "band": "workstation"
+  },
+  "slicer": {
+    "executable": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+    "version": "02.09.02.65",
+    "installed": true
+  },
+  "home_assistant": {
+    "configured": true,
+    "base_url_present": true,
+    "token_present": true,
+    "printer_entity_present": true,
+    "camera_entity_present": true,
+    "job_sensors_configured": true,
+    "credentials_disclosed": false
+  },
+  "ollama": {
+    "available": true,
+    "endpoint": "http://127.0.0.1:11434",
+    "models": [
+      { "name": "qwen3-vl:4b-instruct", "size_bytes": 3337225651, "digest_prefix": "84f7ed8042fa7cdb" },
+      { "name": "qwen3-vl:8b-instruct", "size_bytes": 6190971795, "digest_prefix": "70e58e37beb15464" },
+      { "name": "qwen3.5:9b", "size_bytes": 6550825550, "digest_prefix": "56671c2ab9385f9c" }
+    ]
+  },
+  "experience_db": {
+    "schema_version": 3,
+    "exists": true,
+    "table_count": 18,
+    "physical_prints": 1,
+    "physical_successes": 0,
+    "slicer_checkpoints_counted_as_success": 0
+  },
+  "contradictory_or_stale_prior_reports": [
+    {
+      "path": "reports/track7e2b_protocol.json",
+      "issue": "Reports status NOT_EXECUTED despite completed development, validation, and final sweeps recorded in reports/track7e2b_*.json."
+    },
+    {
+      "path": "reports/track7e3_full.json",
+      "issue": "43 jobs marked unavailable because hybrid_7d3_reference was None in benchmarks/track7e/harness.py; 8 F-1 safety rejections were not typed as expected rejections."
+    },
+    {
+      "path": "studio/observation/",
+      "issue": "observe start/stop/history/inspect/sessions/health/diagnostics had placeholder behavior; camera only overwrote latest.jpg."
+    },
+    {
+      "path": "studio/inspection/service.py",
+      "issue": "inspect_image did not invoke local Ollama qwen3.5:9b."
+    },
+    {
+      "path": "studio/optimizer/generator.py",
+      "issue": "Primarily filtered propose_candidates() and assigned stage labels rather than performing multi-stage hierarchical generation and sequential refinement."
+    }
+  ],
+  "production_defaults_preserved": {
+    "production_engine": "track6c",
+    "historical_influence_enabled": false,
+    "pairwise_selectable": true,
+    "visual_inspection_advisory": true,
+    "printer_control_capability": false
+  }
+}

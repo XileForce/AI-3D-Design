@@ -1,0 +1,176 @@
+{
+  "schema": "ai3d.track8c.f1_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "fixture_immutable": true,
+  "known_defects": [
+    "39.6 deg bulkhead flare from horizontal (below 40 deg threshold)",
+    "Downward-facing internal lip",
+    "~0.21 mm wall around center mounting socket",
+    "Protruding 6 mm alignment peg",
+    "Strict support-free policy active"
+  ],
+  "typed_rejections_from_full_matrix": [
+    {
+      "job_id": "original_f1_engine_cluster:pla:track6c",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:pla:apms_automatic",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:pla:apms_standard",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:petg:track6c",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:petg:apms_automatic",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:petg:apms_standard",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "original_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:pla:track6c",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:pla:apms_automatic",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:pla:apms_standard",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "engine": null,
+      "material": "pla",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:petg:track6c",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:petg:apms_automatic",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:petg:apms_standard",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    },
+    {
+      "job_id": "corrected_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "engine": null,
+      "material": "petg",
+      "typed_rejection": "UNKNOWN_FAILURE",
+      "is_dependency_failure": false,
+      "expected_geometry_rejection": false
+    }
+  ],
+  "typed_rejection_count": 20,
+  "dependency_failures_misclassified": 0
+}

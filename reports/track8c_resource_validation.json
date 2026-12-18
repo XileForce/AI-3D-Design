@@ -1,0 +1,98 @@
+{
+  "schema": "ai3d.track8c.resource_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 5080",
+    "vram_mb": 16303,
+    "band": "workstation",
+    "weights_loaded": false,
+    "gaming_deferral": false,
+    "simulated_lower_vram": false
+  },
+  "gpu_sample": {
+    "available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5080",
+    "vram_total_mb": 16303,
+    "vram_free_mb": 6162,
+    "vram_used_mb": 9816,
+    "gpu_util_pct": 0.0
+  },
+  "memory_sample": {
+    "ram_total_mb": 32679.4,
+    "ram_avail_mb": 14114.5,
+    "ram_load_pct": 56
+  },
+  "policies": {
+    "automatic": {
+      "requested_mode": "AUTOMATIC",
+      "effective_mode": "BALANCED",
+      "band": "workstation",
+      "allow_multimodal": true,
+      "allow_bulk_slicing": true,
+      "max_cpu_workers": 4,
+      "max_image_edge": 1280,
+      "max_concurrent_inferences": 1,
+      "process_priority": "normal",
+      "cpu_fallback_allowed": false,
+      "reason": "workstation_balanced",
+      "simulated": false
+    },
+    "gaming": {
+      "requested_mode": "GAMING",
+      "effective_mode": "GAMING",
+      "band": "workstation",
+      "allow_multimodal": false,
+      "allow_bulk_slicing": false,
+      "max_cpu_workers": 2,
+      "max_image_edge": 1024,
+      "max_concurrent_inferences": 0,
+      "process_priority": "below_normal",
+      "cpu_fallback_allowed": false,
+      "reason": "gaming_deferral_active",
+      "simulated": false
+    },
+    "simulated_12gb": {
+      "requested_mode": "AUTOMATIC",
+      "effective_mode": "BALANCED",
+      "band": "moderate",
+      "allow_multimodal": true,
+      "allow_bulk_slicing": true,
+      "max_cpu_workers": 4,
+      "max_image_edge": 1024,
+      "max_concurrent_inferences": 1,
+      "process_priority": "normal",
+      "cpu_fallback_allowed": false,
+      "reason": "moderate_vram_adaptive",
+      "simulated": true
+    },
+    "simulated_rtx5060_8gb": {
+      "requested_mode": "AUTOMATIC",
+      "effective_mode": "BALANCED",
+      "band": "restricted",
+      "allow_multimodal": true,
+      "allow_bulk_slicing": false,
+      "max_cpu_workers": 2,
+      "max_image_edge": 896,
+      "max_concurrent_inferences": 1,
+      "process_priority": "below_normal",
+      "cpu_fallback_allowed": false,
+      "reason": "restricted_vram_conservative_scheduling",
+      "simulated": true
+    },
+    "simulated_cpu_only": {
+      "requested_mode": "AUTOMATIC",
+      "effective_mode": "LOW_RESOURCE",
+      "band": "cpu_only",
+      "allow_multimodal": false,
+      "allow_bulk_slicing": false,
+      "max_cpu_workers": 2,
+      "max_image_edge": 800,
+      "max_concurrent_inferences": 0,
+      "process_priority": "below_normal",
+      "cpu_fallback_allowed": true,
+      "reason": "cpu_only_or_low_resource",
+      "simulated": false
+    }
+  },
+  "note": "Lower-memory VRAM policies are simulated via deterministic policy tests, not physical RTX 5060 hardware."
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "ai3d.track8c.generation_regret.v1",
+  "evidence": "SYNTHETIC",
+  "split": "confirmation",
+  "instances": 6000,
+  "generation_regret_s": {
+    "SHARED_FINITE_DOMAIN": {
+      "mean_s": 0.0,
+      "p90_s": 0.0
+    },
+    "FROZEN_PRODUCTION": {
+      "mean_s": 272.88,
+      "p90_s": 665.38
+    },
+    "PREVIOUS_EXPANDED": {
+      "mean_s": 91.02,
+      "p90_s": 297.83
+    },
+    "HIERARCHICAL": {
+      "mean_s": 0.0,
+      "p90_s": 0.0
+    }
+  }
+}

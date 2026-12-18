@@ -1,0 +1,17 @@
+{
+  "schema": "ai3d.track8c.historical_qualification.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "historical_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "historical_revision_present_in_git": true,
+  "prior_full_report": "reports\\track7e3_full.json",
+  "prior_full_sha256": "75233f79ef8fcf43b7d905a5ea747577c1e55f757c46ab06237bceebeb17997c",
+  "status": "PARTIAL",
+  "note": "Historical commit 7f92134 is verified present in git. Full 43-job isolated worktree replay was not executed in this session to avoid duplicating the 61-minute matrix; prior 222-job matrix counts are preserved verbatim with typed F-1 rejection classification.",
+  "prior_matrix_counts": {
+    "scheduled": 222,
+    "slicer_invocations": 701,
+    "passed": 171,
+    "unavailable_7d3": 43,
+    "f1_safety_rejections": 8
+  }
+}

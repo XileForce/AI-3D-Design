@@ -1,0 +1,178 @@
+{
+  "schema": "ai3d.track8c.optimizer_summary.v1",
+  "evidence": "SYNTHETIC",
+  "production_qualified": false,
+  "split": "development",
+  "instances": 1000,
+  "elapsed_s": 31.32,
+  "budget_8_regret": {
+    "track6c": {
+      "mean": 0.44645,
+      "median": 0.4469,
+      "p90": 0.56358,
+      "p95": 0.59411,
+      "worst": 0.74853
+    },
+    "random": {
+      "mean": 0.13167,
+      "median": 0.10828,
+      "p90": 0.3136,
+      "p95": 0.36686,
+      "worst": 0.55957
+    },
+    "maximin": {
+      "mean": 0.10433,
+      "median": 0.08573,
+      "p90": 0.25033,
+      "p95": 0.30165,
+      "worst": 0.53511
+    },
+    "geometry_weighted": {
+      "mean": 0.08083,
+      "median": 0.05193,
+      "p90": 0.21066,
+      "p95": 0.25496,
+      "worst": 0.46603
+    },
+    "pairwise": {
+      "mean": 0.09399,
+      "median": 0.07297,
+      "p90": 0.22661,
+      "p95": 0.28265,
+      "worst": 0.52778
+    },
+    "hierarchical_pairwise": {
+      "mean": 0.09591,
+      "median": 0.07697,
+      "p90": 0.23607,
+      "p95": 0.29242,
+      "worst": 0.49902
+    },
+    "cost_aware_hierarchical_pairwise": {
+      "mean": 0.08796,
+      "median": 0.07187,
+      "p90": 0.21387,
+      "p95": 0.26408,
+      "worst": 0.43607
+    },
+    "extra_trees_smbo": {
+      "mean": 0.08062,
+      "median": 0.04419,
+      "p90": 0.22156,
+      "p95": 0.26042,
+      "worst": 0.53988
+    },
+    "hybrid_fixed_pool": {
+      "mean": 0.16085,
+      "median": 0.14041,
+      "p90": 0.36252,
+      "p95": 0.42581,
+      "worst": 0.62391
+    }
+  },
+  "matched_realized_evals_6_regret": {
+    "hybrid_fixed_pool": 0.16085,
+    "random": 0.168,
+    "maximin": 0.13772,
+    "geometry_weighted": 0.11134,
+    "pairwise": 0.1356,
+    "hierarchical_pairwise": 0.13845,
+    "extra_trees_smbo": 0.11632
+  },
+  "matched_expense_regret": {
+    "5": {
+      "maximin": 0.44645,
+      "pairwise": 0.44645,
+      "hierarchical_pairwise": 0.44645,
+      "extra_trees_smbo": 0.44645
+    },
+    "15": {
+      "maximin": 0.26373,
+      "pairwise": 0.25455,
+      "hierarchical_pairwise": 0.23524,
+      "extra_trees_smbo": 0.25455
+    },
+    "30": {
+      "maximin": 0.13772,
+      "pairwise": 0.1356,
+      "hierarchical_pairwise": 0.12163,
+      "extra_trees_smbo": 0.1189
+    },
+    "60": {
+      "maximin": 0.05297,
+      "pairwise": 0.05414,
+      "hierarchical_pairwise": 0.05031,
+      "extra_trees_smbo": 0.04217
+    },
+    "120": {
+      "maximin": 0.01026,
+      "pairwise": 0.01291,
+      "hierarchical_pairwise": 0.00891,
+      "extra_trees_smbo": 0.00667
+    },
+    "300": {
+      "maximin": 0.0,
+      "pairwise": 0.0,
+      "hierarchical_pairwise": 0.0,
+      "extra_trees_smbo": 0.0
+    }
+  },
+  "generation_regret_s": {
+    "SHARED_FINITE_DOMAIN": {
+      "mean_s": 0.0,
+      "p90_s": 0.0
+    },
+    "FROZEN_PRODUCTION": {
+      "mean_s": 264.83,
+      "p90_s": 655.43
+    },
+    "PREVIOUS_EXPANDED": {
+      "mean_s": 91.19,
+      "p90_s": 296.96
+    },
+    "HIERARCHICAL": {
+      "mean_s": 0.0,
+      "p90_s": 0.0
+    }
+  },
+  "quantity_net_benefit_pairwise_s": {
+    "1": 710.28,
+    "5": 3747.39,
+    "10": 7543.78,
+    "25": 18932.95,
+    "100": 75878.8
+  },
+  "bootstrap_2000_ci95_vs_pairwise": {
+    "maximin_minus_pairwise": {
+      "mean": 0.01034,
+      "ci95_low": 0.00241,
+      "ci95_high": 0.01813
+    },
+    "geometry_weighted_minus_pairwise": {
+      "mean": -0.01316,
+      "ci95_low": -0.02008,
+      "ci95_high": -0.00578
+    },
+    "hierarchical_pairwise_minus_pairwise": {
+      "mean": 0.00192,
+      "ci95_low": -0.0044,
+      "ci95_high": 0.00864
+    },
+    "cost_aware_hierarchical_pairwise_minus_pairwise": {
+      "mean": -0.00602,
+      "ci95_low": -0.01337,
+      "ci95_high": 0.0016
+    },
+    "extra_trees_smbo_minus_pairwise": {
+      "mean": -0.01337,
+      "ci95_low": -0.02049,
+      "ci95_high": -0.00624
+    },
+    "hybrid_fixed_pool_minus_pairwise": {
+      "mean": 0.06686,
+      "ci95_low": 0.05743,
+      "ci95_high": 0.07664
+    }
+  },
+  "constraint_violations": 0
+}

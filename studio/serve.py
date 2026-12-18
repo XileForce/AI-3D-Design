@@ -440,10 +440,10 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 snap["elapsed_s"] = round(time.time() - float(snap["started_at"]), 1)
             self._send_json(snap)
             return
-        if path == "/api/observe/status":
-            from studio.observation.providers import live_status
+        if path.startswith("/api/observe"):
+            from studio.observation.http import handle_get as handle_observe_get
 
-            self._send_json(live_status())
+            handle_observe_get(self)
             return
         if path.startswith("/api/experience"):
             from studio.experience.http import handle_get
@@ -596,6 +596,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         try:
             body = self._read_json_body()
+            if path.startswith("/api/observe"):
+                from studio.observation.http import handle_post as handle_observe_post
+
+                handle_observe_post(self, body)
+                return
             if path.startswith("/api/experience"):
                 from studio.experience.http import handle_post
 

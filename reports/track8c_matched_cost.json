@@ -1,0 +1,86 @@
+{
+  "schema": "ai3d.track8c.matched_cost.v1",
+  "evidence": "SYNTHETIC",
+  "split": "confirmation",
+  "instances": 6000,
+  "pairwise_included": true,
+  "matched_realized_evals_6_regret": {
+    "hybrid_fixed_pool": 0.16919,
+    "random": 0.17085,
+    "maximin": 0.13616,
+    "geometry_weighted": 0.11304,
+    "pairwise": 0.12991,
+    "hierarchical_pairwise": 0.1316,
+    "extra_trees_smbo": 0.11586
+  },
+  "matched_expense_regret": {
+    "5": {
+      "maximin": 0.44383,
+      "pairwise": 0.44383,
+      "hierarchical_pairwise": 0.44383,
+      "extra_trees_smbo": 0.44383
+    },
+    "15": {
+      "maximin": 0.26367,
+      "pairwise": 0.25258,
+      "hierarchical_pairwise": 0.2296,
+      "extra_trees_smbo": 0.25258
+    },
+    "30": {
+      "maximin": 0.13616,
+      "pairwise": 0.12991,
+      "hierarchical_pairwise": 0.11802,
+      "extra_trees_smbo": 0.12139
+    },
+    "60": {
+      "maximin": 0.0533,
+      "pairwise": 0.05405,
+      "hierarchical_pairwise": 0.04857,
+      "extra_trees_smbo": 0.04372
+    },
+    "120": {
+      "maximin": 0.00946,
+      "pairwise": 0.0138,
+      "hierarchical_pairwise": 0.00862,
+      "extra_trees_smbo": 0.00692
+    },
+    "300": {
+      "maximin": 0.0,
+      "pairwise": 0.0,
+      "hierarchical_pairwise": 0.0,
+      "extra_trees_smbo": 0.0
+    }
+  },
+  "bootstrap_2000_ci95_vs_pairwise": {
+    "maximin_minus_pairwise": {
+      "mean": 0.01037,
+      "ci95_low": 0.00739,
+      "ci95_high": 0.01363
+    },
+    "geometry_weighted_minus_pairwise": {
+      "mean": -0.01389,
+      "ci95_low": -0.017,
+      "ci95_high": -0.01092
+    },
+    "hierarchical_pairwise_minus_pairwise": {
+      "mean": 0.00021,
+      "ci95_low": -0.00222,
+      "ci95_high": 0.00271
+    },
+    "cost_aware_hierarchical_pairwise_minus_pairwise": {
+      "mean": -0.00911,
+      "ci95_low": -0.01208,
+      "ci95_high": -0.00609
+    },
+    "extra_trees_smbo_minus_pairwise": {
+      "mean": -0.01206,
+      "ci95_low": -0.01486,
+      "ci95_high": -0.00941
+    },
+    "hybrid_fixed_pool_minus_pairwise": {
+      "mean": 0.07591,
+      "ci95_low": 0.07212,
+      "ci95_high": 0.0798
+    }
+  }
+}

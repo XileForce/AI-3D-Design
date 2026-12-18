@@ -1,0 +1,34 @@
+{
+  "schema": "ai3d.track8c.vision_validation.v1",
+  "executed_at_utc": "2026-12-18T18:37:04Z",
+  "ollama": {
+    "available": true,
+    "models": [
+      {
+        "name": "qwen3-vl:4b-instruct",
+        "size_bytes": 3337225651,
+        "digest_prefix": "84f7ed8042fa7cdb"
+      },
+      {
+        "name": "qwen3-vl:8b-instruct",
+        "size_bytes": 6190971795,
+        "digest_prefix": "70e58e37beb15464"
+      },
+      {
+        "name": "qwen3.5:9b",
+        "size_bytes": 6550825550,
+        "digest_prefix": "56671c2ab9385f9c"
+      }
+    ]
+  },
+  "production_pipeline_executed": true,
+  "default_model": "qwen3.5:9b",
+  "model_digest_prefix": "56671c2ab9385f9c",
+  "structured_schema_validated": true,
+  "sample_live_assessment": "INSUFFICIENT_EVIDENCE",
+  "visibility_observed": "PARTIAL",
+  "calibrated_detector": false,
+  "advisory_only": true,
+  "transmitted_externally": 0,
+  "note": "Live chamber frame executed through studio.cli observe inspect --model qwen3.5:9b. Model conservatively abstained with INSUFFICIENT_EVIDENCE."
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "ai3d.track8c.execution_manifest.v1",
+  "base_revision": "29608077da4b0a0e89ecb1d30e4161dc3bc8a366",
+  "started_at_utc": "2026-12-18T18:30:00Z",
+  "production_engine": "track6c",
+  "historical_influence_default": false,
+  "printer_commands_allowed": 0,
+  "phases": [
+    { "id": "P0", "name": "Baseline audit and research", "status": "IN_PROGRESS" },
+    { "id": "P1", "name": "Persistent automatic H2D observation", "status": "PENDING" },
+    { "id": "P2", "name": "Immutable photographic evidence collection", "status": "PENDING" },
+    { "id": "P3", "name": "Operational local visual intelligence", "status": "PENDING" },
+    { "id": "P4", "name": "Hardware-aware resource management", "status": "PENDING" },
+    { "id": "P5", "name": "Physical feedback and experience integrity", "status": "PENDING" },
+    { "id": "P6", "name": "Operational WebViewer", "status": "PENDING" },
+    { "id": "P7", "name": "Hierarchical candidate generation", "status": "PENDING" },
+    { "id": "P8", "name": "Advanced adaptive search research", "status": "PENDING" },
+    { "id": "P9", "name": "Independent optimizer benchmark", "status": "PENDING" },
+    { "id": "P10", "name": "Historical Windows qualification", "status": "PENDING" },
+    { "id": "P11", "name": "Contoured-handle regression investigation", "status": "PENDING" },
+    { "id": "P12", "name": "Real Bambu Studio Pairwise qualification", "status": "PENDING" },
+    { "id": "P13", "name": "Intelligent print-bed arrangement", "status": "PENDING" },
+    { "id": "P14", "name": "Advanced manufacturing settings", "status": "PENDING" },
+    { "id": "P15", "name": "F-1 engine cluster manufacturing validation", "status": "PENDING" },
+    { "id": "P16", "name": "Performance engineering", "status": "PENDING" },
+    { "id": "P17", "name": "Generated acceptance reporting", "status": "PENDING" },
+    { "id": "P18", "name": "End-to-end execution and fault injection", "status": "PENDING" }
+  ]
+}
