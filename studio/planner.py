@@ -57,6 +57,7 @@ SUPPORTED_PROCESS_KEYS = {
     "initial_layer_infill_speed",
     "brim_width",
     "brim_object_gap",
+    "reduce_crossing_wall",
 }
 # Never applied as invented overrides. User calibration is referenced, not rewritten.
 UNAPPLIED_OVERRIDE_KEYS = {
@@ -110,11 +111,14 @@ def _objective_settings(brief: DesignBrief, objective: str, material: str) -> di
     if "aero" in (material or "").lower():
         settings = dict(settings)
         settings["layer_height_mm"] = max(0.20, float(settings.get("layer_height_mm", 0.20)))
+        settings["infill_density_pct"] = max(12, int(settings.get("infill_density_pct", 12)))
+        settings["infill_pattern"] = "gyroid"
         settings["brim_type"] = "outer_only"
         settings["variable_layer_height_proposed"] = False
         reasons = list(settings.get("reasons") or [])
         reasons.append(
-            "Foaming PLA Aero policy: >= 0.20 mm layers, outer brim for Textured PEI adhesion, and no ironing."
+            "Foaming PLA Aero policy: >= 0.20 mm layers, >= 12% gyroid infill for smooth curved crowns, "
+            "outer brim for Textured PEI adhesion, no ironing, and reduced wall crossings to limit foaming ooze."
         )
         settings["reasons"] = reasons
     return settings
@@ -369,11 +373,12 @@ def select_advanced_slicer_settings(
                 "brim_width": "6",
                 "brim_object_gap": "0",
                 "elefant_foot_compensation": "0",
+                "reduce_crossing_wall": "1",
             }
         )
         reasons["first_layer_adhesion"] = (
-            "Foaming PLA Aero adhesion defaults: 0.24 mm initial layer, 20/30 mm/s initial speeds, "
-            "6 mm outer brim with 0 mm gap, and 0 mm elephant-foot compensation."
+            "Foaming PLA Aero adhesion & ooze defaults: 0.24 mm initial layer, 20/30 mm/s initial speeds, "
+            "6 mm outer brim with 0 mm gap, 0 mm elephant-foot compensation, and reduce_crossing_wall enabled."
         )
     return {
         "overrides": overrides,

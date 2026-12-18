@@ -28,7 +28,7 @@ projects/demos/*/project.json
 
 # Workstation qualification scratch directories & resume checkpoints
 reports/qualification_work/
-reports/*.smoke.work/
+reports/*.work/
 reports/*_work/
 reports/track7*_work/
 reports/*.state.json
