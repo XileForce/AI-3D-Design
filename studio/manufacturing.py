@@ -82,12 +82,7 @@ def prepare_design_manufacturing(
         conf.update(overrides)
         if conf["support_policy"] == "strict_support_free":
             conf["supports"] = False
-        settings = {"enable_support": str(int(conf["supports"])), "wall_loops": str(conf["wall_loops"]),
-                    "layer_height": str(conf["layer_height_mm"]),
-                    "sparse_infill_density": str(conf["infill_density_pct"])+"%"}
-        for row in conf["process_settings"]:
-            if row["key"] in settings:
-                row["value"] = settings[row["key"]]
+        _sync_process_rows(conf)
         manifest = read_manifest(project) if (project/"project.json").exists() else {}
         conf.update(geometry_sha256=evidence["sha256"], geometry_revision=manifest.get("published_revision"),
                     component_poses=[(r["component_id"],r["pose"]["rotation_deg"]) for r in evidence["components"]],
@@ -196,6 +191,29 @@ def _finish_requires_ironing(brief, config) -> bool:
     if "ironing" in text:
         return True
     return ironing != "no ironing" and getattr(brief, "surface_appearance", "") == "high_detail"
+
+
+def _sync_process_rows(conf: dict[str, Any]) -> None:
+    """Write the configuration that will actually be sliced into the process rows.
+
+    Planner rows are built before caller overrides. A requested brim has to replace
+    the earlier auto brim, or the slicer keeps the row and ignores the override.
+    """
+    from studio.slicer import compile_brim_type
+
+    compiled = compile_brim_type(str(conf.get("brim_type") or "auto_brim"))
+    settings = {
+        "enable_support": str(int(conf["supports"])),
+        "wall_loops": str(conf["wall_loops"]),
+        "layer_height": str(conf["layer_height_mm"]),
+        "sparse_infill_density": str(conf["infill_density_pct"]) + "%",
+    }
+    if compiled.get("applied"):
+        settings["brim_type"] = str(compiled["applied"])
+        conf["brim_type"] = str(compiled["applied"])
+    for row in conf.get("process_settings") or []:
+        if row.get("key") in settings:
+            row["value"] = settings[row["key"]]
 
 
 def prepare_project(project, brief=None, *, force=False, allow_correction=True, artifact_path=None, on_stage=None, manufacturing_engine=None, manufacturing_effort=None, max_trials=None, max_seconds=None, enable_history=HISTORICAL_INFLUENCE_DEFAULT, persist_history=False, history_path=None, history_provenance="user_production", exclude_fixture_ids=None, fixture_id=None, ablate=None, printer_config=None, **overrides):

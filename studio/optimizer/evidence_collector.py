@@ -320,6 +320,7 @@ def inspect_published_artifact(
         "toolpath_inspected": toolpath_inspected,
         "support_extrusion_segments": tp.get("support_extrusion_segments") if toolpath_inspected else None,
         "ironing_extrusion_segments": tp.get("ironing_extrusion_segments") if toolpath_inspected else None,
+        "brim_extrusion_segments": tp.get("brim_extrusion_segments") if toolpath_inspected else None,
         "enable_support": embedded.get("enable_support"),
         "ironing_type": embedded.get("ironing_type"),
         "calibration_preset": auth_cal.get("preset"),

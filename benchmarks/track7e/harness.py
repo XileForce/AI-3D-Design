@@ -264,9 +264,18 @@ def _execute(job, work, kind):
         "validation": validation.relative_to(project).as_posix(), "validation_checksum": file_sha256(validation),
         "published_manufacturing_fingerprint": manufacturing_fingerprint(),
     })
-    description = job["fixture"].replace("_", " ") + ("; enable ironing" if job.get("require_ironing") else "")
+    description = job["fixture"].replace("_", " ")
+    if job.get("require_ironing"):
+        description += "; enable ironing"
+    if job.get("require_brim"):
+        description += "; outer brim required for bed adhesion"
     brief = DesignBrief(description=description, material=material, support_policy=job["policy"],
                         manufacturing_objective="precision" if job["fixture"] == "precision_sliding_cover" else "balanced")
+    requested = {}
+    if job.get("require_support"):
+        requested["supports"] = True
+    if job.get("require_brim"):
+        requested["brim_type"] = "outer_only"
     started = time.perf_counter()
     with slicer_telemetry_scope(purpose="track7e1_qualification") as telemetry:
         try:
@@ -274,7 +283,7 @@ def _execute(job, work, kind):
                 project, brief, allow_correction=False, force=True, manufacturing_engine=engine,
                 manufacturing_effort=effort, enable_history=False, persist_history=False, fixture_id=job["fixture"],
                 printer_config=_workstation_printer_config(material), filament_variant=variant,
-                **({"supports": True} if job.get("require_support") else {}),
+                **requested,
             )
             observed = collect_project_evidence(project)
             inspection = observed["inspection"]
@@ -291,7 +300,7 @@ def _execute(job, work, kind):
                 and row["prediction_seconds"] is not None and row["filament_grams"] is not None
                 and (not job.get("require_support") or (inspection.get("support_extrusion_segments") or 0) > 0)
                 and (not job.get("require_ironing") or (inspection.get("ironing_extrusion_segments") or 0) > 0)
-                and (not job.get("require_brim") or (result.get("toolpath_inspection") or {}).get("brim_extrusion_segments", 0) > 0)
+                and (not job.get("require_brim") or (inspection.get("brim_extrusion_segments") or 0) > 0)
             )
         except Exception as exc:
             row["error"] = str(exc)

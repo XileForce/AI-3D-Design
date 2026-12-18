@@ -27,6 +27,18 @@ from studio.optimizer.generator import generate_hierarchical_candidates
 from studio.optimizer.regret import decompose_regret
 
 
+def test_brim_override_replaces_the_planned_process_row():
+    from studio.manufacturing import _sync_process_rows
+
+    conf = {
+        "supports": False, "wall_loops": 2, "layer_height_mm": 0.2, "infill_density_pct": 10,
+        "brim_type": "outer_only",
+        "process_settings": [{"key": "brim_type", "value": "auto_brim", "status": "supported"}],
+    }
+    _sync_process_rows(conf)
+    assert conf["process_settings"][0]["value"] == "outer_only"
+
+
 def test_print_status_maps_without_treating_progress_as_success():
     from studio.observation.home_assistant import map_print_status
 
