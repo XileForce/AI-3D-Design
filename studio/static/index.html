@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI 3D Design Studio</title>
   <link rel="stylesheet" href="/static/viewer.css">
+  <link rel="stylesheet" href="/static/experience/experience.css">
 </head>
 <body>
   <aside id="sidebar">
@@ -217,6 +218,41 @@
       </details>
     </section>
 
+    <section class="card" id="experienceCard">
+      <div class="lbl">How did this print turn out?</div>
+      <p class="meta">Saved on this computer. Nothing is sent to the printer and no calibration is changed.</p>
+      <div class="row exp-ratings" id="expRatings">
+        <button type="button" class="btn" data-rating="excellent">Excellent</button>
+        <button type="button" class="btn" data-rating="good">Good</button>
+        <button type="button" class="btn" data-rating="acceptable">Acceptable</button>
+        <button type="button" class="btn" data-rating="poor">Poor</button>
+        <button type="button" class="btn" data-rating="failed">Failed</button>
+      </div>
+      <textarea id="expNotes" rows="3" placeholder="Optional. Example: it printed well, but the mounting peg is slightly too tight."></textarea>
+      <select id="expRevision">
+        <option value="">Which version did you print?</option>
+      </select>
+      <details>
+        <summary>Photographs and measurements</summary>
+        <div class="form-stack">
+          <input id="expPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="row">
+            <input id="expPegNominal" type="number" step="0.01" placeholder="Peg nominal mm">
+            <input id="expPegMeasured" type="number" step="0.01" placeholder="Peg measured mm">
+          </div>
+          <div class="row">
+            <input id="expSocketNominal" type="number" step="0.01" placeholder="Socket nominal mm">
+            <input id="expSocketMeasured" type="number" step="0.01" placeholder="Socket measured mm">
+          </div>
+          <input id="expMaterial" type="text" placeholder="Material, if you want it recorded">
+        </div>
+      </details>
+      <button id="expSave" class="btn primary" type="button">Save feedback</button>
+      <div id="expStatus" class="meta"></div>
+      <div id="expDiagnosis" class="meta"></div>
+      <div id="expHistory" class="meta"></div>
+    </section>
+
     <section class="card">
       <details>
         <summary>Record Print Outcome</summary>
@@ -276,5 +312,6 @@
 
   <script src="/static/three.min.js"></script>
   <script src="/static/viewer.js"></script>
+  <script src="/static/experience/experience.js"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+{
+  "track": "8A",
+  "mode": "advisory_observation",
+  "tests": "tests/test_track8a.py",
+  "track8a_tests_passed": 14,
+  "track8a_tests_failed": 0,
+  "criteria": {
+    "incorrect_automatic_revision_assignment": 0,
+    "unknown_outcomes_converted_to_success": 0,
+    "synthetic_records_entering_production": 0,
+    "automatic_calibration_modifications": 0,
+    "automatic_manufacturing_parameter_changes": 0,
+    "physical_print_commands_initiated": 0,
+    "user_photographs_transmitted_externally": 0,
+    "incorrect_clearance_calculations": 0,
+    "broken_attachment_checksums_accepted_as_intact": 0,
+    "unsupported_diagnosis_presented_as_confirmed": 0,
+    "failed_transaction_partial_writes": 0,
+    "schema_migration_data_loss": 0
+  },
+  "browser": {
+    "url": "http://127.0.0.1:8771/",
+    "result": "Saved a Good rating and the peg sentence. The note stayed unattached to a version and asked which version was printed. The advice said the sizes were not measured and that printer settings were not changed."
+  },
+  "physical_learning_effectiveness": "not claimed",
+  "note": "No real H2D print was recorded by this implementation. Synthetic benchmark rows were excluded from advice."
+}

@@ -1,0 +1,63 @@
+{
+  "populations": [
+    {
+      "records": 100,
+      "registration_s": 0.0083,
+      "single_query_s": 0.002153,
+      "history_retrieval_s": 0.0043,
+      "export_s": 0.0219,
+      "database_bytes": 225280,
+      "query_peak_bytes": 5738,
+      "query_found": true,
+      "synthetic_rows_in_advice": 0,
+      "query_plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH physical_prints USING INDEX idx_prints_project (project_id=?)"
+        }
+      ]
+    },
+    {
+      "records": 1000,
+      "registration_s": 0.0462,
+      "single_query_s": 0.002425,
+      "history_retrieval_s": 0.0051,
+      "export_s": 0.0345,
+      "database_bytes": 622592,
+      "query_peak_bytes": 3938,
+      "query_found": true,
+      "synthetic_rows_in_advice": 0,
+      "query_plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH physical_prints USING INDEX idx_prints_project (project_id=?)"
+        }
+      ]
+    },
+    {
+      "records": 10000,
+      "registration_s": 0.492,
+      "single_query_s": 0.002249,
+      "history_retrieval_s": 0.0132,
+      "export_s": 0.177,
+      "database_bytes": 4476928,
+      "query_peak_bytes": 3938,
+      "query_found": true,
+      "synthetic_rows_in_advice": 0,
+      "query_plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH physical_prints USING INDEX idx_prints_project (project_id=?)"
+        }
+      ]
+    }
+  ],
+  "synthetic_excluded_from_advice": true,
+  "note": "Populations are synthetic fixtures in a temporary database. They are not production experience."
+}

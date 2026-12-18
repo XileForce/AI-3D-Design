@@ -239,3 +239,7 @@ These are not done. They are not described as working:
 
 - **Adaptive Hybrid Manufacturing (`7d.ahm.1`, `--engine hybrid`):** Combines Track 6C baseline reliability, opportunity assessment (`studio/optimizer/opportunity.py`), batch production economics (`--quantity`, `--urgency`, `--filament-cost-per-kg`), SQLite/JSONL historical warm starts (`studio/optimizer/history.py`, `studio/optimizer/similarity.py`), and actual subprocess telemetry (`studio/slicer_telemetry.py`).
 - **Production Engine Default:** Track 7E set `PRODUCTION_ENGINE = "track6c"` with status `PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION`. The Track 7D.3 Hybrid promotion does not survive an independent reconstruction of the fresh release population. Hybrid remains selectable (`--engine hybrid`). Historical retrieval stays disabled unless a caller turns it on. See `docs/TRACK7E.md`.
+
+## Track 8A: physical print feedback
+
+The viewer card **How did this print turn out?** saves a local note, optional photos, and optional measurements. It does not start a print or change calibration. Choose the version you printed; the current publication is not assumed. See `docs/TRACK8A.md`.

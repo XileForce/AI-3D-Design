@@ -1,0 +1,5 @@
+.exp-ratings { flex-wrap: wrap; }
+.exp-ratings .btn { flex: 1 1 auto; }
+.exp-ratings .btn.active { background: #2d7ff9; border-color: #2d7ff9; color: #fff; }
+#expDiagnosis, #expHistory { white-space: pre-wrap; }
+#expPreview { width: 100%; border-radius: 6px; border: 1px solid #354150; margin-top: 6px; }

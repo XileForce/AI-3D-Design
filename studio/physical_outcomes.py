@@ -61,6 +61,12 @@ class PhysicalPrintOutcome:
     failure_description: str | None = None
     photo_paths: list[str] = field(default_factory=list)
     notes: str | None = None
+    evidence_state: str = "UNKNOWN"
+    outcome_status: str | None = None
+    attempt_number: int | None = None
+    design_revision_id: str | None = None
+    manufacturing_revision_id: str | None = None
+    evidence_provenance: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -100,7 +106,11 @@ def create_outcome_from_slice_report(
         geometry_sha256=report.get("artifact_sha256"),
         sliced_3mf_sha256=report.get("sliced_3mf_sha256"),
         settings_fingerprint=report.get("settings_fingerprint"),
+        quality_contract_fingerprint=report.get("quality_contract_fingerprint"),
         printer_profile=str(cfg.get("printer_profile") or "Bambu Lab H2D"),
+        evidence_state="REPORTED" if print_completed is not None or user_satisfaction is not None else "UNKNOWN",
+        outcome_status="completed" if print_completed is True else ("failed" if print_completed is False else None),
+        evidence_provenance="physical_outcome_record",
         nozzle_mm=cfg.get("nozzle_mm") or prov.get("nozzle_mm"),
         material_brand=cfg.get("material_brand"),
         material_variant=cfg.get("filament_variant") or prov.get("filament_variant"),

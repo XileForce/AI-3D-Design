@@ -524,6 +524,16 @@ def main(argv: list[str] | None = None) -> int:
     opt_resume.add_argument("--effort", choices=("automatic", "quick", "standard", "exceptional"), default="standard")
     opt_resume.add_argument("--engine", choices=ENGINES)
     opt_resume.add_argument("--json", action="store_true")
+    experience = sub.add_parser("experience", help="Record local physical print feedback. Does not print or change calibration.")
+    experience.add_argument("action", choices=("feedback", "history", "summary", "export", "import", "delete"))
+    experience.add_argument("--project", default="")
+    experience.add_argument("--rating", default=None)
+    experience.add_argument("--text", default="")
+    experience.add_argument("--revision", default=None)
+    experience.add_argument("--store", default=None)
+    experience.add_argument("--print-id", default=None)
+    experience.add_argument("--file", dest="experience_file", default=None)
+    experience.add_argument("--json", action="store_true")
     outcome = sub.add_parser("outcome", help="Record a physical print outcome for a prepared artifact.")
     outcome.add_argument("project")
     outcome.add_argument("--notes", default="")
@@ -639,6 +649,51 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "optimize-cancel":
             from studio.optimizer.journal import request_cancel
             print(request_cancel(resolve_project(args.project)))
+            return 0
+        if args.command == "experience":
+            from studio.experience.service import open_store, record_feedback
+
+            store = open_store(args.store, profile="production" if args.store is None else "evaluation")
+            if args.action == "summary":
+                print(json.dumps(store.learning_summary(), indent=2))
+                return 0
+            if args.action == "history":
+                print(json.dumps(store.history(project_id=args.project or None), indent=2, default=str))
+                return 0
+            if args.action == "export":
+                print(json.dumps(store.export_document(), indent=2, default=str))
+                return 0
+            if args.action == "import":
+                if not args.experience_file:
+                    raise RuntimeError("Pass --file for an experience export.")
+                document = json.loads(Path(args.experience_file).read_text(encoding="utf-8"))
+                print(json.dumps(store.import_document(document), indent=2))
+                return 0
+            if args.action == "delete":
+                if not args.print_id:
+                    raise RuntimeError("Pass --print-id to delete one local print record.")
+                print(json.dumps(store.delete_print(args.print_id), indent=2))
+                return 0
+            from studio.experience.project_index import load_candidates
+
+            project = resolve_project(args.project) if args.project else None
+            result = record_feedback(
+                store,
+                candidates=[] if project is None else load_candidates(project),
+                identity={
+                    "project_id": None if project is None else project.name,
+                    "design_revision_id": args.revision,
+                    "explicit_revision": bool(args.revision),
+                },
+                rating=args.rating,
+                text=args.text,
+            )
+            print(json.dumps({
+                "physical_print_id": result["physical_print_id"],
+                "identity": result["identity"]["level"],
+                "duplicate": result["duplicate"],
+                "summary": result["diagnosis"]["presentation"]["summary"],
+            }, indent=2))
             return 0
         if args.command == "outcome":
             from studio.outcomes import record_print_outcome

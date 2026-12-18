@@ -35,6 +35,7 @@ CAPABILITIES = [
     "candidate_preview",
     "length_axis",
     "shutdown",
+    "experience",
 ]
 
 _JOB_LOCK = threading.Lock()
@@ -81,6 +82,8 @@ def server_fingerprint() -> str:
         static_dir() / "viewer.js",
         static_dir() / "index.html",
         static_dir() / "viewer.css",
+        static_dir() / "experience" / "experience.js",
+        static_dir() / "experience" / "experience.css",
     ]
     for path in tracked:
         if path.is_file():
@@ -437,6 +440,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
                 snap["elapsed_s"] = round(time.time() - float(snap["started_at"]), 1)
             self._send_json(snap)
             return
+        if path.startswith("/api/experience"):
+            from studio.experience.http import handle_get
+
+            handle_get(self)
+            return
 
         static = static_dir()
         if path in ("/", "/index.html"):
@@ -583,6 +591,11 @@ class _ViewerHandler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         try:
             body = self._read_json_body()
+            if path.startswith("/api/experience"):
+                from studio.experience.http import handle_post
+
+                handle_post(self, body)
+                return
             if path == "/api/shutdown":
                 force = bool(body.get("force", False))
                 with _JOB_LOCK:

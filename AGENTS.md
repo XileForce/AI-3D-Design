@@ -114,3 +114,7 @@ Adaptive Hybrid Manufacturing (`7d2.ahm.1`, `engine="hybrid"`) adds immutable Ma
 7. Manufacturing improvements must disclose material quality trade-offs (e.g., removing ironing).
 8. Physical quality cannot be claimed solely from slicing outcomes.
 9. Production promotion must match the exact independently qualified policy.
+
+## Track 8A physical print feedback
+
+`studio/experience/` records physical attempts, photographs, measurements, and advisory diagnoses in a local SQLite store. It does not start a print or change calibration. Slicer verification stays out of physical-success counts. See `docs/TRACK8A.md`.

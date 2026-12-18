@@ -1,5 +1,9 @@
 # Track 8 — Physical Print Learning Readiness
 
+Track 8A is implemented as local, advisory print feedback. See `docs/TRACK8A.md`. Slicer verification is still not a physical success, and no recommendation changes calibration.
+
+
+
 ## 1. Current State After Track 7D.2
 
 Track 7D.2 establishes the trustworthy software and qualification foundation required before learning from real prints:
