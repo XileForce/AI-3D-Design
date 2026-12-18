@@ -27,6 +27,18 @@ from studio.optimizer.generator import generate_hierarchical_candidates
 from studio.optimizer.regret import decompose_regret
 
 
+def test_snapshot_refuses_a_camera_that_is_not_the_h2d(monkeypatch):
+    from studio.observation.camera import capture_h2d_snapshot
+
+    monkeypatch.setattr(
+        "studio.observation.camera.load_credentials",
+        lambda: {"home_assistant": {"base_url": "http://127.0.0.1:8123", "token": "present", "camera_entity_id": "camera.living_room"}},
+    )
+    result = capture_h2d_snapshot()
+    assert result["saved"] is False
+    assert result["reason"] == "camera_is_not_the_h2d"
+
+
 def test_limited_population_cannot_pass_qualification(tmp_path: Path):
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     account = execution_account(protocol, split="development", families=list(FAMILIES), requested_limit=2)

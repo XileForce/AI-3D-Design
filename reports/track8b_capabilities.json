@@ -26,7 +26,7 @@
     "gaming_deferral": true,
     "simulated_lower_vram": false
   },
-  "camera": "BLOCKED_DEPENDENCY",
+  "camera": "LIVE_CAMERA_VERIFIED",
   "automatic_print_detection": "INCOMPLETE",
   "model_inference": "DEFERRED_GAMING"
 }

@@ -6,7 +6,7 @@
 | Duplicate submissions | IMPLEMENTED |
 | H2D connection | LIVE_TELEMETRY_VERIFIED |
 | Job progress | INCOMPLETE |
-| Camera | BLOCKED_DEPENDENCY |
+| Camera | LIVE_CAMERA_VERIFIED |
 | Automatic capture | INCOMPLETE |
 | Vision model | DEFERRED_GAMING |
 | GPU | REAL_INFERENCE_VERIFIED is false; hardware discovery only |

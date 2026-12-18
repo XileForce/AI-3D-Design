@@ -525,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
     opt_resume.add_argument("--engine", choices=ENGINES)
     opt_resume.add_argument("--json", action="store_true")
     observe = sub.add_parser("observe", help="Read-only printer observation. Does not start or change a print.")
-    observe.add_argument("observe_action", choices=("capabilities", "status", "start", "stop", "history"))
+    observe.add_argument("observe_action", choices=("capabilities", "status", "snapshot", "start", "stop", "history"))
     hardware = sub.add_parser("hardware", help="Report local GPU capability without loading model weights.")
     hardware.add_argument("hardware_action", nargs="?", choices=("capabilities",), default="capabilities")
     experience = sub.add_parser("experience", help="Record local physical print feedback. Does not print or change calibration.")
@@ -662,6 +662,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.observe_action == "status":
                 print(json.dumps(live_status(), indent=2))
+                return 0
+            if args.observe_action == "snapshot":
+                from studio.observation.camera import capture_h2d_snapshot
+                print(json.dumps(capture_h2d_snapshot(), indent=2))
                 return 0
             if args.observe_action == "stop":
                 print(json.dumps({"observer": "stopped", "printer_changed": False}))

@@ -5,7 +5,7 @@
   "identity_corrections": "IMPLEMENTED",
   "h2d_connection": "LIVE_TELEMETRY_VERIFIED",
   "job_state": "INCOMPLETE",
-  "camera": "BLOCKED_DEPENDENCY",
+  "camera": "LIVE_CAMERA_VERIFIED",
   "automatic_capture": "INCOMPLETE",
   "vision_model": "DEFERRED_GAMING",
   "physical_print": "PHYSICAL_VALIDATION_PENDING",
