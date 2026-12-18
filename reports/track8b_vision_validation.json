@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "model_identity": "qwen3.5:9b",
+  "model_version": "56671c2ab9385f9c",
+  "backend": "ollama",
+  "elapsed_s": 13.27,
+  "attempt": 1,
+  "images_sent": 1,
+  "images_dropped": 0,
+  "gpu_placement": {
+    "verified": true,
+    "gpu_fraction": 1.0,
+    "partial_cpu_offload": false,
+    "size_vram": 5606337412,
+    "size_total": 5606337412
+  },
+  "data": {
+    "observation": "The image shows a Bambu Lab H2D 3D printer chamber during an active print. The build plate is visible with a textured surface (likely PEI sheet), and several white printed parts are present on the bed. The extruder assembly labeled 'Bambu Lab' is positioned above the print area. A sticker on the right side of the build plate reads 'PLA ABS PETG', indicating material compatibility or current filament type.",
+    "visible_evidence": [
+      "Printed objects appear to be in mid-print, with some layers completed but not fully finished.",
+      "No obvious signs of failure such as stringing, detachment, or incomplete layer adhesion are clearly visible at this resolution.",
+      "The printer\u2019s mechanical components (extruder, gantry) appear intact and operational."
+    ],
+    "suspected_defects": [],
+    "alternative_explanations": [
+      "The print may be progressing normally; early-stage prints often look incomplete or uneven before stabilization.",
+      "Lighting and angle limitations prevent full assessment of layer quality or surface finish."
+    ],
+    "visibility_limitations": [
+      "Low-resolution image prevents detailed inspection of layer lines, nozzle condition, or filament flow.",
+      "No close-up view of the print head or first-layer adhesion is available.",
+      "Ambient lighting and reflections obscure fine details on the build surface."
+    ],
+    "confidence_class": "INSUFFICIENT_EVIDENCE",
+    "requires_confirmation": true
+  },
+  "sample_size": 1,
+  "calibrated_detector": false,
+  "confirmed_physical_success": false
+}

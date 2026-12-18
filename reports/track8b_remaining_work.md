@@ -1,9 +1,10 @@
-# Remaining Track 8B and Track 7 work
+# Remaining work
 
-Run these only after the workstation is free:
+The local qualification and the synthetic optimizer populations have been run. Track 6C stays the default.
 
-1. `.\scripts\Validate-Track7E.ps1 -Mode Preflight` and then Smoke, AcquireMissingEvidence, Full, and Audit.
-2. The corrected Track 7E.2 development, validation, and held-out sweeps, with workers raised only when gaming is finished.
-3. Camera snapshots already work. Timelapse stays unused because the printer reports no SD card.
-4. Print status and progress now come from the H2D sensors. A running job is printer-reported, not a confirmed physical success.
-5. Load a local vision model only for an explicit inspection benchmark. Do not treat that run as calibrated defect detection.
+Still open:
+
+- You have not rated the finished aero-glider. The printer sensor was still `running` at 100% progress when last read, while the chamber photo shows a completed white glider on the bed. Save a rating in the viewer after you look at the part. That is the confirmed physical result.
+- Timelapse needs an SD card.
+- Frozen Track 7D.3 was not executed, so the full matrix cannot be called a complete promotion test.
+- The one local vision pass used `qwen3.5:9b` on a single in-progress frame and returned insufficient evidence. It is not a calibrated defect detector.

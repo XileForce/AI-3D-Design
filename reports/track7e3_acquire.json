@@ -1,0 +1,4190 @@
+{
+  "track": "7E.1",
+  "mode": "acquire",
+  "execution_kind": "real_bambu_studio",
+  "mock_executor_used": false,
+  "production_qualified": false,
+  "print_job_started": false,
+  "production_engine": "track6c",
+  "effective_default_engine": "track6c",
+  "promotion_status": "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION",
+  "available_engines": [
+    "track6c",
+    "apms",
+    "hybrid"
+  ],
+  "historical_influence_default": false,
+  "observations": {
+    "python": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]"
+    },
+    "numpy": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "2.5.5"
+    },
+    "scipy": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1.18.1"
+    },
+    "trimesh": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "5.2.5"
+    },
+    "rtree": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1.4.1"
+    },
+    "manifold3d": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "build123d": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "0.14.0"
+    },
+    "lxml": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "6.2.1"
+    },
+    "benchmarks.track7e.release_geometries": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "benchmarks.track7e.independent_audit": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "benchmarks.track7d3.release_geometries": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "studio.manufacturing": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "imported"
+    },
+    "bambu_executable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "3701d9c0fc8004943227927427008a8d84286b43dfaeba694c124bfe6e003129"
+    },
+    "bambu_version": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "02.09.02.65"
+    },
+    "h2d_machine_0.2": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.2 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.4": {
+      "mandatory": true,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.6": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.6 nozzle.json"
+      ]
+    },
+    "h2d_machine_0.8": {
+      "mandatory": false,
+      "ok": true,
+      "observed": [
+        "fdm_machine_common.json",
+        "fdm_bbl_3dp_002_common.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_start_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template machine_end_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template layer_change_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template time_lapse_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template wrapping_detection_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle template change_filament_gcode.json",
+        "Bambu Lab H2D 0.4 nozzle.json",
+        "Bambu Lab H2D 0.8 nozzle.json"
+      ]
+    },
+    "Bambu PLA Basic:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "15238f94411ece788886fe30ad50cbd86352fd0afc5ad88ef5aa23472f917836"
+    },
+    "Bambu PLA Basic:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "9e5b727ec106ee5d13d9f2dac1cab3442bc1481139d24ffb1f090ac196aff400"
+    },
+    "Bambu PLA Basic:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "e8ab7bc993ceb2da3dbc61cde25fb6f0aa93e177540568e558fce45626ed86a9"
+    },
+    "Bambu PLA Basic:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "52e0301cf74d3385d401418c15e5d45e7b0b1ef4a756e12a6c95cb62240c0bff"
+    },
+    "Bambu PLA Basic:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "65f35ec2ac0bedf678ac28c70e7a00046bba4d097a895755465c69518ecc352e"
+    },
+    "Generic PETG:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "cb3830a482cf6826a31878960780cb9ab5a23e78216e778f458ade8177f8d97c"
+    },
+    "Generic PETG:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "b395466b54e1c0b8ad6979cd63a7d6e7f67d48592202ecd3a338ccd8e455d2be"
+    },
+    "Generic PETG:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "69e45d119378cdd1ce0d82ea35989bccf9000d2da0f4762209edd08ea20d52b7"
+    },
+    "Generic PETG:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "50be33f1c469ea72f4b148890120a29dfd86bb57f8dfa6efcbd8b230a080f5a4"
+    },
+    "Generic PETG:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "b316d998d93dcc6c42c2ccecb528167c6b54ae703b81ea1cdba6b72dbfa9a567"
+    },
+    "Bambu PETG HF:0.08": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "ad6c56c92003709a8fb497bbb033de0b6763d2d050017444b86986b6aca5959e"
+    },
+    "Bambu PETG HF:0.12": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "35b986e049a02afffe6f230d4d7ea9ca3ed5ae429a2693eb0aa034666ef2daa5"
+    },
+    "Bambu PETG HF:0.16": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "42a8636be5b0e3904f09d65ddc871e2ca87f5806c7ea211026f2388e262aae8e"
+    },
+    "Bambu PETG HF:0.2": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "350475d6e978b0eea4985a1181ff01ba1d991822ee4e585f6a542f16d1894d65"
+    },
+    "Bambu PETG HF:0.24": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "1a4e79cc7594855ceb060593d0eb565daa4ce37936361748e91a5071aaed32ab"
+    },
+    "release_manifest": {
+      "mandatory": true,
+      "ok": true,
+      "observed": {
+        "families": 10,
+        "sha256": "693e39a0984ffcf5a4ded3634ad40d51a70ce3c664440fea8d507ee7080883ff"
+      }
+    },
+    "report_writable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "C:\\Github\\AI-3D-Design\\reports"
+    },
+    "temporary_writable": {
+      "mandatory": true,
+      "ok": true,
+      "observed": "C:\\Users\\rdagu\\AppData\\Local\\Temp"
+    },
+    "reports_disk_bytes_free": {
+      "mandatory": true,
+      "ok": true,
+      "observed": 213676023808
+    },
+    "temporary_disk_bytes_free": {
+      "mandatory": true,
+      "ok": true,
+      "observed": 213675958272
+    },
+    "checkpoint_schema": {
+      "mandatory": false,
+      "ok": true,
+      "observed": "not present"
+    }
+  },
+  "bambu_studio": {
+    "installed": true,
+    "version": "02.09.02.65"
+  },
+  "runs": [
+    {
+      "id": "original_pla_apms:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "original_pla_apms",
+        "type": "REPRODUCE_REFERENCE_SEARCH",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Original APMS build and exact historical profile payload not isolated"
+    },
+    {
+      "id": "original_petg_hf_apms:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "original_petg_hf_apms",
+        "type": "REPRODUCE_REFERENCE_SEARCH",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Original APMS build and exact historical profile payload not isolated"
+    },
+    {
+      "id": "trace_current_pla:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_pla",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 7,
+      "project": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\09ac547f9fcf91b67f13",
+      "artifact_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+      "observed_evidence": {
+        "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\09ac547f9fcf91b67f13",
+        "slice_report_present": true,
+        "publication_record_present": true,
+        "publication_record": {
+          "publication_id": "pub-ffe9b43c2d49",
+          "candidate_id": "79eb212d7eb8a37ef4c4d9351ac110d4c632e86ea40afc42b213506546640c23",
+          "selected_configuration_fingerprint": "afaa8c3e8d34b7761240e469f1a2d8531c79ffc5fbe24a7d5b8031fe3030a75e",
+          "source_artifact_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+          "published_artifact_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+          "publication_started": 1797580982.6419516,
+          "publication_completed": 1797580982.6936047,
+          "publication_rolled_back": false,
+          "previous_revision_identity": "r1",
+          "published_revision_identity": "r1",
+          "verification_reference": {
+            "slice_report": "reports/slice_report.json",
+            "slice_report_checksum": "99c2b2d986f2d72221f24f87e409ff2d2ba095b5d8951dc24755dca54ff522cb",
+            "verified": true
+          }
+        },
+        "published": true,
+        "verification_complete": true,
+        "inspection": {
+          "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\09ac547f9fcf91b67f13\\exports\\3mf\\09ac547f9fcf91b67f13_sliced.3mf",
+          "artifact_present": true,
+          "readable": true,
+          "observed_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+          "expected_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+          "checksum_matches": true,
+          "settings_match": true,
+          "applied_settings_detail": {
+            "ok": true,
+            "missing": [],
+            "mismatches": [],
+            "variable_layer_height_applied": false,
+            "embedded": {
+              "layer_height": "0.16",
+              "wall_loops": "2",
+              "sparse_infill_density": "10%",
+              "top_shell_layers": "5",
+              "bottom_shell_layers": "4",
+              "sparse_infill_pattern": "cubic",
+              "seam_position": "back",
+              "brim_type": "auto_brim",
+              "enable_support": "1",
+              "support_type": "tree(auto)",
+              "ironing_type": "no ironing",
+              "enable_wrapping_detection": "1",
+              "interlocking_beam": "0",
+              "wall_generator": "classic",
+              "top_surface_pattern": "monotonicline",
+              "detect_thin_wall": "0",
+              "print_sequence": "by layer",
+              "fuzzy_skin": "none"
+            }
+          },
+          "toolpath_inspected": true,
+          "support_extrusion_segments": 0,
+          "ironing_extrusion_segments": 0,
+          "brim_extrusion_segments": 0,
+          "enable_support": "1",
+          "ironing_type": "no ironing",
+          "calibration_preset": "Bambu PLA Basic @BBL H2D.json",
+          "calibration_changed": null,
+          "calibration_parameters": [
+            {
+              "key": "nozzle_temperature",
+              "status": "VERIFIED_MATCH",
+              "authorized": "220",
+              "observed": "220"
+            },
+            {
+              "key": "nozzle_temperature_initial_layer",
+              "status": "VERIFIED_MATCH",
+              "authorized": "220",
+              "observed": "220"
+            },
+            {
+              "key": "filament_flow_ratio",
+              "status": "VERIFIED_MATCH",
+              "authorized": "0.98",
+              "observed": "0.98"
+            },
+            {
+              "key": "filament_max_volumetric_speed",
+              "status": "VERIFIED_MATCH",
+              "authorized": "25",
+              "observed": "25"
+            },
+            {
+              "key": "pressure_advance",
+              "status": "UNKNOWN",
+              "authorized": null,
+              "observed": "0.02"
+            },
+            {
+              "key": "shrinkage_compensation",
+              "status": "NOT_APPLICABLE",
+              "authorized": null,
+              "observed": null
+            }
+          ],
+          "calibration_diffs": [],
+          "contract_compliant": true,
+          "contract_violations": [],
+          "errors": []
+        },
+        "quality_contract": {
+          "contract_version": "7d2.mqc.1",
+          "manufacturing_purpose": "large_horizontal_finish_surface",
+          "geometry_classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "user_priorities": [
+            "balanced",
+            "surface:standard"
+          ],
+          "material_identity": {
+            "material": "pla",
+            "filament_variant": "Bambu PLA Basic",
+            "foaming_material": false
+          },
+          "hardware_compatibility": {
+            "printer_profile": "Bambu Lab H2D",
+            "nozzle_mm": 0.4
+          },
+          "dimensional_requirements": [
+            {
+              "name": "fit_critical_measurements",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+            },
+            {
+              "name": "required_dimensions_mm",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+            }
+          ],
+          "structural_requirements": [
+            {
+              "name": "min_wall_loops",
+              "value": 2,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Outer wall loops govern bending and perimeter integrity."
+            },
+            {
+              "name": "min_infill_density_pct",
+              "value": 10,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Minimum internal support and compressive backing."
+            },
+            {
+              "name": "min_top_shell_mm",
+              "value": 0.8,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Physical top shell thickness must be preserved across layer-height changes."
+            }
+          ],
+          "surface_finish_requirements": [
+            {
+              "name": "ironing_intent",
+              "value": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            {
+              "name": "max_layer_height_mm",
+              "value": 0.28,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+            }
+          ],
+          "visible_surface_requirements": [
+            {
+              "name": "visible_top_surface_protection",
+              "value": false,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Visible top finish must not be silently downgraded for speed."
+            },
+            {
+              "name": "seam_visibility_control",
+              "value": "back",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Aligned/back seam reduces visible surface scars."
+            }
+          ],
+          "feature_preservation_requirements": [
+            {
+              "name": "thin_feature_preservation",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+            }
+          ],
+          "support_requirements": [
+            {
+              "name": "support_policy",
+              "value": "automatic",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "PREFERRED_PROPERTY",
+              "reason": "Strict support-free forbids support settings and any support extrusion segments."
+            }
+          ],
+          "orientation_constraints": [
+            {
+              "name": "orientation_locked",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Assembly orientation locks prevent reorientation."
+            }
+          ],
+          "assembly_constraints": [
+            {
+              "name": "multi_material_manual_gate",
+              "value": false,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+            }
+          ],
+          "calibration_constraints": [
+            {
+              "name": "calibration_locked",
+              "value": true,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+            },
+            {
+              "name": "material_history_isolation",
+              "value": false,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+            }
+          ],
+          "quality_preferences": {
+            "ironing_intent": {
+              "state": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "baseline_ironing_type": "no ironing",
+              "contiguous_top_area_mm2": 1440.0,
+              "exposed_top_area_mm2": 1815.92,
+              "top_island_count": 1,
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            "fine_detail": false,
+            "structural_active": false,
+            "thin_feature_risk": false,
+            "lightweight_aero": false
+          },
+          "optimization_permissions": {
+            "historical_can_relax_contract": false,
+            "can_modify_calibration": false,
+            "can_regenerate_geometry": false
+          },
+          "allowed_tradeoffs": {
+            "allow_disable_ironing_for_speed": false,
+            "allow_coarser_layer_for_speed": true,
+            "allow_lower_infill_for_speed": true,
+            "allow_support_introduction": true
+          },
+          "evidence_requirements": [
+            "applied_settings_verified",
+            "toolpath_inspection_present",
+            "checksum_matches_published_artifact"
+          ],
+          "contract_fingerprint": "7db81fffa4490b483c52610c"
+        },
+        "report_checksum_matches": true,
+        "geometry_checksum_matches": true,
+        "fixture": "09ac547f9fcf91b67f13",
+        "arm": "project",
+        "verified": true,
+        "applied_settings_ok": true,
+        "support_policy": "automatic",
+        "support_extrusion_segments": null,
+        "execution_kind": "real_bambu_studio",
+        "telemetry_summary": null,
+        "actual_slicer_launches": null,
+        "observed_evidence": {
+          "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\09ac547f9fcf91b67f13",
+          "slice_report_present": true,
+          "publication_record_present": true,
+          "publication_record": {
+            "publication_id": "pub-ffe9b43c2d49",
+            "candidate_id": "79eb212d7eb8a37ef4c4d9351ac110d4c632e86ea40afc42b213506546640c23",
+            "selected_configuration_fingerprint": "afaa8c3e8d34b7761240e469f1a2d8531c79ffc5fbe24a7d5b8031fe3030a75e",
+            "source_artifact_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+            "published_artifact_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+            "publication_started": 1797580982.6419516,
+            "publication_completed": 1797580982.6936047,
+            "publication_rolled_back": false,
+            "previous_revision_identity": "r1",
+            "published_revision_identity": "r1",
+            "verification_reference": {
+              "slice_report": "reports/slice_report.json",
+              "slice_report_checksum": "99c2b2d986f2d72221f24f87e409ff2d2ba095b5d8951dc24755dca54ff522cb",
+              "verified": true
+            }
+          },
+          "published": true,
+          "verification_complete": true,
+          "inspection": {
+            "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\09ac547f9fcf91b67f13\\exports\\3mf\\09ac547f9fcf91b67f13_sliced.3mf",
+            "artifact_present": true,
+            "readable": true,
+            "observed_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+            "expected_sha256": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058",
+            "checksum_matches": true,
+            "settings_match": true,
+            "applied_settings_detail": {
+              "ok": true,
+              "missing": [],
+              "mismatches": [],
+              "variable_layer_height_applied": false,
+              "embedded": {
+                "layer_height": "0.16",
+                "wall_loops": "2",
+                "sparse_infill_density": "10%",
+                "top_shell_layers": "5",
+                "bottom_shell_layers": "4",
+                "sparse_infill_pattern": "cubic",
+                "seam_position": "back",
+                "brim_type": "auto_brim",
+                "enable_support": "1",
+                "support_type": "tree(auto)",
+                "ironing_type": "no ironing",
+                "enable_wrapping_detection": "1",
+                "interlocking_beam": "0",
+                "wall_generator": "classic",
+                "top_surface_pattern": "monotonicline",
+                "detect_thin_wall": "0",
+                "print_sequence": "by layer",
+                "fuzzy_skin": "none"
+              }
+            },
+            "toolpath_inspected": true,
+            "support_extrusion_segments": 0,
+            "ironing_extrusion_segments": 0,
+            "brim_extrusion_segments": 0,
+            "enable_support": "1",
+            "ironing_type": "no ironing",
+            "calibration_preset": "Bambu PLA Basic @BBL H2D.json",
+            "calibration_changed": null,
+            "calibration_parameters": [
+              {
+                "key": "nozzle_temperature",
+                "status": "VERIFIED_MATCH",
+                "authorized": "220",
+                "observed": "220"
+              },
+              {
+                "key": "nozzle_temperature_initial_layer",
+                "status": "VERIFIED_MATCH",
+                "authorized": "220",
+                "observed": "220"
+              },
+              {
+                "key": "filament_flow_ratio",
+                "status": "VERIFIED_MATCH",
+                "authorized": "0.98",
+                "observed": "0.98"
+              },
+              {
+                "key": "filament_max_volumetric_speed",
+                "status": "VERIFIED_MATCH",
+                "authorized": "25",
+                "observed": "25"
+              },
+              {
+                "key": "pressure_advance",
+                "status": "UNKNOWN",
+                "authorized": null,
+                "observed": "0.02"
+              },
+              {
+                "key": "shrinkage_compensation",
+                "status": "NOT_APPLICABLE",
+                "authorized": null,
+                "observed": null
+              }
+            ],
+            "calibration_diffs": [],
+            "contract_compliant": true,
+            "contract_violations": [],
+            "errors": []
+          },
+          "quality_contract": {
+            "contract_version": "7d2.mqc.1",
+            "manufacturing_purpose": "large_horizontal_finish_surface",
+            "geometry_classifications": [
+              "large_horizontal_finish_surface",
+              "support_intensive_geometry"
+            ],
+            "user_priorities": [
+              "balanced",
+              "surface:standard"
+            ],
+            "material_identity": {
+              "material": "pla",
+              "filament_variant": "Bambu PLA Basic",
+              "foaming_material": false
+            },
+            "hardware_compatibility": {
+              "printer_profile": "Bambu Lab H2D",
+              "nozzle_mm": 0.4
+            },
+            "dimensional_requirements": [
+              {
+                "name": "fit_critical_measurements",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+              },
+              {
+                "name": "required_dimensions_mm",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+              }
+            ],
+            "structural_requirements": [
+              {
+                "name": "min_wall_loops",
+                "value": 2,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Outer wall loops govern bending and perimeter integrity."
+              },
+              {
+                "name": "min_infill_density_pct",
+                "value": 10,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Minimum internal support and compressive backing."
+              },
+              {
+                "name": "min_top_shell_mm",
+                "value": 0.8,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Physical top shell thickness must be preserved across layer-height changes."
+              }
+            ],
+            "surface_finish_requirements": [
+              {
+                "name": "ironing_intent",
+                "value": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              {
+                "name": "max_layer_height_mm",
+                "value": 0.28,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+              }
+            ],
+            "visible_surface_requirements": [
+              {
+                "name": "visible_top_surface_protection",
+                "value": false,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Visible top finish must not be silently downgraded for speed."
+              },
+              {
+                "name": "seam_visibility_control",
+                "value": "back",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Aligned/back seam reduces visible surface scars."
+              }
+            ],
+            "feature_preservation_requirements": [
+              {
+                "name": "thin_feature_preservation",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+              }
+            ],
+            "support_requirements": [
+              {
+                "name": "support_policy",
+                "value": "automatic",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "PREFERRED_PROPERTY",
+                "reason": "Strict support-free forbids support settings and any support extrusion segments."
+              }
+            ],
+            "orientation_constraints": [
+              {
+                "name": "orientation_locked",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Assembly orientation locks prevent reorientation."
+              }
+            ],
+            "assembly_constraints": [
+              {
+                "name": "multi_material_manual_gate",
+                "value": false,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+              }
+            ],
+            "calibration_constraints": [
+              {
+                "name": "calibration_locked",
+                "value": true,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+              },
+              {
+                "name": "material_history_isolation",
+                "value": false,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+              }
+            ],
+            "quality_preferences": {
+              "ironing_intent": {
+                "state": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "baseline_ironing_type": "no ironing",
+                "contiguous_top_area_mm2": 1440.0,
+                "exposed_top_area_mm2": 1815.92,
+                "top_island_count": 1,
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              "fine_detail": false,
+              "structural_active": false,
+              "thin_feature_risk": false,
+              "lightweight_aero": false
+            },
+            "optimization_permissions": {
+              "historical_can_relax_contract": false,
+              "can_modify_calibration": false,
+              "can_regenerate_geometry": false
+            },
+            "allowed_tradeoffs": {
+              "allow_disable_ironing_for_speed": false,
+              "allow_coarser_layer_for_speed": true,
+              "allow_lower_infill_for_speed": true,
+              "allow_support_introduction": true
+            },
+            "evidence_requirements": [
+              "applied_settings_verified",
+              "toolpath_inspection_present",
+              "checksum_matches_published_artifact"
+            ],
+            "contract_fingerprint": "7db81fffa4490b483c52610c"
+          },
+          "report_checksum_matches": true,
+          "geometry_checksum_matches": true
+        }
+      },
+      "prediction_seconds": 1661,
+      "filament_grams": 8.81,
+      "configuration_fingerprint": "79eb212d7eb8a37ef4c4d9351ac110d4c632e86ea40afc42b213506546640c23",
+      "optimization": {
+        "engine": "apms",
+        "algorithm": "7c.apms.1",
+        "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+        "optimality": "not_claimed",
+        "presentation": [
+          {
+            "role": "recommended",
+            "fingerprint": "79eb212d7eb8a37ef4c4d9351ac110d4c632e86ea40afc42b213506546640c23",
+            "reason": "Verified time improved by more than 2 percent without a higher mass, worse stair-step proxy, or quality contract trade-off."
+          },
+          {
+            "role": "higher_quality_proxy",
+            "fingerprint": "4afa0b5ccaa1d2fa13b4e8b29b56b2a51e402792056e2a2f9cd4e9cfb6cfcb9e",
+            "reason": "Lower geometric stair-step proxy."
+          }
+        ],
+        "reason": "Verified time improved by more than 2 percent without a higher mass, worse stair-step proxy, or quality contract trade-off.",
+        "budget": {
+          "new_trials": 7,
+          "screened": 7,
+          "reused": 0,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 0,
+          "elapsed_s": 13.3445,
+          "max_trials": 8,
+          "discretionary_seconds": 360.0,
+          "phase_counts": {
+            "baseline": 1,
+            "diverse": 3,
+            "neighborhood": 2,
+            "interaction": 1
+          },
+          "allocation": {
+            "baseline": 1,
+            "diverse": 3,
+            "neighborhood": 2,
+            "interaction": 2
+          }
+        },
+        "routing": null,
+        "opportunity_assessment": null,
+        "economics": null,
+        "quality_contract": null,
+        "quality_contract_fingerprint": null,
+        "quality_tradeoffs": [],
+        "savings_accounting": {
+          "savings_category": "REQUIREMENTS_PRESERVED_SAVINGS",
+          "quality_classification": "QUALITY_REQUIREMENTS_PRESERVED",
+          "time_saved_s": 197.0,
+          "material_saved_g": 0.31
+        },
+        "optimization_summary": {
+          "candidates_screened": 7,
+          "actual_evaluations": 7,
+          "cached_reuses": 0,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 0,
+          "classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "relevance": {
+            "layer_height_mm": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Curved/sloped faces=52.2% and objective=balanced affect stair-step vs print-time trade-off.",
+              "priority": 0.9
+            },
+            "wall_loops": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Non-structural walls can trade strength margin for time/mass.",
+              "priority": 0.55
+            },
+            "infill_density_pct": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Adjusts internal support vs time/material.",
+              "priority": 0.6
+            },
+            "infill_pattern": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Presets support gyroid/cubic/grid trade-offs.",
+              "priority": 0.5
+            },
+            "ironing_type": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Contiguous flat top=1440.0 mm^2.",
+              "priority": 0.8
+            },
+            "wall_generator": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Standard wall widths.",
+              "priority": 0.3
+            },
+            "brim_type": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Adequate bed contact.",
+              "priority": 0.1
+            },
+            "support_strategy": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Preserves baseline support strategy.",
+              "priority": 0.1
+            },
+            "orientation": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Pose locked or no alternative orientation provided.",
+              "priority": 0.5
+            },
+            "layout": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Multi-component plate alternatives.",
+              "priority": 0.4
+            },
+            "nozzle_temperature": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "filament_flow_ratio": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "pressure_advance": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "shrinkage_compensation": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "variable_layer_height": {
+              "relevance": "INAPPLICABLE",
+              "reason": "GUI-only in Bambu Studio; unsupported headlessly.",
+              "priority": 0.0
+            }
+          },
+          "automatic_recommendation": null,
+          "predicted_vs_actual_costs": [
+            {
+              "name": "seed",
+              "phase": "baseline",
+              "predicted_s": 10.027,
+              "actual_s": 1.9206
+            },
+            {
+              "name": "layer_alternative",
+              "phase": "diverse",
+              "predicted_s": 2.209,
+              "actual_s": 2.0695
+            },
+            {
+              "name": "infill_alternative",
+              "phase": "diverse",
+              "predicted_s": 1.921,
+              "actual_s": 2.4524
+            },
+            {
+              "name": "pattern_alternative",
+              "phase": "diverse",
+              "predicted_s": 1.921,
+              "actual_s": 1.4236
+            },
+            {
+              "name": "neighborhood",
+              "phase": "neighborhood",
+              "predicted_s": 2.209,
+              "actual_s": 1.4984
+            },
+            {
+              "name": "neighborhood",
+              "phase": "neighborhood",
+              "predicted_s": 2.074,
+              "actual_s": 1.4726
+            },
+            {
+              "name": "layer_height_mm+infill_density_pct",
+              "phase": "interaction",
+              "predicted_s": 2.209,
+              "actual_s": 2.4605
+            }
+          ],
+          "estimated_time_saved_pct": 10.6,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "human_explanation": "Screened 7 configurations, ran 7 slicer evaluations (0 cached); stopped with GENERATED_CANDIDATES_EXHAUSTED."
+        },
+        "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED"
+      },
+      "telemetry": {
+        "request_id": "req-402334008f90",
+        "total_events": 7,
+        "total_real_launches": 7,
+        "real_slicer_invocations": 7,
+        "real_slicer_retries": 0,
+        "cache_hits": 0,
+        "verification_only": 0,
+        "mock_evaluations": 0,
+        "planning_only": 0,
+        "geometry_rejections": 0,
+        "real_slicer_runtime_s": 8.4385,
+        "counts": {
+          "CACHE_HIT": 0,
+          "GEOMETRY_REJECTION": 0,
+          "MOCK_EVALUATION": 0,
+          "PLANNING_ONLY": 0,
+          "REAL_SLICER_INVOCATION": 7,
+          "REAL_SLICER_RETRY": 0,
+          "VERIFICATION_ONLY": 0
+        }
+      },
+      "events": [
+        {
+          "execution_id": "exec-31beb85601bf",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "2cec64163e70fef8d179377230d9126ca2b86eab78b40144811e6af274633054",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580969.614291,
+          "ended_at": 1797580970.823265,
+          "runtime_s": 1.209,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "705ec9dde43e0cb4b413f33978a565e5a81c10069292949cd849bc6e08838bab"
+        },
+        {
+          "execution_id": "exec-e5fe46fd4ab7",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "4afa0b5ccaa1d2fa13b4e8b29b56b2a51e402792056e2a2f9cd4e9cfb6cfcb9e",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580971.564383,
+          "ended_at": 1797580972.840066,
+          "runtime_s": 1.2757,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "b3641248e0ee0e7b7d8b30c9e751500f7f3c5759595e1cffa57243f2e284fbf9"
+        },
+        {
+          "execution_id": "exec-d6fde0bcdd08",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "89f0b4d718dca0dc4819197787e61925d974c4bc5118817705fa82b19a7c9421",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580973.573959,
+          "ended_at": 1797580974.927937,
+          "runtime_s": 1.354,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "bb0d9faff537199874261d117cc587477c0aaffac5e5ce3550ea3f604f4e0b61"
+        },
+        {
+          "execution_id": "exec-098a14a26a0c",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "79eb212d7eb8a37ef4c4d9351ac110d4c632e86ea40afc42b213506546640c23",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580976.021622,
+          "ended_at": 1797580977.009823,
+          "runtime_s": 0.9882,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "4e2f04d1be433852e3c7a2523e05895ac114d692680c5c4b846d9f640fdb0058"
+        },
+        {
+          "execution_id": "exec-f9b33692a5f8",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "f6fa2830156fb20be1058f7b00fdc6d9df419b60afb3fa531a1ef7c412b982ab",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580977.435511,
+          "ended_at": 1797580978.505716,
+          "runtime_s": 1.0702,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "b71d40869f0bcc14355cc8659ed09c1ed6b747850744097d0b1c74a7549f0503"
+        },
+        {
+          "execution_id": "exec-c0dd68a11ac8",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "228868e75d1d27d5b03207f4167f855b22c6ddc1f37c80c878adbe5db4424b9b",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580978.94705,
+          "ended_at": 1797580979.968136,
+          "runtime_s": 1.0211,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": null
+        },
+        {
+          "execution_id": "exec-d734d0045aec",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-402334008f90",
+          "candidate_fingerprint": "db5dfa93a821f7120b0f521699e61963328206dc275b2db740e08723a47428d3",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580980.45042,
+          "ended_at": 1797580981.970738,
+          "runtime_s": 1.5203,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "faab6032fdec94c278bfc11238666154e114587e92b9b6855f06afe6cfcf7da2"
+        }
+      ],
+      "preparation_s": 13.80807700000878
+    },
+    {
+      "id": "trace_current_petg_hf:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_petg_hf",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 7,
+      "project": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\689d5351889b340d7aba",
+      "artifact_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+      "observed_evidence": {
+        "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\689d5351889b340d7aba",
+        "slice_report_present": true,
+        "publication_record_present": true,
+        "publication_record": {
+          "publication_id": "pub-c971f37c1420",
+          "candidate_id": "eb7a00cf95504ceed2f1e2dcee306f40f340a2a1d88c5f70ea0661cc22ab70b1",
+          "selected_configuration_fingerprint": "a2d14c54341339fcd49dc12d2e26e09194cc1b8819e733c534c7f49584318fd1",
+          "source_artifact_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+          "published_artifact_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+          "publication_started": 1797580996.7701974,
+          "publication_completed": 1797580996.8171043,
+          "publication_rolled_back": false,
+          "previous_revision_identity": "r1",
+          "published_revision_identity": "r1",
+          "verification_reference": {
+            "slice_report": "reports/slice_report.json",
+            "slice_report_checksum": "8abb5fcfbf97839f5c2581417278d630049033d59ed3bdf1ce67275ed0bbbcbf",
+            "verified": true
+          }
+        },
+        "published": true,
+        "verification_complete": true,
+        "inspection": {
+          "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\689d5351889b340d7aba\\exports\\3mf\\689d5351889b340d7aba_sliced.3mf",
+          "artifact_present": true,
+          "readable": true,
+          "observed_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+          "expected_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+          "checksum_matches": true,
+          "settings_match": true,
+          "applied_settings_detail": {
+            "ok": true,
+            "missing": [],
+            "mismatches": [],
+            "variable_layer_height_applied": false,
+            "embedded": {
+              "layer_height": "0.16",
+              "wall_loops": "2",
+              "sparse_infill_density": "10%",
+              "top_shell_layers": "5",
+              "bottom_shell_layers": "4",
+              "sparse_infill_pattern": "cubic",
+              "seam_position": "back",
+              "brim_type": "auto_brim",
+              "enable_support": "1",
+              "support_type": "tree(auto)",
+              "ironing_type": "no ironing",
+              "enable_wrapping_detection": "1",
+              "interlocking_beam": "0",
+              "wall_generator": "classic",
+              "top_surface_pattern": "monotonicline",
+              "detect_thin_wall": "0",
+              "print_sequence": "by layer",
+              "fuzzy_skin": "none"
+            }
+          },
+          "toolpath_inspected": true,
+          "support_extrusion_segments": 0,
+          "ironing_extrusion_segments": 0,
+          "brim_extrusion_segments": 0,
+          "enable_support": "1",
+          "ironing_type": "no ironing",
+          "calibration_preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+          "calibration_changed": null,
+          "calibration_parameters": [
+            {
+              "key": "nozzle_temperature",
+              "status": "VERIFIED_MATCH",
+              "authorized": "245",
+              "observed": "245"
+            },
+            {
+              "key": "nozzle_temperature_initial_layer",
+              "status": "VERIFIED_MATCH",
+              "authorized": "245",
+              "observed": "245"
+            },
+            {
+              "key": "filament_flow_ratio",
+              "status": "VERIFIED_MATCH",
+              "authorized": "0.95",
+              "observed": "0.95"
+            },
+            {
+              "key": "filament_max_volumetric_speed",
+              "status": "VERIFIED_MATCH",
+              "authorized": "25",
+              "observed": "25"
+            },
+            {
+              "key": "pressure_advance",
+              "status": "UNKNOWN",
+              "authorized": null,
+              "observed": "0.02"
+            },
+            {
+              "key": "shrinkage_compensation",
+              "status": "NOT_APPLICABLE",
+              "authorized": null,
+              "observed": null
+            }
+          ],
+          "calibration_diffs": [],
+          "contract_compliant": true,
+          "contract_violations": [],
+          "errors": []
+        },
+        "quality_contract": {
+          "contract_version": "7d2.mqc.1",
+          "manufacturing_purpose": "large_horizontal_finish_surface",
+          "geometry_classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "user_priorities": [
+            "balanced",
+            "surface:standard"
+          ],
+          "material_identity": {
+            "material": "petg",
+            "filament_variant": "Bambu PETG HF",
+            "foaming_material": false
+          },
+          "hardware_compatibility": {
+            "printer_profile": "Bambu Lab H2D",
+            "nozzle_mm": 0.4
+          },
+          "dimensional_requirements": [
+            {
+              "name": "fit_critical_measurements",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+            },
+            {
+              "name": "required_dimensions_mm",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+            }
+          ],
+          "structural_requirements": [
+            {
+              "name": "min_wall_loops",
+              "value": 2,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Outer wall loops govern bending and perimeter integrity."
+            },
+            {
+              "name": "min_infill_density_pct",
+              "value": 10,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Minimum internal support and compressive backing."
+            },
+            {
+              "name": "min_top_shell_mm",
+              "value": 0.8,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Physical top shell thickness must be preserved across layer-height changes."
+            }
+          ],
+          "surface_finish_requirements": [
+            {
+              "name": "ironing_intent",
+              "value": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            {
+              "name": "max_layer_height_mm",
+              "value": 0.28,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+            }
+          ],
+          "visible_surface_requirements": [
+            {
+              "name": "visible_top_surface_protection",
+              "value": false,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Visible top finish must not be silently downgraded for speed."
+            },
+            {
+              "name": "seam_visibility_control",
+              "value": "back",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Aligned/back seam reduces visible surface scars."
+            }
+          ],
+          "feature_preservation_requirements": [
+            {
+              "name": "thin_feature_preservation",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+            }
+          ],
+          "support_requirements": [
+            {
+              "name": "support_policy",
+              "value": "automatic",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "PREFERRED_PROPERTY",
+              "reason": "Strict support-free forbids support settings and any support extrusion segments."
+            }
+          ],
+          "orientation_constraints": [
+            {
+              "name": "orientation_locked",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Assembly orientation locks prevent reorientation."
+            }
+          ],
+          "assembly_constraints": [
+            {
+              "name": "multi_material_manual_gate",
+              "value": false,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+            }
+          ],
+          "calibration_constraints": [
+            {
+              "name": "calibration_locked",
+              "value": true,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+            },
+            {
+              "name": "material_history_isolation",
+              "value": false,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+            }
+          ],
+          "quality_preferences": {
+            "ironing_intent": {
+              "state": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "baseline_ironing_type": "no ironing",
+              "contiguous_top_area_mm2": 1440.0,
+              "exposed_top_area_mm2": 1815.92,
+              "top_island_count": 1,
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            "fine_detail": false,
+            "structural_active": false,
+            "thin_feature_risk": false,
+            "lightweight_aero": false
+          },
+          "optimization_permissions": {
+            "historical_can_relax_contract": false,
+            "can_modify_calibration": false,
+            "can_regenerate_geometry": false
+          },
+          "allowed_tradeoffs": {
+            "allow_disable_ironing_for_speed": false,
+            "allow_coarser_layer_for_speed": true,
+            "allow_lower_infill_for_speed": true,
+            "allow_support_introduction": true
+          },
+          "evidence_requirements": [
+            "applied_settings_verified",
+            "toolpath_inspection_present",
+            "checksum_matches_published_artifact"
+          ],
+          "contract_fingerprint": "ff0d2b47d18ef739fc154526"
+        },
+        "report_checksum_matches": true,
+        "geometry_checksum_matches": true,
+        "fixture": "689d5351889b340d7aba",
+        "arm": "project",
+        "verified": true,
+        "applied_settings_ok": true,
+        "support_policy": "automatic",
+        "support_extrusion_segments": null,
+        "execution_kind": "real_bambu_studio",
+        "telemetry_summary": null,
+        "actual_slicer_launches": null,
+        "observed_evidence": {
+          "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\689d5351889b340d7aba",
+          "slice_report_present": true,
+          "publication_record_present": true,
+          "publication_record": {
+            "publication_id": "pub-c971f37c1420",
+            "candidate_id": "eb7a00cf95504ceed2f1e2dcee306f40f340a2a1d88c5f70ea0661cc22ab70b1",
+            "selected_configuration_fingerprint": "a2d14c54341339fcd49dc12d2e26e09194cc1b8819e733c534c7f49584318fd1",
+            "source_artifact_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+            "published_artifact_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+            "publication_started": 1797580996.7701974,
+            "publication_completed": 1797580996.8171043,
+            "publication_rolled_back": false,
+            "previous_revision_identity": "r1",
+            "published_revision_identity": "r1",
+            "verification_reference": {
+              "slice_report": "reports/slice_report.json",
+              "slice_report_checksum": "8abb5fcfbf97839f5c2581417278d630049033d59ed3bdf1ce67275ed0bbbcbf",
+              "verified": true
+            }
+          },
+          "published": true,
+          "verification_complete": true,
+          "inspection": {
+            "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\689d5351889b340d7aba\\exports\\3mf\\689d5351889b340d7aba_sliced.3mf",
+            "artifact_present": true,
+            "readable": true,
+            "observed_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+            "expected_sha256": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29",
+            "checksum_matches": true,
+            "settings_match": true,
+            "applied_settings_detail": {
+              "ok": true,
+              "missing": [],
+              "mismatches": [],
+              "variable_layer_height_applied": false,
+              "embedded": {
+                "layer_height": "0.16",
+                "wall_loops": "2",
+                "sparse_infill_density": "10%",
+                "top_shell_layers": "5",
+                "bottom_shell_layers": "4",
+                "sparse_infill_pattern": "cubic",
+                "seam_position": "back",
+                "brim_type": "auto_brim",
+                "enable_support": "1",
+                "support_type": "tree(auto)",
+                "ironing_type": "no ironing",
+                "enable_wrapping_detection": "1",
+                "interlocking_beam": "0",
+                "wall_generator": "classic",
+                "top_surface_pattern": "monotonicline",
+                "detect_thin_wall": "0",
+                "print_sequence": "by layer",
+                "fuzzy_skin": "none"
+              }
+            },
+            "toolpath_inspected": true,
+            "support_extrusion_segments": 0,
+            "ironing_extrusion_segments": 0,
+            "brim_extrusion_segments": 0,
+            "enable_support": "1",
+            "ironing_type": "no ironing",
+            "calibration_preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+            "calibration_changed": null,
+            "calibration_parameters": [
+              {
+                "key": "nozzle_temperature",
+                "status": "VERIFIED_MATCH",
+                "authorized": "245",
+                "observed": "245"
+              },
+              {
+                "key": "nozzle_temperature_initial_layer",
+                "status": "VERIFIED_MATCH",
+                "authorized": "245",
+                "observed": "245"
+              },
+              {
+                "key": "filament_flow_ratio",
+                "status": "VERIFIED_MATCH",
+                "authorized": "0.95",
+                "observed": "0.95"
+              },
+              {
+                "key": "filament_max_volumetric_speed",
+                "status": "VERIFIED_MATCH",
+                "authorized": "25",
+                "observed": "25"
+              },
+              {
+                "key": "pressure_advance",
+                "status": "UNKNOWN",
+                "authorized": null,
+                "observed": "0.02"
+              },
+              {
+                "key": "shrinkage_compensation",
+                "status": "NOT_APPLICABLE",
+                "authorized": null,
+                "observed": null
+              }
+            ],
+            "calibration_diffs": [],
+            "contract_compliant": true,
+            "contract_violations": [],
+            "errors": []
+          },
+          "quality_contract": {
+            "contract_version": "7d2.mqc.1",
+            "manufacturing_purpose": "large_horizontal_finish_surface",
+            "geometry_classifications": [
+              "large_horizontal_finish_surface",
+              "support_intensive_geometry"
+            ],
+            "user_priorities": [
+              "balanced",
+              "surface:standard"
+            ],
+            "material_identity": {
+              "material": "petg",
+              "filament_variant": "Bambu PETG HF",
+              "foaming_material": false
+            },
+            "hardware_compatibility": {
+              "printer_profile": "Bambu Lab H2D",
+              "nozzle_mm": 0.4
+            },
+            "dimensional_requirements": [
+              {
+                "name": "fit_critical_measurements",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+              },
+              {
+                "name": "required_dimensions_mm",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+              }
+            ],
+            "structural_requirements": [
+              {
+                "name": "min_wall_loops",
+                "value": 2,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Outer wall loops govern bending and perimeter integrity."
+              },
+              {
+                "name": "min_infill_density_pct",
+                "value": 10,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Minimum internal support and compressive backing."
+              },
+              {
+                "name": "min_top_shell_mm",
+                "value": 0.8,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Physical top shell thickness must be preserved across layer-height changes."
+              }
+            ],
+            "surface_finish_requirements": [
+              {
+                "name": "ironing_intent",
+                "value": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              {
+                "name": "max_layer_height_mm",
+                "value": 0.28,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+              }
+            ],
+            "visible_surface_requirements": [
+              {
+                "name": "visible_top_surface_protection",
+                "value": false,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Visible top finish must not be silently downgraded for speed."
+              },
+              {
+                "name": "seam_visibility_control",
+                "value": "back",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Aligned/back seam reduces visible surface scars."
+              }
+            ],
+            "feature_preservation_requirements": [
+              {
+                "name": "thin_feature_preservation",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+              }
+            ],
+            "support_requirements": [
+              {
+                "name": "support_policy",
+                "value": "automatic",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "PREFERRED_PROPERTY",
+                "reason": "Strict support-free forbids support settings and any support extrusion segments."
+              }
+            ],
+            "orientation_constraints": [
+              {
+                "name": "orientation_locked",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Assembly orientation locks prevent reorientation."
+              }
+            ],
+            "assembly_constraints": [
+              {
+                "name": "multi_material_manual_gate",
+                "value": false,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+              }
+            ],
+            "calibration_constraints": [
+              {
+                "name": "calibration_locked",
+                "value": true,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+              },
+              {
+                "name": "material_history_isolation",
+                "value": false,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+              }
+            ],
+            "quality_preferences": {
+              "ironing_intent": {
+                "state": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "baseline_ironing_type": "no ironing",
+                "contiguous_top_area_mm2": 1440.0,
+                "exposed_top_area_mm2": 1815.92,
+                "top_island_count": 1,
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              "fine_detail": false,
+              "structural_active": false,
+              "thin_feature_risk": false,
+              "lightweight_aero": false
+            },
+            "optimization_permissions": {
+              "historical_can_relax_contract": false,
+              "can_modify_calibration": false,
+              "can_regenerate_geometry": false
+            },
+            "allowed_tradeoffs": {
+              "allow_disable_ironing_for_speed": false,
+              "allow_coarser_layer_for_speed": true,
+              "allow_lower_infill_for_speed": true,
+              "allow_support_introduction": true
+            },
+            "evidence_requirements": [
+              "applied_settings_verified",
+              "toolpath_inspection_present",
+              "checksum_matches_published_artifact"
+            ],
+            "contract_fingerprint": "ff0d2b47d18ef739fc154526"
+          },
+          "report_checksum_matches": true,
+          "geometry_checksum_matches": true
+        }
+      },
+      "prediction_seconds": 1803,
+      "filament_grams": 8.68,
+      "configuration_fingerprint": "eb7a00cf95504ceed2f1e2dcee306f40f340a2a1d88c5f70ea0661cc22ab70b1",
+      "optimization": {
+        "engine": "apms",
+        "algorithm": "7c.apms.1",
+        "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+        "optimality": "not_claimed",
+        "presentation": [
+          {
+            "role": "recommended",
+            "fingerprint": "eb7a00cf95504ceed2f1e2dcee306f40f340a2a1d88c5f70ea0661cc22ab70b1",
+            "reason": "Verified time improved by more than 2 percent without a higher mass, worse stair-step proxy, or quality contract trade-off."
+          },
+          {
+            "role": "higher_quality_proxy",
+            "fingerprint": "4d3d0f5e205d5d3a0d520b4865b5ded286780a1ffc49cad0b2a3a5dbf1aab6a1",
+            "reason": "Lower geometric stair-step proxy."
+          }
+        ],
+        "reason": "Verified time improved by more than 2 percent without a higher mass, worse stair-step proxy, or quality contract trade-off.",
+        "budget": {
+          "new_trials": 7,
+          "screened": 7,
+          "reused": 0,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 0,
+          "elapsed_s": 13.6481,
+          "max_trials": 8,
+          "discretionary_seconds": 360.0,
+          "phase_counts": {
+            "baseline": 1,
+            "diverse": 3,
+            "neighborhood": 2,
+            "interaction": 1
+          },
+          "allocation": {
+            "baseline": 1,
+            "diverse": 3,
+            "neighborhood": 2,
+            "interaction": 2
+          }
+        },
+        "routing": null,
+        "opportunity_assessment": null,
+        "economics": null,
+        "quality_contract": null,
+        "quality_contract_fingerprint": null,
+        "quality_tradeoffs": [],
+        "savings_accounting": {
+          "savings_category": "REQUIREMENTS_PRESERVED_SAVINGS",
+          "quality_classification": "QUALITY_REQUIREMENTS_PRESERVED",
+          "time_saved_s": 124.0,
+          "material_saved_g": 0.31
+        },
+        "optimization_summary": {
+          "candidates_screened": 7,
+          "actual_evaluations": 7,
+          "cached_reuses": 0,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 0,
+          "classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "relevance": {
+            "layer_height_mm": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Curved/sloped faces=52.2% and objective=balanced affect stair-step vs print-time trade-off.",
+              "priority": 0.9
+            },
+            "wall_loops": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Non-structural walls can trade strength margin for time/mass.",
+              "priority": 0.55
+            },
+            "infill_density_pct": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Adjusts internal support vs time/material.",
+              "priority": 0.6
+            },
+            "infill_pattern": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Presets support gyroid/cubic/grid trade-offs.",
+              "priority": 0.5
+            },
+            "ironing_type": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Contiguous flat top=1440.0 mm^2.",
+              "priority": 0.8
+            },
+            "wall_generator": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Standard wall widths.",
+              "priority": 0.3
+            },
+            "brim_type": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Adequate bed contact.",
+              "priority": 0.1
+            },
+            "support_strategy": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Preserves baseline support strategy.",
+              "priority": 0.1
+            },
+            "orientation": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Pose locked or no alternative orientation provided.",
+              "priority": 0.5
+            },
+            "layout": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Multi-component plate alternatives.",
+              "priority": 0.4
+            },
+            "nozzle_temperature": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "filament_flow_ratio": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "pressure_advance": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "shrinkage_compensation": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "variable_layer_height": {
+              "relevance": "INAPPLICABLE",
+              "reason": "GUI-only in Bambu Studio; unsupported headlessly.",
+              "priority": 0.0
+            }
+          },
+          "automatic_recommendation": null,
+          "predicted_vs_actual_costs": [
+            {
+              "name": "seed",
+              "phase": "baseline",
+              "predicted_s": 10.027,
+              "actual_s": 1.8745
+            },
+            {
+              "name": "layer_alternative",
+              "phase": "diverse",
+              "predicted_s": 2.156,
+              "actual_s": 1.943
+            },
+            {
+              "name": "infill_alternative",
+              "phase": "diverse",
+              "predicted_s": 1.875,
+              "actual_s": 2.475
+            },
+            {
+              "name": "pattern_alternative",
+              "phase": "diverse",
+              "predicted_s": 1.875,
+              "actual_s": 1.5514
+            },
+            {
+              "name": "neighborhood",
+              "phase": "neighborhood",
+              "predicted_s": 2.156,
+              "actual_s": 1.699
+            },
+            {
+              "name": "neighborhood",
+              "phase": "neighborhood",
+              "predicted_s": 2.024,
+              "actual_s": 1.4733
+            },
+            {
+              "name": "layer_height_mm+infill_density_pct",
+              "phase": "interaction",
+              "predicted_s": 2.156,
+              "actual_s": 2.5879
+            }
+          ],
+          "estimated_time_saved_pct": 6.43,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "human_explanation": "Screened 7 configurations, ran 7 slicer evaluations (0 cached); stopped with GENERATED_CANDIDATES_EXHAUSTED."
+        },
+        "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED"
+      },
+      "telemetry": {
+        "request_id": "req-94d98d9936ff",
+        "total_events": 7,
+        "total_real_launches": 7,
+        "real_slicer_invocations": 7,
+        "real_slicer_retries": 0,
+        "cache_hits": 0,
+        "verification_only": 0,
+        "mock_evaluations": 0,
+        "planning_only": 0,
+        "geometry_rejections": 0,
+        "real_slicer_runtime_s": 8.7649,
+        "counts": {
+          "CACHE_HIT": 0,
+          "GEOMETRY_REJECTION": 0,
+          "MOCK_EVALUATION": 0,
+          "PLANNING_ONLY": 0,
+          "REAL_SLICER_INVOCATION": 7,
+          "REAL_SLICER_RETRY": 0,
+          "VERIFICATION_ONLY": 0
+        }
+      },
+      "events": [
+        {
+          "execution_id": "exec-21e184a7057b",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580983.401855,
+          "ended_at": 1797580984.600405,
+          "runtime_s": 1.1986,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "da759b05b3c32e732f40d963e3a053d32334fe2a77f9826a0afc17de3a65e062"
+        },
+        {
+          "execution_id": "exec-53a027b80bfd",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "4d3d0f5e205d5d3a0d520b4865b5ded286780a1ffc49cad0b2a3a5dbf1aab6a1",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580985.301533,
+          "ended_at": 1797580986.508015,
+          "runtime_s": 1.2065,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "e9ecc49bd8b7c3ab821f4c60d3c5da2da05bba88b762278c1031faa4e99cdfea"
+        },
+        {
+          "execution_id": "exec-36dab0f35a64",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "59fb167049f97b6e982700dd4bb603b08a9d36e18d0ae64f451a9e766ede92c5",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580987.222249,
+          "ended_at": 1797580988.652692,
+          "runtime_s": 1.4304,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "daf51efce0a3fb2e44bbc6b3df7be36dfa9853ac7d0fd08ae1ded13f8eebace1"
+        },
+        {
+          "execution_id": "exec-3df9e7a83060",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "eb7a00cf95504ceed2f1e2dcee306f40f340a2a1d88c5f70ea0661cc22ab70b1",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580989.690301,
+          "ended_at": 1797580990.780985,
+          "runtime_s": 1.0907,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "f3c5a606f4d237f546993b33e1da651caaf5e98db1b27fbd8b23f824431a7e29"
+        },
+        {
+          "execution_id": "exec-10b37a79f29e",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "9c2cfcedf2c695fcdff7da49832080651aa544386e2a06e3c188c23af0ac7b1f",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580991.30634,
+          "ended_at": 1797580992.485749,
+          "runtime_s": 1.1794,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "e14557a77fc9552cb9297df2a373ade4d693f86a658ee0f7dadfe20b91d53f41"
+        },
+        {
+          "execution_id": "exec-960c09783631",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "b3791e7942503ef901d80d36f0a610ab940c0a0099feb09ed1592b74a6ff2c18",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580992.962993,
+          "ended_at": 1797580994.006591,
+          "runtime_s": 1.0436,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": null
+        },
+        {
+          "execution_id": "exec-7609239a870d",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-94d98d9936ff",
+          "candidate_fingerprint": "b42002c56849aee83221068155446087da8130d3a252e62d0bd440c53af6220b",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580994.455818,
+          "ended_at": 1797580996.071547,
+          "runtime_s": 1.6157,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "d8b89b7b54c69ac8cb674bd11041839ba0f0b8149a50b8520e6bc170aaa1bf21"
+        }
+      ],
+      "preparation_s": 14.122131299998728
+    },
+    {
+      "id": "trace_current_generic_petg:petg:hybrid_7e1_no_history",
+      "fixture": "rel_contoured_handle",
+      "material": "petg",
+      "profile": "Generic PETG",
+      "arm": "hybrid_7e1_no_history",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_generic_petg",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "arm": "hybrid_7e1_no_history"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 5,
+      "project": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\3ac9ed61a4a2794c47b5",
+      "artifact_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+      "observed_evidence": {
+        "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\3ac9ed61a4a2794c47b5",
+        "slice_report_present": true,
+        "publication_record_present": true,
+        "publication_record": {
+          "publication_id": "pub-1dfb408d753c",
+          "candidate_id": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+          "selected_configuration_fingerprint": "0670a592ea84209d64c357cab3f60240b0e964feff6bf245a7d3b93824e8e2b2",
+          "source_artifact_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+          "published_artifact_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+          "publication_started": 1797581007.840553,
+          "publication_completed": 1797581007.8922153,
+          "publication_rolled_back": false,
+          "previous_revision_identity": "r1",
+          "published_revision_identity": "r1",
+          "verification_reference": {
+            "slice_report": "reports/slice_report.json",
+            "slice_report_checksum": "d9cf109828ff6bda85815b6810d3fb7ae9c84f97c6fa7803f5670d0a46f03dd1",
+            "verified": true
+          }
+        },
+        "published": true,
+        "verification_complete": true,
+        "inspection": {
+          "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\3ac9ed61a4a2794c47b5\\exports\\3mf\\3ac9ed61a4a2794c47b5_sliced.3mf",
+          "artifact_present": true,
+          "readable": true,
+          "observed_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+          "expected_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+          "checksum_matches": true,
+          "settings_match": true,
+          "applied_settings_detail": {
+            "ok": true,
+            "missing": [],
+            "mismatches": [],
+            "variable_layer_height_applied": false,
+            "embedded": {
+              "layer_height": "0.16",
+              "wall_loops": "2",
+              "sparse_infill_density": "10%",
+              "top_shell_layers": "5",
+              "bottom_shell_layers": "4",
+              "sparse_infill_pattern": "gyroid",
+              "seam_position": "back",
+              "brim_type": "auto_brim",
+              "enable_support": "1",
+              "support_type": "tree(auto)",
+              "ironing_type": "no ironing",
+              "enable_wrapping_detection": "1",
+              "interlocking_beam": "0",
+              "wall_generator": "classic",
+              "top_surface_pattern": "monotonicline",
+              "detect_thin_wall": "0",
+              "print_sequence": "by layer",
+              "fuzzy_skin": "none"
+            }
+          },
+          "toolpath_inspected": true,
+          "support_extrusion_segments": 0,
+          "ironing_extrusion_segments": 0,
+          "brim_extrusion_segments": 0,
+          "enable_support": "1",
+          "ironing_type": "no ironing",
+          "calibration_preset": "Generic PETG @BBL H2D.json",
+          "calibration_changed": null,
+          "calibration_parameters": [
+            {
+              "key": "nozzle_temperature",
+              "status": "VERIFIED_MATCH",
+              "authorized": "255",
+              "observed": "255"
+            },
+            {
+              "key": "nozzle_temperature_initial_layer",
+              "status": "VERIFIED_MATCH",
+              "authorized": "255",
+              "observed": "255"
+            },
+            {
+              "key": "filament_flow_ratio",
+              "status": "VERIFIED_MATCH",
+              "authorized": "0.95",
+              "observed": "0.95"
+            },
+            {
+              "key": "filament_max_volumetric_speed",
+              "status": "VERIFIED_MATCH",
+              "authorized": "12",
+              "observed": "12"
+            },
+            {
+              "key": "pressure_advance",
+              "status": "UNKNOWN",
+              "authorized": null,
+              "observed": "0.02"
+            },
+            {
+              "key": "shrinkage_compensation",
+              "status": "NOT_APPLICABLE",
+              "authorized": null,
+              "observed": null
+            }
+          ],
+          "calibration_diffs": [],
+          "contract_compliant": true,
+          "contract_violations": [],
+          "errors": []
+        },
+        "quality_contract": {
+          "contract_version": "7d2.mqc.1",
+          "manufacturing_purpose": "large_horizontal_finish_surface",
+          "geometry_classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "user_priorities": [
+            "balanced",
+            "surface:standard"
+          ],
+          "material_identity": {
+            "material": "petg",
+            "filament_variant": "Generic PETG",
+            "foaming_material": false
+          },
+          "hardware_compatibility": {
+            "printer_profile": "Bambu Lab H2D",
+            "nozzle_mm": 0.4
+          },
+          "dimensional_requirements": [
+            {
+              "name": "fit_critical_measurements",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+            },
+            {
+              "name": "required_dimensions_mm",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+            }
+          ],
+          "structural_requirements": [
+            {
+              "name": "min_wall_loops",
+              "value": 2,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Outer wall loops govern bending and perimeter integrity."
+            },
+            {
+              "name": "min_infill_density_pct",
+              "value": 10,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Minimum internal support and compressive backing."
+            },
+            {
+              "name": "min_top_shell_mm",
+              "value": 0.8,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Physical top shell thickness must be preserved across layer-height changes."
+            }
+          ],
+          "surface_finish_requirements": [
+            {
+              "name": "ironing_intent",
+              "value": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            {
+              "name": "max_layer_height_mm",
+              "value": 0.28,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+            }
+          ],
+          "visible_surface_requirements": [
+            {
+              "name": "visible_top_surface_protection",
+              "value": false,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Visible top finish must not be silently downgraded for speed."
+            },
+            {
+              "name": "seam_visibility_control",
+              "value": "back",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Aligned/back seam reduces visible surface scars."
+            }
+          ],
+          "feature_preservation_requirements": [
+            {
+              "name": "thin_feature_preservation",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+            }
+          ],
+          "support_requirements": [
+            {
+              "name": "support_policy",
+              "value": "automatic",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "PREFERRED_PROPERTY",
+              "reason": "Strict support-free forbids support settings and any support extrusion segments."
+            }
+          ],
+          "orientation_constraints": [
+            {
+              "name": "orientation_locked",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Assembly orientation locks prevent reorientation."
+            }
+          ],
+          "assembly_constraints": [
+            {
+              "name": "multi_material_manual_gate",
+              "value": false,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+            }
+          ],
+          "calibration_constraints": [
+            {
+              "name": "calibration_locked",
+              "value": true,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+            },
+            {
+              "name": "material_history_isolation",
+              "value": false,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+            }
+          ],
+          "quality_preferences": {
+            "ironing_intent": {
+              "state": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "baseline_ironing_type": "no ironing",
+              "contiguous_top_area_mm2": 1440.0,
+              "exposed_top_area_mm2": 1815.92,
+              "top_island_count": 1,
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            "fine_detail": false,
+            "structural_active": false,
+            "thin_feature_risk": false,
+            "lightweight_aero": false
+          },
+          "optimization_permissions": {
+            "historical_can_relax_contract": false,
+            "can_modify_calibration": false,
+            "can_regenerate_geometry": false
+          },
+          "allowed_tradeoffs": {
+            "allow_disable_ironing_for_speed": false,
+            "allow_coarser_layer_for_speed": true,
+            "allow_lower_infill_for_speed": true,
+            "allow_support_introduction": true
+          },
+          "evidence_requirements": [
+            "applied_settings_verified",
+            "toolpath_inspection_present",
+            "checksum_matches_published_artifact"
+          ],
+          "contract_fingerprint": "a66de2866dae7cf66e47b0c0"
+        },
+        "report_checksum_matches": true,
+        "geometry_checksum_matches": true,
+        "fixture": "3ac9ed61a4a2794c47b5",
+        "arm": "project",
+        "verified": true,
+        "applied_settings_ok": true,
+        "support_policy": "automatic",
+        "support_extrusion_segments": null,
+        "execution_kind": "real_bambu_studio",
+        "telemetry_summary": null,
+        "actual_slicer_launches": null,
+        "observed_evidence": {
+          "project_dir": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\3ac9ed61a4a2794c47b5",
+          "slice_report_present": true,
+          "publication_record_present": true,
+          "publication_record": {
+            "publication_id": "pub-1dfb408d753c",
+            "candidate_id": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+            "selected_configuration_fingerprint": "0670a592ea84209d64c357cab3f60240b0e964feff6bf245a7d3b93824e8e2b2",
+            "source_artifact_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+            "published_artifact_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+            "publication_started": 1797581007.840553,
+            "publication_completed": 1797581007.8922153,
+            "publication_rolled_back": false,
+            "previous_revision_identity": "r1",
+            "published_revision_identity": "r1",
+            "verification_reference": {
+              "slice_report": "reports/slice_report.json",
+              "slice_report_checksum": "d9cf109828ff6bda85815b6810d3fb7ae9c84f97c6fa7803f5670d0a46f03dd1",
+              "verified": true
+            }
+          },
+          "published": true,
+          "verification_complete": true,
+          "inspection": {
+            "artifact_path": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\projects\\3ac9ed61a4a2794c47b5\\exports\\3mf\\3ac9ed61a4a2794c47b5_sliced.3mf",
+            "artifact_present": true,
+            "readable": true,
+            "observed_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+            "expected_sha256": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd",
+            "checksum_matches": true,
+            "settings_match": true,
+            "applied_settings_detail": {
+              "ok": true,
+              "missing": [],
+              "mismatches": [],
+              "variable_layer_height_applied": false,
+              "embedded": {
+                "layer_height": "0.16",
+                "wall_loops": "2",
+                "sparse_infill_density": "10%",
+                "top_shell_layers": "5",
+                "bottom_shell_layers": "4",
+                "sparse_infill_pattern": "gyroid",
+                "seam_position": "back",
+                "brim_type": "auto_brim",
+                "enable_support": "1",
+                "support_type": "tree(auto)",
+                "ironing_type": "no ironing",
+                "enable_wrapping_detection": "1",
+                "interlocking_beam": "0",
+                "wall_generator": "classic",
+                "top_surface_pattern": "monotonicline",
+                "detect_thin_wall": "0",
+                "print_sequence": "by layer",
+                "fuzzy_skin": "none"
+              }
+            },
+            "toolpath_inspected": true,
+            "support_extrusion_segments": 0,
+            "ironing_extrusion_segments": 0,
+            "brim_extrusion_segments": 0,
+            "enable_support": "1",
+            "ironing_type": "no ironing",
+            "calibration_preset": "Generic PETG @BBL H2D.json",
+            "calibration_changed": null,
+            "calibration_parameters": [
+              {
+                "key": "nozzle_temperature",
+                "status": "VERIFIED_MATCH",
+                "authorized": "255",
+                "observed": "255"
+              },
+              {
+                "key": "nozzle_temperature_initial_layer",
+                "status": "VERIFIED_MATCH",
+                "authorized": "255",
+                "observed": "255"
+              },
+              {
+                "key": "filament_flow_ratio",
+                "status": "VERIFIED_MATCH",
+                "authorized": "0.95",
+                "observed": "0.95"
+              },
+              {
+                "key": "filament_max_volumetric_speed",
+                "status": "VERIFIED_MATCH",
+                "authorized": "12",
+                "observed": "12"
+              },
+              {
+                "key": "pressure_advance",
+                "status": "UNKNOWN",
+                "authorized": null,
+                "observed": "0.02"
+              },
+              {
+                "key": "shrinkage_compensation",
+                "status": "NOT_APPLICABLE",
+                "authorized": null,
+                "observed": null
+              }
+            ],
+            "calibration_diffs": [],
+            "contract_compliant": true,
+            "contract_violations": [],
+            "errors": []
+          },
+          "quality_contract": {
+            "contract_version": "7d2.mqc.1",
+            "manufacturing_purpose": "large_horizontal_finish_surface",
+            "geometry_classifications": [
+              "large_horizontal_finish_surface",
+              "support_intensive_geometry"
+            ],
+            "user_priorities": [
+              "balanced",
+              "surface:standard"
+            ],
+            "material_identity": {
+              "material": "petg",
+              "filament_variant": "Generic PETG",
+              "foaming_material": false
+            },
+            "hardware_compatibility": {
+              "printer_profile": "Bambu Lab H2D",
+              "nozzle_mm": 0.4
+            },
+            "dimensional_requirements": [
+              {
+                "name": "fit_critical_measurements",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+              },
+              {
+                "name": "required_dimensions_mm",
+                "value": {},
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+              }
+            ],
+            "structural_requirements": [
+              {
+                "name": "min_wall_loops",
+                "value": 2,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Outer wall loops govern bending and perimeter integrity."
+              },
+              {
+                "name": "min_infill_density_pct",
+                "value": 10,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Minimum internal support and compressive backing."
+              },
+              {
+                "name": "min_top_shell_mm",
+                "value": 0.8,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "QUALITY_FLOOR",
+                "reason": "Physical top shell thickness must be preserved across layer-height changes."
+              }
+            ],
+            "surface_finish_requirements": [
+              {
+                "name": "ironing_intent",
+                "value": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              {
+                "name": "max_layer_height_mm",
+                "value": 0.28,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+              }
+            ],
+            "visible_surface_requirements": [
+              {
+                "name": "visible_top_surface_protection",
+                "value": false,
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Visible top finish must not be silently downgraded for speed."
+              },
+              {
+                "name": "seam_visibility_control",
+                "value": "back",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Aligned/back seam reduces visible surface scars."
+              }
+            ],
+            "feature_preservation_requirements": [
+              {
+                "name": "thin_feature_preservation",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+              }
+            ],
+            "support_requirements": [
+              {
+                "name": "support_policy",
+                "value": "automatic",
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "PREFERRED_PROPERTY",
+                "reason": "Strict support-free forbids support settings and any support extrusion segments."
+              }
+            ],
+            "orientation_constraints": [
+              {
+                "name": "orientation_locked",
+                "value": false,
+                "origin": "SYSTEM_DEFAULT",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "reason": "Assembly orientation locks prevent reorientation."
+              }
+            ],
+            "assembly_constraints": [
+              {
+                "name": "multi_material_manual_gate",
+                "value": false,
+                "origin": "PRINTER_CAPABILITY",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+              }
+            ],
+            "calibration_constraints": [
+              {
+                "name": "calibration_locked",
+                "value": true,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+              },
+              {
+                "name": "material_history_isolation",
+                "value": false,
+                "origin": "MATERIAL_PROFILE",
+                "severity": "HARD_REQUIREMENT",
+                "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+              }
+            ],
+            "quality_preferences": {
+              "ironing_intent": {
+                "state": "AUTOMATIC",
+                "origin": "GEOMETRY_DERIVED",
+                "severity": "OPTIONAL_ENHANCEMENT",
+                "baseline_ironing_type": "no ironing",
+                "contiguous_top_area_mm2": 1440.0,
+                "exposed_top_area_mm2": 1815.92,
+                "top_island_count": 1,
+                "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+              },
+              "fine_detail": false,
+              "structural_active": false,
+              "thin_feature_risk": false,
+              "lightweight_aero": false
+            },
+            "optimization_permissions": {
+              "historical_can_relax_contract": false,
+              "can_modify_calibration": false,
+              "can_regenerate_geometry": false
+            },
+            "allowed_tradeoffs": {
+              "allow_disable_ironing_for_speed": false,
+              "allow_coarser_layer_for_speed": true,
+              "allow_lower_infill_for_speed": true,
+              "allow_support_introduction": true
+            },
+            "evidence_requirements": [
+              "applied_settings_verified",
+              "toolpath_inspection_present",
+              "checksum_matches_published_artifact"
+            ],
+            "contract_fingerprint": "a66de2866dae7cf66e47b0c0"
+          },
+          "report_checksum_matches": true,
+          "geometry_checksum_matches": true
+        }
+      },
+      "prediction_seconds": 2029,
+      "filament_grams": 8.92,
+      "configuration_fingerprint": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+      "optimization": {
+        "engine": "hybrid",
+        "algorithm": "7e.ahm.1",
+        "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+        "optimality": "not_claimed",
+        "presentation": [
+          {
+            "role": "recommended",
+            "fingerprint": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+            "reason": "No alternative showed a justified time improvement, so the baseline stays."
+          },
+          {
+            "role": "higher_quality_proxy",
+            "fingerprint": "4d3d0f5e205d5d3a0d520b4865b5ded286780a1ffc49cad0b2a3a5dbf1aab6a1",
+            "reason": "Lower geometric stair-step proxy."
+          }
+        ],
+        "reason": "No alternative showed a justified time improvement, so the baseline stays.",
+        "budget": {
+          "new_trials": 5,
+          "screened": 8,
+          "reused": 0,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 3,
+          "elapsed_s": 10.5781,
+          "max_trials": 8,
+          "discretionary_seconds": 900.0,
+          "phase_counts": {
+            "baseline": 1,
+            "diverse": 4,
+            "neighborhood": 2,
+            "interaction": 1
+          },
+          "allocation": {
+            "baseline": 1,
+            "diverse": 4,
+            "neighborhood": 4,
+            "interaction": 3
+          }
+        },
+        "routing": {
+          "selected_strategy": "ADAPTIVE_SEARCH",
+          "alternatives_considered": [
+            {
+              "strategy": "ADAPTIVE_SEARCH",
+              "status": "selected",
+              "reason": "Several inexpensive alternatives remain. Expected net benefit is 28.7s."
+            },
+            {
+              "strategy": "BASELINE_ONLY",
+              "status": "rejected",
+              "reason": "Lower expected value than the selected strategy."
+            },
+            {
+              "strategy": "HISTORICAL_WARM_START",
+              "status": "rejected",
+              "reason": "Lower expected value than the selected strategy."
+            },
+            {
+              "strategy": "TARGETED_SEARCH",
+              "status": "rejected",
+              "reason": "Lower expected value than the selected strategy."
+            },
+            {
+              "strategy": "EXTENDED_SEARCH",
+              "status": "rejected",
+              "reason": "Lower expected value than the selected strategy."
+            }
+          ],
+          "geometry_classification": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "highest_opportunity": "HIGH_VALUE",
+          "opportunity_uncertainty": 0.75,
+          "historical_coverage": {
+            "compatible_record_count": 0,
+            "independent_geometry_count": 0,
+            "relevant_geometry_count": 0,
+            "confidence": 0.0,
+            "max_similarity": 0.0,
+            "warm_starts_proposed": 0,
+            "misleading_risk": false,
+            "filter_trace": {},
+            "influence_trace": {
+              "HISTORY_AVAILABLE": false,
+              "HISTORY_RETRIEVED": false,
+              "HISTORY_COMPATIBLE": false,
+              "HISTORY_CHANGED_PRIORITY": false,
+              "HISTORY_GENERATED_CANDIDATE": false,
+              "HISTORY_CHANGED_ROUTE": false,
+              "HISTORY_CANDIDATE_EVALUATED": false,
+              "HISTORY_CANDIDATE_SELECTED": false,
+              "HISTORY_BENEFIT_DEMONSTRATED": false
+            }
+          },
+          "expected_improvement_s": 42.61,
+          "expected_evaluation_cost_s": 13.91,
+          "expected_net_benefit_s": 28.7,
+          "actual_baseline_eval_s": 1.9874,
+          "actual_total_wall_s": 10.5781,
+          "actual_print_time_saved_s": 0.0,
+          "produced_measurable_value": false,
+          "timings_s": {
+            "history_retrieval": 0.0,
+            "opportunity_assessment": 0.0001,
+            "baseline_evaluation": 1.9874,
+            "total": 10.5781
+          }
+        },
+        "opportunity_assessment": {
+          "behaviors": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "opportunities": {
+            "layer_height_mm": {
+              "parameter": "layer_height_mm",
+              "classification": "LOW_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 1.01,
+              "expected_benefit_score": 0.22,
+              "potential_downside": "Coarser layers increase staircase cusp height; finer layers increase print time.",
+              "evidence_confidence": 0.65,
+              "evaluation_expense_s": 2.29,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "top_bottom_shell_thickness",
+                "infill_density_pct",
+                "overhang_behavior"
+              ],
+              "reason": "Curved/sloped faces=52.2% and objective=balanced affect stair-step vs print-time trade-off."
+            },
+            "wall_loops": {
+              "parameter": "wall_loops",
+              "classification": "NEGLIGIBLE",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.05,
+              "potential_downside": "Below 2 walls risks perimeter gaps.",
+              "evidence_confidence": 0.9,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [],
+              "reason": "Baseline already at minimum non-structural wall floor."
+            },
+            "infill_density_pct": {
+              "parameter": "infill_density_pct",
+              "classification": "LOW_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 1.01,
+              "expected_benefit_score": 0.18,
+              "potential_downside": "Lower infill reduces top-surface bridging support and compressive stiffness.",
+              "evidence_confidence": 0.65,
+              "evaluation_expense_s": 1.99,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "layer_height_mm",
+                "wall_loops",
+                "infill_pattern"
+              ],
+              "reason": "Infill density adjusts internal mass and print time."
+            },
+            "infill_pattern": {
+              "parameter": "infill_pattern",
+              "classification": "NEGLIGIBLE",
+              "applicability": true,
+              "expected_benefit_s": 0.41,
+              "expected_benefit_score": 0.22,
+              "potential_downside": "Pattern stiffness varies with load direction.",
+              "evidence_confidence": 0.6,
+              "evaluation_expense_s": 1.99,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "infill_density_pct"
+              ],
+              "reason": "Gyroid/cubic/grid trade travel smoothness vs isotropy."
+            },
+            "ironing_type": {
+              "parameter": "ironing_type",
+              "classification": "MODERATE_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.55,
+              "potential_downside": "Increases print time on large top surfaces.",
+              "evidence_confidence": 0.7,
+              "evaluation_expense_s": 2.15,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "layer_height_mm"
+              ],
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            "surface_finishing": {
+              "parameter": "surface_finishing",
+              "classification": "MODERATE_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.15,
+              "potential_downside": "Seam/layer trade-offs.",
+              "evidence_confidence": 0.6,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [],
+              "reason": "Seam and top-surface finish matter when visible front or curves are present."
+            },
+            "orientation": {
+              "parameter": "orientation",
+              "classification": "HIGH_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 81.16,
+              "expected_benefit_score": 0.72,
+              "potential_downside": "Alternative pose changes layer anisotropy and top surface.",
+              "evidence_confidence": 0.65,
+              "evaluation_expense_s": 1.99,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "support_reduction",
+                "surface_finishing",
+                "brim_type"
+              ],
+              "reason": "Alternative measured orientation can reduce overhangs/supports."
+            },
+            "support_reduction": {
+              "parameter": "support_reduction",
+              "classification": "MODERATE_VALUE",
+              "applicability": true,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.45,
+              "potential_downside": "Insufficient support causes drooping or failed bridges.",
+              "evidence_confidence": 0.65,
+              "evaluation_expense_s": 1.99,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "orientation",
+                "layer_height_mm"
+              ],
+              "reason": "Support strategy stays conservative unless orientation changes."
+            },
+            "brim_type": {
+              "parameter": "brim_type",
+              "classification": "INAPPLICABLE",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.0,
+              "potential_downside": "Unnecessary brim removal.",
+              "evidence_confidence": 0.85,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [],
+              "reason": "Bed contact ratio is sufficient or unmeasured."
+            },
+            "plate_arrangement": {
+              "parameter": "plate_arrangement",
+              "classification": "INAPPLICABLE",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.0,
+              "potential_downside": "Tighter packing may affect cooling or sequential clearance.",
+              "evidence_confidence": 0.7,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "support_reduction"
+              ],
+              "reason": "Single-object plate."
+            },
+            "wall_generator": {
+              "parameter": "wall_generator",
+              "classification": "INAPPLICABLE",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.0,
+              "potential_downside": "Arachne variable line width can alter very small hole tolerances.",
+              "evidence_confidence": 0.6,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [
+                "thin_feature_preservation",
+                "layer_height_mm"
+              ],
+              "reason": "No thin-feature risk."
+            },
+            "thin_feature_preservation": {
+              "parameter": "thin_feature_preservation",
+              "classification": "INAPPLICABLE",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.0,
+              "potential_downside": "Missing thin walls causes structural failure.",
+              "evidence_confidence": 0.8,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": true,
+              "interaction_potential": [],
+              "reason": "No thin walls flagged."
+            },
+            "printing_speed_settings": {
+              "parameter": "printing_speed_settings",
+              "classification": "LOCKED",
+              "applicability": false,
+              "expected_benefit_s": 0.0,
+              "expected_benefit_score": 0.0,
+              "potential_downside": "Unvalidated speed overrides risk ringing, under-extrusion, or weak layer bonding.",
+              "evidence_confidence": 0.95,
+              "evaluation_expense_s": 0.0,
+              "constraint_compatibility": false,
+              "interaction_potential": [],
+              "reason": "Speeds stay on calibrated H2D profiles unless an explicit experiment is authorized."
+            }
+          },
+          "active_count": 7,
+          "highest_classification": "HIGH_VALUE",
+          "interactions": [
+            {
+              "pair": [
+                "layer_height_mm",
+                "infill_density_pct"
+              ],
+              "reason": "Layer height changes shell count and infill line spacing/overhang support."
+            },
+            {
+              "pair": [
+                "orientation",
+                "support_reduction"
+              ],
+              "reason": "Reorientation directly alters overhang area and support volume."
+            }
+          ],
+          "estimated_max_saving_s": 83.59,
+          "baseline_eval_cost_s": 1.987,
+          "overall_uncertainty": 0.75,
+          "recommended_additional_trials": 5
+        },
+        "economics": {
+          "quantity": 1,
+          "fill_plate": false,
+          "estimated_plate_capacity": 24,
+          "estimated_plates_required": 1,
+          "shared_plate_startup_s": 45.0,
+          "additional_preparation_s": 8.591,
+          "estimated_saving_per_part_s": 0.0,
+          "estimated_total_print_time_saved_s": 0.0,
+          "net_time_benefit_s": -8.59,
+          "break_even": {
+            "break_even_quantity": null,
+            "confident": false,
+            "note": "Predicted per-print savings are <= 0s; break-even is not reached."
+          },
+          "material_saved_per_part_g": 0.0,
+          "material_saved_total_g": 0.0,
+          "filament_cost_per_kg": null,
+          "estimated_material_cost_saved": null,
+          "evidence_kind": "extrapolated_from_single_slice"
+        },
+        "quality_contract": {
+          "contract_version": "7d2.mqc.1",
+          "manufacturing_purpose": "large_horizontal_finish_surface",
+          "geometry_classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "user_priorities": [
+            "balanced",
+            "surface:standard"
+          ],
+          "material_identity": {
+            "material": "petg",
+            "filament_variant": "Generic PETG",
+            "foaming_material": false
+          },
+          "hardware_compatibility": {
+            "printer_profile": "Bambu Lab H2D",
+            "nozzle_mm": 0.4
+          },
+          "dimensional_requirements": [
+            {
+              "name": "fit_critical_measurements",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Explicit mating dimensions must not be altered by slicing overrides."
+            },
+            {
+              "name": "required_dimensions_mm",
+              "value": {},
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Declared part dimensions remain fixed during manufacturing optimization."
+            }
+          ],
+          "structural_requirements": [
+            {
+              "name": "min_wall_loops",
+              "value": 2,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Outer wall loops govern bending and perimeter integrity."
+            },
+            {
+              "name": "min_infill_density_pct",
+              "value": 10,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Minimum internal support and compressive backing."
+            },
+            {
+              "name": "min_top_shell_mm",
+              "value": 0.8,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "QUALITY_FLOOR",
+              "reason": "Physical top shell thickness must be preserved across layer-height changes."
+            }
+          ],
+          "surface_finish_requirements": [
+            {
+              "name": "ironing_intent",
+              "value": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            {
+              "name": "max_layer_height_mm",
+              "value": 0.28,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Bounds staircase cusp height on sloped and detailed surfaces."
+            }
+          ],
+          "visible_surface_requirements": [
+            {
+              "name": "visible_top_surface_protection",
+              "value": false,
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Visible top finish must not be silently downgraded for speed."
+            },
+            {
+              "name": "seam_visibility_control",
+              "value": "back",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Aligned/back seam reduces visible surface scars."
+            }
+          ],
+          "feature_preservation_requirements": [
+            {
+              "name": "thin_feature_preservation",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Thin walls require Arachne or detect_thin_wall continuity."
+            }
+          ],
+          "support_requirements": [
+            {
+              "name": "support_policy",
+              "value": "automatic",
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "PREFERRED_PROPERTY",
+              "reason": "Strict support-free forbids support settings and any support extrusion segments."
+            }
+          ],
+          "orientation_constraints": [
+            {
+              "name": "orientation_locked",
+              "value": false,
+              "origin": "SYSTEM_DEFAULT",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "reason": "Assembly orientation locks prevent reorientation."
+            }
+          ],
+          "assembly_constraints": [
+            {
+              "name": "multi_material_manual_gate",
+              "value": false,
+              "origin": "PRINTER_CAPABILITY",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Unverified multi-material routing requires manual Bambu Studio preparation."
+            }
+          ],
+          "calibration_constraints": [
+            {
+              "name": "calibration_locked",
+              "value": true,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "Temperature, flow ratio, pressure advance, and shrinkage stay on the authorized profile."
+            },
+            {
+              "name": "material_history_isolation",
+              "value": false,
+              "origin": "MATERIAL_PROFILE",
+              "severity": "HARD_REQUIREMENT",
+              "reason": "PLA Aero never inherits generic PLA historical recommendations or calibration."
+            }
+          ],
+          "quality_preferences": {
+            "ironing_intent": {
+              "state": "AUTOMATIC",
+              "origin": "GEOMETRY_DERIVED",
+              "severity": "OPTIONAL_ENHANCEMENT",
+              "baseline_ironing_type": "no ironing",
+              "contiguous_top_area_mm2": 1440.0,
+              "exposed_top_area_mm2": 1815.92,
+              "top_island_count": 1,
+              "reason": "Large exposed horizontal top (1440.0 mm^2) justifies optional ironing trade-off."
+            },
+            "fine_detail": false,
+            "structural_active": false,
+            "thin_feature_risk": false,
+            "lightweight_aero": false
+          },
+          "optimization_permissions": {
+            "historical_can_relax_contract": false,
+            "can_modify_calibration": false,
+            "can_regenerate_geometry": false
+          },
+          "allowed_tradeoffs": {
+            "allow_disable_ironing_for_speed": false,
+            "allow_coarser_layer_for_speed": true,
+            "allow_lower_infill_for_speed": true,
+            "allow_support_introduction": true
+          },
+          "evidence_requirements": [
+            "applied_settings_verified",
+            "toolpath_inspection_present",
+            "checksum_matches_published_artifact"
+          ],
+          "contract_fingerprint": "a66de2866dae7cf66e47b0c0"
+        },
+        "quality_contract_fingerprint": "a66de2866dae7cf66e47b0c0",
+        "quality_tradeoffs": [],
+        "savings_accounting": {
+          "savings_category": "REQUIREMENTS_PRESERVED_SAVINGS",
+          "quality_classification": "QUALITY_REQUIREMENTS_PRESERVED",
+          "time_saved_s": 0.0,
+          "material_saved_g": 0.0
+        },
+        "optimization_summary": {
+          "candidates_screened": 8,
+          "actual_evaluations": 5,
+          "cached_reuses": 1,
+          "eliminated_level0": 0,
+          "eliminated_level1_2": 3,
+          "classifications": [
+            "large_horizontal_finish_surface",
+            "support_intensive_geometry"
+          ],
+          "relevance": {
+            "layer_height_mm": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Curved/sloped faces=52.2% and objective=balanced affect stair-step vs print-time trade-off.",
+              "priority": 0.9
+            },
+            "wall_loops": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Non-structural walls can trade strength margin for time/mass.",
+              "priority": 0.55
+            },
+            "infill_density_pct": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Adjusts internal support vs time/material.",
+              "priority": 0.6
+            },
+            "infill_pattern": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Presets support gyroid/cubic/grid trade-offs.",
+              "priority": 0.5
+            },
+            "ironing_type": {
+              "relevance": "HIGH_RELEVANCE",
+              "reason": "Contiguous flat top=1440.0 mm^2.",
+              "priority": 0.8
+            },
+            "wall_generator": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Standard wall widths.",
+              "priority": 0.3
+            },
+            "brim_type": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Adequate bed contact.",
+              "priority": 0.1
+            },
+            "support_strategy": {
+              "relevance": "LOW_RELEVANCE",
+              "reason": "Preserves baseline support strategy.",
+              "priority": 0.1
+            },
+            "orientation": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Pose locked or no alternative orientation provided.",
+              "priority": 0.5
+            },
+            "layout": {
+              "relevance": "MEDIUM_RELEVANCE",
+              "reason": "Multi-component plate alternatives.",
+              "priority": 0.4
+            },
+            "nozzle_temperature": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "filament_flow_ratio": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "pressure_advance": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "shrinkage_compensation": {
+              "relevance": "LOCKED",
+              "reason": "Preserved calibration value; never searched.",
+              "priority": 0.0
+            },
+            "variable_layer_height": {
+              "relevance": "INAPPLICABLE",
+              "reason": "GUI-only in Bambu Studio; unsupported headlessly.",
+              "priority": 0.0
+            }
+          },
+          "automatic_recommendation": null,
+          "predicted_vs_actual_costs": [
+            {
+              "name": "surface_alternative",
+              "phase": "diverse",
+              "predicted_s": 2.146,
+              "actual_s": 1.8378
+            },
+            {
+              "name": "layer_alternative",
+              "phase": "diverse",
+              "predicted_s": 2.286,
+              "actual_s": 2.0357
+            },
+            {
+              "name": "layer_infill_pair",
+              "phase": "diverse",
+              "predicted_s": 2.286,
+              "actual_s": 2.5258
+            },
+            {
+              "name": "layer_height_mm+ironing_type",
+              "phase": "interaction",
+              "predicted_s": 2.468,
+              "actual_s": 2.1435
+            }
+          ],
+          "estimated_time_saved_pct": 0.0,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "human_explanation": "Several inexpensive alternatives remain. Expected net benefit is 28.7s.",
+          "routing": {
+            "selected_strategy": "ADAPTIVE_SEARCH",
+            "alternatives_considered": [
+              {
+                "strategy": "ADAPTIVE_SEARCH",
+                "status": "selected",
+                "reason": "Several inexpensive alternatives remain. Expected net benefit is 28.7s."
+              },
+              {
+                "strategy": "BASELINE_ONLY",
+                "status": "rejected",
+                "reason": "Lower expected value than the selected strategy."
+              },
+              {
+                "strategy": "HISTORICAL_WARM_START",
+                "status": "rejected",
+                "reason": "Lower expected value than the selected strategy."
+              },
+              {
+                "strategy": "TARGETED_SEARCH",
+                "status": "rejected",
+                "reason": "Lower expected value than the selected strategy."
+              },
+              {
+                "strategy": "EXTENDED_SEARCH",
+                "status": "rejected",
+                "reason": "Lower expected value than the selected strategy."
+              }
+            ],
+            "geometry_classification": [
+              "large_horizontal_finish_surface",
+              "support_intensive_geometry"
+            ],
+            "highest_opportunity": "HIGH_VALUE",
+            "opportunity_uncertainty": 0.75,
+            "historical_coverage": {
+              "compatible_record_count": 0,
+              "independent_geometry_count": 0,
+              "relevant_geometry_count": 0,
+              "confidence": 0.0,
+              "max_similarity": 0.0,
+              "warm_starts_proposed": 0,
+              "misleading_risk": false,
+              "filter_trace": {},
+              "influence_trace": {
+                "HISTORY_AVAILABLE": false,
+                "HISTORY_RETRIEVED": false,
+                "HISTORY_COMPATIBLE": false,
+                "HISTORY_CHANGED_PRIORITY": false,
+                "HISTORY_GENERATED_CANDIDATE": false,
+                "HISTORY_CHANGED_ROUTE": false,
+                "HISTORY_CANDIDATE_EVALUATED": false,
+                "HISTORY_CANDIDATE_SELECTED": false,
+                "HISTORY_BENEFIT_DEMONSTRATED": false
+              }
+            },
+            "expected_improvement_s": 42.61,
+            "expected_evaluation_cost_s": 13.91,
+            "expected_net_benefit_s": 28.7,
+            "actual_baseline_eval_s": 1.9874,
+            "actual_total_wall_s": 10.5781,
+            "actual_print_time_saved_s": 0.0,
+            "produced_measurable_value": false,
+            "timings_s": {
+              "history_retrieval": 0.0,
+              "opportunity_assessment": 0.0001,
+              "baseline_evaluation": 1.9874,
+              "total": 10.5781
+            }
+          },
+          "economics": {
+            "quantity": 1,
+            "fill_plate": false,
+            "estimated_plate_capacity": 24,
+            "estimated_plates_required": 1,
+            "shared_plate_startup_s": 45.0,
+            "additional_preparation_s": 8.591,
+            "estimated_saving_per_part_s": 0.0,
+            "estimated_total_print_time_saved_s": 0.0,
+            "net_time_benefit_s": -8.59,
+            "break_even": {
+              "break_even_quantity": null,
+              "confident": false,
+              "note": "Predicted per-print savings are <= 0s; break-even is not reached."
+            },
+            "material_saved_per_part_g": 0.0,
+            "material_saved_total_g": 0.0,
+            "filament_cost_per_kg": null,
+            "estimated_material_cost_saved": null,
+            "evidence_kind": "extrapolated_from_single_slice"
+          },
+          "quality_contract_fingerprint": "a66de2866dae7cf66e47b0c0",
+          "quality_tradeoffs": [],
+          "savings_accounting": {
+            "savings_category": "REQUIREMENTS_PRESERVED_SAVINGS",
+            "quality_classification": "QUALITY_REQUIREMENTS_PRESERVED",
+            "time_saved_s": 0.0,
+            "material_saved_g": 0.0
+          }
+        },
+        "promotion_status": "WORKSTATION_VERIFICATION_REQUIRED"
+      },
+      "telemetry": {
+        "request_id": "req-8e31782da066",
+        "total_events": 5,
+        "total_real_launches": 5,
+        "real_slicer_invocations": 5,
+        "real_slicer_retries": 0,
+        "cache_hits": 0,
+        "verification_only": 0,
+        "mock_evaluations": 0,
+        "planning_only": 0,
+        "geometry_rejections": 0,
+        "real_slicer_runtime_s": 6.6058,
+        "counts": {
+          "CACHE_HIT": 0,
+          "GEOMETRY_REJECTION": 0,
+          "MOCK_EVALUATION": 0,
+          "PLANNING_ONLY": 0,
+          "REAL_SLICER_INVOCATION": 5,
+          "REAL_SLICER_RETRY": 0,
+          "VERIFICATION_ONLY": 0
+        }
+      },
+      "events": [
+        {
+          "execution_id": "exec-159e23ab61c0",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-8e31782da066",
+          "candidate_fingerprint": "847280c641cdf0ef50176e20d6e5db703716f5cbbdad9db71044142e7c1e54c1",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580997.542361,
+          "ended_at": 1797580998.845544,
+          "runtime_s": 1.3032,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "1e04a74c437f513b4fc750804e397dc6a711048b4a44ff0f349cedf50b7eeacd"
+        },
+        {
+          "execution_id": "exec-e7366f3e54fb",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-8e31782da066",
+          "candidate_fingerprint": "3d8ffa6f973804eb7b7feeaa3931c7e04c230ecbfd19e9c325959e427ae5670f",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797580999.526619,
+          "ended_at": 1797581000.702648,
+          "runtime_s": 1.176,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": null
+        },
+        {
+          "execution_id": "exec-a6c3dae734b3",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-8e31782da066",
+          "candidate_fingerprint": "4d3d0f5e205d5d3a0d520b4865b5ded286780a1ffc49cad0b2a3a5dbf1aab6a1",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797581001.406991,
+          "ended_at": 1797581002.627807,
+          "runtime_s": 1.2208,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "f64a3b2ec15e02e2c9d9faa5f41d38335dc9c1d33fcee7925fc8d6993b14919a"
+        },
+        {
+          "execution_id": "exec-5db00588de15",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-8e31782da066",
+          "candidate_fingerprint": "b42002c56849aee83221068155446087da8130d3a252e62d0bd440c53af6220b",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797581003.566397,
+          "ended_at": 1797581005.029304,
+          "runtime_s": 1.4629,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": "d95fcbf34bf4adf1e1fdccbc6db0e8fa31204983e92a88b313ab1f459e662bef"
+        },
+        {
+          "execution_id": "exec-ccef36324d2a",
+          "event_kind": "REAL_SLICER_INVOCATION",
+          "request_id": "req-8e31782da066",
+          "candidate_fingerprint": "13f96727b97b32ece11cb32c3bc0dcf37241efdcb38b263236fd6e5c9f957c6b",
+          "algorithm_version": "7d3.1",
+          "geometry_fingerprint": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+          "started_at": 1797581005.959841,
+          "ended_at": 1797581007.402751,
+          "runtime_s": 1.4429,
+          "exit_code": 0,
+          "timed_out": false,
+          "retry_count": 0,
+          "execution_purpose": "track7e1_qualification",
+          "error_class": null,
+          "artifact_identity": null
+        }
+      ],
+      "preparation_s": 11.511327600004734
+    },
+    {
+      "id": "exact_pla_winner:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "exact_pla_winner",
+        "type": "EVALUATE_EXACT_CONFIGURATION",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard",
+        "assignment": null
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Historical winner assignment not recorded"
+    },
+    {
+      "id": "exact_petg_hf_winner:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "exact_petg_hf_winner",
+        "type": "EVALUATE_EXACT_CONFIGURATION",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard",
+        "assignment": null
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Historical winner assignment not recorded"
+    },
+    {
+      "id": "reinspect_pla_winner:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "reinspect_pla_winner",
+        "type": "REINSPECT_EXISTING_ARTIFACT",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard",
+        "artifact": null
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Historical 3MF is not in the committed evidence"
+    },
+    {
+      "id": "reinspect_petg_hf_winner:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "reinspect_petg_hf_winner",
+        "type": "REINSPECT_EXISTING_ARTIFACT",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard",
+        "artifact": null
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": false,
+      "invocations": 0,
+      "unavailable": "Historical 3MF is not in the committed evidence"
+    },
+    {
+      "id": "profile_pla:pla:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_pla",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "track6c"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 0,
+      "profile_check": "52e0301cf74d3385d401418c15e5d45e7b0b1ef4a756e12a6c95cb62240c0bff",
+      "historical_compatibility": "UNKNOWN_ORIGINAL_PROFILE_PAYLOAD"
+    },
+    {
+      "id": "profile_petg_hf:petg_hf:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_petg_hf",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "track6c"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 0,
+      "profile_check": "350475d6e978b0eea4985a1181ff01ba1d991822ee4e585f6a542f16d1894d65",
+      "historical_compatibility": "UNKNOWN_ORIGINAL_PROFILE_PAYLOAD"
+    },
+    {
+      "id": "profile_generic_petg:petg:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "petg",
+      "profile": "Generic PETG",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_generic_petg",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "arm": "track6c"
+      },
+      "execution_kind": "real_bambu_studio",
+      "passed": true,
+      "invocations": 0,
+      "profile_check": "50be33f1c469ea72f4b148890120a29dfd86bb57f8dfa6efcbd8b230a080f5a4",
+      "historical_compatibility": "UNKNOWN_ORIGINAL_PROFILE_PAYLOAD"
+    }
+  ],
+  "blocked": [],
+  "status": "REAL_SLICER_FAILED",
+  "exit_code": 1,
+  "jobs": [
+    {
+      "id": "original_pla_apms:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "original_pla_apms",
+        "type": "REPRODUCE_REFERENCE_SEARCH",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard"
+      }
+    },
+    {
+      "id": "original_petg_hf_apms:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "original_petg_hf_apms",
+        "type": "REPRODUCE_REFERENCE_SEARCH",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard"
+      }
+    },
+    {
+      "id": "trace_current_pla:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_pla",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard"
+      }
+    },
+    {
+      "id": "trace_current_petg_hf:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_petg_hf",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard"
+      }
+    },
+    {
+      "id": "trace_current_generic_petg:petg:hybrid_7e1_no_history",
+      "fixture": "rel_contoured_handle",
+      "material": "petg",
+      "profile": "Generic PETG",
+      "arm": "hybrid_7e1_no_history",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "trace_current_generic_petg",
+        "type": "CAPTURE_CANDIDATE_TRACE",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "arm": "hybrid_7e1_no_history"
+      }
+    },
+    {
+      "id": "exact_pla_winner:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "exact_pla_winner",
+        "type": "EVALUATE_EXACT_CONFIGURATION",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard",
+        "assignment": null
+      }
+    },
+    {
+      "id": "exact_petg_hf_winner:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "exact_petg_hf_winner",
+        "type": "EVALUATE_EXACT_CONFIGURATION",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard",
+        "assignment": null
+      }
+    },
+    {
+      "id": "reinspect_pla_winner:pla:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "reinspect_pla_winner",
+        "type": "REINSPECT_EXISTING_ARTIFACT",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "apms_standard",
+        "artifact": null
+      }
+    },
+    {
+      "id": "reinspect_petg_hf_winner:petg_hf:apms_standard",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "apms_standard",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "reinspect_petg_hf_winner",
+        "type": "REINSPECT_EXISTING_ARTIFACT",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "apms_standard",
+        "artifact": null
+      }
+    },
+    {
+      "id": "profile_pla:pla:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "pla",
+      "profile": "Bambu PLA Basic",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_pla",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "arm": "track6c"
+      }
+    },
+    {
+      "id": "profile_petg_hf:petg_hf:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "petg_hf",
+      "profile": "Bambu PETG HF",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_petg_hf",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "arm": "track6c"
+      }
+    },
+    {
+      "id": "profile_generic_petg:petg:track6c",
+      "fixture": "rel_contoured_handle",
+      "material": "petg",
+      "profile": "Generic PETG",
+      "arm": "track6c",
+      "policy": "automatic",
+      "expected_rejection": null,
+      "source": "\\\\?\\C:\\Github\\AI-3D-Design\\reports\\track7e3_acquire.acquire.work\\geometry\\rel_contoured_handle.stl",
+      "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+      "optional": false,
+      "acquisition": {
+        "id": "profile_generic_petg",
+        "type": "VERIFY_PROFILE_COMPATIBILITY",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "arm": "track6c"
+      }
+    }
+  ],
+  "identity": {
+    "schema": 1,
+    "mode": "acquire",
+    "execution_kind": "real_bambu_studio",
+    "version": "02.09.02.65",
+    "manifest_sha256": "693e39a0984ffcf5a4ded3634ad40d51a70ce3c664440fea8d507ee7080883ff",
+    "job_manifest_sha256": "511713ae72d128324419378e80e23e66b09ca518aab686cc2975adbcdb2077d3",
+    "implementation": {
+      "benchmarks\\track7e\\harness.py": "f1733b0c4f707e8634de16ac47848c690f137c6c42a6800cf77b1d3803850858",
+      "studio\\manufacturing.py": "d927602dcc3f1a2337550c5ea0a64e57fc53bdfa6526331a7b9e9ac2359450a3",
+      "studio\\optimizer\\__init__.py": "57c790ac3b71ee5300409dc8be871129b4f85bde2fa7d1ed024fcaa99dfdff4d",
+      "studio\\optimizer\\apms_track7.py": "61ad5f5e1b6b54ac5a86c3f1ad23500d421623bead467e02199e988ff66c20a7",
+      "studio\\optimizer\\apms_track7a.py": "2a0404ebfe18382949fbd3c46ffc44ea8b8b6037a6bd549059fb77f500f90c51",
+      "studio\\optimizer\\baseline.py": "caef1745e352e8e536539a1a03fd743b795297c7202646c1f2450814780de0d5",
+      "studio\\optimizer\\benchmark.py": "7a8c61ecb854ec394a0364715f1ca14e9e69f4f0b7ac90126ae524c5fe209704",
+      "studio\\optimizer\\cache.py": "ce1ca8ed44bf1555b1d0d156546bc4de1be53c2085e822aaed0a8d2ee4720f28",
+      "studio\\optimizer\\capabilities.py": "591817f32cbd771faf7633e5001ebabdb3b4c9eb0cca9238d463f11fa7f78201",
+      "studio\\optimizer\\challengers.py": "64036232da1e32233b95d6c6e596b5f9daba0977c44d358f71b109b95ad41365",
+      "studio\\optimizer\\compiler.py": "06752774751cc64b0a277f10137cae1f4e4f6217b41eb0d485a52a77dad55d7a",
+      "studio\\optimizer\\constraints.py": "bb719d3481a3177201a81a7055db5a38a1125ca37be111602292915523255a72",
+      "studio\\optimizer\\contract.py": "69a474a34a7840d0fbb76b2f89c69b8a0400c5a270886248a7877f87c774baab",
+      "studio\\optimizer\\cost_model.py": "ede96df275e9a728ce232063593f6a11b195fe1816a91b21fe5a78dbf2e39416",
+      "studio\\optimizer\\diversity.py": "ea64126ca841d6e0a5807817deb9e0e0d8e2a2a3f31e8d2b0d2c96a57dda593c",
+      "studio\\optimizer\\economics.py": "3e0e5a57ac024c3b2507243c4561a378d7dec904b42e60de538e8cfe3a239025",
+      "studio\\optimizer\\empirical.py": "a41d4302e221d52380a749bdf3f0865d11c7e425f10ef6af53e228cbc18c4e33",
+      "studio\\optimizer\\engine.py": "eb48080d15a1715effe7c65c1fd7d0b450619660cae66d9c5c50eb2c289469ad",
+      "studio\\optimizer\\evidence_collector.py": "58825e3ab51662667d9c29838bad51f52077eb0e92ee0426e01b924afaa4b47f",
+      "studio\\optimizer\\flags.py": "412a54281b35154e230ac4f5b147a99a608873479863de4b24baa95d9836f285",
+      "studio\\optimizer\\generator.py": "708303b837d47f357b95d4b5591ba02d93193f56ccfccec4f78650644e878b07",
+      "studio\\optimizer\\geometry.py": "37047b12263a0698cef42646c627dfe841362833be6ca71a4a770f81f8891814",
+      "studio\\optimizer\\history.py": "ca2ea2694393c68bc1b0cc7b46f3043b6a82fc1550e9b1d6f5986f6e7f08bc85",
+      "studio\\optimizer\\identity.py": "26797acda334c29975a14b62f5c8933fa8464140b436a52822627f2f1846197e",
+      "studio\\optimizer\\journal.py": "79b76a21dbf531bcd6432aa136cebc5536256be9f1bb3fce42937e5af6e4deee",
+      "studio\\optimizer\\metrics.py": "44f2d60aa6f47c4e27e39bcf80bbe7f819091b3b5ad72a84a197562c7d662f70",
+      "studio\\optimizer\\objectives.py": "efa0d85fa0a7b2fe6da898a5f1893f32eb3b2b726867b67d22aabbcd598904de",
+      "studio\\optimizer\\opportunity.py": "bd84cc9b240dda9d8c590d543bab43647840a49a274e1a150753c14940d5c30c",
+      "studio\\optimizer\\qualification.py": "8912ea30653b4d884a49b1f5f062d02a55ba3df8edb6dd113a0598b89d631175",
+      "studio\\optimizer\\quality_contract.py": "4a9d732569c46c7c04143c3c45c0eecf55bf37462e89afb8714a8cc09e119c47",
+      "studio\\optimizer\\regret.py": "91f426f3719f78a065954e36a26256f8989f356f2641cad24aae4bee025b80cb",
+      "studio\\optimizer\\replay.py": "228f13fcdedd2461ecdf9fb8d46909b5b8cb06362a77e44b74983d751ece4507",
+      "studio\\optimizer\\router.py": "ae2cb219411155086e37aa0c6259c2dcbbb0a2794b66600a523c734630c9ce98",
+      "studio\\optimizer\\search.py": "299d9f661a920c0ed03f2c4409744f214335b99e9c9d65fc1648664401a3687b",
+      "studio\\optimizer\\similarity.py": "ef219f60a4cc5c99fed7105505dc5c41b15c8562767d8ef2d87e55038ba0ced0",
+      "studio\\optimizer\\space.py": "116f1767628a260f01549b8e89f9b38f4fec4ad7592adf53e29f3a257be58b8a",
+      "studio\\optimizer\\track7a_bench.py": "52f864406126965145ba24a93f46aa824f4ac29fbe942f0f6fa610b71c1a7c0d",
+      "studio\\optimizer\\value.py": "9a124729436ff23f46d2e685346eefe631fa271507673f29a68e3175e3bec711",
+      "studio\\slicer.py": "a828cfa012a6748807765e5147f89d7199275d6b5f2c681fde37bcd07255a209"
+    },
+    "profile_fingerprints": {
+      "Bambu PLA Basic:0.08": "15238f94411ece788886fe30ad50cbd86352fd0afc5ad88ef5aa23472f917836",
+      "Bambu PLA Basic:0.12": "9e5b727ec106ee5d13d9f2dac1cab3442bc1481139d24ffb1f090ac196aff400",
+      "Bambu PLA Basic:0.16": "e8ab7bc993ceb2da3dbc61cde25fb6f0aa93e177540568e558fce45626ed86a9",
+      "Bambu PLA Basic:0.2": "52e0301cf74d3385d401418c15e5d45e7b0b1ef4a756e12a6c95cb62240c0bff",
+      "Bambu PLA Basic:0.24": "65f35ec2ac0bedf678ac28c70e7a00046bba4d097a895755465c69518ecc352e",
+      "Generic PETG:0.08": "cb3830a482cf6826a31878960780cb9ab5a23e78216e778f458ade8177f8d97c",
+      "Generic PETG:0.12": "b395466b54e1c0b8ad6979cd63a7d6e7f67d48592202ecd3a338ccd8e455d2be",
+      "Generic PETG:0.16": "69e45d119378cdd1ce0d82ea35989bccf9000d2da0f4762209edd08ea20d52b7",
+      "Generic PETG:0.2": "50be33f1c469ea72f4b148890120a29dfd86bb57f8dfa6efcbd8b230a080f5a4",
+      "Generic PETG:0.24": "b316d998d93dcc6c42c2ccecb528167c6b54ae703b81ea1cdba6b72dbfa9a567",
+      "Bambu PETG HF:0.08": "ad6c56c92003709a8fb497bbb033de0b6763d2d050017444b86986b6aca5959e",
+      "Bambu PETG HF:0.12": "35b986e049a02afffe6f230d4d7ea9ca3ed5ae429a2693eb0aa034666ef2daa5",
+      "Bambu PETG HF:0.16": "42a8636be5b0e3904f09d65ddc871e2ca87f5806c7ea211026f2388e262aae8e",
+      "Bambu PETG HF:0.2": "350475d6e978b0eea4985a1181ff01ba1d991822ee4e585f6a542f16d1894d65",
+      "Bambu PETG HF:0.24": "1a4e79cc7594855ceb060593d0eb565daa4ce37936361748e91a5071aaed32ab"
+    },
+    "executable_sha256": "3701d9c0fc8004943227927427008a8d84286b43dfaeba694c124bfe6e003129"
+  },
+  "resumed_from_compatible_checkpoint": false,
+  "resumed_jobs": 0,
+  "attempts": {
+    "original_pla_apms:pla:apms_standard": 1,
+    "original_petg_hf_apms:petg_hf:apms_standard": 1,
+    "trace_current_pla:pla:apms_standard": 1,
+    "trace_current_petg_hf:petg_hf:apms_standard": 1,
+    "trace_current_generic_petg:petg:hybrid_7e1_no_history": 1,
+    "exact_pla_winner:pla:apms_standard": 1,
+    "exact_petg_hf_winner:petg_hf:apms_standard": 1,
+    "reinspect_pla_winner:pla:apms_standard": 1,
+    "reinspect_petg_hf_winner:petg_hf:apms_standard": 1,
+    "profile_pla:pla:track6c": 1,
+    "profile_petg_hf:petg_hf:track6c": 1,
+    "profile_generic_petg:petg:track6c": 1
+  },
+  "session_invocations": 19,
+  "cumulative_invocations": 19,
+  "slicing_performed": true,
+  "missing_evaluation_requests": 12,
+  "run_fingerprints": {
+    "original_pla_apms:pla:apms_standard": "f0773266bf056d7ff07e66377c38bddbbf55de1d9ad546653e2a0e62869c884b",
+    "original_petg_hf_apms:petg_hf:apms_standard": "2bc343b78c07801114a85e77137abc4c69a3fe791e7a0e8eab8d4be57c90a145",
+    "trace_current_pla:pla:apms_standard": "31fbb8c5c632aaf853b2dfd3cb37cf629b7ec19cd1e5c926665e298f511a3bfd",
+    "trace_current_petg_hf:petg_hf:apms_standard": "fcc21e6a30a2e05712f82b294b6d3756a6ad965dc8d5d7ae31915248bdee1fb6",
+    "trace_current_generic_petg:petg:hybrid_7e1_no_history": "1f5a8d89a2dfa3aeca4a3c87f799ff88a7ed92f31883e7f50e430a48089bcd14",
+    "exact_pla_winner:pla:apms_standard": "c5ca2d9f579e1e73d03af0ef2d0a5c76db854bf971df7d80f7433dd55c143928",
+    "exact_petg_hf_winner:petg_hf:apms_standard": "012c807c64d849575acc80816bb468140bb4c3d9c4da745e4a7a907ba59d89cc",
+    "reinspect_pla_winner:pla:apms_standard": "5c95780388ee873eaf65485ab97a42b984c802feb2ba73b8a22d6a2ddad6267d",
+    "reinspect_petg_hf_winner:petg_hf:apms_standard": "1bc244c696a2dbb435bf4ab74804a81932a6000e360ebec1c2c96507887e7db8",
+    "profile_pla:pla:track6c": "abaea99c5315194917692ff6b47201cd62d9e47c9c6504a727e99689df6acaac",
+    "profile_petg_hf:petg_hf:track6c": "b193d098ebc486b9ace13aea7b2f0c765500c36a14a0cab7e47e3e7ddb961d5f",
+    "profile_generic_petg:petg:track6c": "386ab2c5d80d54873ef41e667e8627a119297952e2d632b19e4945d712079ff5"
+  }
+}

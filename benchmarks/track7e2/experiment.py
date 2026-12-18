@@ -344,8 +344,9 @@ def main():
     registered = list(range(first, last + 1))
     seeds = registered[:args.limit] if args.limit is not None else registered
     population = execution_account(protocol, split=args.split, families=list(FAMILIES), requested_limit=args.limit, present_seeds=seeds)
+    budgets = tuple(protocol["trial_budgets"]) + tuple(protocol.get("supplemental_trial_budgets") or ())
     suites = [(pool, budget, None, ARMS + tuple(f"matched_{arm}" for arm in MATCHED))
-              for pool, budget in product(("shared", "production", "expanded"), protocol["trial_budgets"])]
+              for pool, budget in product(("shared", "production", "expanded"), budgets)]
     suites += [("shared", 32, cap, ("random", "maximin", "geometry", "cost", "adaptive", "apms_fixed_pool", "hybrid_fixed_pool"))
                for cap in protocol["expense_budgets_seconds"]]
     suites += [("shared", 8, None, tuple(ABLATIONS))]
