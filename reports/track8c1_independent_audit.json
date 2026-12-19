@@ -1,8 +1,9 @@
 {
   "all_required_passed": false,
   "gate_counts": {
-    "INVALID_EVIDENCE": 19,
-    "PASS": 6,
+    "INVALID_EVIDENCE": 14,
+    "PASS": 9,
+    "PASS_WITH_LIMITATIONS": 2,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": [
@@ -48,22 +49,30 @@
     {
       "capability": "observer_lifecycle",
       "description": "Persistent observer lifecycle verified.",
-      "gate_id": "D",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-0783bb1752f9"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "D",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "live_camera",
       "description": "Live telemetry and camera execution verified.",
-      "gate_id": "E",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-7037b4c692af"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "E",
+      "limitations": [
+        "private_frame_kept_local"
+      ],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "inspection_queue_durability",
@@ -94,22 +103,32 @@
     {
       "capability": "vision_inference",
       "description": "Actual local model execution verified.",
-      "gate_id": "H",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-cd0364556da1",
+        "exec-19c878c8b669",
+        "exec-9a721577efdd"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "H",
+      "limitations": [
+        "single_live_frame_no_defect_labels"
+      ],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 3
     },
     {
       "capability": "http_physical_feedback",
       "description": "Physical occurrence integrity verified through live HTTP.",
-      "gate_id": "I",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-120382655fa6"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "I",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 2,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "browser_workflow",
@@ -254,12 +273,15 @@
     {
       "capability": "physical_experience_isolation",
       "description": "Physical experience remains isolated from synthetic labels.",
-      "gate_id": "X",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-a745fcb43316"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "X",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "production_safety_defaults",
@@ -287,5 +309,5 @@
   ],
   "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
   "schema_version": 1,
-  "total_receipts_read": 6
+  "total_receipts_read": 14
 }

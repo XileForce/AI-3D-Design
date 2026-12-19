@@ -1,0 +1,20 @@
+{
+  "worker_started": true,
+  "worker_healthy": true,
+  "heartbeat_verified": true,
+  "heartbeat_age_s": 1.89,
+  "telemetry_mode": "websocket",
+  "telemetry_connected": true,
+  "worker_stopped": true,
+  "printer_commands_issued": 0,
+  "read_only": true,
+  "camera": {
+    "captured": true,
+    "frame_sha256": "a556ebfcd9629ef918af55d4ae2a87e384eb97db8dab3aef497426be564b453c",
+    "size_bytes": 75592,
+    "width": 1680,
+    "height": 1080,
+    "format": "JPEG",
+    "capture_classification": "active_print"
+  }
+}

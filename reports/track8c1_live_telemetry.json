@@ -1,0 +1,7 @@
+{
+  "state": "FAILED",
+  "progress": 0.0,
+  "telemetry_mode": "websocket",
+  "read_only": true,
+  "printer_commands_issued": 0
+}

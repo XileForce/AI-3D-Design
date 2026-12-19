@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "concurrent_requests": 4,
+  "http_statuses": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "all_succeeded": true,
+  "unique_physical_print_ids": 1,
+  "single_logical_record": true,
+  "distinct_occurrences_distinct_ids": true,
+  "history_count_after_3_logical": 3
+}

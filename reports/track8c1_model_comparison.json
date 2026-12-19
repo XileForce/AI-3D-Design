@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "frame_sha256": "a556ebfcd9629ef918af55d4ae2a87e384eb97db8dab3aef497426be564b453c",
+  "models": [
+    {
+      "model": "qwen3-vl:4b-instruct",
+      "model_digest": "84f7ed8042fa7cdb",
+      "size_mb": 3182.6,
+      "available": true,
+      "cold_inference_s": 25.859,
+      "warm_inference_s": 8.154,
+      "vram_before_mb": 3106,
+      "vram_after_mb": 7805,
+      "cold_assessment": "INSUFFICIENT_EVIDENCE",
+      "warm_assessment": "INSUFFICIENT_EVIDENCE",
+      "consistent": true,
+      "schema_valid": true,
+      "response_sha256": "4f0244f6cde72efb157a761bc0e48463f60f6eb70f7c56a66836deff7fedd9dc",
+      "frame_sha256": "a556ebfcd9629ef918af55d4ae2a87e384eb97db8dab3aef497426be564b453c",
+      "model_error": null,
+      "observation": "Local advisory inspection complete (INSUFFICIENT_EVIDENCE)."
+    },
+    {
+      "model": "qwen3-vl:8b-instruct",
+      "model_digest": "70e58e37beb15464",
+      "size_mb": 5904.2,
+      "available": true,
+      "cold_inference_s": 18.448,
+      "warm_inference_s": 15.164,
+      "vram_before_mb": 8209,
+      "vram_after_mb": 15458,
+      "cold_assessment": "INSUFFICIENT_EVIDENCE",
+      "warm_assessment": "INSUFFICIENT_EVIDENCE",
+      "consistent": true,
+      "schema_valid": true,
+      "response_sha256": "4fdecbe4e7113aa0f3e38759b9464f97e6d40332b56ed993f440b5aba28e8ac1",
+      "frame_sha256": "a556ebfcd9629ef918af55d4ae2a87e384eb97db8dab3aef497426be564b453c",
+      "model_error": null,
+      "observation": "Local advisory inspection complete (INSUFFICIENT_EVIDENCE)."
+    },
+    {
+      "model": "qwen3.5:9b",
+      "model_digest": "56671c2ab9385f9c",
+      "size_mb": 6247.4,
+      "available": true,
+      "cold_inference_s": 15.847,
+      "warm_inference_s": 4.077,
+      "vram_before_mb": 15236,
+      "vram_after_mb": 15759,
+      "cold_assessment": "INSUFFICIENT_EVIDENCE",
+      "warm_assessment": "INSUFFICIENT_EVIDENCE",
+      "consistent": true,
+      "schema_valid": true,
+      "response_sha256": "7f98252b8dc30cc210a44ae54c3326044f1095f4d8dd81e4704aead69f835633",
+      "frame_sha256": "a556ebfcd9629ef918af55d4ae2a87e384eb97db8dab3aef497426be564b453c",
+      "model_error": null,
+      "observation": "Local advisory inspection complete (INSUFFICIENT_EVIDENCE)."
+    }
+  ]
+}
