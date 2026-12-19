@@ -1,8 +1,8 @@
 {
   "all_required_passed": false,
   "gate_counts": {
-    "INVALID_EVIDENCE": 21,
-    "PASS": 4,
+    "INVALID_EVIDENCE": 19,
+    "PASS": 6,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": [
@@ -68,22 +68,28 @@
     {
       "capability": "inspection_queue_durability",
       "description": "Durable inspection queue survives restart.",
-      "gate_id": "F",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-c0e115dfae95"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "F",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "gaming_deferral",
       "description": "Gaming deferral resumes successfully.",
-      "gate_id": "G",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-a3c7540e95f0"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "G",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "vision_inference",
@@ -281,5 +287,5 @@
   ],
   "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
   "schema_version": 1,
-  "total_receipts_read": 4
+  "total_receipts_read": 6
 }

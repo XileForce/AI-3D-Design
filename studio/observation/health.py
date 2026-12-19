@@ -89,7 +89,7 @@ def read_worker_state(root: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def build_health_report(root: Path, *, heartbeat_stale_s: float = 45.0) -> dict[str, Any]:
+def build_health_report(root: Path, *, heartbeat_stale_s: float = 45.0, telemetry_stale_s: float = 60.0) -> dict[str, Any]:
     state = read_worker_state(root)
     pid = state.get("pid")
     alive = is_pid_alive(pid)
@@ -97,6 +97,9 @@ def build_health_report(root: Path, *, heartbeat_stale_s: float = 45.0) -> dict[
     last_hb = float(state.get("last_heartbeat") or 0.0)
     hb_age = (now - last_hb) if last_hb else None
     healthy = bool(alive and hb_age is not None and hb_age <= heartbeat_stale_s)
+    last_tel = float(state.get("last_telemetry_at") or 0.0)
+    tel_age = (now - last_tel) if last_tel else None
+    telemetry_fresh = bool(alive and tel_age is not None and tel_age <= telemetry_stale_s)
     started_at = float(state.get("started_at") or 0.0)
     uptime = (now - started_at) if (alive and started_at) else 0.0
     return {
@@ -108,7 +111,7 @@ def build_health_report(root: Path, *, heartbeat_stale_s: float = 45.0) -> dict[
         "last_heartbeat": last_hb or None,
         "heartbeat_age_s": round(hb_age, 2) if hb_age is not None else None,
         "last_telemetry_at": state.get("last_telemetry_at"),
-        "telemetry_fresh": state.get("telemetry_fresh", False),
+        "telemetry_fresh": telemetry_fresh,
         "telemetry_mode": state.get("telemetry_mode"),
         "lifecycle_state": state.get("lifecycle_state", "UNKNOWN"),
         "connectivity": state.get("connectivity", "UNKNOWN"),

@@ -1,8 +1,8 @@
 {
   "all_required_passed": false,
   "gate_counts": {
-    "INVALID_EVIDENCE": 21,
-    "PASS": 4,
+    "INVALID_EVIDENCE": 19,
+    "PASS": 6,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": {
@@ -11,8 +11,8 @@
     "C": "PASS",
     "D": "INVALID_EVIDENCE",
     "E": "INVALID_EVIDENCE",
-    "F": "INVALID_EVIDENCE",
-    "G": "INVALID_EVIDENCE",
+    "F": "PASS",
+    "G": "PASS",
     "H": "INVALID_EVIDENCE",
     "I": "INVALID_EVIDENCE",
     "J": "INVALID_EVIDENCE",

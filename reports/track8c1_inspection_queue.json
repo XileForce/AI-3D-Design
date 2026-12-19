@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "storage": "SQLite WAL (inspection_jobs, inspection_attempts, inspection_leases, inspection_results)",
+  "gaming_deferral_verified": true,
+  "restart_recovery_verified": true,
+  "exactly_once_results": true,
+  "cross_occurrence_isolation": true,
+  "dynamic_telemetry_freshness_fix": true,
+  "lifecycle_scenarios_replayed": 18
+}
