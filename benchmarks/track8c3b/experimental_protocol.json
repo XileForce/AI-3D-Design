@@ -1,6 +1,7 @@
 {
   "schema": "ai3d.track8c3b.experimental_protocol.v1",
   "frozen_before_confirmation": true,
+  "freeze_commit": "390adec6be4caff81d8da1d2e42459cf2f5e4e49",
   "frozen_at_utc": "2026-12-19T08:34:13.220207Z",
   "source_revision_at_freeze_write": "e79835a60842f4d822355e3b65ecd187f3689b99",
   "production_engine": "track6c",
