@@ -1,0 +1,21 @@
+{
+  "schema": "ai3d.track8c3b.requirement_matrix.v1",
+  "phases": [
+    {"phase": "A", "status": "COMPLETE", "artifact": "reports/track8c3b_execution_manifest.json"},
+    {"phase": "B", "status": "COMPLETE", "artifact": "reports/track8c3b_memory_before_after.json"},
+    {"phase": "C", "status": "COMPLETE", "artifact": "reports/track8c3b_information_isolation.json"},
+    {"phase": "D", "status": "COMPLETE", "artifact": "docs/TRACK8C3B_PERFORMANCE.md"},
+    {"phase": "E", "status": "COMPLETE", "artifact": "docs/TRACK8C3B_STRATEGY_DESIGN.md"},
+    {"phase": "F", "status": "COMPLETE", "artifact": "reports/track8c3b_population_manifest.json"},
+    {"phase": "G", "status": "COMPLETE", "artifact": "reports/track8c3b_generator_comparison.json"},
+    {"phase": "H", "status": "COMPLETE", "artifact": "reports/track8c3b_confirmation.json"},
+    {"phase": "I", "status": "COMPLETE", "artifact": "studio/optimizer/ams.py"},
+    {"phase": "J", "status": "COMPLETE", "artifact": "reports/track8c3b_quantity.json"},
+    {"phase": "K", "status": "PARTIAL", "artifact": "reports/track8c3b_regret_decomposition.json"},
+    {"phase": "L", "status": "COMPLETE", "artifact": "reports/track8c3b_frozen_protocol.json"},
+    {"phase": "M-N", "status": "COMPLETE", "artifact": "reports/track8c3b_statistical_analysis.json"},
+    {"phase": "O", "status": "COMPLETE", "artifact": "reports/track8c3b_progress.json"},
+    {"phase": "P", "status": "COMPLETE", "artifact": "reports/track8c3b_independent_audit.json"},
+    {"phase": "Q", "status": "COMPLETE_CLOUD_DRY_RUN", "artifact": "reports/track8c4_qualification_manifest.json"}
+  ]
+}

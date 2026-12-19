@@ -1,0 +1,26 @@
+{
+  "track": "8C.3B",
+  "production_engine": "track6c",
+  "production_promotion": false,
+  "confirmation_instances": 6000,
+  "confirmation_unique_inputs": 6000,
+  "invalid_feasible_selections": 0,
+  "hard_constraint_violations": 0,
+  "independent_audit_match": true,
+  "primary_budget": 8,
+  "best_fixed_strategy_confirmation": "HIERARCHICAL_PAIRWISE",
+  "adaptive_challenger": "AMS_EXPERIMENTAL",
+  "ams_vs_hybrid_mean_regret_difference": -0.5385,
+  "ams_vs_hybrid_ci95": [-0.5489, -0.5278],
+  "targets": {
+    "invalid_feasible_selections": {"target": 0, "measured": 0, "met": true},
+    "generation_regret_reduction_vs_production": {"target": 0.25, "measured": 0.452, "met": true, "note": "development generator sample, hierarchical refined vs frozen production"},
+    "normalized_regret_reduction_vs_hybrid_budget8": {"target": 0.30, "measured": 0.600, "met": true, "note": "unmatched evaluation counts; Hybrid stopped near 2.57 evaluations"},
+    "opportunity_retention_improvement_vs_hybrid_pp": {"target": 20, "measured": 53.86, "met": true},
+    "relative_regret_overhead_vs_maximin": {"target": 0.05, "measured": 0.109, "met": false},
+    "confirmation_inputs": {"target": 6000, "measured": 6000, "met": true},
+    "bootstrap_draws": {"target": 2000, "measured": 2000, "met": true}
+  },
+  "research_outcome": "Hierarchical pairwise covering outperformed AMS at budget 8. AMS outperformed Hybrid and was strongest under matched Hybrid evaluation counts.",
+  "real_slicing_qualification": "NOT_EXECUTED_CLOUD"
+}

@@ -1,0 +1,98 @@
+{
+  "campaign_id": "confirmation-historical-b8",
+  "instances": 6000,
+  "invalid_feasible_selections": 0,
+  "engines": {
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.8877776039243879,
+      "opportunity_retention": 0.11222239607561212,
+      "mean_evaluations": 2.317833333333333,
+      "mean_expense_s": 4.6572000000000005,
+      "mean_net_benefit_s": 8.79694719342673
+    },
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9655172413793104,
+      "opportunity_retention": 0.034482758620689655,
+      "mean_evaluations": 1.0,
+      "mean_expense_s": 3.3926666666666665,
+      "mean_net_benefit_s": 0.0
+    },
+    "APMS_AUTOMATIC": {
+      "mean_regret": 0.4516894017079872,
+      "opportunity_retention": 0.5483105982920128,
+      "mean_evaluations": 4.686333333333334,
+      "mean_expense_s": 10.898666666666667,
+      "mean_net_benefit_s": 69.29338036275067
+    },
+    "APMS_STANDARD": {
+      "mean_regret": 0.8167991579993952,
+      "opportunity_retention": 0.18320084200060477,
+      "mean_evaluations": 3.8666666666666667,
+      "mean_expense_s": 13.144,
+      "mean_net_benefit_s": 16.29948640220855
+    },
+    "RANDOM_FEASIBLE": {
+      "mean_regret": 0.42865126172704265,
+      "opportunity_retention": 0.5713487382729573,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 26.0645,
+      "mean_net_benefit_s": 70.87776279343106
+    },
+    "MAXIMIN": {
+      "mean_regret": 0.34866891392211613,
+      "opportunity_retention": 0.6513310860778838,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 26.27466666666667,
+      "mean_net_benefit_s": 85.95485692099277
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.20626207260114904,
+      "opportunity_retention": 0.793737927398851,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 25.77466666666667,
+      "mean_net_benefit_s": 108.00836613242366
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.21041522970236962,
+      "opportunity_retention": 0.7895847702976303,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 25.641333333333332,
+      "mean_net_benefit_s": 105.16572376225545
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.21041522970236962,
+      "opportunity_retention": 0.7895847702976303,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 25.641333333333332,
+      "mean_net_benefit_s": 105.16572376225545
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.2490479717708413,
+      "opportunity_retention": 0.7509520282291587,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 26.174666666666667,
+      "mean_net_benefit_s": 99.48844908110121
+    },
+    "SEQUENTIAL_REFINEMENT": {
+      "mean_regret": 0.467265786920606,
+      "opportunity_retention": 0.5327342130793941,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 25.844833333333334,
+      "mean_net_benefit_s": 57.20557427626244
+    },
+    "EXTRA_TREES_STYLE_SMBO": {
+      "mean_regret": 0.3133779714438275,
+      "opportunity_retention": 0.6866220285561725,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 26.297666666666668,
+      "mean_net_benefit_s": 88.8516228961903
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.3003806122835696,
+      "opportunity_retention": 0.6996193877164303,
+      "mean_evaluations": 8.0,
+      "mean_expense_s": 26.403,
+      "mean_net_benefit_s": 92.36818485479753
+    }
+  }
+}
