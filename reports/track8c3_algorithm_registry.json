@@ -1,0 +1,822 @@
+{
+  "generated_at_utc": "2026-12-19T07:21:25Z",
+  "engine_count": 12,
+  "engine_ids": [
+    "APMS_AUTOMATIC",
+    "APMS_STANDARD",
+    "COST_AWARE_HIERARCHICAL_PAIRWISE",
+    "EXTRA_TREES_STYLE_SMBO",
+    "GEOMETRY_WEIGHTED_MAXIMIN",
+    "HIERARCHICAL_PAIRWISE",
+    "HYBRID_CURRENT",
+    "MAXIMIN",
+    "PAIRWISE",
+    "RANDOM_FEASIBLE",
+    "SEQUENTIAL_REFINEMENT",
+    "TRACK6C_BASELINE"
+  ],
+  "trace_registry_source_verification": {
+    "ok": true,
+    "findings": []
+  },
+  "engines": {
+    "TRACK6C_BASELINE": {
+      "engine_id": "TRACK6C_BASELINE",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.track6c",
+        "callable": "run_controlled",
+        "sha256": "f36cdf4a32a559f059d62865f7841dd7b24005c2c4a06443033aba3a92253b6f",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.engine",
+        "callable": "prepare_with_engine",
+        "sha256": "eb48080d15a1715effe7c65c1fd7d0b450619660cae66d9c5c50eb2c289469ad",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "controlled",
+      "note": "Track 6C production strategy is the fixed baseline policy; controlled mode evaluates the baseline candidate only.",
+      "registered_source_fingerprint": "f36cdf4a32a559f059d62865f7841dd7b24005c2c4a06443033aba3a92253b6f",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 1,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "fixed_baseline_policy",
+          "error": null,
+          "evaluation_order": [
+            "c0000"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 1,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "fixed_baseline_policy",
+          "error": null,
+          "evaluation_order": [
+            "c0000"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 1,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "fixed_baseline_policy",
+          "error": null,
+          "evaluation_order": [
+            "c0000"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "APMS_AUTOMATIC": {
+      "engine_id": "APMS_AUTOMATIC",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.apms",
+        "callable": "run_controlled_automatic",
+        "sha256": "eb6ad642f1110d9fe11c24772f412cf348989b2a54791923bb6d9c5cb457aaa0",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.search",
+        "callable": "run_apms",
+        "sha256": "299d9f661a920c0ed03f2c4409744f214335b99e9c9d65fc1648664401a3687b",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "eb6ad642f1110d9fe11c24772f412cf348989b2a54791923bb6d9c5cb457aaa0",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "TRIAL_BUDGET_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0009",
+            "c0001",
+            "c0003"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0009",
+          "trace_verified": true,
+          "stopping_reason": "TRIAL_BUDGET_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0009",
+            "c0001",
+            "c0003"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "TRIAL_BUDGET_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0009",
+            "c0001",
+            "c0003"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "APMS_STANDARD": {
+      "engine_id": "APMS_STANDARD",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.apms",
+        "callable": "run_controlled_standard",
+        "sha256": "eb6ad642f1110d9fe11c24772f412cf348989b2a54791923bb6d9c5cb457aaa0",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.search",
+        "callable": "run_apms",
+        "sha256": "299d9f661a920c0ed03f2c4409744f214335b99e9c9d65fc1648664401a3687b",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "eb6ad642f1110d9fe11c24772f412cf348989b2a54791923bb6d9c5cb457aaa0",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 4,
+          "selected_candidate_id": "c0001",
+          "trace_verified": true,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0001",
+            "c0003",
+            "c0009"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 4,
+          "selected_candidate_id": "c0009",
+          "trace_verified": true,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0001",
+            "c0003",
+            "c0009"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 4,
+          "selected_candidate_id": "c0001",
+          "trace_verified": true,
+          "stopping_reason": "GENERATED_CANDIDATES_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0001",
+            "c0003",
+            "c0009"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "HYBRID_CURRENT": {
+      "engine_id": "HYBRID_CURRENT",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.hybrid",
+        "callable": "run_controlled",
+        "sha256": "c639d6ee289a68da51cb780f56121bb76c959b459d60d035a0ef0f2fa53a4ba8",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.router",
+        "callable": "run_adaptive_hybrid",
+        "sha256": "ae2cb219411155086e37aa0c6259c2dcbbb0a2794b66600a523c734630c9ce98",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "c639d6ee289a68da51cb780f56121bb76c959b459d60d035a0ef0f2fa53a4ba8",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 2,
+          "selected_candidate_id": "c0009",
+          "trace_verified": true,
+          "stopping_reason": "TRIAL_BUDGET_EXHAUSTED",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0009"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 1,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "BASELINE_SUFFICIENT",
+          "error": null,
+          "evaluation_order": [
+            "c0000"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 1,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "BASELINE_SUFFICIENT",
+          "error": null,
+          "evaluation_order": [
+            "c0000"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "RANDOM_FEASIBLE": {
+      "engine_id": "RANDOM_FEASIBLE",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.maximin",
+        "callable": "run_controlled_random",
+        "sha256": "ff92d4fce906c32aa870e82baf331c1db867d4a7d388730555b3e8a133440a51",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "benchmarks.track8c3.adapters.maximin",
+        "callable": "run_controlled_random",
+        "sha256": "ff92d4fce906c32aa870e82baf331c1db867d4a7d388730555b3e8a133440a51",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "controlled",
+      "note": null,
+      "registered_source_fingerprint": "ff92d4fce906c32aa870e82baf331c1db867d4a7d388730555b3e8a133440a51",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0111",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0111",
+            "c0091",
+            "c0063",
+            "c0007"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0062",
+            "c0049",
+            "c0018",
+            "c0051"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0109",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0077",
+            "c0001",
+            "c0074",
+            "c0109"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "MAXIMIN": {
+      "engine_id": "MAXIMIN",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.maximin",
+        "callable": "run_controlled_maximin",
+        "sha256": "ff92d4fce906c32aa870e82baf331c1db867d4a7d388730555b3e8a133440a51",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.diversity",
+        "callable": "Acquisition.choose",
+        "sha256": "ea64126ca841d6e0a5807817deb9e0e0d8e2a2a3f31e8d2b0d2c96a57dda593c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "ff92d4fce906c32aa870e82baf331c1db867d4a7d388730555b3e8a133440a51",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0125",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0032",
+            "c0034"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0032",
+            "c0034"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0032",
+            "c0034"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.geometry_maximin",
+        "callable": "run_controlled",
+        "sha256": "86633ac4628cbd9be93d955a803649a90c915405d57d13a98fa4311dd4167a93",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.diversity",
+        "callable": "relevance",
+        "sha256": "ea64126ca841d6e0a5807817deb9e0e0d8e2a2a3f31e8d2b0d2c96a57dda593c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "86633ac4628cbd9be93d955a803649a90c915405d57d13a98fa4311dd4167a93",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0125",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0035",
+            "c0104"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0000",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0035",
+            "c0104"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0035",
+            "c0104"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "PAIRWISE": {
+      "engine_id": "PAIRWISE",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.pairwise",
+        "callable": "run_controlled",
+        "sha256": "edff3bd2b2e203bd319bb7f26b657b52e38a13867d6a91acb0e655af444a712c",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.challengers_8c",
+        "callable": "select_pairwise",
+        "sha256": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "edff3bd2b2e203bd319bb7f26b657b52e38a13867d6a91acb0e655af444a712c",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.hierarchical",
+        "callable": "run_controlled",
+        "sha256": "1dcfd226fac9c3d4c9f7a4433b16458a67ac2cd860ef146a0a1d3d3d0d84e0af",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.challengers_8c",
+        "callable": "select_hierarchical_pairwise",
+        "sha256": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "1dcfd226fac9c3d4c9f7a4433b16458a67ac2cd860ef146a0a1d3d3d0d84e0af",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0115",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.cost_aware",
+        "callable": "run_controlled",
+        "sha256": "1b96c7161364c34ba8517674fd2afc7894dce30fe4f2a704be5e696b225c1cb6",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.challengers_8c",
+        "callable": "select_hierarchical_pairwise",
+        "sha256": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "1b96c7161364c34ba8517674fd2afc7894dce30fe4f2a704be5e696b225c1cb6",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0121",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0121",
+            "c0107",
+            "c0065",
+            "c0042"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0121",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0121",
+            "c0107",
+            "c0065",
+            "c0042"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0121",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0121",
+            "c0107",
+            "c0065",
+            "c0042"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "SEQUENTIAL_REFINEMENT": {
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.sequential",
+        "callable": "run_controlled_sequential",
+        "sha256": "7584cbd53f65a183e036a84ffb26eb421464cfebb4a3339b1025c7896dd6ec5b",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.diversity",
+        "callable": "Acquisition.choose",
+        "sha256": "ea64126ca841d6e0a5807817deb9e0e0d8e2a2a3f31e8d2b0d2c96a57dda593c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "7584cbd53f65a183e036a84ffb26eb421464cfebb4a3339b1025c7896dd6ec5b",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0067",
+            "c0037",
+            "c0049"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0108",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0081",
+            "c0108",
+            "c0111"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "budget_or_pool",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0067",
+            "c0037",
+            "c0049"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    },
+    "EXTRA_TREES_STYLE_SMBO": {
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "controlled_adapter": {
+        "module": "benchmarks.track8c3.adapters.sequential",
+        "callable": "run_controlled_smbo",
+        "sha256": "7584cbd53f65a183e036a84ffb26eb421464cfebb4a3339b1025c7896dd6ec5b",
+        "importable": true
+      },
+      "native_production_callable": {
+        "module": "studio.optimizer.challengers_8c",
+        "callable": "select_extra_trees_smbo",
+        "sha256": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "importable": true,
+        "callable_resolved": true
+      },
+      "mode": "native",
+      "note": null,
+      "registered_source_fingerprint": "7584cbd53f65a183e036a84ffb26eb421464cfebb4a3339b1025c7896dd6ec5b",
+      "smoke_results": [
+        {
+          "problem": "separable:0",
+          "eval_count": 5,
+          "selected_candidate_id": "c0040",
+          "trace_verified": true,
+          "stopping_reason": "budget_exhausted",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0039"
+          ]
+        },
+        {
+          "problem": "mixed:1",
+          "eval_count": 5,
+          "selected_candidate_id": "c0124",
+          "trace_verified": true,
+          "stopping_reason": "budget_exhausted",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0124"
+          ]
+        },
+        {
+          "problem": "strong_pair:2",
+          "eval_count": 5,
+          "selected_candidate_id": "c0124",
+          "trace_verified": true,
+          "stopping_reason": "budget_exhausted",
+          "error": null,
+          "evaluation_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0124"
+          ]
+        }
+      ],
+      "smoke_all_traces_verified": true,
+      "smoke_all_error_free": true
+    }
+  },
+  "all_engines": {
+    "count": 12,
+    "all_importable": true,
+    "all_native_callables_resolved": true,
+    "all_smoke_traces_verified": true,
+    "all_smoke_error_free": true
+  },
+  "duration_s": 1.54
+}

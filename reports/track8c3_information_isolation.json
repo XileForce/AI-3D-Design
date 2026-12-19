@@ -1,0 +1,765 @@
+{
+  "generated_at_utc": "2026-12-19T07:25:40Z",
+  "trial_budget": 5,
+  "problems": [
+    "separable:0",
+    "mixed:1",
+    "conditional:2"
+  ],
+  "adapter_count": 12,
+  "structural_isolation": {
+    "ok": true,
+    "unexpected_public_attributes": [],
+    "vars_raises_typeerror": true,
+    "leaks_in_available_candidates": [],
+    "leaks_in_observable_features": [],
+    "pre_evaluation_history_empty": true,
+    "history_covers_only_evaluated": true,
+    "ledger_covers_only_evaluated": true
+  },
+  "reconstruction_immutability": {
+    "ok": true,
+    "copy_mutation_did_not_affect_service": true,
+    "ledger_entries_are_frozen_dataclasses": true,
+    "frozen_dataclass_mutation_blocked": true,
+    "service_state_unchanged_after_reconstruction": true,
+    "reconstruction_output": {
+      "total_seconds": 3283.057516387451,
+      "mean_realized_cost_s": 0.6999999999999998,
+      "count": 3
+    }
+  },
+  "per_adapter": {
+    "TRACK6C_BASELINE": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000"
+          ],
+          "k": 1,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000"
+          ],
+          "k": 1,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000"
+          ],
+          "k": 1,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "APMS_AUTOMATIC": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0009",
+            "c0001",
+            "c0003"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0009",
+            "c0001",
+            "c0003"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0018",
+            "c0002",
+            "c0006"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "APMS_STANDARD": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0001",
+            "c0003",
+            "c0009"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0001",
+            "c0003",
+            "c0009"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0001",
+            "c0002",
+            "c0006"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "HYBRID_CURRENT": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0009"
+          ],
+          "k": 1,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000"
+          ],
+          "k": 1,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0018",
+            "c0002",
+            "c0006"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "RANDOM_FEASIBLE": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0111",
+            "c0091",
+            "c0063",
+            "c0007"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0062",
+            "c0049",
+            "c0018",
+            "c0051"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0055",
+            "c0191",
+            "c0066",
+            "c0168"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "MAXIMIN": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0032",
+            "c0034"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0032",
+            "c0034"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0269",
+            "c0028",
+            "c0104"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0035",
+            "c0104"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0125",
+            "c0035",
+            "c0104"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0269",
+            "c0088",
+            "c0242"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "PAIRWISE": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0160",
+            "c0167",
+            "c0247"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0115"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0160",
+            "c0167",
+            "c0247"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0121",
+            "c0107",
+            "c0065",
+            "c0042"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0121",
+            "c0107",
+            "c0065",
+            "c0042"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0243",
+            "c0214",
+            "c0131",
+            "c0085"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "SEQUENTIAL_REFINEMENT": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0067",
+            "c0037",
+            "c0049"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0081",
+            "c0108",
+            "c0111"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0216",
+            "c0162",
+            "c0108"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    },
+    "EXTRA_TREES_STYLE_SMBO": {
+      "problems": {
+        "separable:0": {
+          "family": "separable",
+          "seed": 0,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0039"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "mixed:1": {
+          "family": "mixed",
+          "seed": 1,
+          "base_eval_order": [
+            "c0000",
+            "c0040",
+            "c0080",
+            "c0086",
+            "c0124"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        },
+        "conditional:2": {
+          "family": "conditional",
+          "seed": 2,
+          "base_eval_order": [
+            "c0000",
+            "c0081",
+            "c0160",
+            "c0167",
+            "c0248"
+          ],
+          "k": 2,
+          "trace_verified": true,
+          "i1_cost_prefix_identical": true,
+          "i2_objective_prefix_identical": true,
+          "i2_decisions_identical_until_altered_observed": true,
+          "i3_metamorphic_prefix_identical": true,
+          "i3_decisions_identical_until_altered_observed": true,
+          "i6_confirmation_isolated": true
+        }
+      },
+      "all_behavioral_invariants_ok": true
+    }
+  },
+  "invariants": {
+    "I1_hidden_future_costs": true,
+    "I2_hidden_objective_values": true,
+    "I3_metamorphic_prefix_equivalence": true,
+    "I4_generation_cannot_query_hidden": true,
+    "I5_no_complete_outcome_array_access": true,
+    "I6_confirmation_isolated_from_development": true,
+    "I7_reconstruction_cannot_mutate": true
+  },
+  "all_invariants_ok": true,
+  "duration_s": 8.98
+}
