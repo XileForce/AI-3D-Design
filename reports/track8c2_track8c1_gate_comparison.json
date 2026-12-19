@@ -1,0 +1,649 @@
+[
+  {
+    "capability": "evidence_integrity",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-3073867f2a9a [UNIT_TEST/SUCCEEDED]: hardcoded_booleans_removed=true, superseded_claims_documented=7"
+    ],
+    "evidence_missing": [
+      "typed_validation_active",
+      "presence_only_removed",
+      "unconditional_pass_paths"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "A",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; CROSS_FIELD_RULE_FAILED:registered_execution_sources: registered execution sources are missing, empty, or not typed non-empty strings",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: typed_validation_active, presence_only_removed, unconditional_pass_paths"
+    ],
+    "sanitized_finding_count": 4,
+    "verdict_changed": true
+  },
+  {
+    "capability": "evidence_provenance",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-cb8a3a9f0d00 [UNIT_TEST/SUCCEEDED]: receipt_schema_version=1, redaction_verified=true"
+    ],
+    "evidence_missing": [
+      "lineage_verified",
+      "conflicting_duplicates"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "B",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: lineage_verified, conflicting_duplicates"
+    ],
+    "sanitized_finding_count": 2,
+    "verdict_changed": true
+  },
+  {
+    "capability": "negative_acceptance",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-e8a1798b0df0 [UNIT_TEST/SUCCEEDED]: mutations_detected=15, mutations_total=15"
+    ],
+    "evidence_missing": [
+      "mutations_registered",
+      "mutations_attempted",
+      "mutations_executed",
+      "mutations_undetected",
+      "unexpected_exceptions"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "C",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_POSITIVE_INTEGER_FAILED: value is not a positive strict integer; PREDICATE_POSITIVE_INTEGER_FAILED: value is not a positive strict integer; PREDICATE_POSITIVE_INTEGER_FAILED: value is not a positive strict integer; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: mutations_registered, mutations_attempted, mutations_executed, mutations_undetected, unexpected_exceptions"
+    ],
+    "sanitized_finding_count": 6,
+    "verdict_changed": true
+  },
+  {
+    "capability": "observer_lifecycle",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-0783bb1752f9 [LIVE_TELEMETRY/SUCCEEDED]: heartbeat_age_s=1.89, heartbeat_verified=true, printer_commands_issued=0, read_only=true, telemetry_connected=true, telemetry_mode=websocket, worker_healthy=true, worker_started=true"
+    ],
+    "evidence_missing": [],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "D",
+    "original_verdict": "PASS",
+    "reason": "CROSS_FIELD_RULE_FAILED:worker_identity_match: worker_pid positive integer or worker_id non-empty string is required; CROSS_FIELD_RULE_FAILED:lifecycle_chronology: worker_started_at_utc is missing or is not a timezone-aware timestamp",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract."
+    ],
+    "sanitized_finding_count": 2,
+    "verdict_changed": true
+  },
+  {
+    "capability": "live_camera",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-7037b4c692af [LIVE_CAMERA/SUCCEEDED]: capture_classification=active_print, captured=true, format=JPEG, height=1080, size_bytes=75592, width=1680"
+    ],
+    "evidence_missing": [
+      "is_synthetic",
+      "occurrence_id"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "E",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_NONEMPTY_STRING_FAILED: value is not a non-empty string; CROSS_FIELD_RULE_FAILED:not_synthetic: synthetic or replay imagery cannot satisfy live camera evidence; ARTIFACT_DISK_CHECK_FORBIDDEN_OPTOUT: Artifact is marked to skip the on-disk check even though the contract requires disk verification",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: is_synthetic, occurrence_id"
+    ],
+    "sanitized_finding_count": 4,
+    "verdict_changed": true
+  },
+  {
+    "capability": "inspection_queue_durability",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-c0e115dfae95 [INTEGRATION_TEST/SUCCEEDED]: completed_exactly_once=true, cross_occurrence_isolated=true, lease_recovery=true, lifecycle_scenarios_replayed=18, priority_ordering=true, survived_restart=true"
+    ],
+    "evidence_missing": [
+      "jobs_inserted",
+      "duplicate_results"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "F",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_POSITIVE_INTEGER_FAILED: value is not a positive strict integer; PREDICATE_EQUALS_FAILED: value does not equal expected value; CROSS_FIELD_RULE_FAILED:exactly_once_queue_accounting: queue population counters are missing or not positive strict integers",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: jobs_inserted, duplicate_results"
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "gaming_deferral",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-a3c7540e95f0 [INTEGRATION_TEST/SUCCEEDED]: deferred_while_gaming=true, dropped_frames=0, resumed_after_clear=true"
+    ],
+    "evidence_missing": [
+      "logical_results_count"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "G",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; CROSS_FIELD_RULE_FAILED:gaming_deferral_chronology: gaming_enabled_at_utc is missing or is not a timezone-aware timestamp",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: logical_results_count"
+    ],
+    "sanitized_finding_count": 2,
+    "verdict_changed": true
+  },
+  {
+    "capability": "vision_inference",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-19c878c8b669 [LOCAL_MODEL_INFERENCE/SUCCEEDED]: assessment=INSUFFICIENT_EVIDENCE, cold_inference_s=18.448, consistent=true, inference_s=15.164, model=qwen3-vl:8b-instruct, model_digest=70e58e37beb15464, schema_valid=true, vram_after_mb=15458",
+      "exec-9a721577efdd [LOCAL_MODEL_INFERENCE/SUCCEEDED]: assessment=INSUFFICIENT_EVIDENCE, cold_inference_s=15.847, consistent=true, inference_s=4.077, model=qwen3.5:9b, model_digest=56671c2ab9385f9c, schema_valid=true, vram_after_mb=15759",
+      "exec-cd0364556da1 [LOCAL_MODEL_INFERENCE/SUCCEEDED]: assessment=INSUFFICIENT_EVIDENCE, cold_inference_s=25.859, consistent=true, inference_s=8.154, model=qwen3-vl:4b-instruct, model_digest=84f7ed8042fa7cdb, schema_valid=true, vram_after_mb=7805"
+    ],
+    "evidence_missing": [
+      "missing_required_artifact"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "H",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact: response_sha256 does not match any referenced artifact checksum; MISSING_REQUIRED_ARTIFACT: Contract requires at least one disk-verifiable artifact; CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact: response_sha256 does not match any referenced artifact checksum; MISSING_REQUIRED_ARTIFACT: Contract requires at least one disk-verifiable artifact",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: missing_required_artifact"
+    ],
+    "sanitized_finding_count": 6,
+    "verdict_changed": true
+  },
+  {
+    "capability": "http_physical_feedback",
+    "conflicting_evidence": [
+      "failed or non-successful receipt exec-cbd4f8c2aa29 conflicts with treating only successful retries as the population"
+    ],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-120382655fa6 [INTEGRATION_TEST/SUCCEEDED]: all_succeeded=true, concurrent_requests=4, distinct_occurrences_distinct_ids=true, history_count_after_3_logical=3, http_statuses=4 items, schema_version=1, single_logical_record=true, unique_physical_print_ids=1",
+      "exec-cbd4f8c2aa29 [INTEGRATION_TEST/FAILED]: all_succeeded=false, concurrent_requests=4, distinct_occurrences_distinct_ids=false, history_count_after_3_logical=0, http_statuses=4 items, schema_version=1, single_logical_record=false, unique_physical_print_ids=1"
+    ],
+    "evidence_missing": [
+      "production_http_router_used",
+      "database_transaction_verified"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "I",
+    "original_verdict": "PASS",
+    "reason": "EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: production_http_router_used, database_transaction_verified",
+      "Rebuild the full logical-job population, including failed attempts, and reconcile every terminal outcome exactly once."
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "browser_workflow",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-529c0a23ad12 [INTEGRATION_TEST/SUCCEEDED]: engine=playwright_chromium_headless, observer_running_during_test=true, page_errors=0 items, persisted_history_count=1, schema_version=1, step_count=4, steps_completed=4 items"
+    ],
+    "evidence_missing": [
+      "production_server_used",
+      "production_js_ui_exercised",
+      "observer_controls_verified"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "J",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: production_server_used, production_js_ui_exercised, observer_controls_verified"
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_generators",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-81cdd3e696e7 [SYNTHETIC/SUCCEEDED]: capacities=6 items, real_generators_invoked=true"
+    ],
+    "evidence_missing": [
+      "unique_configurations_verified",
+      "eligibility_checked",
+      "candidate_pool_ids",
+      "oracle_prefix_truncation_used"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "K",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_NONEMPTY_COLLECTION_FAILED: value is not a non-empty collection; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: unique_configurations_verified, eligibility_checked, candidate_pool_ids, oracle_prefix_truncation_used"
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_hybrid_reference",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-bbf355d1f5b1 [SYNTHETIC/SUCCEEDED]: hybrid_actual_invoked=true"
+    ],
+    "evidence_missing": [
+      "registered_algorithm_id",
+      "algorithm_source_fingerprint",
+      "execution_trace_verified",
+      "evaluation_sequence",
+      "selected_candidate_id",
+      "first_k_prefix_shortcut_used"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "L",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_NONEMPTY_STRING_FAILED: value is not a non-empty string; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_NONEMPTY_COLLECTION_FAILED: value is not a non-empty collection",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: registered_algorithm_id, algorithm_source_fingerprint, execution_trace_verified, evaluation_sequence, selected_candidate_id, first_k_prefix_shortcut_used"
+    ],
+    "sanitized_finding_count": 7,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_matched_trials",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-6c4de896a2fb [SYNTHETIC/SUCCEEDED]: budgets=11 items"
+    ],
+    "evidence_missing": [
+      "reference_hybrid_executed",
+      "reference_eval_counts_observed",
+      "candidate_pool_compatible",
+      "incompatible_rows_retained",
+      "fixed_six_trial_proxy_used"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "M",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: reference_hybrid_executed, reference_eval_counts_observed, candidate_pool_compatible, incompatible_rows_retained, fixed_six_trial_proxy_used"
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_matched_expense",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-abc10495d6c9 [SYNTHETIC/SUCCEEDED]: expense_budgets_s=6 items"
+    ],
+    "evidence_missing": [
+      "chronological_ledger_present",
+      "future_cost_leakage_detected",
+      "overrun_policy_verified",
+      "uses_observable_pred_cost"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "N",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: chronological_ledger_present, future_cost_leakage_detected, overrun_policy_verified, uses_observable_pred_cost"
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_quantity",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-a8126b9c3f4a [SYNTHETIC/SUCCEEDED]: quantities=5 items"
+    ],
+    "evidence_missing": [
+      "quantity_entered_before_selection",
+      "quantity_scope_class",
+      "preparation_amortization_verified"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "O",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_ALLOWED_ENUM_FAILED: value is outside allowed enum; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: quantity_entered_before_selection, quantity_scope_class, preparation_amortization_verified"
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "optimizer_confirmation_6000",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-d9e9712d7796 [SYNTHETIC/SUCCEEDED]: bootstrap_draws=2000, families=30, instances=6000"
+    ],
+    "evidence_missing": [
+      "protocol_frozen_before_execution",
+      "seed_isolation_verified",
+      "statistical_reconstruction_verified"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "P",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; CROSS_FIELD_RULE_FAILED:confirmation_diversity: confirmation diversity collapses fixed candidate pools or weight draws into falsely independent manufacturing configurations",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: protocol_frozen_before_execution, seed_isolation_verified, statistical_reconstruction_verified"
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "historical_7d3_qualification",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-3b244867634c [REAL_SLICER/SUCCEEDED]: historical_revision=7f9213402ca1c98dddb3d78a9ceb285eb34ec211, jobs_accounted=222",
+      "exec-cded81910ad3 [REAL_SLICER/SUCCEEDED]: historical_revision=7f9213402ca1c98dddb3d78a9ceb285eb34ec211, jobs_accounted=222",
+      "exec-edeba3963efb [REAL_SLICER/SUCCEEDED]: historical_revision=7f9213402ca1c98dddb3d78a9ceb285eb34ec211, jobs_accounted=222"
+    ],
+    "evidence_missing": [
+      "historical_source_verified",
+      "historical_engine_executed",
+      "outstanding_jobs_required",
+      "outstanding_jobs_completed",
+      "historical_artifacts_verified"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "Q",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: historical_source_verified, historical_engine_executed, outstanding_jobs_required, outstanding_jobs_completed, historical_artifacts_verified"
+    ],
+    "sanitized_finding_count": 18,
+    "verdict_changed": true
+  },
+  {
+    "capability": "real_slicing_pairwise",
+    "conflicting_evidence": [
+      "failed or non-successful receipt exec-73a0ed6ea16b conflicts with treating only successful retries as the population",
+      "failed or non-successful receipt exec-aec88cf3c6dc conflicts with treating only successful retries as the population"
+    ],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-73a0ed6ea16b [REAL_SLICER/FAILED]: cases_total=5, cases_verified=0, engines_executed=4 items",
+      "exec-9f51e726a7f5 [REAL_SLICER/SUCCEEDED]: cases_total=5, cases_verified=5, engines_executed=4 items",
+      "exec-aec88cf3c6dc [REAL_SLICER/FAILED]: cases_total=5, cases_verified=0, engines_executed=4 items"
+    ],
+    "evidence_missing": [
+      "algorithm_selected_candidates",
+      "manual_override_substituted",
+      "missing_duration_count",
+      "missing_material_count"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "R",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: algorithm_selected_candidates, manual_override_substituted, missing_duration_count, missing_material_count",
+      "Rebuild the full logical-job population, including failed attempts, and reconcile every terminal outcome exactly once."
+    ],
+    "sanitized_finding_count": 7,
+    "verdict_changed": true
+  },
+  {
+    "capability": "effective_settings_verification",
+    "conflicting_evidence": [
+      "failed or non-successful receipt exec-609e150a1375 conflicts with treating only successful retries as the population",
+      "failed or non-successful receipt exec-64671c6dedce conflicts with treating only successful retries as the population"
+    ],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-609e150a1375 [REAL_SLICER/FAILED]: artifacts_verified=0",
+      "exec-64671c6dedce [REAL_SLICER/FAILED]: artifacts_verified=0",
+      "exec-ab3c379e437f [REAL_SLICER/SUCCEEDED]: artifacts_verified=5"
+    ],
+    "evidence_missing": [
+      "settings_stage_verified",
+      "generic_slice_ok_only"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "S",
+    "original_verdict": "PASS",
+    "reason": "EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; PREDICATE_NONEMPTY_COLLECTION_FAILED: value is not a non-empty collection; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: settings_stage_verified, generic_slice_ok_only",
+      "Rebuild the full logical-job population, including failed attempts, and reconcile every terminal outcome exactly once."
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "contoured_handle_regression",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-5e3f18b1dbb2 [REAL_SLICER/SUCCEEDED]: materials_tested=3 items, materials_verified=2 items, root_cause_class=NEVER_GENERATED"
+    ],
+    "evidence_missing": [
+      "standard_reference_executed",
+      "hybrid_executed",
+      "counterfactual_evidence_present",
+      "failed_slices_retained",
+      "root_cause_supported_by_trace"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "T",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: standard_reference_executed, hybrid_executed, counterfactual_evidence_present, failed_slices_retained, root_cause_supported_by_trace"
+    ],
+    "sanitized_finding_count": 6,
+    "verdict_changed": true
+  },
+  {
+    "capability": "f1_typed_rejection",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INCOMPATIBLE_EVIDENCE",
+    "evidence_found": [
+      "exec-0c8662600351 [UNIT_TEST/SUCCEEDED]: typed_rejections_verified=true",
+      "exec-2aaa42e811da [UNIT_TEST/SUCCEEDED]: typed_rejections_verified=true",
+      "exec-8c96e9162965 [UNIT_TEST/SUCCEEDED]: typed_rejections_verified=true"
+    ],
+    "evidence_missing": [],
+    "full_local_verification_status": "INCOMPATIBLE_EVIDENCE",
+    "gate_id": "U",
+    "original_verdict": "PASS",
+    "reason": "EXECUTION_KIND_MISMATCH: Execution kind does not exactly satisfy contract requirements; EXECUTION_KIND_MISMATCH: Execution kind does not exactly satisfy contract requirements; EXECUTION_KIND_MISMATCH: Execution kind does not exactly satisfy contract requirements",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with current registered source, campaign, protocol, and execution-class compatibility."
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "bed_arrangement",
+    "conflicting_evidence": [
+      "failed or non-successful receipt exec-83e03075803b conflicts with treating only successful retries as the population",
+      "failed or non-successful receipt exec-aed971becace conflicts with treating only successful retries as the population"
+    ],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-20a1391b15a9 [REAL_SLICER/SUCCEEDED]: cases_compared=2",
+      "exec-83e03075803b [REAL_SLICER/FAILED]: cases_compared=2",
+      "exec-aed971becace [REAL_SLICER/FAILED]: cases_compared=2"
+    ],
+    "evidence_missing": [
+      "real_footprint_data_used",
+      "alternative_layout_compared",
+      "clearance_evaluated",
+      "plate_bounds_checked",
+      "nozzle_constraints_checked"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "V",
+    "original_verdict": "PASS_WITH_LIMITATIONS",
+    "reason": "EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: real_footprint_data_used, alternative_layout_compared, clearance_evaluated, plate_bounds_checked, nozzle_constraints_checked",
+      "Rebuild the full logical-job population, including failed attempts, and reconcile every terminal outcome exactly once."
+    ],
+    "sanitized_finding_count": 7,
+    "verdict_changed": true
+  },
+  {
+    "capability": "advanced_settings",
+    "conflicting_evidence": [
+      "failed or non-successful receipt exec-2978e5089d3f conflicts with treating only successful retries as the population",
+      "failed or non-successful receipt exec-e60a3cc4453c conflicts with treating only successful retries as the population"
+    ],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-2978e5089d3f [REAL_SLICER/FAILED]: features_audited=24",
+      "exec-e14d660efa7d [REAL_SLICER/SUCCEEDED]: features_audited=24",
+      "exec-e60a3cc4453c [REAL_SLICER/FAILED]: features_audited=24"
+    ],
+    "evidence_missing": [
+      "per_feature_statuses",
+      "single_feature_overgeneralized"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "W",
+    "original_verdict": "PASS",
+    "reason": "EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; EXECUTION_DID_NOT_SUCCEED: Valid evidence records a non-success execution and therefore cannot establish capability success; PREDICATE_NONEMPTY_COLLECTION_FAILED: value is not a non-empty collection; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: per_feature_statuses, single_feature_overgeneralized",
+      "Rebuild the full logical-job population, including failed attempts, and reconcile every terminal outcome exactly once."
+    ],
+    "sanitized_finding_count": 5,
+    "verdict_changed": true
+  },
+  {
+    "capability": "physical_experience_isolation",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-a745fcb43316 [INTEGRATION_TEST/SUCCEEDED]: history_influence_enabled=false, synthetic_isolated_from_physical=true"
+    ],
+    "evidence_missing": [
+      "replay_cannot_create_physical_success",
+      "model_assessment_not_human_label",
+      "no_future_attempt_leakage"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "X",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: replay_cannot_create_physical_success, model_assessment_not_human_label, no_future_attempt_leakage"
+    ],
+    "sanitized_finding_count": 3,
+    "verdict_changed": true
+  },
+  {
+    "capability": "production_safety_defaults",
+    "conflicting_evidence": [],
+    "corrected_verdict": "INVALID_EVIDENCE",
+    "evidence_found": [
+      "exec-b7772e3c837d [UNIT_TEST/SUCCEEDED]: history_influence_enabled=false, production_engine=track6c, readonly_printer=true"
+    ],
+    "evidence_missing": [
+      "experimental_opt_in_verified",
+      "printer_control_unavailable_via_observer"
+    ],
+    "full_local_verification_status": "INVALID_EVIDENCE",
+    "gate_id": "Y",
+    "original_verdict": "PASS",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "required_recovery": [
+      "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
+      "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
+      "Provide these missing independently observed fields: experimental_opt_in_verified, printer_control_unavailable_via_observer"
+    ],
+    "sanitized_finding_count": 2,
+    "verdict_changed": true
+  },
+  {
+    "capability": "real_physical_print_lifecycle",
+    "conflicting_evidence": [],
+    "corrected_verdict": "PENDING_REAL_PHYSICAL_PRINT",
+    "evidence_found": [],
+    "evidence_missing": [
+      "missing_capability_receipt"
+    ],
+    "full_local_verification_status": "PENDING_REAL_PHYSICAL_PRINT",
+    "gate_id": "Z",
+    "original_verdict": "PENDING_REAL_PHYSICAL_PRINT",
+    "reason": "MISSING_CAPABILITY_RECEIPT: No receipt exists for the contracted capability",
+    "required_recovery": [
+      "Execute and independently verify one complete real physical print lifecycle before claiming Gate Z."
+    ],
+    "sanitized_finding_count": 1,
+    "verdict_changed": false
+  }
+]

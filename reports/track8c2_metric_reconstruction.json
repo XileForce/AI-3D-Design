@@ -1,0 +1,683 @@
+{
+  "handle_regression": {
+    "alternative_verified_fraction": 0.0,
+    "alternatives_verified": 0,
+    "material_outcomes": [
+      {
+        "alternative_verified": false,
+        "baseline_verified": true,
+        "material": "Bambu PLA Basic",
+        "material_key": "pla",
+        "reported_root_cause_class": "NEVER_GENERATED"
+      },
+      {
+        "alternative_verified": false,
+        "baseline_verified": true,
+        "material": "Generic PETG",
+        "material_key": "petg",
+        "reported_root_cause_class": "NEVER_GENERATED"
+      },
+      {
+        "alternative_verified": false,
+        "baseline_verified": false,
+        "material": "Bambu PETG HF",
+        "material_key": "petg_hf",
+        "reported_root_cause_class": "NEVER_GENERATED"
+      }
+    ],
+    "materials_tested": 3,
+    "population_reconstruction": {
+      "additive_terminal_total": 6,
+      "attempted": 6,
+      "attempted_job_ids": [
+        "petg:alternative",
+        "petg:baseline",
+        "petg_hf:alternative",
+        "petg_hf:baseline",
+        "pla:alternative",
+        "pla:baseline"
+      ],
+      "blocked": 0,
+      "bucket_job_ids": {
+        "blocked": [],
+        "expected_rejection": [],
+        "failed": [
+          "petg:alternative",
+          "pla:alternative"
+        ],
+        "skipped": [],
+        "successful": [
+          "petg:baseline",
+          "pla:baseline"
+        ],
+        "unavailable": [
+          "petg_hf:alternative",
+          "petg_hf:baseline"
+        ],
+        "unexpected_rejection": []
+      },
+      "completed": 4,
+      "completed_job_ids": [
+        "petg:alternative",
+        "petg:baseline",
+        "pla:alternative",
+        "pla:baseline"
+      ],
+      "conflicting_logical_jobs": [],
+      "exact_reconciliation": true,
+      "expected_rejection": 0,
+      "failed": 2,
+      "findings": [],
+      "invalid_row_count": 0,
+      "reconciliation_clean": true,
+      "row_classifications": [
+        {
+          "bucket": "successful",
+          "invalid_reason": null,
+          "logical_job_id": "pla:baseline",
+          "row_index": 0,
+          "scheduled": true,
+          "status": "SUCCEEDED"
+        },
+        {
+          "bucket": "failed",
+          "invalid_reason": null,
+          "logical_job_id": "pla:alternative",
+          "row_index": 1,
+          "scheduled": true,
+          "status": "FAILED"
+        },
+        {
+          "bucket": "successful",
+          "invalid_reason": null,
+          "logical_job_id": "petg:baseline",
+          "row_index": 2,
+          "scheduled": true,
+          "status": "SUCCEEDED"
+        },
+        {
+          "bucket": "failed",
+          "invalid_reason": null,
+          "logical_job_id": "petg:alternative",
+          "row_index": 3,
+          "scheduled": true,
+          "status": "FAILED"
+        },
+        {
+          "bucket": "unavailable",
+          "invalid_reason": null,
+          "logical_job_id": "petg_hf:baseline",
+          "row_index": 4,
+          "scheduled": true,
+          "status": "UNAVAILABLE"
+        },
+        {
+          "bucket": "unavailable",
+          "invalid_reason": null,
+          "logical_job_id": "petg_hf:alternative",
+          "row_index": 5,
+          "scheduled": true,
+          "status": "UNAVAILABLE"
+        }
+      ],
+      "scheduled": 6,
+      "skipped": 0,
+      "successful": 2,
+      "unaccounted": 0,
+      "unaccounted_job_ids": [],
+      "unavailable": 2,
+      "unexpected_rejection": 0,
+      "unknown_status_row_count": 0,
+      "unscheduled_row_count": 0
+    },
+    "reported_root_cause_class": "NEVER_GENERATED",
+    "root_cause_contradiction": true
+  },
+  "historical_qualification": {
+    "full_historical_execution_complete": false,
+    "historical_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+    "jobs_accounted": 222,
+    "note": "Isolated worktree verified exact revision and manifest/script SHA-256; 43 historical engine-only jobs require replay wrapper for full 7D.3 execution.",
+    "outstanding_historical_jobs_unexecuted": 43,
+    "release_manifest_sha256": "68ba8e8ffb1ef481f025d794d12ead2020d7d3ded1e65f8ea1aca873a02f8e2d",
+    "run_track7d3_bench_sha256": "186519ac806b23976ca10a60790c6617dd2b2acae747e1ef6f1c84c174407582",
+    "verified": true,
+    "worktree_isolated": true
+  },
+  "optimizer": {
+    "budget_reconstruction_without_committed_ledger": {
+      "actual_evaluations": 0,
+      "best_observed_candidate_id": null,
+      "best_observed_value": null,
+      "budget_overruns": [],
+      "cumulative_expense_s": 0,
+      "evaluated_candidate_ids": [],
+      "findings": [],
+      "future_cost_leakage_details": [],
+      "future_cost_leakage_detected": false,
+      "matched_comparison_eligible": false,
+      "matched_comparison_ineligibility_reasons": [
+        "missing_selection"
+      ],
+      "selected_candidate_eligible": null,
+      "selected_candidate_id": null,
+      "selected_was_evaluated": false,
+      "stopping_reason": null,
+      "unique_effective_configurations": 0
+    },
+    "confirmation_call_line": 389,
+    "diversity_interpretation": "6,000 synthetic objective vectors were generated by reusing 30 fixed candidate pools/geometry feature sets with fresh noise vectors; 6,000 independent manufacturing cases were not executed.",
+    "expense_overrun_total": 37,
+    "expense_rows": [
+      {
+        "cost_aware_mean_evals": 1.0,
+        "cost_aware_mean_regret": 0.43884,
+        "cost_aware_overruns": 37,
+        "expense_budget_s": 5,
+        "hierarchical_pairwise_mean_regret": 0.43884
+      },
+      {
+        "cost_aware_mean_evals": 2.42,
+        "cost_aware_mean_regret": 0.22292,
+        "cost_aware_overruns": 0,
+        "expense_budget_s": 15,
+        "hierarchical_pairwise_mean_regret": 0.3152
+      },
+      {
+        "cost_aware_mean_evals": 5.13,
+        "cost_aware_mean_regret": 0.12444,
+        "cost_aware_overruns": 0,
+        "expense_budget_s": 30,
+        "hierarchical_pairwise_mean_regret": 0.13667
+      },
+      {
+        "cost_aware_mean_evals": 10.75,
+        "cost_aware_mean_regret": 0.07227,
+        "cost_aware_overruns": 0,
+        "expense_budget_s": 60,
+        "hierarchical_pairwise_mean_regret": 0.09177
+      },
+      {
+        "cost_aware_mean_evals": 19.87,
+        "cost_aware_mean_regret": 0.01151,
+        "cost_aware_overruns": 0,
+        "expense_budget_s": 120,
+        "hierarchical_pairwise_mean_regret": 0.03506
+      },
+      {
+        "cost_aware_mean_evals": 28.73,
+        "cost_aware_mean_regret": 0.0,
+        "cost_aware_overruns": 0,
+        "expense_budget_s": 300,
+        "hierarchical_pairwise_mean_regret": 0.0
+      }
+    ],
+    "future_cost_leakage_source_detected": true,
+    "future_cost_leakage_source_lines": [
+      {
+        "line": 339,
+        "statement": "if spent > 0 and spent + c > eb:",
+        "uses_realized_cost_assignment_nearby": true
+      },
+      {
+        "line": 350,
+        "statement": "if n_ev > 0 and spent_c + c > eb:",
+        "uses_realized_cost_assignment_nearby": true
+      }
+    ],
+    "hybrid_prefix_shortcut_source": "hyb_best = float(y_leg[:min(budget, len(y_leg))].min())",
+    "hybrid_prefix_shortcut_source_present": true,
+    "posthoc_protocol_write_detected": true,
+    "protocol_frozen_claim": true,
+    "protocol_write_line": 402,
+    "raw_outcome_vectors_committed": false,
+    "reported_bootstrap_draws": 2000,
+    "reported_families": 30,
+    "reported_instances": 6000,
+    "reported_per_family": 200,
+    "source_path": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c1\\run_optimizer_benchmark.py",
+    "statistical_reconstruction": {
+      "computational_validity": "INVALID",
+      "count": 0,
+      "experimental_validity": "INVALID",
+      "experimental_validity_reasons": [
+        "empty_population",
+        "insufficient_family_diversity"
+      ],
+      "families_count": 0,
+      "findings": [
+        {
+          "actual": 0,
+          "code": "STATISTICS_POPULATION_EMPTY",
+          "execution_id": null,
+          "expected": "non-empty raw case population",
+          "field": null,
+          "message": "No valid raw cases are available for independent statistical reconstruction",
+          "severity": "ERROR"
+        },
+        {
+          "actual": 2000,
+          "code": "BOOTSTRAP_COUNT_UNVERIFIABLE",
+          "execution_id": null,
+          "expected": null,
+          "field": "bootstrap_draws",
+          "message": "Bootstrap draw count is reported without raw bootstrap distribution evidence",
+          "severity": "WARNING"
+        },
+        {
+          "actual": 6000,
+          "code": "RECONSTRUCTED_METRIC_MISMATCH",
+          "execution_id": null,
+          "expected": 0,
+          "field": "count",
+          "message": "Reported statistic differs from independent raw-case reconstruction beyond tolerance",
+          "severity": "ERROR"
+        }
+      ],
+      "max": null,
+      "mean": null,
+      "median": null,
+      "min": null,
+      "p90": null,
+      "p95": null,
+      "paired_diffs": [],
+      "paired_summary": null,
+      "reported_metric_mismatches": [
+        {
+          "metric": "count",
+          "reconstructed": 0,
+          "reported": 6000
+        }
+      ],
+      "unique_pairing_ids": 0
+    }
+  },
+  "other_workflows": {
+    "advanced_settings": {
+      "features_audited": 24,
+      "ironing_ab_executed": true,
+      "schema_version": 1
+    },
+    "bed_arrangement": {
+      "cases_compared": 2,
+      "note": "clip_probe and brim_probe real sliced with H2D plate arrangement enabled.",
+      "reconstruction": {
+        "comparable_case_coverage": {
+          "comparable": true,
+          "differences": {},
+          "engine_case_counts": {
+            "track6c": 2
+          }
+        },
+        "findings": [
+          {
+            "actual": null,
+            "code": "SLICER_DURATION_MISSING",
+            "execution_id": null,
+            "expected": null,
+            "field": "0",
+            "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "SLICER_MATERIAL_MISSING",
+            "execution_id": null,
+            "expected": null,
+            "field": "0",
+            "message": "Material usage is missing or invalid; null is never treated as zero",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "SLICER_DURATION_MISSING",
+            "execution_id": null,
+            "expected": null,
+            "field": "1",
+            "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "SLICER_MATERIAL_MISSING",
+            "execution_id": null,
+            "expected": null,
+            "field": "1",
+            "message": "Material usage is missing or invalid; null is never treated as zero",
+            "severity": "ERROR"
+          },
+          {
+            "actual": 2,
+            "code": "SLICER_PREPARATION_MISSING",
+            "execution_id": null,
+            "expected": 0,
+            "field": null,
+            "message": "Preparation duration is missing on one or more rows; the preparation total is partial rather than silently exact",
+            "severity": "ERROR"
+          }
+        ],
+        "invalid_numeric_row_count": 0,
+        "logical_jobs": 2,
+        "missing_duration_count": 2,
+        "missing_material_count": 2,
+        "missing_preparation_count": 2,
+        "per_engine": {
+          "track6c": {
+            "cases": 2,
+            "mean_prep_s": null,
+            "missing_duration": 2,
+            "missing_material": 2,
+            "verified": 2
+          }
+        },
+        "subprocess_invocations": 2,
+        "total_estimated_print_duration_s": 0.0,
+        "total_material_usage_g": 0.0,
+        "total_preparation_duration_s": 0.0,
+        "verified_output_count": 2
+      }
+    },
+    "browser_workflow": {
+      "engine": "playwright_chromium_headless",
+      "observer_running_during_test": true,
+      "page_errors": [],
+      "persisted_history_count": 1,
+      "retry_idempotent_single_id": true,
+      "schema_version": 1,
+      "step_count": 4,
+      "steps_completed": [
+        "opened_webviewer:AI 3D Design Studio",
+        "fetched_health:running=True",
+        "submitted_feedback_and_retry_idempotent",
+        "verified_single_persisted_attempt"
+      ]
+    },
+    "http_physical_feedback": {
+      "all_succeeded": true,
+      "concurrent_requests": 4,
+      "distinct_occurrences_distinct_ids": true,
+      "history_count_after_3_logical": 3,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "schema_version": 1,
+      "single_logical_record": true,
+      "unique_physical_print_ids": 1
+    }
+  },
+  "slicing": {
+    "comparable_case_coverage": {
+      "comparable": false,
+      "differences": {
+        "hierarchical_pairwise": {
+          "extra_relative_to_reference": [
+            "clip_hierarchical_pairwise"
+          ],
+          "missing_relative_to_reference": [
+            "clip_dynamic_ironing"
+          ]
+        },
+        "pairwise": {
+          "extra_relative_to_reference": [
+            "brim_pairwise"
+          ],
+          "missing_relative_to_reference": [
+            "clip_dynamic_ironing"
+          ]
+        },
+        "track6c": {
+          "extra_relative_to_reference": [
+            "brim_track6c",
+            "clip_track6c"
+          ],
+          "missing_relative_to_reference": [
+            "clip_dynamic_ironing"
+          ]
+        }
+      },
+      "engine_case_counts": {
+        "dynamic_ironing": 1,
+        "hierarchical_pairwise": 1,
+        "pairwise": 1,
+        "track6c": 2
+      }
+    },
+    "expected_case_gap": 41,
+    "expected_case_population": 46,
+    "findings": [
+      {
+        "actual": null,
+        "code": "SLICER_DURATION_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "0",
+        "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_MATERIAL_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "0",
+        "message": "Material usage is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_DURATION_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "1",
+        "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_MATERIAL_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "1",
+        "message": "Material usage is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_DURATION_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "2",
+        "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_MATERIAL_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "2",
+        "message": "Material usage is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_DURATION_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "3",
+        "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_MATERIAL_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "3",
+        "message": "Material usage is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_DURATION_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "4",
+        "message": "Estimated print duration is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": null,
+        "code": "SLICER_MATERIAL_MISSING",
+        "execution_id": null,
+        "expected": null,
+        "field": "4",
+        "message": "Material usage is missing or invalid; null is never treated as zero",
+        "severity": "ERROR"
+      },
+      {
+        "actual": 5,
+        "code": "SLICER_PREPARATION_MISSING",
+        "execution_id": null,
+        "expected": 0,
+        "field": null,
+        "message": "Preparation duration is missing on one or more rows; the preparation total is partial rather than silently exact",
+        "severity": "ERROR"
+      },
+      {
+        "actual": {
+          "hierarchical_pairwise": {
+            "extra_relative_to_reference": [
+              "clip_hierarchical_pairwise"
+            ],
+            "missing_relative_to_reference": [
+              "clip_dynamic_ironing"
+            ]
+          },
+          "pairwise": {
+            "extra_relative_to_reference": [
+              "brim_pairwise"
+            ],
+            "missing_relative_to_reference": [
+              "clip_dynamic_ironing"
+            ]
+          },
+          "track6c": {
+            "extra_relative_to_reference": [
+              "brim_track6c",
+              "clip_track6c"
+            ],
+            "missing_relative_to_reference": [
+              "clip_dynamic_ironing"
+            ]
+          }
+        },
+        "code": "SLICER_COMPARABLE_COVERAGE_MISMATCH",
+        "execution_id": null,
+        "expected": "identical case sets per engine",
+        "field": null,
+        "message": "Engines were not evaluated over the exact same case population",
+        "severity": "ERROR"
+      },
+      {
+        "actual": 5,
+        "code": "SLICER_CASE_DENOMINATOR_MISMATCH",
+        "execution_id": null,
+        "expected": 46,
+        "field": null,
+        "message": "Logical slicing case count differs from expected denominator",
+        "severity": "ERROR"
+      }
+    ],
+    "invalid_numeric_row_count": 0,
+    "logical_jobs": 5,
+    "missing_duration_count": 5,
+    "missing_material_count": 5,
+    "missing_preparation_count": 5,
+    "per_engine": {
+      "dynamic_ironing": {
+        "cases": 1,
+        "mean_prep_s": null,
+        "missing_duration": 1,
+        "missing_material": 1,
+        "verified": 1
+      },
+      "hierarchical_pairwise": {
+        "cases": 1,
+        "mean_prep_s": null,
+        "missing_duration": 1,
+        "missing_material": 1,
+        "verified": 1
+      },
+      "pairwise": {
+        "cases": 1,
+        "mean_prep_s": null,
+        "missing_duration": 1,
+        "missing_material": 1,
+        "verified": 1
+      },
+      "track6c": {
+        "cases": 2,
+        "mean_prep_s": null,
+        "missing_duration": 2,
+        "missing_material": 2,
+        "verified": 2
+      }
+    },
+    "smoke_cases": 5,
+    "subprocess_invocations": 5,
+    "total_estimated_print_duration_s": 0.0,
+    "total_material_usage_g": 0.0,
+    "total_preparation_duration_s": 0.0,
+    "unique_stl_count": 2,
+    "unique_stls": [
+      "brim_probe.stl",
+      "clip_probe.stl"
+    ],
+    "verified_output_count": 5
+  },
+  "vision": {
+    "autonomous_observer_inspection_established": false,
+    "calibrated_defect_detection_established": false,
+    "honest_interpretation": "The cold/warm timings are real local single-frame inference measurements; they do not establish autonomous observer integration or calibrated defect detection.",
+    "model_comparison_matches_execution": true,
+    "models": [
+      {
+        "assessment": "INSUFFICIENT_EVIDENCE",
+        "available": true,
+        "cold_inference_s": 25.859,
+        "consistent": true,
+        "model": "qwen3-vl:4b-instruct",
+        "model_digest": "84f7ed8042fa7cdb",
+        "schema_valid": true,
+        "warm_inference_s": 8.154
+      },
+      {
+        "assessment": "INSUFFICIENT_EVIDENCE",
+        "available": true,
+        "cold_inference_s": 18.448,
+        "consistent": true,
+        "model": "qwen3-vl:8b-instruct",
+        "model_digest": "70e58e37beb15464",
+        "schema_valid": true,
+        "warm_inference_s": 15.164
+      },
+      {
+        "assessment": "INSUFFICIENT_EVIDENCE",
+        "available": true,
+        "cold_inference_s": 15.847,
+        "consistent": true,
+        "model": "qwen3.5:9b",
+        "model_digest": "56671c2ab9385f9c",
+        "schema_valid": true,
+        "warm_inference_s": 4.077
+      }
+    ],
+    "models_executed": 3,
+    "single_frame_inference_only": true,
+    "unique_frame_count": 1
+  }
+}

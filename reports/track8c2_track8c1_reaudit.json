@@ -1,0 +1,4140 @@
+{
+  "changed_gate_count": 25,
+  "corrected_acceptance_doc_path": "C:\\Github\\AI-3D-Design\\docs\\TRACK8C2_CORRECTED_ACCEPTANCE.md",
+  "corrected_status_counts": {
+    "INCOMPATIBLE_EVIDENCE": 1,
+    "INVALID_EVIDENCE": 24,
+    "PENDING_REAL_PHYSICAL_PRINT": 1
+  },
+  "gate_comparison_path": "C:\\Github\\AI-3D-Design\\reports\\track8c2_track8c1_gate_comparison.json",
+  "gate_count": 26,
+  "gate_evaluations": {
+    "full_local": {
+      "A": {
+        "applicability": "APPLICABLE",
+        "capability": "evidence_integrity",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": true,
+            "field": "typed_validation_active",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": true,
+            "field": "presence_only_removed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": 0,
+            "field": "unconditional_pass_paths",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:registered_execution_sources",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": null,
+            "field": "registered_execution_sources",
+            "message": "registered execution sources are missing, empty, or not typed non-empty strings",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "A",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "B": {
+        "applicability": "APPLICABLE",
+        "capability": "evidence_provenance",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cb8a3a9f0d00",
+            "expected": true,
+            "field": "lineage_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cb8a3a9f0d00",
+            "expected": 0,
+            "field": "conflicting_duplicates",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "B",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "C": {
+        "applicability": "APPLICABLE",
+        "capability": "negative_acceptance",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_registered",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_attempted",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_executed",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": 0,
+            "field": "mutations_undetected",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": 0,
+            "field": "unexpected_exceptions",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:mutation_count_reconstruction",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutation_count_reconstruction",
+            "message": "mutation counters are not nonnegative strict integers",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "C",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "D": {
+        "applicability": "APPLICABLE",
+        "capability": "observer_lifecycle",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:worker_identity_match",
+            "execution_id": "exec-0783bb1752f9",
+            "expected": null,
+            "field": "worker_identity_match",
+            "message": "worker_pid positive integer or worker_id non-empty string is required",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:lifecycle_chronology",
+            "execution_id": "exec-0783bb1752f9",
+            "expected": null,
+            "field": "lifecycle_chronology",
+            "message": "worker_started_at_utc is missing or is not a timezone-aware timestamp",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "D",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "E": {
+        "applicability": "APPLICABLE",
+        "capability": "live_camera",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-7037b4c692af",
+            "expected": false,
+            "field": "is_synthetic",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": "occurrence_id",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:not_synthetic",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": "not_synthetic",
+            "message": "synthetic or replay imagery cannot satisfy live camera evidence",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "C:\\Users\\rdagu\\AppData\\Roaming\\AI-3D-Design\\observation\\track8c1_live\\h2d_live_a556ebfcd962.jpg",
+            "code": "ARTIFACT_DISK_CHECK_FORBIDDEN_OPTOUT",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": null,
+            "message": "Artifact is marked to skip the on-disk check even though the contract requires disk verification",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "F": {
+        "applicability": "APPLICABLE",
+        "capability": "inspection_queue_durability",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": null,
+            "field": "jobs_inserted",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": 0,
+            "field": "duplicate_results",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:exactly_once_queue_accounting",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": null,
+            "field": "exactly_once_queue_accounting",
+            "message": "queue population counters are missing or not positive strict integers",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "F",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "G": {
+        "applicability": "APPLICABLE",
+        "capability": "gaming_deferral",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a3c7540e95f0",
+            "expected": 1,
+            "field": "logical_results_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:gaming_deferral_chronology",
+            "execution_id": "exec-a3c7540e95f0",
+            "expected": null,
+            "field": "gaming_deferral_chronology",
+            "message": "gaming_enabled_at_utc is missing or is not a timezone-aware timestamp",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "G",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "H": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_inference",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-cd0364556da1",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-cd0364556da1",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-19c878c8b669",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-19c878c8b669",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-9a721577efdd",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-9a721577efdd",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "I": {
+        "applicability": "APPLICABLE",
+        "capability": "http_physical_feedback",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 2,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-cbd4f8c2aa29",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-120382655fa6",
+            "expected": true,
+            "field": "production_http_router_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-120382655fa6",
+            "expected": true,
+            "field": "database_transaction_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "I",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 2,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "J": {
+        "applicability": "APPLICABLE",
+        "capability": "browser_workflow",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "production_server_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "production_js_ui_exercised",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "observer_controls_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "J",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "K": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_generators",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": true,
+            "field": "unique_configurations_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": true,
+            "field": "eligibility_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": null,
+            "field": "candidate_pool_ids",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": false,
+            "field": "oracle_prefix_truncation_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:typed_generator_invocation",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": null,
+            "field": "typed_generator_invocation",
+            "message": "real generator invocation lacks generator identities and covering source fingerprints",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "K",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "L": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_hybrid_reference",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": "hybrid_current",
+            "field": "registered_algorithm_id",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "algorithm_source_fingerprint",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": true,
+            "field": "execution_trace_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "evaluation_sequence",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "selected_candidate_id",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": false,
+            "field": "first_k_prefix_shortcut_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:selection_reconstructed_from_sequence",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "selection_reconstructed_from_sequence",
+            "message": "selected candidate is absent from the reconstructed evaluation sequence",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "L",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "M": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_matched_trials",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "reference_hybrid_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "reference_eval_counts_observed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "candidate_pool_compatible",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "incompatible_rows_retained",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": false,
+            "field": "fixed_six_trial_proxy_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "M",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "N": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_matched_expense",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "chronological_ledger_present",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": false,
+            "field": "future_cost_leakage_detected",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "overrun_policy_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "uses_observable_pred_cost",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:ledger_has_no_future_cost",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": null,
+            "field": "ledger_has_no_future_cost",
+            "message": "chronological cost ledger is absent",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "N",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "O": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_quantity",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": true,
+            "field": "quantity_entered_before_selection",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_ALLOWED_ENUM_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": [
+              "synthetic_objective",
+              "scheduling",
+              "manufacturing_planning",
+              "multi_plate_qualification"
+            ],
+            "field": "quantity_scope_class",
+            "message": "value is outside allowed enum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": true,
+            "field": "preparation_amortization_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "O",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "P": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_confirmation_6000",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "protocol_frozen_before_execution",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "seed_isolation_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "statistical_reconstruction_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:confirmation_diversity",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": null,
+            "field": "confirmation_diversity",
+            "message": "confirmation diversity collapses fixed candidate pools or weight draws into falsely independent manufacturing configurations",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:protocol_frozen_preexecution",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": null,
+            "field": "protocol_frozen_preexecution",
+            "message": "protocol was not frozen before execution",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "P",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "Q": {
+        "applicability": "APPLICABLE",
+        "capability": "historical_7d3_qualification",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-cded81910ad3",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-3b244867634c",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-edeba3963efb",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "Q",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "R": {
+        "applicability": "APPLICABLE",
+        "capability": "real_slicing_pairwise",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-73a0ed6ea16b",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-aec88cf3c6dc",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": true,
+            "field": "algorithm_selected_candidates",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": false,
+            "field": "manual_override_substituted",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": 0,
+            "field": "missing_duration_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": 0,
+            "field": "missing_material_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:complete_pairwise_denominator",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": null,
+            "field": "complete_pairwise_denominator",
+            "message": "cases_total is not a strict integer >= 41",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "R",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "S": {
+        "applicability": "APPLICABLE",
+        "capability": "effective_settings_verification",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-609e150a1375",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-64671c6dedce",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": null,
+            "field": "settings_stage_verified",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": false,
+            "field": "generic_slice_ok_only",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:complete_settings_stages",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": null,
+            "field": "complete_settings_stages",
+            "message": "settings stages must include compiled, written, observed_in_artifact, and verified_in_toolpath",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "S",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "T": {
+        "applicability": "APPLICABLE",
+        "capability": "contoured_handle_regression",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "standard_reference_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "hybrid_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "counterfactual_evidence_present",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "failed_slices_retained",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "root_cause_supported_by_trace",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:root_cause_counterfactual_support",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": null,
+            "field": "root_cause_counterfactual_support",
+            "message": "root cause is not supported by an execution trace",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "T",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "U": {
+        "applicability": "APPLICABLE",
+        "capability": "f1_typed_rejection",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-0c8662600351",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-2aaa42e811da",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-8c96e9162965",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "U",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INCOMPATIBLE_EVIDENCE",
+        "status_definition": "Evidence exists but belongs to the wrong campaign, source revision/fingerprint, protocol, or execution kind. Weaker evidence is never promoted to satisfy a stronger requirement.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "V": {
+        "applicability": "APPLICABLE",
+        "capability": "bed_arrangement",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-83e03075803b",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-aed971becace",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "real_footprint_data_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "alternative_layout_compared",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "clearance_evaluated",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "plate_bounds_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "nozzle_constraints_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "V",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "W": {
+        "applicability": "APPLICABLE",
+        "capability": "advanced_settings",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-2978e5089d3f",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-e60a3cc4453c",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": null,
+            "field": "per_feature_statuses",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": false,
+            "field": "single_feature_overgeneralized",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:per_feature_denominator",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": null,
+            "field": "per_feature_denominator",
+            "message": "per-feature statuses are missing or empty",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "W",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "X": {
+        "applicability": "APPLICABLE",
+        "capability": "physical_experience_isolation",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "replay_cannot_create_physical_success",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "model_assessment_not_human_label",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "no_future_attempt_leakage",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "X",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "Y": {
+        "applicability": "APPLICABLE",
+        "capability": "production_safety_defaults",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-b7772e3c837d",
+            "expected": true,
+            "field": "experimental_opt_in_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-b7772e3c837d",
+            "expected": true,
+            "field": "printer_control_unavailable_via_observer",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "Y",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "Z": {
+        "applicability": "APPLICABLE",
+        "capability": "real_physical_print_lifecycle",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 0,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_physical_print_lifecycle",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "INFO"
+          }
+        ],
+        "gate_id": "Z",
+        "limitations": [],
+        "next_action_on_failure": "Schedule and complete a manually initiated physical print, then persist its lifecycle outcome.",
+        "receipt_count": 0,
+        "status": "PENDING_REAL_PHYSICAL_PRINT",
+        "status_definition": "Reserved for requirements that inherently need a future real physical print. It is an explicit pending state and must not be counted as a pass.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      }
+    },
+    "sanitized": {
+      "A": {
+        "applicability": "APPLICABLE",
+        "capability": "evidence_integrity",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": true,
+            "field": "typed_validation_active",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": true,
+            "field": "presence_only_removed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": 0,
+            "field": "unconditional_pass_paths",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:registered_execution_sources",
+            "execution_id": "exec-3073867f2a9a",
+            "expected": null,
+            "field": "registered_execution_sources",
+            "message": "registered execution sources are missing, empty, or not typed non-empty strings",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "A",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "B": {
+        "applicability": "APPLICABLE",
+        "capability": "evidence_provenance",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cb8a3a9f0d00",
+            "expected": true,
+            "field": "lineage_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cb8a3a9f0d00",
+            "expected": 0,
+            "field": "conflicting_duplicates",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "B",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "C": {
+        "applicability": "APPLICABLE",
+        "capability": "negative_acceptance",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_registered",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_attempted",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutations_executed",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": 0,
+            "field": "mutations_undetected",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": 0,
+            "field": "unexpected_exceptions",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:mutation_count_reconstruction",
+            "execution_id": "exec-e8a1798b0df0",
+            "expected": null,
+            "field": "mutation_count_reconstruction",
+            "message": "mutation counters are not nonnegative strict integers",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "C",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "D": {
+        "applicability": "APPLICABLE",
+        "capability": "observer_lifecycle",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:worker_identity_match",
+            "execution_id": "exec-0783bb1752f9",
+            "expected": null,
+            "field": "worker_identity_match",
+            "message": "worker_pid positive integer or worker_id non-empty string is required",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:lifecycle_chronology",
+            "execution_id": "exec-0783bb1752f9",
+            "expected": null,
+            "field": "lifecycle_chronology",
+            "message": "worker_started_at_utc is missing or is not a timezone-aware timestamp",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "D",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "E": {
+        "applicability": "APPLICABLE",
+        "capability": "live_camera",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-7037b4c692af",
+            "expected": false,
+            "field": "is_synthetic",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": "occurrence_id",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:not_synthetic",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": "not_synthetic",
+            "message": "synthetic or replay imagery cannot satisfy live camera evidence",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "C:\\Users\\rdagu\\AppData\\Roaming\\AI-3D-Design\\observation\\track8c1_live\\h2d_live_a556ebfcd962.jpg",
+            "code": "ARTIFACT_DISK_CHECK_FORBIDDEN_OPTOUT",
+            "execution_id": "exec-7037b4c692af",
+            "expected": null,
+            "field": null,
+            "message": "Artifact is marked to skip the on-disk check even though the contract requires disk verification",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "F": {
+        "applicability": "APPLICABLE",
+        "capability": "inspection_queue_durability",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_POSITIVE_INTEGER_FAILED",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": null,
+            "field": "jobs_inserted",
+            "message": "value is not a positive strict integer",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": 0,
+            "field": "duplicate_results",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:exactly_once_queue_accounting",
+            "execution_id": "exec-c0e115dfae95",
+            "expected": null,
+            "field": "exactly_once_queue_accounting",
+            "message": "queue population counters are missing or not positive strict integers",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "F",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "G": {
+        "applicability": "APPLICABLE",
+        "capability": "gaming_deferral",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a3c7540e95f0",
+            "expected": 1,
+            "field": "logical_results_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:gaming_deferral_chronology",
+            "execution_id": "exec-a3c7540e95f0",
+            "expected": null,
+            "field": "gaming_deferral_chronology",
+            "message": "gaming_enabled_at_utc is missing or is not a timezone-aware timestamp",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "G",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "H": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_inference",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-cd0364556da1",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-cd0364556da1",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-19c878c8b669",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-19c878c8b669",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:response_digest_matches_artifact",
+            "execution_id": "exec-9a721577efdd",
+            "expected": null,
+            "field": "response_digest_matches_artifact",
+            "message": "response_sha256 does not match any referenced artifact checksum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "MISSING_REQUIRED_ARTIFACT",
+            "execution_id": "exec-9a721577efdd",
+            "expected": null,
+            "field": null,
+            "message": "Contract requires at least one disk-verifiable artifact",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "I": {
+        "applicability": "APPLICABLE",
+        "capability": "http_physical_feedback",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 2,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-cbd4f8c2aa29",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-120382655fa6",
+            "expected": true,
+            "field": "production_http_router_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-120382655fa6",
+            "expected": true,
+            "field": "database_transaction_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "I",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 2,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "J": {
+        "applicability": "APPLICABLE",
+        "capability": "browser_workflow",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "production_server_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "production_js_ui_exercised",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": true,
+            "field": "observer_controls_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "J",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "K": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_generators",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": true,
+            "field": "unique_configurations_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": true,
+            "field": "eligibility_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": null,
+            "field": "candidate_pool_ids",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": false,
+            "field": "oracle_prefix_truncation_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:typed_generator_invocation",
+            "execution_id": "exec-81cdd3e696e7",
+            "expected": null,
+            "field": "typed_generator_invocation",
+            "message": "real generator invocation lacks generator identities and covering source fingerprints",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "K",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "L": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_hybrid_reference",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": "hybrid_current",
+            "field": "registered_algorithm_id",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "algorithm_source_fingerprint",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": true,
+            "field": "execution_trace_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "evaluation_sequence",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_STRING_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "selected_candidate_id",
+            "message": "value is not a non-empty string",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": false,
+            "field": "first_k_prefix_shortcut_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:selection_reconstructed_from_sequence",
+            "execution_id": "exec-bbf355d1f5b1",
+            "expected": null,
+            "field": "selection_reconstructed_from_sequence",
+            "message": "selected candidate is absent from the reconstructed evaluation sequence",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "L",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "M": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_matched_trials",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "reference_hybrid_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "reference_eval_counts_observed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "candidate_pool_compatible",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": true,
+            "field": "incompatible_rows_retained",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-6c4de896a2fb",
+            "expected": false,
+            "field": "fixed_six_trial_proxy_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "M",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "N": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_matched_expense",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "chronological_ledger_present",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": false,
+            "field": "future_cost_leakage_detected",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "overrun_policy_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": true,
+            "field": "uses_observable_pred_cost",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:ledger_has_no_future_cost",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": null,
+            "field": "ledger_has_no_future_cost",
+            "message": "chronological cost ledger is absent",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "N",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "O": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_quantity",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": true,
+            "field": "quantity_entered_before_selection",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_ALLOWED_ENUM_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": [
+              "synthetic_objective",
+              "scheduling",
+              "manufacturing_planning",
+              "multi_plate_qualification"
+            ],
+            "field": "quantity_scope_class",
+            "message": "value is outside allowed enum",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a8126b9c3f4a",
+            "expected": true,
+            "field": "preparation_amortization_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "O",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "P": {
+        "applicability": "APPLICABLE",
+        "capability": "optimizer_confirmation_6000",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "protocol_frozen_before_execution",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "seed_isolation_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": true,
+            "field": "statistical_reconstruction_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:confirmation_diversity",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": null,
+            "field": "confirmation_diversity",
+            "message": "confirmation diversity collapses fixed candidate pools or weight draws into falsely independent manufacturing configurations",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:protocol_frozen_preexecution",
+            "execution_id": "exec-d9e9712d7796",
+            "expected": null,
+            "field": "protocol_frozen_preexecution",
+            "message": "protocol was not frozen before execution",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "P",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "Q": {
+        "applicability": "APPLICABLE",
+        "capability": "historical_7d3_qualification",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-cded81910ad3",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-cded81910ad3",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-3b244867634c",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-3b244867634c",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_source_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_engine_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": 43,
+            "field": "outstanding_jobs_required",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": 43,
+            "field": "outstanding_jobs_completed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-edeba3963efb",
+            "expected": true,
+            "field": "historical_artifacts_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:historical_job_denominator",
+            "execution_id": "exec-edeba3963efb",
+            "expected": null,
+            "field": "historical_job_denominator",
+            "message": "all 43 outstanding historical jobs must be completed and retained in the denominator",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "Q",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "R": {
+        "applicability": "APPLICABLE",
+        "capability": "real_slicing_pairwise",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-73a0ed6ea16b",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-aec88cf3c6dc",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": true,
+            "field": "algorithm_selected_candidates",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": false,
+            "field": "manual_override_substituted",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": 0,
+            "field": "missing_duration_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": 0,
+            "field": "missing_material_count",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:complete_pairwise_denominator",
+            "execution_id": "exec-9f51e726a7f5",
+            "expected": null,
+            "field": "complete_pairwise_denominator",
+            "message": "cases_total is not a strict integer >= 41",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "R",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "S": {
+        "applicability": "APPLICABLE",
+        "capability": "effective_settings_verification",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-609e150a1375",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-64671c6dedce",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": null,
+            "field": "settings_stage_verified",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": false,
+            "field": "generic_slice_ok_only",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:complete_settings_stages",
+            "execution_id": "exec-ab3c379e437f",
+            "expected": null,
+            "field": "complete_settings_stages",
+            "message": "settings stages must include compiled, written, observed_in_artifact, and verified_in_toolpath",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "S",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "T": {
+        "applicability": "APPLICABLE",
+        "capability": "contoured_handle_regression",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "standard_reference_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "hybrid_executed",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "counterfactual_evidence_present",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "failed_slices_retained",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": true,
+            "field": "root_cause_supported_by_trace",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:root_cause_counterfactual_support",
+            "execution_id": "exec-5e3f18b1dbb2",
+            "expected": null,
+            "field": "root_cause_counterfactual_support",
+            "message": "root cause is not supported by an execution trace",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "T",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "U": {
+        "applicability": "APPLICABLE",
+        "capability": "f1_typed_rejection",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-0c8662600351",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-2aaa42e811da",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "UNIT_TEST",
+            "code": "EXECUTION_KIND_MISMATCH",
+            "execution_id": "exec-8c96e9162965",
+            "expected": [
+              "REAL_SLICER",
+              "INTEGRATION_TEST"
+            ],
+            "field": "execution_kind",
+            "message": "Execution kind does not exactly satisfy contract requirements",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "U",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INCOMPATIBLE_EVIDENCE",
+        "status_definition": "Evidence exists but belongs to the wrong campaign, source revision/fingerprint, protocol, or execution kind. Weaker evidence is never promoted to satisfy a stronger requirement.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "V": {
+        "applicability": "APPLICABLE",
+        "capability": "bed_arrangement",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-83e03075803b",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-aed971becace",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "real_footprint_data_used",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "alternative_layout_compared",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "clearance_evaluated",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "plate_bounds_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-20a1391b15a9",
+            "expected": true,
+            "field": "nozzle_constraints_checked",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "V",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "W": {
+        "applicability": "APPLICABLE",
+        "capability": "advanced_settings",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 3,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-2978e5089d3f",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "FAILED",
+            "code": "EXECUTION_DID_NOT_SUCCEED",
+            "execution_id": "exec-e60a3cc4453c",
+            "expected": "SUCCEEDED",
+            "field": "execution_status",
+            "message": "Valid evidence records a non-success execution and therefore cannot establish capability success",
+            "severity": "INFO"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_NONEMPTY_COLLECTION_FAILED",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": null,
+            "field": "per_feature_statuses",
+            "message": "value is not a non-empty collection",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": false,
+            "field": "single_feature_overgeneralized",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:per_feature_denominator",
+            "execution_id": "exec-e14d660efa7d",
+            "expected": null,
+            "field": "per_feature_denominator",
+            "message": "per-feature statuses are missing or empty",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "W",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 3,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "X": {
+        "applicability": "APPLICABLE",
+        "capability": "physical_experience_isolation",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "replay_cannot_create_physical_success",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "model_assessment_not_human_label",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-a745fcb43316",
+            "expected": true,
+            "field": "no_future_attempt_leakage",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "X",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "Y": {
+        "applicability": "APPLICABLE",
+        "capability": "production_safety_defaults",
+        "contract_version": "2.0.0",
+        "details": {
+          "deduplicated_receipt_count": 1,
+          "duplicate_conflicting_execution_ids": [],
+          "required_min_receipts": 1
+        },
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-b7772e3c837d",
+            "expected": true,
+            "field": "experimental_opt_in_verified",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          },
+          {
+            "actual": "<missing>",
+            "code": "PREDICATE_EQUALS_FAILED",
+            "execution_id": "exec-b7772e3c837d",
+            "expected": true,
+            "field": "printer_control_unavailable_via_observer",
+            "message": "value does not equal expected value",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "Y",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 1,
+        "status": "INVALID_EVIDENCE",
+        "status_definition": "Evidence is malformed, internally inconsistent, semantically false, duplicate-conflicting, artifact-mismatched, or otherwise untrustworthy. It proves neither success nor failure.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      },
+      "Z": {
+        "applicability": "APPLICABLE",
+        "capability": "real_physical_print_lifecycle",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 0,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_physical_print_lifecycle",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "INFO"
+          }
+        ],
+        "gate_id": "Z",
+        "limitations": [],
+        "next_action_on_failure": "Schedule and complete a manually initiated physical print, then persist its lifecycle outcome.",
+        "receipt_count": 0,
+        "status": "PENDING_REAL_PHYSICAL_PRINT",
+        "status_definition": "Reserved for requirements that inherently need a future real physical print. It is an explicit pending state and must not be counted as a pass.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    }
+  },
+  "immutable_registry": {
+    "actual_sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78",
+    "baseline_path": "C:\\Github\\AI-3D-Design\\reports\\track8c2_baseline_reproduction.json",
+    "expected_sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78",
+    "matches_baseline": true,
+    "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl"
+  },
+  "metric_reconstruction_path": "C:\\Github\\AI-3D-Design\\reports\\track8c2_metric_reconstruction.json",
+  "notes": [
+    "Corrected verdicts are derived only by evaluate_contract; no expected corrected verdict is hardcoded.",
+    "Original Track 8C.1 registry and reports are read-only inputs.",
+    "Historical successful-looking observations are preserved as evidence facts even when insufficient for current v2 acceptance."
+  ],
+  "original_status_counts": {
+    "PASS": 19,
+    "PASS_WITH_LIMITATIONS": 6,
+    "PENDING_REAL_PHYSICAL_PRINT": 1
+  },
+  "receipt_count": 40,
+  "schema_version": 1,
+  "subgate_evaluations": {
+    "E1": {
+      "capability": "live_telemetry",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "live_telemetry",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "live_telemetry",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E1",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "live_telemetry",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "live_telemetry",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E1",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "E2": {
+      "capability": "real_camera_acquisition",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "real_camera_acquisition",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_camera_acquisition",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E2",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "real_camera_acquisition",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_camera_acquisition",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E2",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "E3": {
+      "capability": "valid_image_decoding",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "valid_image_decoding",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "valid_image_decoding",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E3",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "valid_image_decoding",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "valid_image_decoding",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E3",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "E4": {
+      "capability": "persistent_camera_storage",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "persistent_camera_storage",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "persistent_camera_storage",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E4",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "persistent_camera_storage",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "persistent_camera_storage",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E4",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "E5": {
+      "capability": "frame_occurrence_association",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "frame_occurrence_association",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "frame_occurrence_association",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E5",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "frame_occurrence_association",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "frame_occurrence_association",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "E5",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H1": {
+      "capability": "vision_model_discovery",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_model_discovery",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_model_discovery",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H1",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_model_discovery",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_model_discovery",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H1",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H2": {
+      "capability": "vision_model_execution",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_model_execution",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_model_execution",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H2",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_model_execution",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_model_execution",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H2",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H3": {
+      "capability": "vision_structured_output",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_structured_output",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_structured_output",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H3",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_structured_output",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_structured_output",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H3",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H4": {
+      "capability": "vision_camera_inference",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_camera_inference",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_camera_inference",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H4",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_camera_inference",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_camera_inference",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H4",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H5": {
+      "capability": "vision_automatic_observer_inspection",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_automatic_observer_inspection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_automatic_observer_inspection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H5",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_automatic_observer_inspection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_automatic_observer_inspection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H5",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H6": {
+      "capability": "vision_temporal_inspection",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_temporal_inspection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_temporal_inspection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H6",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_temporal_inspection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_temporal_inspection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H6",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "H7": {
+      "capability": "vision_calibrated_detection",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_calibrated_detection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_calibrated_detection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H7",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "vision_calibrated_detection",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "vision_calibrated_detection",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "H7",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    },
+    "R_SMOKE": {
+      "capability": "real_slicing_smoke",
+      "full_local": {
+        "applicability": "APPLICABLE",
+        "capability": "real_slicing_smoke",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_slicing_smoke",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "R_SMOKE",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "FULL_LOCAL_VERIFICATION"
+      },
+      "sanitized": {
+        "applicability": "APPLICABLE",
+        "capability": "real_slicing_smoke",
+        "contract_version": "2.0.0",
+        "details": {},
+        "execution_ids": [],
+        "exit_code": 3,
+        "findings": [
+          {
+            "actual": null,
+            "code": "MISSING_CAPABILITY_RECEIPT",
+            "execution_id": null,
+            "expected": "real_slicing_smoke",
+            "field": null,
+            "message": "No receipt exists for the contracted capability",
+            "severity": "ERROR"
+          }
+        ],
+        "gate_id": "R_SMOKE",
+        "limitations": [],
+        "next_action_on_failure": "",
+        "receipt_count": 0,
+        "status": "MISSING_EVIDENCE",
+        "status_definition": "No receipt for the required capability exists in the evaluated evidence population.",
+        "valid_receipt_count": 0,
+        "verification_level": "SANITIZED_INDEPENDENT_REVIEW"
+      }
+    }
+  }
+}
