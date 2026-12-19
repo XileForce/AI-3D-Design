@@ -1,0 +1,334 @@
+{
+  "schema_version": 2,
+  "artifact": "track8c2_architecture_audit",
+  "baseline": {
+    "revision": "545f14bd84a37aaf25c55530c50e3b49db8dd0da",
+    "reproduction_artifact": "reports/track8c2_baseline_reproduction.json",
+    "all_six_reproduced": true,
+    "registry_sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78"
+  },
+  "audit_method": [
+    "Read-only inspection of baseline verifier and producer source",
+    "Semantic mutation reproduction from Track 8C.2A",
+    "Line-level tracing from emitted receipt claims back to executable evidence generation",
+    "Classification by affected acceptance gate, failure mode, and required independent verification control"
+  ],
+  "severity_definitions": {
+    "CRITICAL": "Can produce false acceptance, false qualification, or unsafe confidence",
+    "HIGH": "Evidence cannot support the claimed strength, scope, causal claim, or production-path coverage",
+    "MEDIUM": "Auditability, reproducibility, or reviewer independence is materially weakened"
+  },
+  "defects": [
+    {
+      "id": "RC-01",
+      "title": "Presence-only observation validation accepts semantic falsehoods",
+      "severity": "CRITICAL",
+      "affected_gates": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y"],
+      "evidence": [
+        {
+          "path": "studio/evidence/validation.py",
+          "line_start": 63,
+          "line_end": 70,
+          "key_lines": [67],
+          "observation": "Required observations are checked with obs.get(k) in (None, \"\"), so False, 0, empty collections, invalid enums, and type-confused values count as present."
+        }
+      ],
+      "root_cause": "Presence was conflated with semantic validity and truthiness was implicitly treated as evidence of successful execution.",
+      "proposed_correction": "Use typed FieldRule/Predicate contracts with strict bool/int/number/string guards, required-key semantics, enum validation, finite-number validation, and cross-field invariants.",
+      "failure_classes_detected_by_correction": ["false boolean accepted as present", "zero population accepted as present", "empty collection accepted as present", "NaN or infinity accepted as measurement", "bytes or integers accepted as strings or booleans"]
+    },
+    {
+      "id": "RC-02",
+      "title": "Self-reported Hybrid invocation accepted without execution reconstruction",
+      "severity": "CRITICAL",
+      "affected_gates": ["L"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 234,
+          "line_end": 236,
+          "key_lines": [235],
+          "observation": "hyb_best is computed directly from a prefix of the legacy objective vector."
+        },
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 407,
+          "line_end": 409,
+          "key_lines": [409],
+          "observation": "Receipt emits hybrid_actual_invoked=True as a producer assertion."
+        }
+      ],
+      "root_cause": "Acceptance trusted an unverified boolean rather than invocation lineage and independently reconstructed benchmark outputs.",
+      "proposed_correction": "Bind entrypoint, input, configuration, pool, and output fingerprints; require strict boolean semantics and independent reconstruction of hybrid reference metrics."
+    },
+    {
+      "id": "RC-03",
+      "title": "Confirmation population diversity collapse and post-hoc protocol freeze",
+      "severity": "CRITICAL",
+      "affected_gates": ["P", "K", "L", "M", "N", "O"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 211,
+          "line_end": 219,
+          "key_lines": [212, 213, 215, 219],
+          "observation": "Only 30 representative pools are pre-cached."
+        },
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 222,
+          "line_end": 230,
+          "key_lines": [227, 228, 229, 230],
+          "observation": "Repeated confirmation outcomes reuse cached pools while varying seven objective weights."
+        },
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 399,
+          "line_end": 405,
+          "key_lines": [402, 403],
+          "observation": "track8c1_optimizer_protocol.json is written after execution and declares frozen=true."
+        }
+      ],
+      "root_cause": "Outcome-vector count was treated as independent-instance count, and the protocol was not cryptographically bound before execution.",
+      "proposed_correction": "Pre-register and hash protocol; require unique instance/family fingerprints, exact population predicates, diversity metrics, and raw-trial reconstruction."
+    },
+    {
+      "id": "RC-04",
+      "title": "Future realized-cost leakage in expense-budget stopping rule",
+      "severity": "CRITICAL",
+      "affected_gates": ["N"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 336,
+          "line_end": 342,
+          "key_lines": [338, 339, 340],
+          "observation": "Hierarchical pairwise checks spent + realized candidate cost against the budget before evaluation."
+        },
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "line_start": 347,
+          "line_end": 353,
+          "key_lines": [349, 350, 351],
+          "observation": "Cost-aware path performs the same pre-evaluation realized-cost look-ahead."
+        }
+      ],
+      "root_cause": "Decision-time state and realization-time ledger events were not separated or causally ordered.",
+      "proposed_correction": "Model selection and cost realization as ordered events; enforce that decisions use only observed/predicted values available at decision time and replay decisions under metamorphic future-cost permutations."
+    },
+    {
+      "id": "RC-05",
+      "title": "Two-probe smoke slicing promoted to broad slicer, settings, bed, advanced-feature, and historical qualifications",
+      "severity": "CRITICAL",
+      "affected_gates": ["Q", "R", "S", "V", "W"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 112,
+          "line_end": 135,
+          "key_lines": [112, 113, 123, 127, 129, 131, 133, 135],
+          "observation": "Five smoke slices over two STL probes are executed; brim_pairwise uses manually supplied wall_loops=3 rather than verified production-engine output."
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 137,
+          "line_end": 140,
+          "key_lines": [140],
+          "observation": "Reported timing fields are printed but not established as independently extracted slicer metrics; no extracted estimated_time_s/filament_g qualification evidence exists."
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 165,
+          "line_end": 167,
+          "key_lines": [166],
+          "observation": "Historical qualification hardcodes jobs_accounted=222 after a revision/manifest worktree integrity check."
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 183,
+          "line_end": 202,
+          "key_lines": [184, 185, 188, 197, 198, 200, 202],
+          "observation": "Smoke evidence is emitted as REAL_SLICER/SUCCEEDED and historical_7d3_qualification uses hardcoded jobs_accounted=222 while acknowledging 43 slices remain pending."
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 191,
+          "line_end": 195,
+          "key_lines": [194],
+          "observation": "Gate S evidence is artifacts_verified only, not complete applied-settings verification."
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 209,
+          "line_end": 220,
+          "key_lines": [211, 213, 217, 219, 220],
+          "observation": "Advanced-settings count comes from registry size while success is one ironing smoke; bed arrangement succeeds when verified_count>=2 and hardcodes cases_compared=2."
+        }
+      ],
+      "root_cause": "Evidence scope, population denominator, engine provenance, and metric extraction were not contractually separated.",
+      "proposed_correction": "Require exact population, per-case engine lineage, artifact checksums, extracted G-code/settings metrics, complete denominator accounting, and PARTIAL rather than PASS_WITH_LIMITATIONS for incomplete mandatory populations."
+    },
+    {
+      "id": "RC-06",
+      "title": "Contoured-handle root cause inferred from proposal membership despite failed controlled slices",
+      "severity": "HIGH",
+      "affected_gates": ["T"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_handle_regression.py",
+          "line_start": 107,
+          "line_end": 120,
+          "key_lines": [109, 110, 116, 117, 118, 119],
+          "observation": "root_cause is classified as NEVER_GENERATED based on layer-height list membership regardless of controlled slice outcomes."
+        },
+        {
+          "path": "benchmarks/track8c1/run_handle_regression.py",
+          "line_start": 121,
+          "line_end": 149,
+          "key_lines": [128, 129, 134, 135, 141, 149],
+          "observation": "Baseline and alternative slice results are recorded but do not constrain causal classification; overall success only requires some baseline material verification."
+        }
+      ],
+      "root_cause": "Causal classification was not a decision procedure over complete controlled evidence and did not account for confounding baseline/alternative failure.",
+      "proposed_correction": "Encode mutually exclusive causal rules with insufficient-evidence outcomes; require successful baseline and alternative controls or report BLOCKED/INVALID rather than a cause."
+    },
+    {
+      "id": "RC-07",
+      "title": "HTTP/browser evidence uses custom fixture servers and bypasses production workflow",
+      "severity": "HIGH",
+      "affected_gates": ["I", "J"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_http_integration.py",
+          "line_start": 13,
+          "line_end": 86,
+          "key_lines": [13, 26, 38, 63, 86],
+          "observation": "Custom BaseHTTPRequestHandler and ThreadingHTTPServer implement endpoint behavior for the test."
+        },
+        {
+          "path": "benchmarks/track8c1/run_browser_workflow.py",
+          "line_start": 17,
+          "line_end": 148,
+          "key_lines": [17, 32, 90, 110, 115, 116, 123, 131, 147, 148],
+          "observation": "Custom SimpleHTTPRequestHandler serves static content and the browser test invokes raw page.evaluate fetch calls rather than production UI interactions."
+        }
+      ],
+      "root_cause": "Integration evidence tested fixture compatibility rather than production server routing and user workflow behavior.",
+      "proposed_correction": "Launch production server and production UI, fingerprint the executable/source/configuration, drive user-visible DOM workflows, and independently compare route/action/response sequences."
+    },
+    {
+      "id": "RC-08",
+      "title": "Gate Z special case converts execution status directly into PASS",
+      "severity": "HIGH",
+      "affected_gates": ["Z"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/independent_audit.py",
+          "line_start": 38,
+          "line_end": 52,
+          "key_lines": [47, 48, 49, 50],
+          "observation": "Any matching PHYSICAL_MANUFACTURING receipt with execution_status=SUCCEEDED sets Gate Z to PASS outside evaluate_gate."
+        }
+      ],
+      "root_cause": "A bespoke audit branch bypassed schema, duplicate, semantic, artifact, protocol, and provenance validation.",
+      "proposed_correction": "Evaluate Gate Z through the same contract engine; use PENDING_REAL_PHYSICAL_PRINT only when evidence is absent and full physical-print requirements when present."
+    },
+    {
+      "id": "RC-09",
+      "title": "Evaluator lacks duplicate, campaign, protocol, timestamp, cross-field, and reconstruction controls",
+      "severity": "CRITICAL",
+      "affected_gates": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+      "evidence": [
+        {
+          "path": "studio/evidence/validation.py",
+          "line_start": 45,
+          "line_end": 106,
+          "key_lines": [45, 48, 54, 57, 60, 67, 71, 88, 95],
+          "observation": "The complete evaluator performs shallow schema/kind/status/source/presence/artifact checks and simple counting only."
+        }
+      ],
+      "root_cause": "Acceptance logic had no formal trust model or independent invariant layer.",
+      "proposed_correction": "Implement pure contract validators with duplicate canonicalization, campaign isolation, source/protocol compatibility, timestamp ordering, field/cross-field predicates, exact populations, metric reconstruction, and explicit internal-error findings."
+    },
+    {
+      "id": "RC-10",
+      "title": "Receipt schema lacks producer identity, lineage, strict types, and version-aware compatibility",
+      "severity": "HIGH",
+      "affected_gates": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+      "evidence": [
+        {
+          "path": "studio/evidence/schema.py",
+          "line_start": 1,
+          "line_end": 112,
+          "key_lines": [8, 42, 76, 93],
+          "observation": "Baseline schema is a flat v1 receipt without producer, parent execution lineage, strict timestamp ordering, strict collection element validation, or schema-version negotiation."
+        }
+      ],
+      "root_cause": "Receipt format was designed as a storage shape rather than a verifiable provenance contract.",
+      "proposed_correction": "Add schema v2 with producer identity, parent execution IDs, artifact references, strict ISO-8601 timezone-aware ordering, strict list/dict types, and explicit v1/v2 validation without backfilling history."
+    },
+    {
+      "id": "RC-11",
+      "title": "Negative acceptance covers syntactic corruption but not semantic falsehoods",
+      "severity": "CRITICAL",
+      "affected_gates": ["C", "A", "D", "L", "P", "R", "Y"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/negative_acceptance.py",
+          "line_start": 145,
+          "line_end": 239,
+          "key_lines": [145, 149, 155, 161, 169, 175, 183, 192, 198, 205, 215, 223, 229, 237],
+          "observation": "Mutations remove fields, empty strings, alter digests/kinds/statuses, and corrupt checksums but do not create well-formed semantic lies."
+        },
+        {
+          "path": "reports/track8c2_baseline_reproduction.json",
+          "line_start": 3,
+          "line_end": 131,
+          "key_lines": [],
+          "observation": "Six semantic falsehood mutations all reproduced false acceptance."
+        }
+      ],
+      "root_cause": "Mutation testing targeted parser/shape failures rather than adversarially plausible semantic mutations.",
+      "proposed_correction": "Add mutation classes for every predicate and invariant, requiring both non-pass status and intended finding code."
+    },
+    {
+      "id": "RC-12",
+      "title": "PASS_WITH_LIMITATIONS masks incomplete mandatory scope",
+      "severity": "CRITICAL",
+      "affected_gates": ["Q", "R", "V", "W"],
+      "evidence": [
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "line_start": 183,
+          "line_end": 220,
+          "key_lines": [188, 202, 220],
+          "observation": "Limitations explicitly state pending full populations or missing suites."
+        },
+        {
+          "path": "studio/evidence/validation.py",
+          "line_start": 88,
+          "line_end": 106,
+          "key_lines": [97],
+          "observation": "Any limitation string after minimum count produces PASS_WITH_LIMITATIONS without assessing whether mandatory requirements were waived."
+        }
+      ],
+      "root_cause": "No semantic distinction existed between an allowed residual restriction and an incomplete mandatory denominator.",
+      "proposed_correction": "Permit PASS_WITH_LIMITATIONS only when all mandatory requirements pass and every limitation is contract-allowlisted; incomplete mandatory populations must be PARTIAL."
+    }
+  ],
+  "systemic_root_causes": [
+    "Producer self-certification was accepted as independent evidence",
+    "Acceptance contracts were implicit and post hoc rather than pre-registered and typed",
+    "Population denominators and uniqueness were not independently reconstructed",
+    "Execution classes were labels rather than strict trust boundaries",
+    "Verification statuses did not distinguish missing, invalid, incompatible, incomplete, blocked, failed, and passed evidence",
+    "Negative acceptance optimized for malformed-input detection rather than semantic-falsehood detection"
+  ],
+  "implemented_8c2b_controls": {
+    "studio/evidence/findings.py": ["ten explicit gate statuses", "status semantics", "verification levels", "deterministic exit codes", "structured findings"],
+    "studio/evidence/predicates.py": ["22 typed predicate kinds", "strict bool/int/number/string guards", "artifact checksum predicates", "timestamp ordering", "population/uniqueness/subset rules", "observation consistency", "metric reconstruction"],
+    "studio/evidence/contracts.py": ["versioned capability contracts", "field rules", "cross-field rules", "population and artifact requirements", "limitation policy", "registry export"],
+    "studio/evidence/schema.py": ["schema v2", "producer identity", "parent lineage", "strict timestamps", "strict v1/v2 validation"],
+    "studio/evidence/validators.py": ["pure independent contract evaluation", "duplicate execution handling", "campaign isolation", "source/protocol compatibility", "artifact verification levels", "strict limitation gating", "internal-error findings"]
+  }
+}

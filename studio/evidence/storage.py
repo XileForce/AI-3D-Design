@@ -9,10 +9,10 @@ from typing import Any
 
 from studio.evidence.provenance import sha256_file
 from studio.evidence.redaction import redact
-from studio.evidence.schema import ExecutionReceipt, validate_receipt
+from studio.evidence.schema import ExecutionReceipt, ExecutionReceiptV2, validate_receipt
 
 
-def append_receipt(path: Path, receipt: ExecutionReceipt) -> dict[str, Any]:
+def append_receipt(path: Path, receipt: ExecutionReceipt | ExecutionReceiptV2) -> dict[str, Any]:
     raw = redact(receipt.to_dict())
     ok, errs = validate_receipt(raw)
     if not ok:
@@ -23,7 +23,7 @@ def append_receipt(path: Path, receipt: ExecutionReceipt) -> dict[str, Any]:
     return raw
 
 
-def write_receipt(path: Path, receipt: ExecutionReceipt) -> dict[str, Any]:
+def write_receipt(path: Path, receipt: ExecutionReceipt | ExecutionReceiptV2) -> dict[str, Any]:
     raw = redact(receipt.to_dict())
     ok, errs = validate_receipt(raw)
     if not ok:
@@ -65,7 +65,7 @@ def verify_artifact_checksum(artifact: dict[str, Any], *, base_dir: Path | None 
     expected = str(artifact.get("sha256") or "")
     if not expected:
         return False, "missing_expected_sha256"
-    raw_path = artifact.get("path")
+    raw_path = artifact.get("path") or artifact.get("artifact_path")
     if not raw_path:
         return False, "missing_artifact_path"
     target = Path(raw_path)
@@ -74,6 +74,6 @@ def verify_artifact_checksum(artifact: dict[str, Any], *, base_dir: Path | None 
     if not target.is_file():
         return False, f"artifact_missing:{target.name}"
     observed = sha256_file(target)
-    if observed != expected:
+    if observed is None or observed.lower() != expected.lower():
         return False, f"checksum_mismatch:{target.name}"
     return True, "ok"

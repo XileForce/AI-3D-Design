@@ -1,5 +1,25 @@
-"""Track 8C.1 typed execution receipts and independent evidence validation."""
+"""Track 8C typed execution receipts, contracts, and independent evidence validation."""
 
+from studio.evidence.contracts import CapabilityContract, ContractRegistry, CrossFieldRule, FieldRule
+from studio.evidence.findings import (
+    EXIT_CODES as EXIT_CODES_V2,
+    GATE_STATUSES_V2,
+    STATUS_DEFINITIONS,
+    VERIFICATION_LEVELS,
+    Finding,
+    GateEvaluation,
+    resolve_exit_code,
+)
+from studio.evidence.predicates import (
+    Predicate,
+    PredicateKind,
+    evaluate_predicate,
+    is_strict_bool,
+    is_strict_int,
+    is_strict_number,
+    is_strict_str,
+    parse_utc_timestamp,
+)
 from studio.evidence.provenance import (
     backend_fingerprint,
     environment_fingerprint,
@@ -10,6 +30,7 @@ from studio.evidence.provenance import (
     sha256_file,
     sha256_json,
 )
+from studio.evidence.receipts import make_receipt, make_receipt_v2
 from studio.evidence.redaction import redact, redact_string
 from studio.evidence.schema import (
     EXECUTION_CLASSES,
@@ -17,34 +38,66 @@ from studio.evidence.schema import (
     GATE_STATUSES,
     REQUIREMENT_STATUSES,
     SCHEMA_VERSION,
+    SCHEMA_VERSION_V2,
+    SUPPORTED_SCHEMA_VERSIONS,
     ExecutionReceipt,
+    ExecutionReceiptV2,
     validate_receipt,
+    validate_receipt_v2,
 )
 from studio.evidence.storage import append_receipt, load_receipts, verify_artifact_checksum, write_receipt
 from studio.evidence.validation import GateSpec, evaluate_gate
+from studio.evidence.validators import evaluate_contract, evaluate_contracts
 
 __all__ = [
     "EXECUTION_CLASSES",
     "EXIT_CODES",
+    "EXIT_CODES_V2",
     "GATE_STATUSES",
+    "GATE_STATUSES_V2",
+    "STATUS_DEFINITIONS",
+    "VERIFICATION_LEVELS",
     "GateSpec",
     "REQUIREMENT_STATUSES",
     "SCHEMA_VERSION",
+    "SCHEMA_VERSION_V2",
+    "SUPPORTED_SCHEMA_VERSIONS",
+    "CapabilityContract",
+    "ContractRegistry",
+    "CrossFieldRule",
     "ExecutionReceipt",
+    "ExecutionReceiptV2",
+    "FieldRule",
+    "Finding",
+    "GateEvaluation",
+    "Predicate",
+    "PredicateKind",
     "append_receipt",
     "backend_fingerprint",
     "environment_fingerprint",
+    "evaluate_contract",
+    "evaluate_contracts",
     "evaluate_gate",
+    "evaluate_predicate",
     "fingerprint_sources",
     "git_dirty_files",
     "git_revision",
+    "is_strict_bool",
+    "is_strict_int",
+    "is_strict_number",
+    "is_strict_str",
     "load_receipts",
+    "make_receipt",
+    "make_receipt_v2",
+    "parse_utc_timestamp",
     "redact",
     "redact_string",
+    "resolve_exit_code",
     "sha256_bytes",
     "sha256_file",
     "sha256_json",
     "validate_receipt",
+    "validate_receipt_v2",
     "verify_artifact_checksum",
     "write_receipt",
 ]
