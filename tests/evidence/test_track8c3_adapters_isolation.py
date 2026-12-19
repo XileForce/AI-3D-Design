@@ -171,7 +171,8 @@ def test_metamorphic_prefix_isolation_invariants_1_2_3_6(engine_id):
     altered = set(unprotected)
     positions = [idx for idx, cid in enumerate(meta_run.evaluation_order) if cid in altered]
     boundary = positions[0] if positions else len(meta_run.evaluation_order)
-    assert meta_run.evaluation_order[:boundary] == order[:boundary], f"I3 boundary violated for {engine_id}"
+    inclusive = min(len(order), boundary + 1) if positions else len(order)
+    assert meta_run.evaluation_order[:inclusive] == order[:inclusive], f"I3 boundary violated for {engine_id}"
 
     # I6: pre-existing confirmation records on a separate service must not influence development.
     confirmation = create_service(problem, trial_budget=budget, expense_budget_s=1e6)

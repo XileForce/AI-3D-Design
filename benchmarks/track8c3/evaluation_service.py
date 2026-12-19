@@ -1,42 +1,37 @@
-"""Protected EvaluationService for controlled Track 8C.3 algorithm comparison.
+"""Protected EvaluationService for controlled Track 8C.3/8C.3B algorithm comparison.
 
-The service owns hidden problem state (realized costs, objective values, the
-oracle-optimal candidate, hidden workload parameters) inside a module-private
-sealed registry. Instances expose ONLY decision-time observables through a
-narrow public interface:
+Hidden problem state lives on the service instance, not in a process-global
+registry. ``close()`` / context-manager exit / weak-reference finalization
+release that state. Immutable sealed problem tables may be reused across
+evaluations of the same problem; each service still owns an isolated ledger.
 
-- no public attribute ever contains hidden outcomes, realized future costs,
-  the oracle optimum, or the complete outcome array;
-- ``vars()`` on an instance raises ``TypeError`` (``__slots__`` without
-  ``__dict__``);
-- hidden state lives in a closure-keyed module registry keyed by an opaque
-  token that is itself never exposed as a public attribute.
-
-Budget enforcement is physical and chronological: every evaluation appends a
-frozen :class:`LedgerEntry` and emits independently timestamped
-:class:`TraceCollector` events. ``can_afford_predicted`` uses ONLY predicted
-costs and the preregistered overrun policy; it never inspects realized costs
-before they are observed.
+The public decision-time interface never exposes hidden outcomes, realized
+future costs, the oracle optimum, or the complete outcome array.
 """
 from __future__ import annotations
 
-import uuid
+import copy
+import threading
+import weakref
 from dataclasses import asdict, dataclass
-from typing import Any, Iterable
+from typing import Any
 
 from studio.evidence.algorithms import TraceCollector
-
-# Module-private sealed state. Keyed by an opaque per-instance token; never
-# exposed through any public attribute of EvaluationService. Adapters and test
-# code only ever see the public decision-time interface.
-_SEALED: dict[str, dict[str, Any]] = {}
 
 FIELDS = ("layer_height_mm", "infill_pattern", "infill_density_pct", "wall_loops", "wall_generator",
           "ironing_type", "brim_type", "support_strategy", "rotation_deg", "layout_mode")
 
+_LIVE_LOCK = threading.Lock()
+_LIVE_SERVICES = 0
+_CLOSED_SERVICES = 0
+
 
 class BudgetExhausted(RuntimeError):
     """Raised when an evaluation cannot start within the preregistered budgets."""
+
+
+class ServiceClosed(RuntimeError):
+    """Raised when a closed evaluation service is used."""
 
 
 @dataclass(frozen=True)
@@ -70,6 +65,29 @@ class EvaluationSummary:
     hard_constraint_violations: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class SealedProblem:
+    """Immutable reusable problem representation.
+
+    ``outcomes`` is hidden evaluator state. Decision policies receive only
+    sanitized candidate views derived from ``candidates``.
+    """
+
+    family: str
+    seed: Any
+    candidates: tuple[dict[str, Any], ...]
+    outcomes: dict[str, dict[str, Any]]
+    by_key: dict[Any, str]
+    fingerprints: tuple[str, ...]
+
+    @property
+    def domain_size(self) -> int:
+        return len(self.candidates)
+
+    def feasible_count(self) -> int:
+        return sum(1 for row in self.outcomes.values() if row["feasible"] and row["verified"])
+
+
 def _observable_config_view(config: dict[str, Any]) -> dict[str, Any]:
     """Extract the observable mixed-variable view of a compiled configuration."""
     advanced = (config.get("advanced_settings") or {}).get("overrides") or {}
@@ -87,51 +105,109 @@ def _observable_config_view(config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _config_fingerprint(config: dict[str, Any]) -> str:
+    view = _observable_config_view(config)
+    return repr(tuple(view[name] if name != "rotation_deg" else tuple(view[name]) for name in FIELDS))
+
+
+def build_sealed_problem(problem: Any, *,
+                         outcome_mutations: dict[str, dict[str, float]] | None = None) -> SealedProblem:
+    """Construct the canonical domain and hidden outcome table once."""
+    candidates: list[dict[str, Any]] = []
+    outcomes: dict[str, dict[str, Any]] = {}
+    seen_keys: set[Any] = set()
+    fingerprints: list[str] = []
+    for config in problem.domain():
+        key = problem.key(config)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        candidate_id = f"c{len(candidates):04d}"
+        seconds, grams, cost, feasible, verified = problem.score(config)
+        mutation = dict((outcome_mutations or {}).get(candidate_id) or {})
+        frozen_config = copy.deepcopy(config)
+        row = {
+            "candidate_id": candidate_id,
+            "key": key,
+            "config": frozen_config,
+            "observable": _observable_config_view(frozen_config),
+            "baseline": not candidates,
+        }
+        candidates.append(row)
+        fingerprints.append(_config_fingerprint(frozen_config))
+        outcomes[candidate_id] = {
+            "seconds": float(mutation.get("seconds", seconds)),
+            "grams": float(mutation.get("grams", grams)),
+            "realized_cost_s": float(mutation.get("realized_cost_s", cost)),
+            "feasible": bool(mutation.get("feasible", feasible)),
+            "verified": bool(mutation.get("verified", verified)),
+        }
+    return SealedProblem(
+        family=str(getattr(problem, "family", "unknown")),
+        seed=getattr(problem, "seed", None),
+        candidates=tuple(candidates),
+        outcomes=outcomes,
+        by_key={row["key"]: row["candidate_id"] for row in candidates},
+        fingerprints=tuple(fingerprints),
+    )
+
+
+def live_service_count() -> int:
+    with _LIVE_LOCK:
+        return _LIVE_SERVICES
+
+
+def closed_service_count() -> int:
+    with _LIVE_LOCK:
+        return _CLOSED_SERVICES
+
+
+def reset_service_counters() -> None:
+    global _LIVE_SERVICES, _CLOSED_SERVICES
+    with _LIVE_LOCK:
+        _LIVE_SERVICES = 0
+        _CLOSED_SERVICES = 0
+
+
+def _finalize_state(state_holder: dict[str, Any]) -> None:
+    """Defense-in-depth cleanup if a caller forgets ``close()``."""
+    state = state_holder.get("state")
+    if not state or state.get("closed"):
+        return
+    state["closed"] = True
+    state["ledger"] = []
+    state["outcomes"] = {}
+    state["candidates"] = ()
+    state["by_key"] = {}
+    state["collector"] = None
+    global _LIVE_SERVICES, _CLOSED_SERVICES
+    with _LIVE_LOCK:
+        if _LIVE_SERVICES > 0:
+            _LIVE_SERVICES -= 1
+        _CLOSED_SERVICES += 1
+
+
 class EvaluationService:
     """Sealed evaluation oracle facade. Instances expose no hidden state."""
 
-    __slots__ = ("_EvaluationService__token",)
+    __slots__ = ("_EvaluationService__state", "_EvaluationService__finalizer", "__weakref__")
 
     def __init__(self, problem: Any, *, trial_budget: int, expense_budget_s: float,
                  overrun_policy: str = "first_eval_allowed", quantity: int = 1,
                  collector: TraceCollector | None = None,
-                 outcome_mutations: dict[str, dict[str, float]] | None = None):
+                 outcome_mutations: dict[str, dict[str, float]] | None = None,
+                 sealed: SealedProblem | None = None):
         if overrun_policy not in {"first_eval_allowed", "strict"}:
             raise ValueError("overrun_policy must be 'first_eval_allowed' or 'strict'")
-        token = uuid.uuid4().hex
-        object.__setattr__(self, "_EvaluationService__token", token)
-
-        # Hidden state: never attached to the instance.
-        candidates: list[dict[str, Any]] = []
-        outcomes: dict[str, dict[str, Any]] = {}
-        seen_keys: set[Any] = set()
-        for index, config in enumerate(problem.domain()):
-            key = problem.key(config)
-            if key in seen_keys:
-                continue
-            seen_keys.add(key)
-            candidate_id = f"c{len(candidates):04d}"
-            seconds, grams, cost, feasible, verified = problem.score(config)
-            mutation = dict((outcome_mutations or {}).get(candidate_id) or {})
-            row = {
-                "candidate_id": candidate_id,
-                "key": key,
-                "config": config,
-                "observable": _observable_config_view(config),
-                "baseline": not candidates,
-            }
-            candidates.append(row)
-            outcomes[candidate_id] = {
-                "seconds": float(mutation.get("seconds", seconds)),
-                "grams": float(mutation.get("grams", grams)),
-                "realized_cost_s": float(mutation.get("realized_cost_s", cost)),
-                "feasible": bool(mutation.get("feasible", feasible)),
-                "verified": bool(mutation.get("verified", verified)),
-            }
-        _SEALED[token] = {
-            "candidates": candidates,
+        sealed_problem = sealed or build_sealed_problem(problem, outcome_mutations=outcome_mutations)
+        if sealed is not None and outcome_mutations:
+            sealed_problem = build_sealed_problem(problem, outcome_mutations=outcome_mutations)
+        # Copy hidden outcomes into this service so one run cannot mutate another.
+        outcomes = {cid: dict(row) for cid, row in sealed_problem.outcomes.items()}
+        state = {
+            "candidates": sealed_problem.candidates,
             "outcomes": outcomes,
-            "by_key": {row["key"]: row["candidate_id"] for row in candidates},
+            "by_key": dict(sealed_problem.by_key),
             "trial_budget": int(trial_budget),
             "expense_budget_s": float(expense_budget_s),
             "overrun_policy": overrun_policy,
@@ -140,16 +216,45 @@ class EvaluationService:
             "spent_s": 0.0,
             "selected_candidate_id": None,
             "collector": collector,
-            "problem_family": getattr(problem, "family", "unknown"),
-            "problem_seed": getattr(problem, "seed", None),
+            "problem_family": sealed_problem.family,
+            "problem_seed": sealed_problem.seed,
+            "domain_size": sealed_problem.domain_size,
+            "closed": False,
+            "cancelled": False,
         }
+        object.__setattr__(self, "_EvaluationService__state", state)
+        holder = {"state": state}
+        finalizer = weakref.finalize(self, _finalize_state, holder)
+        object.__setattr__(self, "_EvaluationService__finalizer", finalizer)
+        global _LIVE_SERVICES
+        with _LIVE_LOCK:
+            _LIVE_SERVICES += 1
 
-    # ---- internal helpers (never expose hidden rows publicly) ----
+    def close(self) -> None:
+        """Release hidden state and per-evaluation ledger deterministically."""
+        state = object.__getattribute__(self, "_EvaluationService__state")
+        if state.get("closed"):
+            return
+        finalizer = object.__getattribute__(self, "_EvaluationService__finalizer")
+        if finalizer.alive:
+            finalizer()
+        else:
+            _finalize_state({"state": state})
+
+    def cancel(self) -> None:
+        self._state()["cancelled"] = True
+
+    def __enter__(self) -> "EvaluationService":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
 
     def _state(self) -> dict[str, Any]:
-        return _SEALED[object.__getattribute__(self, "_EvaluationService__token")]
-
-    # ---- decision-time public interface ----
+        state = object.__getattribute__(self, "_EvaluationService__state")
+        if state.get("closed"):
+            raise ServiceClosed("evaluation service is closed")
+        return state
 
     def available_candidates(self) -> list[dict[str, Any]]:
         """Sanitized observable candidates: identity + effective config only."""
@@ -170,11 +275,28 @@ class EvaluationService:
     def candidate_id_for_key(self, key: Any) -> str | None:
         return self._state()["by_key"].get(key)
 
+    def candidate_id_for_config(self, config: dict[str, Any]) -> str | None:
+        view = _observable_config_view(config)
+        for row in self._state()["candidates"]:
+            if row["observable"] == view:
+                return row["candidate_id"]
+        cid = config.get("candidate_id")
+        if isinstance(cid, str):
+            try:
+                self._row(cid)
+                return cid
+            except KeyError:
+                return None
+        return None
+
     def key_for(self, candidate: Any) -> Any:
         return self._row(candidate)["key"]
 
     def config_for(self, candidate: Any) -> dict[str, Any]:
         return self._row(candidate)["config"]
+
+    def domain_size(self) -> int:
+        return int(self._state()["domain_size"])
 
     def _row(self, candidate: Any) -> dict[str, Any]:
         state = self._state()
@@ -188,11 +310,7 @@ class EvaluationService:
         raise KeyError(f"unknown candidate: {cid!r}")
 
     def predict_cost(self, candidate: Any) -> float:
-        """Observable-only rough evaluation-cost prediction in seconds.
-
-        Uses only effective configuration features (layer height, density,
-        walls, support strategy). It never references realized outcomes.
-        """
+        """Observable-only rough evaluation-cost prediction in seconds."""
         obs = self._row(candidate)["observable"]
         layer = max(0.08, float(obs.get("layer_height_mm") or 0.2))
         density = float(obs.get("infill_density_pct") or 0) / 100.0
@@ -211,12 +329,10 @@ class EvaluationService:
         }
 
     def can_afford_predicted(self, candidate: Any) -> bool:
-        """Predicted-cost affordability under the preregistered overrun policy.
-
-        NEVER inspects realized costs: uses only ``predict_cost`` and the
-        already-observed ledger spend.
-        """
+        """Predicted-cost affordability under the preregistered overrun policy."""
         state = self._state()
+        if state.get("cancelled"):
+            return False
         if len(state["ledger"]) >= state["trial_budget"]:
             return False
         predicted = self.predict_cost(candidate)
@@ -225,12 +341,10 @@ class EvaluationService:
         return state["spent_s"] + predicted <= state["expense_budget_s"] + 1e-9
 
     def evaluate(self, candidate: Any) -> dict[str, Any]:
-        """Invoke the sealed evaluator for exactly one candidate.
-
-        Records a chronological ledger entry, emits trace events, and returns
-        ONLY the observed outcome for this single candidate.
-        """
+        """Invoke the sealed evaluator for exactly one candidate."""
         state = self._state()
+        if state.get("cancelled"):
+            raise BudgetExhausted("evaluation cancelled")
         row = self._row(candidate)
         cid = row["candidate_id"]
         collector = state.get("collector")
@@ -322,6 +436,17 @@ class EvaluationService:
     def mark_selected(self, candidate_id: Any) -> None:
         self._state()["selected_candidate_id"] = candidate_id
 
+    def domain_fully_evaluated(self) -> bool:
+        state = self._state()
+        evaluated = {entry.candidate_id for entry in state["ledger"]}
+        return len(evaluated) >= int(state["domain_size"])
+
+    def domain_has_feasible(self) -> bool | None:
+        """Return True/False only when the entire domain has been observed."""
+        if not self.domain_fully_evaluated():
+            return None
+        return any(entry.feasible and entry.verified for entry in self._state()["ledger"])
+
     def summary(self) -> EvaluationSummary:
         state = self._state()
         ledger = tuple(asdict(entry) for entry in state["ledger"])
@@ -348,7 +473,8 @@ class EvaluationService:
 def create_service(problem: Any, *, trial_budget: int, expense_budget_s: float,
                    overrun_policy: str = "first_eval_allowed", quantity: int = 1,
                    collector: TraceCollector | None = None,
-                   outcome_mutations: dict[str, dict[str, float]] | None = None) -> EvaluationService:
+                   outcome_mutations: dict[str, dict[str, float]] | None = None,
+                   sealed: SealedProblem | None = None) -> EvaluationService:
     return EvaluationService(
         problem,
         trial_budget=trial_budget,
@@ -357,4 +483,5 @@ def create_service(problem: Any, *, trial_budget: int, expense_budget_s: float,
         quantity=quantity,
         collector=collector,
         outcome_mutations=outcome_mutations,
+        sealed=sealed,
     )

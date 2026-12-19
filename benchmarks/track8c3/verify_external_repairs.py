@@ -41,13 +41,8 @@ def _apply_with_fixture_migration(spec: dict[str, Any], observations: dict[str, 
     erasing it through a newer redundant fixture field.
     """
     spec["apply"](observations)
-    if spec["mutation_id"] == "B6":
-        observations["max_budget_s"] = 1.0
-        return {
-            "field": "observations.max_budget_s",
-            "value": 1.0,
-            "reason": "synchronize redundant applicable-budget metadata introduced by the strengthened positive fixture",
-        }
+    # Track 8C.3B: apply the original mutation only. Contradictory max_budget_s
+    # remaining on the strengthened fixture is itself an independent rejection.
     return None
 
 

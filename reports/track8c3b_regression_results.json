@@ -1,0 +1,22 @@
+{
+  "evidence_suite": {
+    "executed": 219,
+    "passed": 219,
+    "failed": 0,
+    "note": "tests/evidence after installing Hypothesis, which is required by the existing property-invariant module."
+  },
+  "correctness_subset": {
+    "executed": 93,
+    "passed": 93,
+    "failed": 0
+  },
+  "ordinary_suite": {
+    "complete": false,
+    "environment_blockers": [
+      "lib3mf.dll failed to load for foundation and sample publication tests",
+      "spatialindex_c-64.dll missing for mesh repair tests",
+      "PyVista offscreen render raised a Windows access violation"
+    ],
+    "note": "These failures are cloud-environment dependency/rendering limits. They are outside the Track 8C.3B optimizer comparison path. Evidence and optimizer correctness tests passed."
+  }
+}

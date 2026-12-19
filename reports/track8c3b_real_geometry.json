@@ -1,0 +1,234 @@
+{
+  "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+  "extracted": [
+    {
+      "label": "bracket",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/mounting_bracket/archive/20261215T025256-882946c8-5f093ab4/exports/stl/bracket.stl",
+      "triangle_count": 1656,
+      "extents_mm": [
+        70.0,
+        48.0,
+        45.0
+      ],
+      "height_mm": 45.0,
+      "footprint_mm2": 3360.0,
+      "volume_mm3": 30953.33551109808,
+      "surface_area_mm2": 13785.928996828876,
+      "surface_area_to_volume": 0.4453778169362729,
+      "bed_contact_mm2": 3253.715970512429,
+      "contact_ratio": 0.9683678483667943,
+      "zmin": 0.0,
+      "watertight": true
+    },
+    {
+      "label": "bracket",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/mounting_bracket/archive/20261215T025359-5fe0a62a-667aee89/exports/stl/bracket.stl",
+      "triangle_count": 1656,
+      "extents_mm": [
+        70.0,
+        48.0,
+        45.0
+      ],
+      "height_mm": 45.0,
+      "footprint_mm2": 3360.0,
+      "volume_mm3": 30953.33551109808,
+      "surface_area_mm2": 13785.928996828876,
+      "surface_area_to_volume": 0.4453778169362729,
+      "bed_contact_mm2": 3253.715970512429,
+      "contact_ratio": 0.9683678483667943,
+      "zmin": 0.0,
+      "watertight": true
+    },
+    {
+      "label": "clip",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/swivel_clevis/archive/20261215T025405-3fb600e9-2f93243c/exports/stl/arm.stl",
+      "triangle_count": 360,
+      "extents_mm": [
+        64.0,
+        16.0,
+        8.0
+      ],
+      "height_mm": 8.0,
+      "footprint_mm2": 1024.0,
+      "volume_mm3": 7512.604090097815,
+      "surface_area_mm2": 3211.388334978401,
+      "surface_area_to_volume": 0.4274667340997319,
+      "bed_contact_mm2": 939.0755112622268,
+      "contact_ratio": 0.9170659289670183,
+      "zmin": 18.350000381469727,
+      "watertight": true
+    },
+    {
+      "label": "clip",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/swivel_clevis/archive/20261215T025405-3fb600e9-2f93243c/exports/stl/base.stl",
+      "triangle_count": 1220,
+      "extents_mm": [
+        70.0,
+        44.0,
+        18.0
+      ],
+      "height_mm": 18.0,
+      "footprint_mm2": 3080.0,
+      "volume_mm3": 22162.46559570445,
+      "surface_area_mm2": 8652.572506427088,
+      "surface_area_to_volume": 0.39041560917771434,
+      "bed_contact_mm2": 2893.925019929415,
+      "contact_ratio": 0.9395860454316283,
+      "zmin": -7.771561172376096e-16,
+      "watertight": true
+    },
+    {
+      "label": "handle",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/grip_pull/archive/20261215T025300-2d3e42fc-7fb8fdcc/exports/stl/body.stl",
+      "triangle_count": 812,
+      "extents_mm": [
+        96.0,
+        22.0,
+        12.0
+      ],
+      "height_mm": 12.0,
+      "footprint_mm2": 2112.0,
+      "volume_mm3": 23494.867497665575,
+      "surface_area_mm2": 7417.669386445575,
+      "surface_area_to_volume": 0.31571445921891605,
+      "bed_contact_mm2": 1957.9001975265446,
+      "contact_ratio": 0.9270360783743109,
+      "zmin": -7.771561172376096e-16,
+      "watertight": true
+    },
+    {
+      "label": "handle",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/grip_pull/archive/20261215T025300-2d3e42fc-7fb8fdcc/exports/stl/grip.stl",
+      "triangle_count": 12,
+      "extents_mm": [
+        63.70000076293945,
+        11.699999809265137,
+        2.0
+      ],
+      "height_mm": 2.0,
+      "footprint_mm2": 745.2899967765807,
+      "volume_mm3": 1490.5799935531613,
+      "surface_area_mm2": 1792.1799958419797,
+      "surface_area_to_volume": 1.20233734760513,
+      "bed_contact_mm2": 745.2899967765807,
+      "contact_ratio": 1.0,
+      "zmin": 10.399999618530273,
+      "watertight": true
+    },
+    {
+      "label": "enclosure",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/lidded_enclosure/archive/20261215T025258-70162b32-79c45553/exports/stl/box.stl",
+      "triangle_count": 236,
+      "extents_mm": [
+        100.0,
+        76.4000015258789,
+        36.0
+      ],
+      "height_mm": 36.0,
+      "footprint_mm2": 7640.000152587891,
+      "volume_mm3": 41977.95792635169,
+      "surface_area_mm2": 37068.359231401526,
+      "surface_area_to_volume": 0.8830434128414769,
+      "bed_contact_mm2": 7101.294834778004,
+      "contact_ratio": 0.9294888341556627,
+      "zmin": 0.0,
+      "watertight": true
+    },
+    {
+      "label": "enclosure",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/lidded_enclosure/archive/20261215T025258-70162b32-79c45553/exports/stl/lid.stl",
+      "triangle_count": 108,
+      "extents_mm": [
+        100.0,
+        81.0999984741211,
+        21.700000762939453
+      ],
+      "height_mm": 21.700000762939453,
+      "footprint_mm2": 8109.999847412109,
+      "volume_mm3": 44654.535277252144,
+      "surface_area_mm2": 18272.520564727776,
+      "surface_area_to_volume": 0.4091974186110529,
+      "bed_contact_mm2": 7257.399948120117,
+      "contact_ratio": 0.8948705406493866,
+      "zmin": 17.200000762939453,
+      "watertight": true
+    },
+    {
+      "label": "tray",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/rounded_tray/archive/20261215T025253-5a068b63-970130a0/exports/stl/tray.stl",
+      "triangle_count": 1748,
+      "extents_mm": [
+        140.0,
+        90.0,
+        32.0
+      ],
+      "height_mm": 32.0,
+      "footprint_mm2": 12600.0,
+      "volume_mm3": 54810.51525562451,
+      "surface_area_mm2": 50322.57660025923,
+      "surface_area_to_volume": 0.9181190208770252,
+      "bed_contact_mm2": 12299.696882705932,
+      "contact_ratio": 0.9761664192623756,
+      "zmin": -7.771561172376096e-16,
+      "watertight": true
+    },
+    {
+      "label": "tray",
+      "evaluation_class": "REAL_GEOMETRY_SYNTHETIC_EVALUATION",
+      "path": "projects/samples/rounded_tray/archive/20261215T025356-bfa8ba1b-a479ac8b/exports/stl/tray.stl",
+      "triangle_count": 1748,
+      "extents_mm": [
+        140.0,
+        90.0,
+        32.0
+      ],
+      "height_mm": 32.0,
+      "footprint_mm2": 12600.0,
+      "volume_mm3": 54810.51525562451,
+      "surface_area_mm2": 50322.57660025923,
+      "surface_area_to_volume": 0.9181190208770252,
+      "bed_contact_mm2": 12299.696882705932,
+      "contact_ratio": 0.9761664192623756,
+      "zmin": -7.771561172376096e-16,
+      "watertight": true
+    }
+  ],
+  "missing": [
+    {
+      "label": "stand",
+      "project": "projects/demos/adjustable_device_stand",
+      "reason": "no_stl_found"
+    },
+    {
+      "label": "organizer",
+      "project": "projects/demos/modular_organizer",
+      "reason": "no_stl_found"
+    },
+    {
+      "label": "clamp",
+      "project": "projects/demos/sliding_dovetail_clamp",
+      "reason": "no_stl_found"
+    },
+    {
+      "label": "vase",
+      "project": "projects/demos/twisted_ribbed_vase",
+      "reason": "no_stl_found"
+    },
+    {
+      "label": "controller_stand",
+      "project": "projects/demos/xbox_controller_stand",
+      "reason": "no_stl_found"
+    }
+  ],
+  "count": 10,
+  "note": "Geometry features are measured from repository meshes. Manufacturing outcomes remain synthetic because cloud execution cannot run Bambu Studio."
+}

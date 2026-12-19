@@ -1,8 +1,7 @@
 """COST_AWARE_HIERARCHICAL_PAIRWISE adapter.
 
 Invokes the real ``select_hierarchical_pairwise`` with ``cost_fn`` wired ONLY to
-``service.predict_cost`` — never realized costs — and affordability checked
-through ``service.can_afford_predicted`` against the chronological ledger.
+``service.predict_cost`` — never realized costs.
 """
 from __future__ import annotations
 
@@ -14,7 +13,7 @@ from benchmarks.track8c3.adapters.base import build_pool, objective_value, selec
 from benchmarks.track8c3.evaluation_service import BudgetExhausted, EvaluationService
 
 
-def run_controlled(service: EvaluationService, problem: Any, trial_budget: int, collector) -> dict[str, Any]:
+def run_controlled(service: EvaluationService, context: Any, trial_budget: int, collector) -> dict[str, Any]:
     pool, keys = build_pool(service)
 
     def evaluate(index: int) -> float:

@@ -53,10 +53,8 @@ def test_invariant_category_registry_is_complete():
 def test_external_b1_b6_mutations_are_rejected_by_production_contracts(tmp_path, spec):
     def mutate(observations):
         spec["apply"](observations)
-        if spec["mutation_id"] == "B6":
-            # The strengthened valid fixture adds a redundant max_budget_s field that
-            # did not exist in the original external review fixture.
-            observations["max_budget_s"] = 1.0
+        # Original external mutations are applied without rewriting additional fields.
+        # B6 mutates only expense_budgets_s; contradictory max_budget_s must be rejected.
 
     evaluation = evaluate_mutated(tmp_path, spec["gate_id"], mutate)
     assert evaluation.status == "INVALID_EVIDENCE"

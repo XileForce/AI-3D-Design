@@ -9,7 +9,7 @@ from benchmarks.track8c3.adapters.base import build_pool, evaluate_index, select
 from benchmarks.track8c3.evaluation_service import EvaluationService
 
 
-def run_controlled(service: EvaluationService, problem: Any, trial_budget: int, collector) -> dict[str, Any]:
+def run_controlled(service: EvaluationService, context: Any, trial_budget: int, collector) -> dict[str, Any]:
     pool, keys = build_pool(service)
     result = select_hierarchical_pairwise(pool, keys, evaluate_index(service, pool), trial_budget)
     return select_result(service, pool, result, stopping="budget_or_pool")

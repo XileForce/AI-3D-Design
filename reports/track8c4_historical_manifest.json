@@ -1,0 +1,22 @@
+{
+  "comparable_manufacturing_cases_claimed_previously": 41,
+  "smoke_cases_previous": 5,
+  "historical_engine_jobs_outstanding": 43,
+  "overlap_resolution": "Do not combine 5 smoke slices and 41 historical cases into an assumed 46-case population. Smoke probes and historical qualification remain separate populations.",
+  "f1_rejection_cases": "original F-1 typed rejection cases remain a separate regression population",
+  "handle_regression": "contoured-handle regression remains a separate population",
+  "populations": {
+    "smoke": {
+      "count": 5,
+      "status": "SEPARATE_FROM_HISTORICAL"
+    },
+    "historical_comparable": {
+      "count": 41,
+      "status": "PENDING_WORKSTATION"
+    },
+    "historical_engine_jobs": {
+      "count": 43,
+      "status": "PENDING_REPLAY"
+    }
+  }
+}

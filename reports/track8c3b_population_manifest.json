@@ -1,0 +1,61 @@
+{
+  "development": {
+    "instances": 3000,
+    "unique_problem_inputs": 3000,
+    "unique_meaningful_geometry_features": 2901,
+    "unique_manufacturing_briefs": 3000,
+    "unique_material_configurations": 6,
+    "unique_eligible_candidate_domains": 51,
+    "unique_candidate_pools": 51,
+    "unique_hidden_outcome_realizations": 3000,
+    "identity_definition": "observable brief + geometry features + material/nozzle + baseline configuration; seed and instance id excluded",
+    "kind": "enriched"
+  },
+  "validation": {
+    "instances": 3000,
+    "unique_problem_inputs": 3000,
+    "unique_meaningful_geometry_features": 2901,
+    "unique_manufacturing_briefs": 2999,
+    "unique_material_configurations": 6,
+    "unique_eligible_candidate_domains": 52,
+    "unique_candidate_pools": 52,
+    "unique_hidden_outcome_realizations": 3000,
+    "identity_definition": "observable brief + geometry features + material/nozzle + baseline configuration; seed and instance id excluded",
+    "kind": "enriched"
+  },
+  "confirmation": {
+    "instances": 6000,
+    "unique_problem_inputs": 6000,
+    "unique_meaningful_geometry_features": 5801,
+    "unique_manufacturing_briefs": 6000,
+    "unique_material_configurations": 6,
+    "unique_eligible_candidate_domains": 59,
+    "unique_candidate_pools": 59,
+    "unique_hidden_outcome_realizations": 6000,
+    "identity_definition": "observable brief + geometry features + material/nozzle + baseline configuration; seed and instance id excluded",
+    "kind": "enriched"
+  },
+  "stress": {
+    "instances": 1200,
+    "unique_problem_inputs": 1200,
+    "unique_meaningful_geometry_features": 1161,
+    "unique_manufacturing_briefs": 1200,
+    "unique_material_configurations": 6,
+    "unique_eligible_candidate_domains": 45,
+    "unique_candidate_pools": 45,
+    "unique_hidden_outcome_realizations": 1200,
+    "identity_definition": "observable brief + geometry features + material/nozzle + baseline configuration; seed and instance id excluded",
+    "kind": "enriched"
+  },
+  "confirmation_historical_compatible": {
+    "instances": 6000,
+    "unique_problem_inputs": 5801,
+    "unique_meaningful_geometry_features": 5801,
+    "unique_manufacturing_briefs": 9,
+    "unique_material_configurations": 2,
+    "unique_eligible_candidate_domains": 6,
+    "unique_candidate_pools": 6,
+    "unique_hidden_outcome_realizations": 6000,
+    "identity_definition": "observable brief + geometry features + material/nozzle + baseline configuration; seed and instance id excluded"
+  }
+}
