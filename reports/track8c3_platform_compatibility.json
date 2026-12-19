@@ -1,0 +1,121 @@
+{
+  "generated_at_utc": "2026-12-19T06:46:14Z",
+  "host_platform": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.13.5",
+  "python_executable": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+  "import_checks_winreg_blocked": [
+    {
+      "module": "studio.evidence",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.219
+    },
+    {
+      "module": "studio.optimizer",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.354
+    },
+    {
+      "module": "studio.optimizer.router",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.351
+    },
+    {
+      "module": "studio.optimizer.space",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.358
+    },
+    {
+      "module": "studio.bambu",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.191
+    },
+    {
+      "module": "studio.slicer",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.198
+    },
+    {
+      "module": "studio.revisions",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.117
+    },
+    {
+      "module": "studio.observation.health",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.302
+    },
+    {
+      "module": "studio.resources",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.113
+    },
+    {
+      "module": "benchmarks.track7e2",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.074
+    },
+    {
+      "module": "benchmarks.track8c2",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.066
+    },
+    {
+      "module": "benchmarks.track8c3",
+      "exit_code": 0,
+      "imported": true,
+      "stderr_tail": "",
+      "duration_s": 0.062
+    }
+  ],
+  "all_imports_ok_without_winreg": true,
+  "registry_discovery_graceful_without_winreg": {
+    "exit_code": 0,
+    "graceful": true,
+    "stderr_tail": ""
+  },
+  "portable_interpreter_audit": {
+    "verifier_mutation_testing_uses_sys_executable": true,
+    "hardcoded_windows_interpreter_references": [],
+    "clean": true
+  },
+  "ci_workflow_audit": {
+    "exists": true,
+    "checks": {
+      "ubuntu_latest": true,
+      "windows_latest": true,
+      "cross_platform_import_check": true,
+      "evidence_regression": true,
+      "cross_field_regression": true,
+      "deterministic_mutations": true,
+      "verifier_mutation_testing": true
+    },
+    "matrix_complete": true,
+    "hosted_actions_executed": false,
+    "note": "Hosted GitHub Actions was NOT executed locally; this audit verifies workflow file content only."
+  },
+  "ci_executed_on_hosted_runners": false,
+  "duration_s": 2.602,
+  "overall_ok": true
+}

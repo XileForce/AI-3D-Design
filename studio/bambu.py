@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import winreg
+import sys
 from pathlib import Path
 
 from studio.paths import printer_dir, workspace_root
@@ -16,6 +16,12 @@ HOST_NOTE = "Bambu Studio is launched on this computer only. No print job is sen
 
 def _registry_candidates() -> list[tuple[Path, str]]:
     found: list[tuple[Path, str]] = []
+    if sys.platform != "win32":
+        return found
+    try:
+        import winreg
+    except ImportError:
+        return found
     roots = (
         (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
         (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
@@ -68,21 +74,34 @@ def _configured_path() -> Path | None:
     return None
 
 
-def discover_studio() -> dict[str, str | None]:
-    """Locate the installed Bambu Studio executable and its version string."""
+def discover_studio(*, allow_fallback: bool | None = None) -> dict[str, str | None]:
+    """Locate the installed Bambu Studio executable and its version string.
+
+    An explicitly configured executable (``BAMBU_STUDIO_EXE`` or
+    ``printer/local.json``) is authoritative: when it is missing the search
+    does not silently fall back to another installation, because the executable
+    identity is part of qualification evidence. Fallback to default install
+    locations and registry discovery applies only when nothing was configured.
+    ``allow_fallback=False`` (or env ``BAMBU_STUDIO_DISABLE_FALLBACK``) is an
+    explicit isolation policy that disables default/registry discovery even
+    when nothing is configured.
+    """
+    if allow_fallback is None:
+        allow_fallback = os.environ.get("BAMBU_STUDIO_DISABLE_FALLBACK", "").strip().lower() not in {"1", "true", "yes", "on"}
     candidates: list[Path] = []
     configured = _configured_path()
+    version = ""
     if configured is not None:
         candidates.append(configured)
-    candidates.append(Path(r"C:\Program Files\Bambu Studio\bambu-studio.exe"))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        candidates.append(Path(local_app) / "Programs" / "Bambu Studio" / "bambu-studio.exe")
-    version = ""
-    for exe, registry_version in _registry_candidates():
-        candidates.append(exe)
-        if registry_version and not version:
-            version = registry_version
+    elif allow_fallback:
+        candidates.append(Path(r"C:\Program Files\Bambu Studio\bambu-studio.exe"))
+        local_app = os.environ.get("LOCALAPPDATA")
+        if local_app:
+            candidates.append(Path(local_app) / "Programs" / "Bambu Studio" / "bambu-studio.exe")
+        for exe, registry_version in _registry_candidates():
+            candidates.append(exe)
+            if registry_version and not version:
+                version = registry_version
     seen: set[str] = set()
     for candidate in candidates:
         key = str(candidate).lower()

@@ -4,14 +4,20 @@ on:
   push:
     paths:
       - "studio/evidence/**"
+      - "studio/bambu.py"
       - "benchmarks/track8c2/**"
+      - "benchmarks/track8c3/**"
       - "tests/evidence/**"
+      - "tests/test_bambu_discovery.py"
       - ".github/workflows/verify-evidence.yml"
   pull_request:
     paths:
       - "studio/evidence/**"
+      - "studio/bambu.py"
       - "benchmarks/track8c2/**"
+      - "benchmarks/track8c3/**"
       - "tests/evidence/**"
+      - "tests/test_bambu_discovery.py"
       - ".github/workflows/verify-evidence.yml"
 
 permissions:
@@ -19,9 +25,13 @@ permissions:
 
 jobs:
   evidence-verification:
-    name: Independent evidence verification
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: Evidence verification (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,9 +48,24 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install hypothesis==6.170.0
 
+      - name: Verify cross-platform imports without winreg
+        run: |
+          python -c "import sys; sys.modules['winreg']=None; import importlib; [importlib.import_module(m) for m in ('studio.evidence','studio.optimizer','studio.optimizer.router','studio.optimizer.space','studio.bambu','benchmarks.track7e2','benchmarks.track8c2','benchmarks.track8c3')]; print('CROSS_PLATFORM_IMPORTS_OK')"
+
       - name: Run evidence regression tests
         run: python -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py -q
+
+      - name: Run cross-field invariant regression tests
+        run: python -m pytest tests/evidence/test_cross_field_invariants.py -q
 
       - name: Run deterministic negative acceptance suite
         run: python -m studio.cli verify mutations --json
 
+      - name: Run deterministic mutation benchmark
+        run: python benchmarks/track8c2/deterministic_mutations.py
+
+      - name: Run portable verifier source mutation testing
+        run: python benchmarks/track8c2/verifier_mutation_testing.py
+
+      - name: Run platform compatibility check
+        run: python benchmarks/track8c3/check_platform_compatibility.py --skip-ci-check

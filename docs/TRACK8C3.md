@@ -38,6 +38,17 @@ The reproduction writes `reports/track8c3_external_mutation_reproduction.json`. 
 
 `benchmarks/track8c3/verify_external_repairs.py` reruns the original external mutation population through the repaired production strict CLI and writes `reports/track8c3_external_mutation_repair.json`. `benchmarks/track8c3/cross_field_mutations.py` writes `reports/track8c3_cross_field_mutations.json` for a 52-case campaign spanning all ten reusable invariant categories. Engineering details and positive-fixture migration notes are documented in `docs/TRACK8C3_VERIFICATION_REPAIRS.md`.
 
+## Milestone 8C.3C platform compatibility and regression repair evidence
+
+Phase D (Linux/Windows compatibility) is documented in `docs/TRACK8C3_PLATFORM_COMPATIBILITY.md` with machine-checked evidence in `reports/track8c3_platform_compatibility.json`: lazy `winreg` import in `studio/bambu.py`, portable `sys.executable` subprocess execution, and an ubuntu/windows CI matrix (hosted execution NOT performed locally).
+
+Phase E (regression repair) evidence is in `reports/track8c3_regression_results.json` and `reports/track8c3_regression_performance.json`:
+
+- E1 root cause: bare `petg` correctly resolves to the Generic PETG family default (never silently substituted with Bambu PETG HF); the Track 5C fixture only installed the Bambu PETG HF preset. Fixed by adding the distinct `Generic PETG @BBL H2D.json` fixture. Both material identities remain strictly separate.
+- E2 root cause: an explicitly configured-but-missing Bambu Studio executable silently fell back to the real workstation installation, corrupting executable identity evidence. `discover_studio` now treats explicit configuration as authoritative, preserves fallback only when nothing is configured, and provides `BAMBU_STUDIO_DISABLE_FALLBACK` / `allow_fallback=False` as the explicit isolation policy. 8 discovery isolation tests in `tests/test_bambu_discovery.py`.
+- E3 root cause: the 222-job qualification campaign recomputed deterministic geometry printability analysis once per project directory per engine arm. `studio/assessment.py` already had a content-addressed cache keyed by geometry sha + full configuration; it is now shareable across projects via `STUDIO_SHARED_ASSESSMENT_CACHE`, and the harness uses a per-campaign shared cache. A fast representative smoke-mode interruption-recovery test (7 jobs, <30s) runs in the ordinary suite; the complete 222-job checkpoint-recovery tests carry `@pytest.mark.extended` (registered in `pytest.ini`) and both pass (352.03s and 622.73s measured).
+- Test isolation repair: `test_bambu_discovery.py` initially wrote to the real workstation `printer/local.json` because `printer_dir()` is repo-rooted and unaffected by APPDATA redirection. The pollution was removed (the file never existed before this session; creation timestamp evidence), and the test now redirects `printer_dir` into tmp storage.
+
 ## Scope
 
 Track 8C.3 covers:

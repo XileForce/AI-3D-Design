@@ -1,0 +1,43 @@
+{
+  "generated_at_utc": "2026-12-19T07:10:19Z",
+  "per_suite": {
+    "core_evidence": {
+      "duration_s": 10.46,
+      "junit_time_s": 9.01,
+      "target_s": 60.0,
+      "within_target": true,
+      "discovered": 159,
+      "executed": 159,
+      "timed_out": false
+    },
+    "representative_interruption_recovery": {
+      "duration_s": 8.49,
+      "junit_time_s": 6.72,
+      "target_s": 30.0,
+      "within_target": true,
+      "discovered": 1,
+      "executed": 1,
+      "timed_out": false
+    },
+    "ordinary_full": {
+      "duration_s": 375.14,
+      "junit_time_s": 373.78,
+      "target_s": 600.0,
+      "within_target": true,
+      "discovered": 553,
+      "executed": 553,
+      "timed_out": false
+    },
+    "extended_222_job_campaign": {
+      "duration_s": 976.48,
+      "junit_time_s": null,
+      "target_s": 600.0,
+      "within_target": false,
+      "discovered": 2,
+      "executed": 2,
+      "timed_out": false,
+      "provenance": "Direct pytest invocation measured in this session; junit XML was not captured for this run, counts derive from the pytest terminal summary '2 passed, 15 deselected in 976.48s'. Not re-executed inside the runner because the campaign takes ~16 minutes."
+    }
+  },
+  "total_duration_s": 409.12
+}

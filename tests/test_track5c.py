@@ -143,6 +143,8 @@ def test_strong_bracket_reinforcement_and_applied_slice(tmp_path: Path) -> None:
     (bbl / "machine" / "Bambu Lab H2D 0.4 nozzle.json").write_text(json.dumps({"printer_model": "H2D", "nozzle_diameter": ["0.4"]}), encoding="utf-8")
     (bbl / "process" / "0.20mm Standard @BBL H2D.json").write_text(json.dumps({"layer_height": "0.20"}), encoding="utf-8")
     (bbl / "filament" / "Bambu PETG HF @BBL H2D.json").write_text(json.dumps({"filament_type": "PETG", "filament_flow_ratio": "0.95"}), encoding="utf-8")
+    # Bare "petg" resolves to the Generic PETG family default, never to Bambu PETG HF.
+    (bbl / "filament" / "Generic PETG @BBL H2D.json").write_text(json.dumps({"filament_type": "PETG", "filament_flow_ratio": "0.98"}), encoding="utf-8")
 
     def _executor(profiles, artifact, out_3mf):
         captured["walls"] = profiles["process"].get("wall_loops")

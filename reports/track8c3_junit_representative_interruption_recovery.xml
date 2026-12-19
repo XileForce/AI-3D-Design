@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="6.724" timestamp="2026-12-18T23:03:44.786220-08:00" hostname="Ryans-PC"><testcase classname="tests.test_track7e1_harness" name="test_smoke_three_interruptions_match_uninterrupted" time="5.291" /></testsuite></testsuites>

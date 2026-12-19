@@ -400,25 +400,39 @@ def run_harness(report_path: Path, mode: str = "preflight", *, resume=False, pop
     state["pending"] = [j["id"] for j in jobs if not _revalidate(state["completed"].get(j["id"], {}))]
     _write(state_path, state)
     resumed = len(jobs) - len(state["pending"])
-    with simulated_slicer_process(popen) if popen is not None else nullcontext():
-        for job in jobs:
-            job_id = job["id"]
-            if job_id not in state["pending"]:
-                continue
-            try:
-                row = _execute(job, work / "projects", kind)
-            except Exception as exc:
-                row = {**job, "passed": False, "error": str(exc), "invocations": 0, "execution_kind": kind}
-            state["completed"].pop(job_id, None)
-            state["failed"].pop(job_id, None)
-            state["completed" if row["passed"] else "failed"][job_id] = row
-            state["pending"].remove(job_id)
-            state["attempts"][job_id] = 1 + state["attempts"].get(job_id, 0)
-            state["session_invocations"] += row["invocations"]
-            state["cumulative_invocations"] += row["invocations"]
-            _write(state_path, state)
-            if after_job:
-                after_job(row)
+    # Share the deterministic content-addressed assessment cache across jobs in
+    # this campaign: identical geometry+configuration inputs are analyzed once
+    # instead of once per engine arm, without changing any job's inputs.
+    previous_cache_env = os.environ.get("STUDIO_SHARED_ASSESSMENT_CACHE")
+    # An externally provided cache root is honored so separate campaigns over
+    # identical immutable inputs reuse the same content-addressed results.
+    shared_cache = Path(previous_cache_env) if previous_cache_env else work / "shared_assessment_cache"
+    os.environ["STUDIO_SHARED_ASSESSMENT_CACHE"] = str(shared_cache)
+    try:
+        with simulated_slicer_process(popen) if popen is not None else nullcontext():
+            for job in jobs:
+                job_id = job["id"]
+                if job_id not in state["pending"]:
+                    continue
+                try:
+                    row = _execute(job, work / "projects", kind)
+                except Exception as exc:
+                    row = {**job, "passed": False, "error": str(exc), "invocations": 0, "execution_kind": kind}
+                state["completed"].pop(job_id, None)
+                state["failed"].pop(job_id, None)
+                state["completed" if row["passed"] else "failed"][job_id] = row
+                state["pending"].remove(job_id)
+                state["attempts"][job_id] = 1 + state["attempts"].get(job_id, 0)
+                state["session_invocations"] += row["invocations"]
+                state["cumulative_invocations"] += row["invocations"]
+                _write(state_path, state)
+                if after_job:
+                    after_job(row)
+    finally:
+        if previous_cache_env is None:
+            os.environ.pop("STUDIO_SHARED_ASSESSMENT_CACHE", None)
+        else:
+            os.environ["STUDIO_SHARED_ASSESSMENT_CACHE"] = previous_cache_env
     runs = [{**state["completed"].get(j["id"], state["failed"].get(j["id"]))} for j in jobs]
     failed = any(not row["passed"] and not row.get("unavailable") for row in runs)
     incomplete = not runs or any(row.get("unavailable") and not row["optional"] for row in runs)

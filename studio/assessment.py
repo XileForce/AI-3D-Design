@@ -1,6 +1,7 @@
 """Geometry-bound evidence shared by planning, staged candidates and final slicing."""
 import hashlib
 import json
+import os
 import time
 import uuid
 from pathlib import Path
@@ -97,7 +98,15 @@ def assess(project: Path, path: Path, sha, config):
     policy = config.get("support_policy", "automatic")
     objective = config.get("objective", "balanced")
     key = digest([VERSION, sha, nozzle, material, layer, policy, objective, config.get("filament_variant")])
-    cache = project / ".cache" / "assessment" / (key + ".json")
+    # The assessment is a deterministic pure function of its key inputs. When
+    # STUDIO_SHARED_ASSESSMENT_CACHE is set, the content-addressed cache is
+    # shared across projects so identical geometry+config inputs are analyzed
+    # once instead of once per project directory.
+    shared_root = os.environ.get("STUDIO_SHARED_ASSESSMENT_CACHE")
+    if shared_root:
+        cache = Path(shared_root) / (key + ".json")
+    else:
+        cache = project / ".cache" / "assessment" / (key + ".json")
     if cache.is_file():
         try:
             result = json.loads(cache.read_text(encoding="utf8"))
