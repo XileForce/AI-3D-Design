@@ -1,0 +1,408 @@
+{
+  "all_passed": true,
+  "control_count": 44,
+  "controls": [
+    {
+      "actual_status": "PASS",
+      "capability": "evidence_integrity",
+      "control_id": "valid_a",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "A",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "evidence_provenance",
+      "control_id": "valid_b",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "B",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "negative_acceptance",
+      "control_id": "valid_c",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "C",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "observer_lifecycle",
+      "control_id": "valid_d",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "D",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "live_camera",
+      "control_id": "valid_e",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "inspection_queue_durability",
+      "control_id": "valid_f",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "F",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "gaming_deferral",
+      "control_id": "valid_g",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "G",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_inference",
+      "control_id": "valid_h",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "http_physical_feedback",
+      "control_id": "valid_i",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "I",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "browser_workflow",
+      "control_id": "valid_j",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "J",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_generators",
+      "control_id": "valid_k",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "K",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_hybrid_reference",
+      "control_id": "valid_l",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "L",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_matched_trials",
+      "control_id": "valid_m",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "M",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_matched_expense",
+      "control_id": "valid_n",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "N",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_quantity",
+      "control_id": "valid_o",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "O",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "optimizer_confirmation_6000",
+      "control_id": "valid_p",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "P",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "historical_7d3_qualification",
+      "control_id": "valid_q",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "Q",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "real_slicing_pairwise",
+      "control_id": "valid_r",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "R",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "effective_settings_verification",
+      "control_id": "valid_s",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "S",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "contoured_handle_regression",
+      "control_id": "valid_t",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "T",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "f1_typed_rejection",
+      "control_id": "valid_u",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "U",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "bed_arrangement",
+      "control_id": "valid_v",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "V",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "advanced_settings",
+      "control_id": "valid_w",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "W",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "physical_experience_isolation",
+      "control_id": "valid_x",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "X",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "production_safety_defaults",
+      "control_id": "valid_y",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "Y",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "real_physical_print_lifecycle",
+      "control_id": "valid_z",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "Z",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "live_telemetry",
+      "control_id": "valid_e1",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E1",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "real_camera_acquisition",
+      "control_id": "valid_e2",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E2",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "valid_image_decoding",
+      "control_id": "valid_e3",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E3",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "persistent_camera_storage",
+      "control_id": "valid_e4",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E4",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "frame_occurrence_association",
+      "control_id": "valid_e5",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "E5",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_model_discovery",
+      "control_id": "valid_h1",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H1",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_model_execution",
+      "control_id": "valid_h2",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H2",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_structured_output",
+      "control_id": "valid_h3",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H3",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_camera_inference",
+      "control_id": "valid_h4",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H4",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_automatic_observer_inspection",
+      "control_id": "valid_h5",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H5",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_temporal_inspection",
+      "control_id": "valid_h6",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H6",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "vision_calibrated_detection",
+      "control_id": "valid_h7",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "H7",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "real_slicing_smoke",
+      "control_id": "valid_r_smoke",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "R_SMOKE",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS_WITH_LIMITATIONS",
+      "capability": "live_camera",
+      "control_id": "limited_e_private_frame",
+      "expected_status": "PASS_WITH_LIMITATIONS",
+      "finding_codes": [],
+      "gate_id": "E",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS_WITH_LIMITATIONS",
+      "capability": "vision_inference",
+      "control_id": "limited_h_single_frame",
+      "expected_status": "PASS_WITH_LIMITATIONS",
+      "finding_codes": [],
+      "gate_id": "H",
+      "passed": true
+    },
+    {
+      "actual_status": "PENDING_REAL_PHYSICAL_PRINT",
+      "capability": "real_physical_print_lifecycle",
+      "control_id": "pending_z_missing_physical",
+      "expected_status": "PENDING_REAL_PHYSICAL_PRINT",
+      "finding_codes": [
+        "MISSING_CAPABILITY_RECEIPT"
+      ],
+      "gate_id": "Z",
+      "passed": true
+    },
+    {
+      "actual_status": "FAIL",
+      "capability": "evidence_integrity",
+      "control_id": "failure_a_execution_failed",
+      "expected_status": "FAIL",
+      "finding_codes": [
+        "EXECUTION_DID_NOT_SUCCEED"
+      ],
+      "gate_id": "A",
+      "passed": true
+    },
+    {
+      "actual_status": "PASS",
+      "capability": "evidence_provenance",
+      "control_id": "compatible_v1_provenance",
+      "expected_status": "PASS",
+      "finding_codes": [],
+      "gate_id": "B",
+      "passed": true
+    }
+  ],
+  "passed_count": 44,
+  "schema": "ai3d.track8c2.positive_controls.v1"
+}

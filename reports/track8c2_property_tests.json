@@ -1,0 +1,73 @@
+{
+  "all_passed": true,
+  "configured_examples_per_property": 550,
+  "meets_minimum_examples": true,
+  "minimum_examples_required": 5000,
+  "properties": [
+    {
+      "error": null,
+      "examples": 550,
+      "property": "evidence_weakening",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "contradiction",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "duplicate_invariance",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "ordering_invariance",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "campaign_isolation",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "identity_preservation",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "metric_consistency",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "physical_evidence_isolation",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "safety_monotonicity",
+      "violations": 0
+    },
+    {
+      "error": null,
+      "examples": 550,
+      "property": "missing_data_behavior",
+      "violations": 0
+    }
+  ],
+  "property_count": 10,
+  "runtime_s": 4.353600500005996,
+  "schema": "ai3d.track8c2.property_tests.v1",
+  "total_examples": 5500,
+  "violations": 0
+}
