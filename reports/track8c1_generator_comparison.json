@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "real_generators_invoked": [
+    "studio.optimizer.search.propose_candidates",
+    "studio.optimizer.generator.generate_hierarchical_candidates"
+  ],
+  "capacities": [
+    4,
+    8,
+    12,
+    18,
+    32,
+    64
+  ],
+  "rows": [
+    {
+      "capacity": 4,
+      "legacy_mean_gen_regret": 0.38145,
+      "hierarchical_mean_gen_regret": 0.34419,
+      "legacy_mean_unique": 4.0,
+      "hierarchical_mean_unique": 4.0,
+      "legacy_mean_gen_ms": 0.44,
+      "hierarchical_mean_gen_ms": 0.751
+    },
+    {
+      "capacity": 8,
+      "legacy_mean_gen_regret": 0.39521,
+      "hierarchical_mean_gen_regret": 0.15489,
+      "legacy_mean_unique": 5.0,
+      "hierarchical_mean_unique": 8.0,
+      "legacy_mean_gen_ms": 0.369,
+      "hierarchical_mean_gen_ms": 0.615
+    },
+    {
+      "capacity": 12,
+      "legacy_mean_gen_regret": 0.40644,
+      "hierarchical_mean_gen_regret": 0.12821,
+      "legacy_mean_unique": 5.0,
+      "hierarchical_mean_unique": 12.0,
+      "legacy_mean_gen_ms": 0.399,
+      "hierarchical_mean_gen_ms": 0.706
+    },
+    {
+      "capacity": 18,
+      "legacy_mean_gen_regret": 0.38215,
+      "hierarchical_mean_gen_regret": 0.06827,
+      "legacy_mean_unique": 5.0,
+      "hierarchical_mean_unique": 18.0,
+      "legacy_mean_gen_ms": 0.475,
+      "hierarchical_mean_gen_ms": 1.618
+    },
+    {
+      "capacity": 32,
+      "legacy_mean_gen_regret": 0.41167,
+      "hierarchical_mean_gen_regret": 0.00375,
+      "legacy_mean_unique": 5.0,
+      "hierarchical_mean_unique": 28.83,
+      "legacy_mean_gen_ms": 0.424,
+      "hierarchical_mean_gen_ms": 2.741
+    },
+    {
+      "capacity": 64,
+      "legacy_mean_gen_regret": 0.40323,
+      "hierarchical_mean_gen_regret": 0.0,
+      "legacy_mean_unique": 5.0,
+      "hierarchical_mean_unique": 32.13,
+      "legacy_mean_gen_ms": 0.416,
+      "hierarchical_mean_gen_ms": 2.9
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "quantities": [
+    1,
+    5,
+    10,
+    25,
+    100
+  ],
+  "rows": [
+    {
+      "quantity": 1,
+      "mean_regret": 0.13716
+    },
+    {
+      "quantity": 5,
+      "mean_regret": 0.13992
+    },
+    {
+      "quantity": 10,
+      "mean_regret": 0.14174
+    },
+    {
+      "quantity": 25,
+      "mean_regret": 0.14305
+    },
+    {
+      "quantity": 100,
+      "mean_regret": 0.14383
+    }
+  ],
+  "quantity_enters_before_selection": true
+}

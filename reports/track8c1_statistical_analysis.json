@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "bootstrap_draws": 2000,
+  "engines": {
+    "hybrid_current": {
+      "mean_regret": 0.39801,
+      "median_regret": 0.37766,
+      "p90_regret": 0.61688,
+      "p95_regret": 0.69635,
+      "worst_regret": 1.13119,
+      "vs_hybrid_diff": {
+        "mean": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "pairwise": {
+      "mean_regret": 0.14315,
+      "median_regret": 0.12074,
+      "p90_regret": 0.3076,
+      "p95_regret": 0.37285,
+      "worst_regret": 0.72739,
+      "vs_hybrid_diff": {
+        "mean": -0.25485,
+        "ci95_low": -0.25929,
+        "ci95_high": -0.25041
+      }
+    },
+    "hierarchical_pairwise": {
+      "mean_regret": 0.14348,
+      "median_regret": 0.12735,
+      "p90_regret": 0.30701,
+      "p95_regret": 0.35441,
+      "worst_regret": 0.72739,
+      "vs_hybrid_diff": {
+        "mean": -0.25453,
+        "ci95_low": -0.25903,
+        "ci95_high": -0.25008
+      }
+    },
+    "cost_aware_hierarchical_pairwise": {
+      "mean_regret": 0.12202,
+      "median_regret": 0.09751,
+      "p90_regret": 0.2986,
+      "p95_regret": 0.34949,
+      "worst_regret": 0.72739,
+      "vs_hybrid_diff": {
+        "mean": -0.27598,
+        "ci95_low": -0.28017,
+        "ci95_high": -0.27175
+      }
+    },
+    "extra_trees_smbo": {
+      "mean_regret": 0.11138,
+      "median_regret": 0.08712,
+      "p90_regret": 0.27101,
+      "p95_regret": 0.33859,
+      "worst_regret": 0.72739,
+      "vs_hybrid_diff": {
+        "mean": -0.28663,
+        "ci95_low": -0.29101,
+        "ci95_high": -0.28245
+      }
+    },
+    "random_feasible": {
+      "mean_regret": 0.15732,
+      "median_regret": 0.12012,
+      "p90_regret": 0.37966,
+      "p95_regret": 0.45678,
+      "worst_regret": 0.92057,
+      "vs_hybrid_diff": {
+        "mean": -0.24069,
+        "ci95_low": -0.24533,
+        "ci95_high": -0.23612
+      }
+    }
+  },
+  "elapsed_s": 19.93
+}

@@ -1,0 +1,7 @@
+{
+  "mean_generation_regret": 0.0,
+  "mean_scheduling_regret": 0.14348,
+  "mean_selection_regret": 0.0,
+  "mean_total_regret": 0.14348,
+  "max_identity_error": 0.0
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "budgets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    18,
+    32
+  ],
+  "rows": [
+    {
+      "budget": 1,
+      "pairwise_mean_regret": 0.43884,
+      "hierarchical_pairwise_mean_regret": 0.43884,
+      "cost_aware_mean_regret": 0.43884
+    },
+    {
+      "budget": 2,
+      "pairwise_mean_regret": 0.39484,
+      "hierarchical_pairwise_mean_regret": 0.37739,
+      "cost_aware_mean_regret": 0.2013
+    },
+    {
+      "budget": 3,
+      "pairwise_mean_regret": 0.15375,
+      "hierarchical_pairwise_mean_regret": 0.14611,
+      "cost_aware_mean_regret": 0.14611
+    },
+    {
+      "budget": 4,
+      "pairwise_mean_regret": 0.14175,
+      "hierarchical_pairwise_mean_regret": 0.14611,
+      "cost_aware_mean_regret": 0.12211
+    },
+    {
+      "budget": 5,
+      "pairwise_mean_regret": 0.13629,
+      "hierarchical_pairwise_mean_regret": 0.13727,
+      "cost_aware_mean_regret": 0.11627
+    },
+    {
+      "budget": 6,
+      "pairwise_mean_regret": 0.13601,
+      "hierarchical_pairwise_mean_regret": 0.13716,
+      "cost_aware_mean_regret": 0.11417
+    },
+    {
+      "budget": 8,
+      "pairwise_mean_regret": 0.10786,
+      "hierarchical_pairwise_mean_regret": 0.12,
+      "cost_aware_mean_regret": 0.10535
+    },
+    {
+      "budget": 10,
+      "pairwise_mean_regret": 0.10786,
+      "hierarchical_pairwise_mean_regret": 0.10893,
+      "cost_aware_mean_regret": 0.10143
+    },
+    {
+      "budget": 12,
+      "pairwise_mean_regret": 0.10786,
+      "hierarchical_pairwise_mean_regret": 0.06407,
+      "cost_aware_mean_regret": 0.06095
+    },
+    {
+      "budget": 18,
+      "pairwise_mean_regret": 0.05169,
+      "hierarchical_pairwise_mean_regret": 0.05207,
+      "cost_aware_mean_regret": 0.0
+    },
+    {
+      "budget": 32,
+      "pairwise_mean_regret": 0.0,
+      "hierarchical_pairwise_mean_regret": 0.0,
+      "cost_aware_mean_regret": 0.0
+    }
+  ]
+}

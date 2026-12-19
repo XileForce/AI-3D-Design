@@ -1,8 +1,8 @@
 {
   "all_required_passed": false,
   "gate_counts": {
-    "INVALID_EVIDENCE": 14,
-    "PASS": 9,
+    "INVALID_EVIDENCE": 8,
+    "PASS": 15,
     "PASS_WITH_LIMITATIONS": 2,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
@@ -143,62 +143,80 @@
     {
       "capability": "optimizer_generators",
       "description": "Actual production generators benchmarked.",
-      "gate_id": "K",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-81cdd3e696e7"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "K",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_hybrid_reference",
       "description": "Actual Hybrid reference behavior exercised.",
-      "gate_id": "L",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-bbf355d1f5b1"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "L",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_matched_trials",
       "description": "Matched realized evaluations executed.",
-      "gate_id": "M",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-6c4de896a2fb"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "M",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_matched_expense",
       "description": "Matched actual expense executed.",
-      "gate_id": "N",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-abc10495d6c9"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "N",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_quantity",
       "description": "Quantity-aware optimization executed.",
-      "gate_id": "O",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-a8126b9c3f4a"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "O",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_confirmation_6000",
       "description": "Fresh 6,000-instance confirmation completed.",
-      "gate_id": "P",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-d9e9712d7796"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "P",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "historical_7d3_qualification",
@@ -309,5 +327,5 @@
   ],
   "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
   "schema_version": 1,
-  "total_receipts_read": 14
+  "total_receipts_read": 20
 }
