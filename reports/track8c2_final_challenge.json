@@ -496,10 +496,10 @@
   "pre_freeze_hardening": [
     "Gate H now rejects a model response whose disclosed model/camera occurrence identities disagree; this closes the Section 17 occurrence-association attack before fingerprint freezing."
   ],
-  "runtime_s": 0.10446899998351,
+  "runtime_s": 0.10469180002110079,
   "schema": "ai3d.track8c2.final_challenge.v1",
   "total_cases": 34,
   "unexpected_exceptions": 0,
-  "verifier_source_frozen_sha256": "f0280f95a3261f95657476d15e8c8ebcccb874389a8ec71cdf8c14c172a7eeca",
-  "verifier_source_refrozen_sha256": "f0280f95a3261f95657476d15e8c8ebcccb874389a8ec71cdf8c14c172a7eeca"
+  "verifier_source_frozen_sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25",
+  "verifier_source_refrozen_sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
 }

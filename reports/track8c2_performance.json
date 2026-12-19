@@ -1,0 +1,69 @@
+{
+  "all_scales_stream_clean": true,
+  "max_scale_duration_s": 1.5805019999970682,
+  "production_storage_touched": false,
+  "scales": [
+    {
+      "artifact_check_duration_s": 0.0184268000011798,
+      "duplicate_conflicting_count": 0,
+      "duplicate_detection_duration_s": 0.001084300020011142,
+      "duplicate_identical_count": 0,
+      "failure_reporting_overhead_s": 0.00109790000715293,
+      "invalid_receipts": 0,
+      "peak_memory_mb": 0.05722236633300781,
+      "receipt_count": 100,
+      "registry_bytes": 76936,
+      "stream_clean": true,
+      "throughput_receipts_per_s": 12173.447268077829,
+      "valid_receipts": 100,
+      "validation_duration_s": 0.008214600005885586
+    },
+    {
+      "artifact_check_duration_s": 0.018430299998726696,
+      "duplicate_conflicting_count": 0,
+      "duplicate_detection_duration_s": 0.007000999990850687,
+      "duplicate_identical_count": 0,
+      "failure_reporting_overhead_s": 0.006033000012394041,
+      "invalid_receipts": 0,
+      "peak_memory_mb": 0.3384075164794922,
+      "receipt_count": 1000,
+      "registry_bytes": 742668,
+      "stream_clean": true,
+      "throughput_receipts_per_s": 33312.457530534884,
+      "valid_receipts": 1000,
+      "validation_duration_s": 0.03001879999646917
+    },
+    {
+      "artifact_check_duration_s": 0.016987699986202642,
+      "duplicate_conflicting_count": 0,
+      "duplicate_detection_duration_s": 0.06855769999674521,
+      "duplicate_identical_count": 9,
+      "failure_reporting_overhead_s": 0.005558500008191913,
+      "invalid_receipts": 0,
+      "peak_memory_mb": 2.604189872741699,
+      "receipt_count": 10000,
+      "registry_bytes": 7426697,
+      "stream_clean": true,
+      "throughput_receipts_per_s": 64529.2014026026,
+      "valid_receipts": 10000,
+      "validation_duration_s": 0.1549685999925714
+    },
+    {
+      "artifact_check_duration_s": 0.01858360000187531,
+      "duplicate_conflicting_count": 0,
+      "duplicate_detection_duration_s": 0.6981408999999985,
+      "duplicate_identical_count": 99,
+      "failure_reporting_overhead_s": 0.005513799987966195,
+      "invalid_receipts": 0,
+      "peak_memory_mb": 29.423648834228516,
+      "receipt_count": 100000,
+      "registry_bytes": 74536726,
+      "stream_clean": true,
+      "throughput_receipts_per_s": 63271.0366707448,
+      "valid_receipts": 100000,
+      "validation_duration_s": 1.5805019999970682
+    }
+  ],
+  "schema": "ai3d.track8c2.performance.v1",
+  "synthetic_only": true
+}

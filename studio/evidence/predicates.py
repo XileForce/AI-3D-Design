@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -35,11 +36,8 @@ def is_strict_str(v: Any) -> bool:
     return isinstance(v, str)
 
 
-def parse_utc_timestamp(v: Any) -> datetime | None:
-    """Parse an ISO-8601 timestamp requiring explicit timezone information."""
-    if not isinstance(v, str) or not v.strip():
-        return None
-    text = v.strip()
+@lru_cache(maxsize=4096)
+def _parse_utc_timestamp_text(text: str) -> datetime | None:
     if text.endswith("Z"):
         text = text[:-1] + "+00:00"
     try:
@@ -49,6 +47,13 @@ def parse_utc_timestamp(v: Any) -> datetime | None:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         return None
     return parsed.astimezone(timezone.utc)
+
+
+def parse_utc_timestamp(v: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp requiring explicit timezone information."""
+    if not isinstance(v, str) or not v.strip():
+        return None
+    return _parse_utc_timestamp_text(v.strip())
 
 
 class PredicateKind(str, Enum):

@@ -202,7 +202,9 @@ def _validate_identity_and_enums(data: dict[str, Any], errors: list[str]) -> Non
         "source_fingerprint", "configuration_fingerprint", "input_fingerprint",
         "environment_fingerprint", "backend_fingerprint", "execution_status",
     ):
-        _require_nonempty_string(data, key, errors)
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"invalid_nonempty_string:{key}")
     if data.get("execution_kind") not in EXECUTION_CLASSES:
         errors.append(f"invalid_execution_kind:{data.get('execution_kind')}")
     if data.get("execution_status") not in EXECUTION_STATUSES:
@@ -236,27 +238,31 @@ def _validate_string_list(value: Any, field_name: str, errors: list[str], *, all
 
 def _validate_json_compatible(value: Any, field_name: str, errors: list[str], *, _depth: int = 0) -> None:
     """Reject non-JSON evidence values, including bytes, tuples, NaN, and infinity."""
-    if _depth > 100:
-        errors.append(f"{field_name}_too_deep")
-        return
-    if value is None or isinstance(value, bool) or is_strict_int(value) or is_strict_str(value):
-        return
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            errors.append(f"{field_name}_non_finite_number")
-        return
-    if isinstance(value, list):
-        for i, item in enumerate(value):
-            _validate_json_compatible(item, f"{field_name}_{i}", errors, _depth=_depth + 1)
-        return
-    if isinstance(value, dict):
-        for key, item in value.items():
-            if not is_strict_str(key):
-                errors.append(f"{field_name}_non_string_dict_key")
-                continue
-            _validate_json_compatible(item, f"{field_name}.{key}", errors, _depth=_depth + 1)
-        return
-    errors.append(f"{field_name}_non_json_type:{type(value).__name__}")
+    stack: list[tuple[Any, str, int]] = [(value, field_name, _depth)]
+    while stack:
+        current, name, depth = stack.pop()
+        if depth > 100:
+            errors.append(f"{name}_too_deep")
+            continue
+        if current is None or isinstance(current, bool) or (isinstance(current, int) and not isinstance(current, bool)) or isinstance(current, str):
+            continue
+        if isinstance(current, float):
+            if not math.isfinite(current):
+                errors.append(f"{name}_non_finite_number")
+            continue
+        if isinstance(current, list):
+            for index in range(len(current) - 1, -1, -1):
+                stack.append((current[index], f"{name}_{index}", depth + 1))
+            continue
+        if isinstance(current, dict):
+            items = list(current.items())
+            for key, item in reversed(items):
+                if not isinstance(key, str):
+                    errors.append(f"{name}_non_string_dict_key")
+                    continue
+                stack.append((item, f"{name}.{key}", depth + 1))
+            continue
+        errors.append(f"{name}_non_json_type:{type(current).__name__}")
 
 
 def _validate_v1(data: dict[str, Any]) -> list[str]:

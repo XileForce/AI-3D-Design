@@ -132,3 +132,16 @@ Adaptive Hybrid Manufacturing (`7d2.ahm.1`, `engine="hybrid"`) adds immutable Ma
 5. **Complete denominators:** Always include failed, blocked, and unavailable jobs in denominators; never silently drop them.
 6. **Mandatory negative acceptance:** Run `.\.venv\Scripts\python.exe -m studio.cli verify evidence --negative` and require all mutations to be detected.
 7. **Production safety defaults:** Keep production engine `Track 6C`, historical influence disabled, printer access read-only, and visual inspection advisory unless independently promoted.
+
+## Track 8C.2 independent verification contract
+
+1. Claims must be backed by actual typed executions. Self-reported booleans, presence-only fields, inferred identifiers, and unchecked summary claims never establish capability success.
+2. Independently verify acceptance with `studio.cli verify` before claiming a capability, campaign, or production promotion. Audit-only mode is a reporting mode and is not evidence correction.
+3. Use typed semantic contracts and strict validation: booleans are not integers, integers are not booleans, bytes are not strings, null is not zero, and NaN or infinity is not a measurement.
+4. Reconcile complete logical-job populations exactly, including failed, blocked, unavailable, skipped, rejected, retried, and unaccounted work in the denominator. Retries must not inflate independent completion or success counts.
+5. Enforce relevant scoped source fingerprints, runtime/configuration identity, campaign isolation, protocol chronology, and artifact checksums recomputed from disk.
+6. Maintain mandatory negative acceptance, deterministic adversarial mutations, verifier source mutation testing, property-based invariants, and final cross-field challenges. A verifier crash is never counted as mutation detection.
+7. Classify evidence honestly as `UNIT_TEST`, `INTEGRATION_TEST`, `SYNTHETIC`, `REPLAY`, `LIVE_TELEMETRY`, `LIVE_CAMERA`, `LOCAL_MODEL_INFERENCE`, `REAL_SLICER`, or `PHYSICAL_MANUFACTURING`; never substitute a weaker class for a stronger requirement.
+8. Distinguish smoke tests, probes, single-frame inference, synthetic benchmarks, and full qualification explicitly. Successful smoke evidence is a narrow finding, not population completion.
+9. Never promote a production engine, optimizer, vision capability, manufacturing policy, or safety default solely from benchmark summaries or self-generated challenge results.
+10. Fast core regression command: `.\.venv\Scripts\python.exe -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py -q`.

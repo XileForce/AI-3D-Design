@@ -58,6 +58,7 @@ from studio.evidence.reconstruction import (
     reconstruct_statistics,
 )
 from studio.evidence.redaction import redact, redact_string
+from studio.evidence.streaming import check_receipt_stream, detect_duplicate_receipts, group_receipts_by_campaign_and_job, iter_receipts_jsonl, load_receipt_document
 from studio.evidence.schema import (
     EXECUTION_CLASSES,
     EXIT_CODES,
@@ -138,6 +139,11 @@ __all__ = [
     "is_strict_number",
     "is_strict_str",
     "load_receipts",
+    "load_receipt_document",
+    "iter_receipts_jsonl",
+    "group_receipts_by_campaign_and_job",
+    "detect_duplicate_receipts",
+    "check_receipt_stream",
     "make_receipt",
     "make_receipt_v2",
     "parse_utc_timestamp",
