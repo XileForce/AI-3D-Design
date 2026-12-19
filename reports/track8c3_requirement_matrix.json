@@ -1,0 +1,407 @@
+{
+  "acceptance_gates_a_to_z": [
+    {
+      "capability": "evidence_integrity",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "A",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Evidence integrity architecture"
+    },
+    {
+      "capability": "evidence_provenance",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "B",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Evidence provenance and lineage"
+    },
+    {
+      "capability": "negative_acceptance",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "C",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Negative acceptance and mutation detection"
+    },
+    {
+      "capability": "observer_lifecycle",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "D",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Read-only observer lifecycle"
+    },
+    {
+      "capability": "live_camera",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "E",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Live camera frame capture"
+    },
+    {
+      "capability": "inspection_queue_durability",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "F",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Inspection queue durability across restart"
+    },
+    {
+      "capability": "gaming_deferral",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "G",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Observer deferral while gaming"
+    },
+    {
+      "capability": "vision_inference",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "H",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Local vision model inference"
+    },
+    {
+      "capability": "http_physical_feedback",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "I",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Concurrent physical-feedback HTTP writes"
+    },
+    {
+      "capability": "browser_workflow",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "J",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Production browser workflow"
+    },
+    {
+      "capability": "optimizer_generators",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "K",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Optimizer real generator invocation"
+    },
+    {
+      "capability": "optimizer_hybrid_reference",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "L",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Hybrid reference algorithm actually invoked"
+    },
+    {
+      "capability": "optimizer_matched_trials",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "M",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Optimizer matched evaluation budgets"
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "N",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Optimizer matched expense accounting"
+    },
+    {
+      "capability": "optimizer_quantity",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "O",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Optimizer quantity semantics"
+    },
+    {
+      "capability": "optimizer_confirmation_6000",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "P",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Optimizer 6000-instance confirmation"
+    },
+    {
+      "capability": "historical_7d3_qualification",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "Q",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Historical Track 7D.3 qualification"
+    },
+    {
+      "capability": "real_slicing_pairwise",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "R",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Real slicer pairwise qualification"
+    },
+    {
+      "capability": "effective_settings_verification",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "S",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Effective slicing settings verification"
+    },
+    {
+      "capability": "contoured_handle_regression",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "T",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Contoured handle slicing regression"
+    },
+    {
+      "capability": "f1_typed_rejection",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "U",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "F-1 typed rejection classification"
+    },
+    {
+      "capability": "bed_arrangement",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "V",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Bed arrangement comparison"
+    },
+    {
+      "capability": "advanced_settings",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "W",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Advanced slicer settings audit"
+    },
+    {
+      "capability": "physical_experience_isolation",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "X",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Physical experience isolation"
+    },
+    {
+      "capability": "production_safety_defaults",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "Y",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Production safety defaults"
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "current_status": "INHERITED_CONTRACT_EXISTS_NOT_TRACK8C3_QUALIFIED",
+      "evidence_artifact_path": null,
+      "execution": "not yet executed under a Track 8C.3 production evidence campaign",
+      "gate_id": "Z",
+      "implementation": "studio/evidence/capabilities/ (inherited Track 8C.2 contract)",
+      "title": "Real physical print lifecycle"
+    }
+  ],
+  "baseline_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85",
+  "campaign_id": "track8c3",
+  "gate_count": 26,
+  "generated_at_utc": "2026-12-19T05:56:48.272751Z",
+  "phase_count": 20,
+  "phases": [
+    {
+      "current_status": "EXECUTED_IN_8C3A",
+      "evidence_artifact_path": "reports/track8c3_baseline_audit.json; reports/track8c3_external_mutation_reproduction.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "benchmarks/track8c3/baseline_audit.py; benchmarks/track8c3/reproduce_external_mutations.py",
+      "phase": "A",
+      "requirement": "Baseline environment and external failure reproduction"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/evidence/ (planned; frozen in 8C.3A)",
+      "phase": "B",
+      "requirement": "Cross-field verifier semantic repair"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/evidence/algorithms.py; studio/optimizer/ (planned)",
+      "phase": "C",
+      "requirement": "Algorithm registration and execution trace hardening"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/optimizer/generator.py; studio/optimizer/space.py (planned)",
+      "phase": "D",
+      "requirement": "Candidate generation and eligibility evidence"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track7e2/ (planned)",
+      "phase": "E",
+      "requirement": "Controlled trial-budget evidence completion"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track7e2/; studio/optimizer/ (planned)",
+      "phase": "F",
+      "requirement": "Matched expense and chronological ledger evidence"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track7e2/; studio/optimizer/ (planned)",
+      "phase": "G",
+      "requirement": "Quantity and amortization semantics"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track7e2/; studio/evidence/ (planned)",
+      "phase": "H",
+      "requirement": "Confirmation population diversity and protocol freeze"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/evidence/reconstruction.py (planned)",
+      "phase": "I",
+      "requirement": "Statistical reconstruction and bootstrap accounting"
+    },
+    {
+      "current_status": "KNOWN_INCOMPLETE_43_JOBS",
+      "evidence_artifact_path": "reports/track8c2_metric_reconstruction.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "benchmarks/track7e/; reports/track8c2_metric_reconstruction.json",
+      "phase": "J",
+      "requirement": "Historical Track 7D.3 outstanding job closure"
+    },
+    {
+      "current_status": "KNOWN_INCOMPLETE_41_CASE_GAP",
+      "evidence_artifact_path": "reports/track8c2_metric_reconstruction.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "studio/slicer.py; benchmarks/track8c1/ (planned)",
+      "phase": "K",
+      "requirement": "Real slicing population completion"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/observation/; studio/inspection/ (planned)",
+      "phase": "L",
+      "requirement": "Observer, camera, queue, and browser evidence completion"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "studio/vision.py; studio/inspection/ (planned)",
+      "phase": "M",
+      "requirement": "Temporal and calibrated vision evidence"
+    },
+    {
+      "current_status": "PENDING_REAL_PHYSICAL_PRINT",
+      "evidence_artifact_path": null,
+      "execution": "executed or baseline-inspected",
+      "implementation": "studio/experience/; studio/observation/ (planned)",
+      "phase": "N",
+      "requirement": "Physical print lifecycle evidence"
+    },
+    {
+      "current_status": "KNOWN_FAILING_BASELINE",
+      "evidence_artifact_path": "reports/track8c2_regression_results.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "tests/test_track5c.py; tests/test_track7e1_harness.py; production implementation as applicable",
+      "phase": "O",
+      "requirement": "Regression failure repair"
+    },
+    {
+      "current_status": "KNOWN_TIMEOUT_BASELINE",
+      "evidence_artifact_path": "reports/track8c2_regression_results.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "benchmarks/track7e/harness.py; tests/test_track7e1_harness.py",
+      "phase": "P",
+      "requirement": "Track 7E.1 full-harness scalability and interruption economics"
+    },
+    {
+      "current_status": "BASELINE_MEASURED_NOT_YET_REVALIDATED",
+      "evidence_artifact_path": "reports/track8c2_performance.json",
+      "execution": "executed or baseline-inspected",
+      "implementation": "studio/evidence/streaming.py; benchmarks/track8c2/performance_benchmark.py",
+      "phase": "Q",
+      "requirement": "Streaming and large-population regression revalidation"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track8c3/ (planned)",
+      "phase": "R",
+      "requirement": "Adversarial mutation and property-test campaign"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "external reviewer workflow (planned)",
+      "phase": "S",
+      "requirement": "External independent review"
+    },
+    {
+      "current_status": "PLANNED_NOT_STARTED",
+      "evidence_artifact_path": null,
+      "execution": "planned",
+      "implementation": "benchmarks/track8c3/; docs/TRACK8C3.md (planned)",
+      "phase": "T",
+      "requirement": "Final evidence-derived publication"
+    }
+  ],
+  "registered_algorithm_count": 8,
+  "schema": "ai3d.track8c3.requirement_matrix.v1"
+}

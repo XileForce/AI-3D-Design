@@ -1,0 +1,97 @@
+{
+  "baseline_revision_matches": true,
+  "campaign_id": "track8c3",
+  "cpu": {
+    "os_cpu_count": 16,
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "quota_effective_cpus": 16,
+    "quota_source": "os.cpu_count; no process affinity or cgroup quota detected on this platform"
+  },
+  "disk_free_bytes": 210815971328,
+  "environment": {
+    "implementation": "CPython",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_executable": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+    "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "python_version_info": [
+      3,
+      13,
+      5
+    ],
+    "release": "11",
+    "system": "Windows"
+  },
+  "memory_method": "psutil",
+  "milestone_count": 11,
+  "pinned_baseline_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85",
+  "planned_milestones": [
+    {
+      "milestone": "8C.3A",
+      "objective": "Capture the baseline environment and reproduce all six external reviewer acceptance failures against the unmodified verifier."
+    },
+    {
+      "milestone": "8C.3B",
+      "objective": "Repair cross-field semantic validation without weakening positive controls or hardcoding mutation IDs."
+    },
+    {
+      "milestone": "8C.3C",
+      "objective": "Harden registered algorithm identity, source fingerprinting, and independently verifiable execution traces."
+    },
+    {
+      "milestone": "8C.3D",
+      "objective": "Instrument candidate generation, eligibility, evaluation ordering, and final selection evidence."
+    },
+    {
+      "milestone": "8C.3E",
+      "objective": "Close controlled optimizer trial-budget and expense-budget evidence gaps."
+    },
+    {
+      "milestone": "8C.3F",
+      "objective": "Complete required confirmation populations with honest diversity and statistical reconstruction."
+    },
+    {
+      "milestone": "8C.3G",
+      "objective": "Resolve regression operability, including reproducible test failures and the Track 7E.1 harness scalability bottleneck."
+    },
+    {
+      "milestone": "8C.3H",
+      "objective": "Execute deterministic, property-based, source-mutation, and fresh adversarial regression campaigns."
+    },
+    {
+      "milestone": "8C.3I",
+      "objective": "Collect missing live/local manufacturing evidence within explicit trust boundaries."
+    },
+    {
+      "milestone": "8C.3J",
+      "objective": "Obtain independent review of corrected semantics and replay the external mutation set."
+    },
+    {
+      "milestone": "8C.3K",
+      "objective": "Publish final evidence-derived Track 8C.3 acceptance and remaining-work reports."
+    }
+  ],
+  "safety_constraints": {
+    "historical_track8c1_registry_modification": false,
+    "physical_printer_interaction": false,
+    "production_engine_promotion": false,
+    "studio_evidence_frozen_for_8c3a": true
+  },
+  "schema": "ai3d.track8c3.execution_manifest.v1",
+  "source_fingerprints": {
+    "benchmarks/track7e2": {
+      "file_count": 9,
+      "sha256": "49d8a992ce5970f07018b3dac323291eff000bac47f4f7304f391e358e98169b"
+    },
+    "studio/evidence": {
+      "file_count": 30,
+      "sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    "studio/optimizer": {
+      "file_count": 38,
+      "sha256": "b989533639b3ddf844a9ad4ab6016d6ba9ed484315745c996949cdfbcfeb30d3"
+    }
+  },
+  "started_at_utc": "2026-12-19T05:56:48.272751Z",
+  "starting_git_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85"
+}

@@ -1,0 +1,993 @@
+{
+  "baseline_revision_matches": true,
+  "campaign_id": "track8c3",
+  "cpu": {
+    "os_cpu_count": 16,
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "quota_effective_cpus": 16,
+    "quota_source": "os.cpu_count; no process affinity or cgroup quota detected on this platform"
+  },
+  "dependency_versions": {
+    "bd_warehouse": {
+      "installed_version": "0.3.0"
+    },
+    "build123d": {
+      "installed_version": "0.14.0"
+    },
+    "hypothesis": {
+      "installed_version": "6.170.0"
+    },
+    "lxml": {
+      "installed_version": "6.2.1"
+    },
+    "manifold3d": {
+      "installed_version": "4.0.0"
+    },
+    "networkx": {
+      "installed_version": "3.7"
+    },
+    "numpy": {
+      "installed_version": "2.5.5"
+    },
+    "ocp-viewer": {
+      "installed_version": "1.4.0"
+    },
+    "ocp-vscode": {
+      "installed_version": "4.4.0"
+    },
+    "pillow": {
+      "installed_version": "13.0.0"
+    },
+    "pytest": {
+      "installed_version": "9.2.0"
+    },
+    "pyvista": {
+      "installed_version": "0.49.3"
+    },
+    "rtree": {
+      "installed_version": "1.4.1"
+    },
+    "scipy": {
+      "installed_version": "1.18.1"
+    },
+    "trimesh": {
+      "installed_version": "5.2.5"
+    },
+    "websocket-client": {
+      "installed_version": "1.9.2"
+    }
+  },
+  "disk": {
+    "free_bytes": 210815971328,
+    "path": "C:\\Github\\AI-3D-Design",
+    "total_bytes": 998752907264,
+    "used_bytes": 787936935936
+  },
+  "environment": {
+    "implementation": "CPython",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_executable": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+    "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "python_version_info": [
+      3,
+      13,
+      5
+    ],
+    "release": "11",
+    "system": "Windows"
+  },
+  "existing_benchmark_implementations": {
+    "benchmarks/track7e": {
+      "exists": true,
+      "file_count": 8,
+      "files": [
+        {
+          "path": "benchmarks/track7e/__main__.py",
+          "sha256": "45aaaf4ade02011f3963927ffb8eacb37d2a5ffed0169be699dfb5163d739ce1",
+          "size_bytes": 5875
+        },
+        {
+          "path": "benchmarks/track7e/harness.py",
+          "sha256": "f1733b0c4f707e8634de16ac47848c690f137c6c42a6800cf77b1d3803850858",
+          "size_bytes": 24150
+        },
+        {
+          "path": "benchmarks/track7e/independent_audit.py",
+          "sha256": "83d1c4939dbe3c31108b2a2d663ae968173cccf72b939a580dd828d9303cb914",
+          "size_bytes": 29516
+        },
+        {
+          "path": "benchmarks/track7e/rejections.py",
+          "sha256": "c66ffe21a9099554236e78bf57f3a9de801d4c7c6e1fc96fc179bbc0f6f16c0c",
+          "size_bytes": 3025
+        },
+        {
+          "path": "benchmarks/track7e/release_geometries.py",
+          "sha256": "b9777ff30f8b5c4f50cab28cdd40c5eaae2ae95b467fed768f9e499f56016168",
+          "size_bytes": 3984
+        },
+        {
+          "path": "benchmarks/track7e/synthetic.py",
+          "sha256": "c9f5910aa5f3de6c5a35b3ce0dee76908febaab97fdc1fac451866c97ad742e2",
+          "size_bytes": 5383
+        },
+        {
+          "path": "benchmarks/track7e/trace_audit.py",
+          "sha256": "3e2587a7ae881b512a1d461a0ea3040fc9d896a0f4126b72efb75431703bed86",
+          "size_bytes": 9898
+        },
+        {
+          "path": "benchmarks/track7e/release_manifest.json",
+          "sha256": "693e39a0984ffcf5a4ded3634ad40d51a70ce3c664440fea8d507ee7080883ff",
+          "size_bytes": 966
+        }
+      ]
+    },
+    "benchmarks/track7e1": {
+      "exists": true,
+      "file_count": 6,
+      "files": [
+        {
+          "path": "benchmarks/track7e1/audit.py",
+          "sha256": "de050c06fcd8fdcd3cef71c35acb699c110977795a24ea982577cda59c4728b4",
+          "size_bytes": 5648
+        },
+        {
+          "path": "benchmarks/track7e1/benchmark.py",
+          "sha256": "778eedd98400794fc758008846adda76e1fd099e9dd131f88ff2a2ecee412173",
+          "size_bytes": 12461
+        },
+        {
+          "path": "benchmarks/track7e1/frozen.py",
+          "sha256": "8d4fc88cdb8f5122eddcec88d0d01c3b32a959e7a136e51c764389079f5d2e87",
+          "size_bytes": 3621
+        },
+        {
+          "path": "benchmarks/track7e1/problems.py",
+          "sha256": "923b4cbf7fdd7b42c7efc2e0c374b7267368ee6a3b0ca1c1b495eb30eb55064e",
+          "size_bytes": 9092
+        },
+        {
+          "path": "benchmarks/track7e1/semantics.py",
+          "sha256": "532c2d5f98c228ecb01719138aea974550b6417e9cb742838a7983347e8f692b",
+          "size_bytes": 5799
+        },
+        {
+          "path": "benchmarks/track7e1/summarize.py",
+          "sha256": "d07e3120375fb307f3398250e10a8480eb7304850c937864f546be2c001a6fae",
+          "size_bytes": 9594
+        }
+      ]
+    },
+    "benchmarks/track7e2": {
+      "exists": true,
+      "file_count": 9,
+      "files": [
+        {
+          "path": "benchmarks/track7e2/experiment.py",
+          "sha256": "aa91de46ba6d2c3a114259cce11b064bbb5723bccd2ed83f34410a1851c6d30d",
+          "size_bytes": 22469
+        },
+        {
+          "path": "benchmarks/track7e2/extract_budget8.py",
+          "sha256": "dcd881a9bf39ab2a20c760b7a6d1d88117ae6c0b889a3878a53b16b36066d256",
+          "size_bytes": 1213
+        },
+        {
+          "path": "benchmarks/track7e2/policy.py",
+          "sha256": "6c32fc4b678b240026ea95973836b39c853f15e97912358248018dc5097fa050",
+          "size_bytes": 3478
+        },
+        {
+          "path": "benchmarks/track7e2/population.py",
+          "sha256": "bdd587d2be0f59d2d7ea48d7d6d3acd64e7b60593f5268149d258f0e91ce65a8",
+          "size_bytes": 4085
+        },
+        {
+          "path": "benchmarks/track7e2/problems.py",
+          "sha256": "4ccd32c96705dbb58512bec4dc0b56ddb12e7bca6bb23d765e900c1c2f7ee4d6",
+          "size_bytes": 6229
+        },
+        {
+          "path": "benchmarks/track7e2/replay.py",
+          "sha256": "1087229b21e0d829d40ad0a25f01669b02634b89fa784a292a583d0c5f9ff304",
+          "size_bytes": 2121
+        },
+        {
+          "path": "benchmarks/track7e2/summarize.py",
+          "sha256": "c40da0252f6e6431b122b3aa779cbba0be0df16a296728ba25964e2cbce21ead",
+          "size_bytes": 7587
+        },
+        {
+          "path": "benchmarks/track7e2/transfer.py",
+          "sha256": "565dd88b4d5c559d2e4eb2055e50d33c1d34499f788806b621a0ff14494d34c1",
+          "size_bytes": 4767
+        },
+        {
+          "path": "benchmarks/track7e2/experimental_protocol.json",
+          "sha256": "6092d78d486a726a541624e5ef746201c4f64f62fb5780bfb7c5efc5374f5e07",
+          "size_bytes": 3462
+        }
+      ]
+    },
+    "benchmarks/track8c1": {
+      "exists": true,
+      "file_count": 12,
+      "files": [
+        {
+          "path": "benchmarks/track8c1/__init__.py",
+          "sha256": "52f45baad8b49a04d215f07c7b5fd70a6587ee9e2b9ea4a724ae1f6b4042d717",
+          "size_bytes": 71
+        },
+        {
+          "path": "benchmarks/track8c1/acceptance_rules.py",
+          "sha256": "0f3710e7d53b1e51f78c681eb49635003396cf194e21d58300d03bf9daa278e4",
+          "size_bytes": 7110
+        },
+        {
+          "path": "benchmarks/track8c1/collect_evidence.py",
+          "sha256": "8fd7cc91103d2a5e30f77690ea79707fbeebf3cb41ddc2c4dca9ed9f60fa7e16",
+          "size_bytes": 1629
+        },
+        {
+          "path": "benchmarks/track8c1/generate_summary.py",
+          "sha256": "b9e9397365d4ec4e5b0aa67fb8eb65eec9c8c3eb86b5968eec791944c01fdfc0",
+          "size_bytes": 1796
+        },
+        {
+          "path": "benchmarks/track8c1/independent_audit.py",
+          "sha256": "f9d5d59acd2debd1bb7ee12998a80474bb142a0d7529ae66ee26892c50d34fdd",
+          "size_bytes": 3414
+        },
+        {
+          "path": "benchmarks/track8c1/negative_acceptance.py",
+          "sha256": "fdb3ff7f6c0b3667f26b2e6d6fd1c07fbc2746e891af6b497c5f9fbf86a4c299",
+          "size_bytes": 10905
+        },
+        {
+          "path": "benchmarks/track8c1/run_browser_workflow.py",
+          "sha256": "345101016c9f94a18346937b018cdf6104449cda7bd89338c6c4a9d45104ba6d",
+          "size_bytes": 7987
+        },
+        {
+          "path": "benchmarks/track8c1/run_handle_regression.py",
+          "sha256": "f67111bbff4145d66682a8e8e46e93ad141d37b2baaddfa1036b2a2971cfbdf7",
+          "size_bytes": 6877
+        },
+        {
+          "path": "benchmarks/track8c1/run_http_integration.py",
+          "sha256": "9124eb02832fa49a66d493003721e3b3caeceab2a2eeeb576ea95a0289a0e46e",
+          "size_bytes": 6066
+        },
+        {
+          "path": "benchmarks/track8c1/run_optimizer_benchmark.py",
+          "sha256": "9e4ead03a3cc3ca804cf421baabf043da1ee69f2f05370c52e1ca67db8ef29b0",
+          "size_bytes": 21093
+        },
+        {
+          "path": "benchmarks/track8c1/run_real_slicing.py",
+          "sha256": "960e77d991db66ee448bc4cee0395005a454ffc496299cb9f34ec063a10bbbab",
+          "size_bytes": 12898
+        },
+        {
+          "path": "benchmarks/track8c1/run_vision_comparison.py",
+          "sha256": "1ad958051c6b248e01462ebb72ce3d9a0970d763714611f9b7aa4943d22ca248",
+          "size_bytes": 5608
+        }
+      ]
+    },
+    "benchmarks/track8c2": {
+      "exists": true,
+      "file_count": 11,
+      "files": [
+        {
+          "path": "benchmarks/track8c2/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        {
+          "path": "benchmarks/track8c2/baseline_reproduction.py",
+          "sha256": "2310c077ca0562b497120d712e89e96e2b3fd658593a7a4bd12c68e6f9e1ce7e",
+          "size_bytes": 8309
+        },
+        {
+          "path": "benchmarks/track8c2/deterministic_mutations.py",
+          "sha256": "d6ce06fe1587862c5fdac07a098e276976b7da2d5ad720c11a8ec17e1cfb5274",
+          "size_bytes": 30379
+        },
+        {
+          "path": "benchmarks/track8c2/final_challenge.py",
+          "sha256": "9943eff951f7bc8adad3b0b80b1ab81f9cd90ca620dbaca023274453edf738ef",
+          "size_bytes": 15694
+        },
+        {
+          "path": "benchmarks/track8c2/performance_benchmark.py",
+          "sha256": "6034e805b2b07f2066e13a87436e7c307b029f0fde10eb7c3ecd809543f31bcf",
+          "size_bytes": 7330
+        },
+        {
+          "path": "benchmarks/track8c2/positive_controls.py",
+          "sha256": "d06360889a6bcc8426ee3c4f4770ce2000a386d9c9a32d99b96876481d8f99c2",
+          "size_bytes": 16688
+        },
+        {
+          "path": "benchmarks/track8c2/property_tests.py",
+          "sha256": "d1cd6f56cdb5e5401304244024348a997bcdfe3453c51973d8234af068b6c6f2",
+          "size_bytes": 10167
+        },
+        {
+          "path": "benchmarks/track8c2/publish_results.py",
+          "sha256": "6fa85b4f37a056cd61e55a31f9881e529c1d0c9bed5e5d61214c3d141aacc64e",
+          "size_bytes": 47865
+        },
+        {
+          "path": "benchmarks/track8c2/reaudit_track8c1.py",
+          "sha256": "30c2679c959e4a519b7df083a25de0b627d83eba870a3b4b1f42268d43a22a51",
+          "size_bytes": 30221
+        },
+        {
+          "path": "benchmarks/track8c2/verifier_mutation_driver.py",
+          "sha256": "c651521e0d55c5a96f03fc8a636847eded9287b973d3435ed7a14c15f7417058",
+          "size_bytes": 16220
+        },
+        {
+          "path": "benchmarks/track8c2/verifier_mutation_testing.py",
+          "sha256": "665f89fc5d31a17e00e4553b5e418e5474ef8b46c380a26762f258af3df5887a",
+          "size_bytes": 20792
+        }
+      ]
+    }
+  },
+  "generated_at_utc": "2026-12-19T05:56:48.272751Z",
+  "git_status_porcelain": "?? benchmarks/track8c3/\n?? docs/TRACK8C3.md\n?? reports/track8c3_baseline_audit.json\n?? reports/track8c3_execution_manifest.json\n?? reports/track8c3_external_mutation_reproduction.json\n?? reports/track8c3_requirement_matrix.json",
+  "known_incomplete_qualification_work": [
+    {
+      "evidence_artifact_path": "reports/track8c2_metric_reconstruction.json",
+      "item": "historical_track7d3_qualification_population",
+      "jobs_accounted": 222,
+      "outstanding_jobs_unexecuted": 43,
+      "status": "INCOMPLETE"
+    },
+    {
+      "evidence_artifact_path": "reports/track8c2_metric_reconstruction.json",
+      "expected_case_gap": 41,
+      "expected_case_population": 46,
+      "item": "real_bambu_studio_slicing_population",
+      "missing_duration_count": 5,
+      "missing_material_count": 5,
+      "smoke_cases": 5,
+      "status": "INCOMPLETE"
+    },
+    {
+      "alternatives_verified": 0,
+      "evidence_artifact_path": "reports/track8c2_metric_reconstruction.json",
+      "item": "contoured_handle_alternative_qualification",
+      "status": "INCOMPLETE"
+    },
+    {
+      "corrected_status_count": 1,
+      "evidence_artifact_path": "reports/track8c2_track8c1_reaudit.json",
+      "item": "real_physical_print_lifecycle",
+      "status": "PENDING_REAL_PHYSICAL_PRINT"
+    },
+    {
+      "evidence_artifact_path": "reports/track7e2_harness_integration.json",
+      "independently_completed_jobs": 147,
+      "item": "track7e1_simulated_full_harness",
+      "planned_jobs": 222,
+      "production_qualified": false,
+      "status": "MOCK_INCOMPLETE",
+      "unavailable_jobs": 75
+    },
+    {
+      "evidence_artifact_path": "reports/track8c2_regression_results.json",
+      "item": "repository_full_pytest_suite",
+      "partial_counts": {
+        "deselected": 0,
+        "errors": 0,
+        "failed": 2,
+        "passed": 432,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "status": "terminated_after_timeout",
+      "timed_out": true,
+      "wall_clock_duration_s": 1800.117
+    }
+  ],
+  "known_regression_failures": {
+    "evidence_artifact_path": "reports/track8c2_regression_results.json",
+    "full_suite": {
+      "collected_tests": 522,
+      "outcome": "terminated_after_timeout",
+      "partial_counts": {
+        "deselected": 0,
+        "errors": 0,
+        "failed": 2,
+        "passed": 432,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "partial_progress_only": true,
+      "timed_out": true,
+      "timeout_seconds": 1800,
+      "wall_clock_duration_s": 1800.117
+    },
+    "interrupted_long_running_nodeid": "tests/test_track7e1_harness.py::test_full_three_interruptions_match_uninterrupted",
+    "isolated_failure_rerun": {
+      "command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m pytest tests/test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice tests/test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe] -q",
+      "counts": {
+        "errors": 0,
+        "failed": 2,
+        "passed": 0,
+        "skipped": 0
+      },
+      "exit_code": 1,
+      "failure_summaries": [
+        "test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice raised FileNotFoundError for missing synthetic profile Generic PETG @BBL H2D.json",
+        "test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe] returned WINDOWS_PREFLIGHT_PASSED instead of BLOCKED_DEPENDENCY"
+      ],
+      "runtime_s": 11.55
+    },
+    "reproducible_failed_nodeids": [
+      "tests/test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice",
+      "tests/test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe]"
+    ]
+  },
+  "memory": {
+    "available_bytes": 5710479360,
+    "method": "psutil",
+    "percent": 83.3,
+    "swap_available_bytes": 11271159808,
+    "swap_total_bytes": 12144828416,
+    "total_bytes": 34266849280,
+    "used_bytes": 28556369920
+  },
+  "notes": [
+    "Track 8C.3A freezes studio/evidence/ until the six external reviewer mutations are reproduced.",
+    "The full pytest baseline counts are partial progress events because the suite hit the documented timeout; they are not a passing suite summary."
+  ],
+  "optimizer_identity_baseline": {
+    "accepted_algorithm_versions": [
+      "6c.6",
+      "7.apms.1",
+      "7a.apms.1",
+      "7c.apms.1",
+      "7d.ahm.1",
+      "7d1.ahm.1",
+      "7d2.ahm.1",
+      "7d3.1",
+      "7e.ahm.1"
+    ],
+    "adaptive_hybrid_version": "7e.ahm.1",
+    "apms_version": "7c.apms.1",
+    "available_engines": [
+      "track6c",
+      "apms",
+      "hybrid"
+    ],
+    "historical_influence_default": false,
+    "production_engine": "track6c",
+    "promotion_status": "PENDING_TRACK7E1_WORKSTATION_REQUALIFICATION",
+    "track6c_version": "7d3.1"
+  },
+  "pinned_baseline_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85",
+  "registered_candidate_generator_identities": [
+    {
+      "algorithm_id": "hierarchical_generator",
+      "callable_name": "generate_hierarchical_candidates",
+      "dependency_fingerprint": "b18f0450c2641803fbfeab97c520c183cb5da52793d1910b60fb4df4effa756c",
+      "module": "studio.optimizer.generator",
+      "source_fingerprint": "7d8fe2acb1cd4cbec6d40efaa8e2027a870ecf40c2d28ce5cb811f82485c9f1f",
+      "supported_inputs": [
+        "config",
+        "brief",
+        "features",
+        "capacity"
+      ],
+      "supported_modes": [
+        "candidate_generation"
+      ]
+    },
+    {
+      "algorithm_id": "legacy_generator",
+      "callable_name": "propose_candidates",
+      "dependency_fingerprint": "cab23f20e45bd2f0d84e1328d38876831670fe03b83dfd25b87308bfe98a0e75",
+      "module": "studio.optimizer.space",
+      "source_fingerprint": "116f1767628a260f01549b8e89f9b38f4fec4ad7592adf53e29f3a257be58b8a",
+      "supported_inputs": [
+        "config",
+        "brief",
+        "features"
+      ],
+      "supported_modes": [
+        "candidate_generation"
+      ]
+    }
+  ],
+  "registered_production_algorithm_identities": {
+    "algorithm_count": 8,
+    "registrations": [
+      {
+        "algorithm_id": "apms_search",
+        "callable_name": "run_apms",
+        "dependency_fingerprint": "f00df4f551471ab58f9acdb7854ec2bf86fbafbffd6cc8585f150fc71244cd86",
+        "module": "studio.optimizer.search",
+        "source_fingerprint": "299d9f661a920c0ed03f2c4409744f214335b99e9c9d65fc1648664401a3687b",
+        "supported_inputs": [
+          "proposals",
+          "evaluate",
+          "objective",
+          "budget"
+        ],
+        "supported_modes": [
+          "automatic",
+          "quick",
+          "standard",
+          "exceptional"
+        ]
+      },
+      {
+        "algorithm_id": "extra_trees_smbo",
+        "callable_name": "select_extra_trees_smbo",
+        "dependency_fingerprint": "835aa54f4961e37dc457dd37762e5dea6fb7285ee721938d1556e5bd92f91fc0",
+        "module": "studio.optimizer.challengers_8c",
+        "source_fingerprint": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "supported_inputs": [
+          "pool",
+          "keys",
+          "evaluate",
+          "budget"
+        ],
+        "supported_modes": [
+          "matched_trials",
+          "matched_expense",
+          "challenger"
+        ]
+      },
+      {
+        "algorithm_id": "hierarchical_generator",
+        "callable_name": "generate_hierarchical_candidates",
+        "dependency_fingerprint": "b18f0450c2641803fbfeab97c520c183cb5da52793d1910b60fb4df4effa756c",
+        "module": "studio.optimizer.generator",
+        "source_fingerprint": "7d8fe2acb1cd4cbec6d40efaa8e2027a870ecf40c2d28ce5cb811f82485c9f1f",
+        "supported_inputs": [
+          "config",
+          "brief",
+          "features",
+          "capacity"
+        ],
+        "supported_modes": [
+          "candidate_generation"
+        ]
+      },
+      {
+        "algorithm_id": "hierarchical_pairwise",
+        "callable_name": "select_hierarchical_pairwise",
+        "dependency_fingerprint": "dd518fae560b6a7a108c00b7644f13c9c44a84dd9799e8b9e82cc4eece56a4bf",
+        "module": "studio.optimizer.challengers_8c",
+        "source_fingerprint": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "supported_inputs": [
+          "pool",
+          "keys",
+          "evaluate",
+          "budget"
+        ],
+        "supported_modes": [
+          "matched_trials",
+          "matched_expense",
+          "challenger"
+        ]
+      },
+      {
+        "algorithm_id": "hybrid_current",
+        "callable_name": "run_adaptive_hybrid",
+        "dependency_fingerprint": "aac0374671ab10f5ef186bf9c27ea893540091bda098ff11306620b590891713",
+        "module": "studio.optimizer.router",
+        "source_fingerprint": "ae2cb219411155086e37aa0c6259c2dcbbb0a2794b66600a523c734630c9ce98",
+        "supported_inputs": [
+          "proposals",
+          "evaluate",
+          "objective"
+        ],
+        "supported_modes": [
+          "automatic",
+          "quick",
+          "standard",
+          "exceptional"
+        ]
+      },
+      {
+        "algorithm_id": "legacy_generator",
+        "callable_name": "propose_candidates",
+        "dependency_fingerprint": "cab23f20e45bd2f0d84e1328d38876831670fe03b83dfd25b87308bfe98a0e75",
+        "module": "studio.optimizer.space",
+        "source_fingerprint": "116f1767628a260f01549b8e89f9b38f4fec4ad7592adf53e29f3a257be58b8a",
+        "supported_inputs": [
+          "config",
+          "brief",
+          "features"
+        ],
+        "supported_modes": [
+          "candidate_generation"
+        ]
+      },
+      {
+        "algorithm_id": "pairwise",
+        "callable_name": "select_pairwise",
+        "dependency_fingerprint": "3932ce3b80ea3345faa708fb5a04477964ff83238195bcd364fe0ef882873826",
+        "module": "studio.optimizer.challengers_8c",
+        "source_fingerprint": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c",
+        "supported_inputs": [
+          "pool",
+          "keys",
+          "evaluate",
+          "budget"
+        ],
+        "supported_modes": [
+          "matched_trials",
+          "challenger"
+        ]
+      },
+      {
+        "algorithm_id": "track6c_engine",
+        "callable_name": "prepare_with_engine",
+        "dependency_fingerprint": "2fcac57ee94e253884726b6df8577f29b5394d508de2c255af293817fa9945a4",
+        "module": "studio.optimizer.engine",
+        "source_fingerprint": "eb48080d15a1715effe7c65c1fd7d0b450619660cae66d9c5c50eb2c289469ad",
+        "supported_inputs": [
+          "project",
+          "brief",
+          "plan",
+          "candidates"
+        ],
+        "supported_modes": [
+          "production",
+          "rollback"
+        ]
+      }
+    ],
+    "registry_available": true,
+    "verification_finding_codes": [],
+    "verify_registration_sources_ok": true
+  },
+  "schema": "ai3d.track8c3.baseline_audit.v1",
+  "source_fingerprints": {
+    "benchmarks/track7e2": {
+      "exists": true,
+      "file_count": 9,
+      "files": [
+        {
+          "path": "experiment.py",
+          "sha256": "aa91de46ba6d2c3a114259cce11b064bbb5723bccd2ed83f34410a1851c6d30d"
+        },
+        {
+          "path": "experimental_protocol.json",
+          "sha256": "6092d78d486a726a541624e5ef746201c4f64f62fb5780bfb7c5efc5374f5e07"
+        },
+        {
+          "path": "extract_budget8.py",
+          "sha256": "dcd881a9bf39ab2a20c760b7a6d1d88117ae6c0b889a3878a53b16b36066d256"
+        },
+        {
+          "path": "policy.py",
+          "sha256": "6c32fc4b678b240026ea95973836b39c853f15e97912358248018dc5097fa050"
+        },
+        {
+          "path": "population.py",
+          "sha256": "bdd587d2be0f59d2d7ea48d7d6d3acd64e7b60593f5268149d258f0e91ce65a8"
+        },
+        {
+          "path": "problems.py",
+          "sha256": "4ccd32c96705dbb58512bec4dc0b56ddb12e7bca6bb23d765e900c1c2f7ee4d6"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "1087229b21e0d829d40ad0a25f01669b02634b89fa784a292a583d0c5f9ff304"
+        },
+        {
+          "path": "summarize.py",
+          "sha256": "c40da0252f6e6431b122b3aa779cbba0be0df16a296728ba25964e2cbce21ead"
+        },
+        {
+          "path": "transfer.py",
+          "sha256": "565dd88b4d5c559d2e4eb2055e50d33c1d34499f788806b621a0ff14494d34c1"
+        }
+      ],
+      "root": "benchmarks/track7e2",
+      "sha256": "49d8a992ce5970f07018b3dac323291eff000bac47f4f7304f391e358e98169b"
+    },
+    "studio/evidence": {
+      "exists": true,
+      "file_count": 30,
+      "files": [
+        {
+          "path": "__init__.py",
+          "sha256": "438e00e67066fe449668ec58db9d62ba0e268488015f90a7f03465fa12b9e7c4"
+        },
+        {
+          "path": "algorithms.py",
+          "sha256": "9549b18b4b6105e0df36adfdcd6de37ab632cb4e0d80712f2c878a2f1059c932"
+        },
+        {
+          "path": "campaigns.py",
+          "sha256": "d79b57bd11c187af2b40a4e6ea50efcfc84fcc78f40b55f860d7f327e7b65fe4"
+        },
+        {
+          "path": "capabilities/__init__.py",
+          "sha256": "1c4b431d6dab2b01951f8f057b899b853ab08d63ee1978485766ba15bc2cc72d"
+        },
+        {
+          "path": "capabilities/browser.py",
+          "sha256": "3a74b4144457d0fcd3ffd591e2dfd34189576df57243e02c1511ac6899c413be"
+        },
+        {
+          "path": "capabilities/camera.py",
+          "sha256": "0d3c721d97a52ef0ef79919ef85cac5e4b5f7be05ba8a93f9a3e85565838c9bf"
+        },
+        {
+          "path": "capabilities/common.py",
+          "sha256": "cb703aeb017ba5260cc49db841004df19084e78c384f77e9e55bc7ea6f6b97c9"
+        },
+        {
+          "path": "capabilities/feedback.py",
+          "sha256": "3116c7d8f297a071a924d476751a1d09b0779faba0c670ed705771e8dc4eca59"
+        },
+        {
+          "path": "capabilities/manufacturing.py",
+          "sha256": "9520c378d8daf62d6c49d4f5f74c256e9ecd554d904e4321aacd9edc5e765935"
+        },
+        {
+          "path": "capabilities/observer.py",
+          "sha256": "49891f5d0f9084e3e3a5bfc9c7501bde1c26031605c695bca6431e4088e399b2"
+        },
+        {
+          "path": "capabilities/optimizer.py",
+          "sha256": "e968b8b060e188fa4fa412fab4774bd4a122ac0110c2a3433282abd3884e3bc0"
+        },
+        {
+          "path": "capabilities/safety.py",
+          "sha256": "0e498aeafce107b4a7daa428daa56d3c3be6ae78de74f66b5ea10d33fa05d088"
+        },
+        {
+          "path": "capabilities/vision.py",
+          "sha256": "76b1e46fae134ab532bcfcc78d37ab2169388698f80c586e7eff57291b833191"
+        },
+        {
+          "path": "cli.py",
+          "sha256": "7c9c423ae1db73b5922d3e02950a83a830c186e0fd8a2d8be0e74177ddaa45aa"
+        },
+        {
+          "path": "compatibility.py",
+          "sha256": "6695ef99cf0f1c4a642f255f67bba39c5f4864a3dc507501e73cced9c7101d0a"
+        },
+        {
+          "path": "contracts.py",
+          "sha256": "02d23813206b8b14d949f3d3532b30ced5a3e60e334999982bf1c916f11246d2"
+        },
+        {
+          "path": "findings.py",
+          "sha256": "b67f1fc4e638016ebd85a6de4ad4dfa8155925fb7657a105f2e7d4e6add2df11"
+        },
+        {
+          "path": "integrity.py",
+          "sha256": "dbc3cf143f0714c2f74389a5a62c2cdf8bb19e0ca111c5d5f12caba6fef9eb84"
+        },
+        {
+          "path": "lineage.py",
+          "sha256": "d7d663cda1b3a76729ba3cbb028cf116cd41400cc8ac162d1f7a8d439d657bf4"
+        },
+        {
+          "path": "predicates.py",
+          "sha256": "6f6e64e3a43aa6ab21def9074f06e8bb7567a9ea774777b7722bfeea9da2499d"
+        },
+        {
+          "path": "provenance.py",
+          "sha256": "9aafb2342aeb20f2063dd543af2b0f26b6d66b09b1f047fa44c9e5a846978e2f"
+        },
+        {
+          "path": "receipts.py",
+          "sha256": "22b6892de52cff071dd80b949293bc8d252afe9c4ebf097db5ee0acfa94b7d2b"
+        },
+        {
+          "path": "reconstruction.py",
+          "sha256": "926bda972a2798654f80043194c9c5ca357297cb518346872c02894177660df6"
+        },
+        {
+          "path": "redaction.py",
+          "sha256": "2b902336ba85ec878d67e16dc9d5c7dd019832cf558a727c23a18e9bcdc8ba67"
+        },
+        {
+          "path": "registry.py",
+          "sha256": "4e1794b197373fb3205ceb3d00839e9e2754c743fdd4f79573995af7507990d9"
+        },
+        {
+          "path": "schema.py",
+          "sha256": "e6a2423aae2d4ca3a420405a8993b067928dfd283707a6b617c3c0ef87654047"
+        },
+        {
+          "path": "storage.py",
+          "sha256": "29828d22810b2acd85ac034df45572357d4a0ec94aac97b875a6a9278d0b5e81"
+        },
+        {
+          "path": "streaming.py",
+          "sha256": "8530cccbf5a4944da22dbb701243c463f1841ef85fe9aaa1560fa5a8da5a9c46"
+        },
+        {
+          "path": "validation.py",
+          "sha256": "2373e4f2828cef77a87f0c0f06aaf336ab9ce7cc7f8c17e861068bca604f60e4"
+        },
+        {
+          "path": "validators.py",
+          "sha256": "3e043cf08aa5339faf5e40ada8dd2b0ec24ebd7e8e7ade37ea66d18ffc9495e0"
+        }
+      ],
+      "root": "studio/evidence",
+      "sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    "studio/optimizer": {
+      "exists": true,
+      "file_count": 38,
+      "files": [
+        {
+          "path": "__init__.py",
+          "sha256": "57c790ac3b71ee5300409dc8be871129b4f85bde2fa7d1ed024fcaa99dfdff4d"
+        },
+        {
+          "path": "apms_track7.py",
+          "sha256": "61ad5f5e1b6b54ac5a86c3f1ad23500d421623bead467e02199e988ff66c20a7"
+        },
+        {
+          "path": "apms_track7a.py",
+          "sha256": "2a0404ebfe18382949fbd3c46ffc44ea8b8b6037a6bd549059fb77f500f90c51"
+        },
+        {
+          "path": "baseline.py",
+          "sha256": "caef1745e352e8e536539a1a03fd743b795297c7202646c1f2450814780de0d5"
+        },
+        {
+          "path": "benchmark.py",
+          "sha256": "7a8c61ecb854ec394a0364715f1ca14e9e69f4f0b7ac90126ae524c5fe209704"
+        },
+        {
+          "path": "cache.py",
+          "sha256": "ce1ca8ed44bf1555b1d0d156546bc4de1be53c2085e822aaed0a8d2ee4720f28"
+        },
+        {
+          "path": "capabilities.py",
+          "sha256": "591817f32cbd771faf7633e5001ebabdb3b4c9eb0cca9238d463f11fa7f78201"
+        },
+        {
+          "path": "capabilities_8c.py",
+          "sha256": "84eebc39313976c28d8cdfe4a0db2313357eaee760cf49d13434843da5d78618"
+        },
+        {
+          "path": "challengers.py",
+          "sha256": "64036232da1e32233b95d6c6e596b5f9daba0977c44d358f71b109b95ad41365"
+        },
+        {
+          "path": "challengers_8c.py",
+          "sha256": "52ef34211e89dbd1bb5b51ed304dfac8e6c51e533b5d0a8e16817a0abd59403c"
+        },
+        {
+          "path": "compiler.py",
+          "sha256": "06752774751cc64b0a277f10137cae1f4e4f6217b41eb0d485a52a77dad55d7a"
+        },
+        {
+          "path": "constraints.py",
+          "sha256": "bb719d3481a3177201a81a7055db5a38a1125ca37be111602292915523255a72"
+        },
+        {
+          "path": "contract.py",
+          "sha256": "69a474a34a7840d0fbb76b2f89c69b8a0400c5a270886248a7877f87c774baab"
+        },
+        {
+          "path": "cost_model.py",
+          "sha256": "ede96df275e9a728ce232063593f6a11b195fe1816a91b21fe5a78dbf2e39416"
+        },
+        {
+          "path": "diversity.py",
+          "sha256": "ea64126ca841d6e0a5807817deb9e0e0d8e2a2a3f31e8d2b0d2c96a57dda593c"
+        },
+        {
+          "path": "economics.py",
+          "sha256": "3e0e5a57ac024c3b2507243c4561a378d7dec904b42e60de538e8cfe3a239025"
+        },
+        {
+          "path": "empirical.py",
+          "sha256": "a41d4302e221d52380a749bdf3f0865d11c7e425f10ef6af53e228cbc18c4e33"
+        },
+        {
+          "path": "engine.py",
+          "sha256": "eb48080d15a1715effe7c65c1fd7d0b450619660cae66d9c5c50eb2c289469ad"
+        },
+        {
+          "path": "evidence_collector.py",
+          "sha256": "58825e3ab51662667d9c29838bad51f52077eb0e92ee0426e01b924afaa4b47f"
+        },
+        {
+          "path": "flags.py",
+          "sha256": "412a54281b35154e230ac4f5b147a99a608873479863de4b24baa95d9836f285"
+        },
+        {
+          "path": "generator.py",
+          "sha256": "7d8fe2acb1cd4cbec6d40efaa8e2027a870ecf40c2d28ce5cb811f82485c9f1f"
+        },
+        {
+          "path": "geometry.py",
+          "sha256": "37047b12263a0698cef42646c627dfe841362833be6ca71a4a770f81f8891814"
+        },
+        {
+          "path": "history.py",
+          "sha256": "ca2ea2694393c68bc1b0cc7b46f3043b6a82fc1550e9b1d6f5986f6e7f08bc85"
+        },
+        {
+          "path": "identity.py",
+          "sha256": "26797acda334c29975a14b62f5c8933fa8464140b436a52822627f2f1846197e"
+        },
+        {
+          "path": "journal.py",
+          "sha256": "79b76a21dbf531bcd6432aa136cebc5536256be9f1bb3fce42937e5af6e4deee"
+        },
+        {
+          "path": "metrics.py",
+          "sha256": "44f2d60aa6f47c4e27e39bcf80bbe7f819091b3b5ad72a84a197562c7d662f70"
+        },
+        {
+          "path": "objectives.py",
+          "sha256": "efa0d85fa0a7b2fe6da898a5f1893f32eb3b2b726867b67d22aabbcd598904de"
+        },
+        {
+          "path": "opportunity.py",
+          "sha256": "bd84cc9b240dda9d8c590d543bab43647840a49a274e1a150753c14940d5c30c"
+        },
+        {
+          "path": "qualification.py",
+          "sha256": "8912ea30653b4d884a49b1f5f062d02a55ba3df8edb6dd113a0598b89d631175"
+        },
+        {
+          "path": "quality_contract.py",
+          "sha256": "4a9d732569c46c7c04143c3c45c0eecf55bf37462e89afb8714a8cc09e119c47"
+        },
+        {
+          "path": "regret.py",
+          "sha256": "91f426f3719f78a065954e36a26256f8989f356f2641cad24aae4bee025b80cb"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "228f13fcdedd2461ecdf9fb8d46909b5b8cb06362a77e44b74983d751ece4507"
+        },
+        {
+          "path": "router.py",
+          "sha256": "ae2cb219411155086e37aa0c6259c2dcbbb0a2794b66600a523c734630c9ce98"
+        },
+        {
+          "path": "search.py",
+          "sha256": "299d9f661a920c0ed03f2c4409744f214335b99e9c9d65fc1648664401a3687b"
+        },
+        {
+          "path": "similarity.py",
+          "sha256": "ef219f60a4cc5c99fed7105505dc5c41b15c8562767d8ef2d87e55038ba0ced0"
+        },
+        {
+          "path": "space.py",
+          "sha256": "116f1767628a260f01549b8e89f9b38f4fec4ad7592adf53e29f3a257be58b8a"
+        },
+        {
+          "path": "track7a_bench.py",
+          "sha256": "52f864406126965145ba24a93f46aa824f4ac29fbe942f0f6fa610b71c1a7c0d"
+        },
+        {
+          "path": "value.py",
+          "sha256": "9a124729436ff23f46d2e685346eefe631fa271507673f29a68e3175e3bec711"
+        }
+      ],
+      "root": "studio/optimizer",
+      "sha256": "b989533639b3ddf844a9ad4ab6016d6ba9ed484315745c996949cdfbcfeb30d3"
+    }
+  },
+  "starting_git_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85"
+}

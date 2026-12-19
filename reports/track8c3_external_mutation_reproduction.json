@@ -1,0 +1,185 @@
+{
+  "all_reproduced": true,
+  "baseline_revision": "3d99c197aeca1eeeffca7101e4ff4964bfbe4d85",
+  "campaign_id": "track8c3",
+  "generated_at_utc": "2026-12-19T05:56:58.635072Z",
+  "mutation_count": 6,
+  "mutations": [
+    {
+      "applied_mutation": {
+        "observations.lifecycle_transitions": [
+          "completed",
+          "started"
+        ]
+      },
+      "capability": "real_physical_print_lifecycle",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b1_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "gate_id": "Z",
+      "mutation_id": "B1",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "A terminal lifecycle transition precedes the start transition, so the receipt is internally inconsistent.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    {
+      "applied_mutation": {
+        "observations.instances": 6000,
+        "observations.unique_manufacturing_inputs": 12000
+      },
+      "capability": "optimizer_confirmation_6000",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b2_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "gate_id": "P",
+      "mutation_id": "B2",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "Unique manufacturing inputs cannot exceed the confirmation instance population.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    {
+      "applied_mutation": {
+        "observations.distinct_frame_count": 200,
+        "observations.frames_evaluated": 2
+      },
+      "capability": "vision_temporal_inspection",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b3_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "gate_id": "H6",
+      "mutation_id": "B3",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "Distinct frames cannot exceed the number of frames evaluated.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    {
+      "applied_mutation": {
+        "observations.steps_completed": [
+          "open"
+        ]
+      },
+      "capability": "browser_workflow",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b4_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "FAIL",
+      "failure_reproduced": true,
+      "gate_id": "J",
+      "mutation_id": "B4",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "The evidence validly reports that required submit/verify workflow steps were not completed.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    {
+      "applied_mutation": {
+        "observations.size_bytes": 9999999
+      },
+      "capability": "live_camera",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b5_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "gate_id": "E",
+      "mutation_id": "B5",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "The declared frame byte size does not match the independently measured artifact bytes.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    },
+    {
+      "applied_mutation": {
+        "observations.expense_budgets_s": [
+          1.0
+        ]
+      },
+      "capability": "optimizer_matched_expense",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\b6_mutated.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_parse_error": null,
+      "cli_stderr_tail": "",
+      "expected_status": "FAIL",
+      "failure_reproduced": true,
+      "gate_id": "N",
+      "mutation_id": "B6",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "original_verifier_payload_exit_code": 0,
+      "original_verifier_status_counts": {
+        "PASS": 39
+      },
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "semantic_reason": "The chronological ledger spends more than the declared expense budget, which is valid evidence of budget failure.",
+      "target_gate_finding_codes": [],
+      "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+    }
+  ],
+  "positive_control": {
+    "all_39_pass": true,
+    "command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-baseline-1imiym25\\positive_control.jsonl --strict --audit-only --json --local-artifacts",
+    "evaluation_count": 39,
+    "exit_code": 0,
+    "payload_exit_code": 0,
+    "receipt_count": 39,
+    "status_counts": {
+      "PASS": 39
+    }
+  },
+  "production_cli_target": "all",
+  "production_cli_target_note": "`verify acceptance` evaluates only the 26 A-Z contracts; `verify all` is the actual production CLI pathway covering all 39 contracts required for this reproduction.",
+  "reproduced_count": 6,
+  "schema": "ai3d.track8c3.external_mutation_reproduction.v1",
+  "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25",
+  "verifier_tree_unmodified_by_script": true
+}
