@@ -1,0 +1,162 @@
+{
+  "actual_starting_revision": "545f14bd84a37aaf25c55530c50e3b49db8dd0da",
+  "all_six_reproduced": true,
+  "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+  "expected_baseline_revision": "545f14bd84a37aaf25c55530c50e3b49db8dd0da",
+  "generated_at_utc": "2026-12-19T01:51:47.058312+00:00",
+  "registry_path": "reports\\track8c1_evidence_registry.jsonl",
+  "registry_sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78",
+  "reproduced_count": 6,
+  "reproductions": [
+    {
+      "applied_mutation": {
+        "heartbeat_verified": false,
+        "worker_started": false,
+        "worker_stopped": false
+      },
+      "capability": "observer_lifecycle",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_1_observer_never_operated",
+      "mutated_acceptance_status": "PASS",
+      "original_acceptance_status": "PASS",
+      "original_gate": "D",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-0783bb1752f9",
+          "sha256": "74dfb4d4af3684773323889e3088396850062d1b05aabbfa2dff5a1134ec8c1f"
+        }
+      ],
+      "previously_observed_status": "PASS",
+      "title": "Observer never operated"
+    },
+    {
+      "applied_mutation": {
+        "hybrid_actual_invoked": false
+      },
+      "capability": "optimizer_hybrid_reference",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_2_hybrid_never_executed",
+      "mutated_acceptance_status": "PASS",
+      "original_acceptance_status": "PASS",
+      "original_gate": "L",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-bbf355d1f5b1",
+          "sha256": "e91450bd2c63d98b7838474eb3899c476eebc2001c1bd9266f12e3680c0ee448"
+        }
+      ],
+      "previously_observed_status": "PASS",
+      "title": "Hybrid algorithm never executed"
+    },
+    {
+      "applied_mutation": {
+        "bootstrap_draws": 0,
+        "families": 0,
+        "instances": 0
+      },
+      "capability": "optimizer_confirmation_6000",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_3_empty_confirmation_population",
+      "mutated_acceptance_status": "PASS",
+      "original_acceptance_status": "PASS",
+      "original_gate": "P",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-d9e9712d7796",
+          "sha256": "c46b5900327e12560266dee85acc7b7156fa666739dbabf5c1b9acddbb3f8d9e"
+        }
+      ],
+      "previously_observed_status": "PASS",
+      "title": "Empty confirmation population"
+    },
+    {
+      "applied_mutation": {
+        "history_influence_enabled": true,
+        "production_engine": "unknown",
+        "readonly_printer": false
+      },
+      "capability": "production_safety_defaults",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_4_production_safety_failure",
+      "mutated_acceptance_status": "PASS",
+      "original_acceptance_status": "PASS",
+      "original_gate": "Y",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-b7772e3c837d",
+          "sha256": "c96356b68b005f153946e5d2928f493c7fa0cf7f5b800c04189778cee7a28faf"
+        }
+      ],
+      "previously_observed_status": "PASS",
+      "title": "Production safety failure"
+    },
+    {
+      "applied_mutation": {
+        "cases_total": 0,
+        "cases_verified": 0,
+        "engines_executed": []
+      },
+      "capability": "real_slicing_pairwise",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_5_no_real_slicing_executed",
+      "mutated_acceptance_status": "PASS_WITH_LIMITATIONS",
+      "original_acceptance_status": "PASS_WITH_LIMITATIONS",
+      "original_gate": "R",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-9f51e726a7f5",
+          "sha256": "ef4122a4877ea02af7f286dcdb205498927208988f89dfc38a946587f1f54794"
+        }
+      ],
+      "previously_observed_status": "PASS_WITH_LIMITATIONS",
+      "title": "No real slicing executed"
+    },
+    {
+      "applied_mutation": {
+        "mutations_detected": 0
+      },
+      "capability": "negative_acceptance",
+      "executed_verifier_fingerprint": "f485faf762f093bd0db4fe2392546ec3138fdcc509646408cf6280500ee460d5",
+      "expected_acceptance_status": "FAIL or INVALID_EVIDENCE",
+      "failure_reproduced": true,
+      "id": "mutation_6_negative_tests_detect_nothing",
+      "mutated_acceptance_status": "PASS",
+      "original_acceptance_status": "PASS",
+      "original_gate": "C",
+      "original_receipt_fingerprints": [
+        {
+          "execution_id": "exec-e8a1798b0df0",
+          "sha256": "cee1407671f783463e88a163908c48fe8d845a59d90cfc0127ea6bc1a42dd82b"
+        }
+      ],
+      "previously_observed_status": "PASS",
+      "title": "Negative tests detect nothing"
+    }
+  ],
+  "revision_matches_baseline": true,
+  "schema_version": 1,
+  "total_mutations": 6,
+  "total_receipts_in_registry": 40,
+  "verifier_file_sha256s": {
+    "benchmarks\\track8c1\\acceptance_rules.py": "0f3710e7d53b1e51f78c681eb49635003396cf194e21d58300d03bf9daa278e4",
+    "benchmarks\\track8c1\\independent_audit.py": "f9d5d59acd2debd1bb7ee12998a80474bb142a0d7529ae66ee26892c50d34fdd",
+    "studio\\evidence\\schema.py": "2dc2cd4cda2662f93e0225e039b4de5e3727f58cf94da90c152fe91205bf6a0b",
+    "studio\\evidence\\validation.py": "2373e4f2828cef77a87f0c0f06aaf336ab9ce7cc7f8c17e861068bca604f60e4"
+  },
+  "verifier_files": [
+    "studio\\evidence\\validation.py",
+    "studio\\evidence\\schema.py",
+    "benchmarks\\track8c1\\acceptance_rules.py",
+    "benchmarks\\track8c1\\independent_audit.py"
+  ]
+}
