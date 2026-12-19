@@ -51,6 +51,14 @@ def _h7_population(obs, receipt):
     return True, ""
 
 
+def _model_camera_occurrence_alignment(obs, receipt):
+    camera_occurrence = obs.get("camera_occurrence_id", obs.get("capture_occurrence_id"))
+    model_occurrence = obs.get("model_occurrence_id", obs.get("occurrence_id"))
+    if camera_occurrence is None and model_occurrence is None:
+        return True, ""
+    return isinstance(camera_occurrence, str) and bool(camera_occurrence.strip()) and camera_occurrence == model_occurrence, "model response occurrence does not match the camera frame occurrence"
+
+
 GATE_H = contract(
     "H", "vision_inference", "Local vision model inference",
     kinds=("LOCAL_MODEL_INFERENCE",),
@@ -63,7 +71,7 @@ GATE_H = contract(
         fr("assessment", penum(*ASSESSMENTS)),
         _frame_sha_field,
     ),
-    cross=(_response_sha_cross, _frame_sha_cross, cr("inference_time_positive", _positive_inference_time), cr("response_digest_matches_artifact", digest_matches_referenced_artifact("response_sha256")), cr("single_frame_limitation_consistent", _single_frame_limitation_consistent)),
+    cross=(_response_sha_cross, _frame_sha_cross, cr("inference_time_positive", _positive_inference_time), cr("response_digest_matches_artifact", digest_matches_referenced_artifact("response_sha256")), cr("single_frame_limitation_consistent", _single_frame_limitation_consistent), cr("model_camera_occurrence_alignment", _model_camera_occurrence_alignment)),
     require_artifact=True,
     allow_limitations=True,
     allowed_limitations=("single_live_frame_no_defect_labels",),
