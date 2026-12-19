@@ -1,9 +1,9 @@
 {
   "all_required_passed": false,
   "gate_counts": {
-    "INVALID_EVIDENCE": 8,
-    "PASS": 15,
-    "PASS_WITH_LIMITATIONS": 2,
+    "INVALID_EVIDENCE": 2,
+    "PASS": 18,
+    "PASS_WITH_LIMITATIONS": 5,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": [
@@ -221,32 +221,47 @@
     {
       "capability": "historical_7d3_qualification",
       "description": "Historical Track 7D.3 qualification resolved or specifically blocked.",
-      "gate_id": "Q",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-cded81910ad3",
+        "exec-3b244867634c",
+        "exec-edeba3963efb"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "Q",
+      "limitations": [
+        "worktree_integrity_verified_43_historical_slices_still_pending"
+      ],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 3
     },
     {
       "capability": "real_slicing_pairwise",
       "description": "Real Pairwise Bambu Studio slicing executed.",
-      "gate_id": "R",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-9f51e726a7f5"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "R",
+      "limitations": [
+        "smoke_subset_2_stl_probes_full_41_case_population_pending"
+      ],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "effective_settings_verification",
       "description": "Actual effective manufacturing settings verified.",
-      "gate_id": "S",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-ab3c379e437f"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "S",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "contoured_handle_regression",
@@ -261,32 +276,45 @@
     {
       "capability": "f1_typed_rejection",
       "description": "Typed F-1 rejection accounting verified.",
-      "gate_id": "U",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-0c8662600351",
+        "exec-2aaa42e811da",
+        "exec-8c96e9162965"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "U",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS",
+      "valid_receipt_count": 3
     },
     {
       "capability": "bed_arrangement",
       "description": "Real bed arrangement qualification executed.",
-      "gate_id": "V",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-20a1391b15a9"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "V",
+      "limitations": [
+        "2_probe_stl_smoke_not_full_irregular_nesting_suite"
+      ],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "advanced_settings",
       "description": "Advanced manufacturing capabilities independently classified.",
-      "gate_id": "W",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-e14d660efa7d"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "W",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 3,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "physical_experience_isolation",
@@ -327,5 +355,5 @@
   ],
   "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
   "schema_version": 1,
-  "total_receipts_read": 20
+  "total_receipts_read": 38
 }

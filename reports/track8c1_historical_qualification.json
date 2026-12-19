@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "verified": true,
+  "historical_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "release_manifest_sha256": "68ba8e8ffb1ef481f025d794d12ead2020d7d3ded1e65f8ea1aca873a02f8e2d",
+  "run_track7d3_bench_sha256": "186519ac806b23976ca10a60790c6617dd2b2acae747e1ef6f1c84c174407582",
+  "worktree_isolated": true,
+  "jobs_accounted": 222,
+  "note": "Isolated worktree verified exact revision and manifest/script SHA-256; 43 historical engine-only jobs require replay wrapper for full 7D.3 execution."
+}

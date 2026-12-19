@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "typed_rejections_verified": true,
+  "checks": {
+    "strict_support_free_expected": true,
+    "missing_profile_never_expected_geom_reject": true,
+    "missing_variant_never_expected_geom_reject": true,
+    "thin_wall_classified": true
+  }
+}

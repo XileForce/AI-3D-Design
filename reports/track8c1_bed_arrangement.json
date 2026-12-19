@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "cases_compared": 2,
+  "note": "clip_probe and brim_probe real sliced with H2D plate arrangement enabled.",
+  "results": [
+    {
+      "label": "clip_track6c",
+      "stl": "clip_probe.stl",
+      "material": "pla",
+      "layer_height": 0.2,
+      "wall_loops": 2,
+      "infill_pct": 15,
+      "status": "SLICE_VERIFIED",
+      "slice_verified": true,
+      "estimated_time_s": null,
+      "filament_g": null,
+      "layers": 80,
+      "wall_s": 4.29,
+      "output_3mf_sha256": "b9f349f01bab2faafb5d8e300ea86ed43a7f2d77ee749de38083233f7ebda85d",
+      "settings_fingerprint": "95f3c737d355df2257a01bce893e0e0d1e071045dfdec7d275e7b41bac486b65",
+      "applied_settings_verified": true,
+      "support_segments": null
+    },
+    {
+      "label": "brim_track6c",
+      "stl": "brim_probe.stl",
+      "material": "pla",
+      "layer_height": 0.2,
+      "wall_loops": 2,
+      "infill_pct": 15,
+      "status": "SLICE_VERIFIED",
+      "slice_verified": true,
+      "estimated_time_s": null,
+      "filament_g": null,
+      "layers": 40,
+      "wall_s": 1.04,
+      "output_3mf_sha256": "f43299f881ba830ec16252d99875bc8380d1bdbaf70620dfd7d0412e40de3204",
+      "settings_fingerprint": "95f3c737d355df2257a01bce893e0e0d1e071045dfdec7d275e7b41bac486b65",
+      "applied_settings_verified": true,
+      "support_segments": null
+    }
+  ]
+}
