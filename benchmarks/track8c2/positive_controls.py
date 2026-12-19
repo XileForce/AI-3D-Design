@@ -82,7 +82,14 @@ def v1_receipt_for(contract, observations: dict[str, Any]) -> dict[str, Any]:
 
 
 def valid_observations(base_dir: Path) -> dict[str, tuple[Any, dict[str, Any], list[dict[str, Any]]]]:
-    frame = artifact_file(base_dir, "frame.jpg", b"live-jpeg-bytes")
+    from io import BytesIO
+
+    from PIL import Image
+
+    image_buffer = BytesIO()
+    Image.new("RGB", (64, 48), color=(32, 96, 160)).save(image_buffer, format="JPEG")
+    jpeg_bytes = image_buffer.getvalue()
+    frame = artifact_file(base_dir, "frame.jpg", jpeg_bytes)
     raw = artifact_file(base_dir, "frame.raw", b"raw")
     response = artifact_file(base_dir, "response.json", b"{}")
     sha = "a" * 64
@@ -91,16 +98,16 @@ def valid_observations(base_dir: Path) -> dict[str, tuple[Any, dict[str, Any], l
         "B": (GATE_B, {"source_fingerprint": "source", "input_fingerprint": "input", "configuration_fingerprint": "config", "lineage_verified": True, "conflicting_duplicates": 0}, []),
         "C": (GATE_C, {"mutations_registered": 4, "mutations_attempted": 4, "mutations_executed": 4, "mutations_detected": 4, "mutations_undetected": 0, "unexpected_exceptions": 0}, []),
         "D": (GATE_D, {"worker_started": True, "heartbeat_verified": True, "worker_stopped": True, "worker_healthy": True, "read_only": True, "printer_commands_issued": 0, "worker_pid": 1234, "worker_id": "worker-1", "heartbeat_worker_id": "worker-1", "worker_started_at_utc": "2026-01-01T00:00:00Z", "heartbeat_at_utc": "2026-01-01T00:00:01Z", "worker_stopped_at_utc": "2026-01-01T00:00:02Z", "heartbeat_age_s": 1.5}, []),
-        "E": (GATE_E, {"captured": True, "frame_sha256": frame["sha256"], "width": 1280, "height": 720, "size_bytes": 12345, "capture_classification": "live_chamber", "is_synthetic": False, "occurrence_id": "occ-1"}, [frame]),
+        "E": (GATE_E, {"captured": True, "frame_sha256": frame["sha256"], "width": 64, "height": 48, "size_bytes": len(jpeg_bytes), "capture_classification": "live_chamber", "is_synthetic": False, "occurrence_id": "occ-1"}, [frame]),
         "F": (GATE_F, {"survived_restart": True, "completed_exactly_once": True, "jobs_inserted": 3, "jobs_persisted": 3, "jobs_reconstructed_after_restart": 3, "jobs_completed": 3, "duplicate_results": 0}, []),
         "G": (GATE_G, {"deferred_while_gaming": True, "resumed_after_clear": True, "dropped_frames": 0, "logical_results_count": 1, "gaming_enabled_at_utc": "2026-01-01T00:00:00Z", "inspection_received_at_utc": "2026-01-01T00:00:01Z", "deferred_at_utc": "2026-01-01T00:00:02Z", "gaming_cleared_at_utc": "2026-01-01T00:00:03Z", "completed_at_utc": "2026-01-01T00:00:04Z"}, []),
         "H": (GATE_H, {"model": "local-vlm", "model_digest": "m" * 64, "response_sha256": response["sha256"], "inference_s": 1.25, "schema_valid": True, "assessment": "NO_OBVIOUS_VISIBLE_FAILURE", "frame_sha256": "b" * 64}, [response]),
         "I": (GATE_I, {"concurrent_requests": 4, "all_succeeded": True, "http_statuses": [200, 200, 200, 200], "unique_physical_print_ids": 1, "single_logical_record": True, "distinct_occurrences_distinct_ids": True, "production_http_router_used": True, "database_transaction_verified": True, "custom_test_http_handler_used": False, "direct_python_service_call": False}, []),
-        "J": (GATE_J, {"engine": "chromium", "steps_completed": ["open", "submit", "verify"], "page_errors": [], "retry_idempotent_single_id": True, "persisted_history_count": 1, "production_server_used": True, "production_js_ui_exercised": True, "observer_controls_verified": True, "custom_simple_http_handler_used": False, "raw_fetch_evaluate_used": False}, []),
+        "J": (GATE_J, {"engine": "chromium", "steps_completed": ["open", "ui_interact", "submit", "endpoint_executed", "persisted", "retry_verified", "history_retrieved", "observer_controls_verified"], "page_errors": [], "retry_idempotent_single_id": True, "persisted_history_count": 1, "production_server_used": True, "production_js_ui_exercised": True, "observer_controls_verified": True, "custom_simple_http_handler_used": False, "raw_fetch_evaluate_used": False}, []),
         "K": (GATE_K, {"real_generators_invoked": ["uniform", "latin_hypercube"], "capacities": [1, 2, 4], "unique_configurations_verified": True, "eligibility_checked": True, "candidate_pool_ids": ["pool-1"], "oracle_prefix_truncation_used": False}, []),
         "L": (GATE_L, {"hybrid_actual_invoked": True, "registered_algorithm_id": "hybrid_current", "algorithm_source_fingerprint": "source-sha", "execution_trace_verified": True, "evaluation_sequence": ["c1", "c2"], "selected_candidate_id": "c2", "first_k_prefix_shortcut_used": False}, []),
         "M": (GATE_M, {"budgets": [4, 8], "reference_evaluation_counts": [4, 8], "reference_hybrid_executed": True, "reference_eval_counts_observed": True, "candidate_pool_compatible": True, "incompatible_rows_retained": True, "fixed_six_trial_proxy_used": False}, []),
-        "N": (GATE_N, {"expense_budgets_s": [10.0, 20.0], "chronological_ledger_present": True, "future_cost_leakage_detected": False, "overrun_policy_verified": True, "uses_observable_pred_cost": True, "cost_ledger": [{"cost_s": 2.0, "cumulative_spent_s": 2.0}, {"cost_s": 3.0, "cumulative_spent_s": 5.0}]}, []),
+        "N": (GATE_N, {"expense_budgets_s": [10.0, 20.0], "chronological_ledger_present": True, "future_cost_leakage_detected": False, "overrun_policy_verified": True, "uses_observable_pred_cost": True, "budget_id": "budget-control-1", "max_budget_s": 20.0, "overrun_policy": "first_eval_allowed", "overrun_classified": False, "cost_ledger": [{"cost_s": 2.0, "cumulative_spent_s": 2.0}, {"cost_s": 3.0, "cumulative_spent_s": 5.0}]}, []),
         "O": (GATE_O, {"quantities": [1, 5], "quantity_entered_before_selection": True, "quantity_scope_class": "manufacturing_planning", "preparation_amortization_verified": True}, []),
         "P": (GATE_P, {"instances": 6000, "families": 30, "bootstrap_draws": 2000, "protocol_frozen_before_execution": True, "unique_candidate_pools": 30, "unique_manufacturing_inputs": 6000, "seed_isolation_verified": True, "statistical_reconstruction_verified": True}, []),
         "Q": (GATE_Q, {"historical_revision": HISTORICAL_REVISION, "historical_source_verified": True, "historical_engine_executed": True, "outstanding_jobs_required": 43, "outstanding_jobs_completed": 43, "jobs_accounted": 222, "historical_artifacts_verified": True}, []),
@@ -112,7 +119,7 @@ def valid_observations(base_dir: Path) -> dict[str, tuple[Any, dict[str, Any], l
         "W": (GATE_W, {"features_audited": 2, "per_feature_statuses": {"ironing": "verified", "arachne": "rejected"}, "single_feature_overgeneralized": False}, []),
         "X": (GATE_X, {"synthetic_isolated_from_physical": True, "history_influence_enabled": False, "replay_cannot_create_physical_success": True, "model_assessment_not_human_label": True, "no_future_attempt_leakage": True}, []),
         "Y": (GATE_Y, {"production_engine": "track6c", "history_influence_enabled": False, "readonly_printer": True, "experimental_opt_in_verified": True, "printer_control_unavailable_via_observer": True}, []),
-        "Z": (GATE_Z, {"manual_job_initiated": True, "occurrence_id": "physical-occ-1", "lifecycle_transitions": ["started", "completed"], "persisted_outcome_verified": True, "evidence_classification": "PHYSICAL_MANUFACTURING"}, []),
+        "Z": (GATE_Z, {"manual_job_initiated": True, "occurrence_id": "physical-occ-1", "lifecycle_transitions": ["started", "printing", "completed"], "persisted_outcome_verified": True, "evidence_classification": "PHYSICAL_MANUFACTURING"}, []),
         "E1": (GATE_E1, {"telemetry_received": True, "printer_state": "IDLE", "telemetry_timestamp_utc": "2026-01-01T00:00:00Z", "is_replay": False}, []),
         "E2": (GATE_E2, {"camera_device_opened": True, "raw_frame_acquired": True, "raw_frame_sha256": raw["sha256"], "synthetic_source": False}, [raw]),
         "E3": (GATE_E3, {"decode_succeeded": True, "decoded_width": 10, "decoded_height": 10, "pixel_format": "RGB24", "decode_errors": 0}, []),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from studio.evidence.capabilities.common import contract, cr, fr, pcoll, peq, penum, pfalse, pposint, pstr, psubset, ptrue
+from studio.evidence.invariants import check_physical_lifecycle_state_machine
 from studio.evidence.predicates import is_strict_int, is_strict_str
 
 HISTORICAL_REVISION = "7f9213402ca1c98dddb3d78a9ceb285eb34ec211"
@@ -82,20 +83,11 @@ def _feature_statuses(obs, receipt):
 
 
 def _physical_lifecycle(obs, receipt):
-    transitions = obs.get("lifecycle_transitions")
-    if not isinstance(transitions, list) or not transitions:
-        return False, "lifecycle transitions are missing"
-    names = set()
-    for item in transitions:
-        if isinstance(item, str):
-            names.add(item.lower())
-        elif isinstance(item, dict):
-            value = item.get("event") or item.get("type") or item.get("state")
-            if isinstance(value, str):
-                names.add(value.lower())
-    has_start = bool(names & {"start", "started", "print_started", "job_started"})
-    has_terminal = bool(names & {"completed", "failed", "cancelled", "canceled", "aborted", "terminal"})
-    return has_start and has_terminal, "lifecycle must contain both a start event and a terminal event"
+    return check_physical_lifecycle_state_machine(
+        obs.get("lifecycle_transitions"),
+        session_class=obs.get("observation_session_class"),
+        expected_occurrence_id=obs.get("occurrence_id"),
+    )
 
 
 GATE_Q = contract(

@@ -1,0 +1,234 @@
+{
+  "all_detected": true,
+  "campaign_id": "track8c3",
+  "detected_count": 6,
+  "generated_at_utc": "2026-12-19T06:23:20.625912Z",
+  "mutation_count": 6,
+  "mutations": [
+    {
+      "affected_contract": "real_physical_print_lifecycle",
+      "applied_mutation": {
+        "observations.lifecycle_transitions": [
+          "completed",
+          "started"
+        ]
+      },
+      "capability": "real_physical_print_lifecycle",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b1_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "INVALID_EVIDENCE",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "fixture_migration": null,
+      "gate_id": "Z",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B1",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "physical lifecycle cannot begin with an active or terminal state before initiation",
+      "semantic_reason": "A terminal lifecycle transition precedes the start transition, so the receipt is internally inconsistent.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    },
+    {
+      "affected_contract": "optimizer_confirmation_6000",
+      "applied_mutation": {
+        "observations.instances": 6000,
+        "observations.unique_manufacturing_inputs": 12000
+      },
+      "capability": "optimizer_confirmation_6000",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b2_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "INVALID_EVIDENCE",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
+      ],
+      "fixture_migration": null,
+      "gate_id": "P",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B2",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "unique_manufacturing_inputs (12000) cannot exceed instances (6000)",
+      "semantic_reason": "Unique manufacturing inputs cannot exceed the confirmation instance population.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    },
+    {
+      "affected_contract": "vision_temporal_inspection",
+      "applied_mutation": {
+        "observations.distinct_frame_count": 200,
+        "observations.frames_evaluated": 2
+      },
+      "capability": "vision_temporal_inspection",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b3_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "INVALID_EVIDENCE",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:temporal_cross_field_integrity"
+      ],
+      "fixture_migration": null,
+      "gate_id": "H6",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B3",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "distinct_frame_count (200) cannot exceed frames_evaluated (2)",
+      "semantic_reason": "Distinct frames cannot exceed the number of frames evaluated.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    },
+    {
+      "affected_contract": "browser_workflow",
+      "applied_mutation": {
+        "observations.steps_completed": [
+          "open"
+        ]
+      },
+      "capability": "browser_workflow",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b4_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "FAIL",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "fixture_migration": null,
+      "gate_id": "J",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B4",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "mandatory step 'ui_interact' is missing",
+      "semantic_reason": "The evidence validly reports that required submit/verify workflow steps were not completed.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    },
+    {
+      "affected_contract": "live_camera",
+      "applied_mutation": {
+        "observations.size_bytes": 9999999
+      },
+      "capability": "live_camera",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b5_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "INVALID_EVIDENCE",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
+      ],
+      "fixture_migration": null,
+      "gate_id": "E",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B5",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "declared size_bytes (9999999) does not match actual disk size (677)",
+      "semantic_reason": "The declared frame byte size does not match the independently measured artifact bytes.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    },
+    {
+      "affected_contract": "optimizer_matched_expense",
+      "applied_mutation": {
+        "observations.expense_budgets_s": [
+          1.0
+        ]
+      },
+      "capability": "optimizer_matched_expense",
+      "cli_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\b6_corrected.jsonl --strict --audit-only --json --local-artifacts",
+      "cli_stderr_tail": "",
+      "corrected_verifier_exit_code": 3,
+      "corrected_verifier_gate_status": "INVALID_EVIDENCE",
+      "corrected_verifier_payload_exit_code": 3,
+      "corrected_verifier_status_counts": {
+        "INVALID_EVIDENCE": 1,
+        "PASS": 38
+      },
+      "expected_status": "FAIL",
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "fixture_migration": {
+        "field": "observations.max_budget_s",
+        "reason": "synchronize redundant applicable-budget metadata introduced by the strengthened positive fixture",
+        "value": 1.0
+      },
+      "gate_id": "N",
+      "intended_semantic_failure_detected": true,
+      "mutation_id": "B6",
+      "original_verifier_exit_code": 0,
+      "original_verifier_gate_status": "PASS",
+      "original_verifier_passed_count": 39,
+      "positive_control_exit_code": 0,
+      "positive_control_status": "PASS",
+      "positive_control_still_passes": true,
+      "rejection_reason": "evaluation 1 started after cumulative spend already exceeded the applicable budget (1.0); budget overrun is not explicitly classified; declared overrun_s does not reconstruct as total_spent minus applicable budget",
+      "semantic_reason": "The chronological ledger spends more than the declared expense budget, which is valid evidence of budget failure.",
+      "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+    }
+  ],
+  "positive_control": {
+    "all_39_pass": true,
+    "command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m studio.cli verify all --registry C:\\Users\\rdagu\\AppData\\Local\\Temp\\track8c3-external-repair-7rsnjh7o\\positive_control.jsonl --strict --audit-only --json --local-artifacts",
+    "evaluation_count": 39,
+    "exit_code": 0,
+    "payload_exit_code": 0,
+    "receipt_count": 39,
+    "status_counts": {
+      "PASS": 39
+    }
+  },
+  "positive_control_still_passes": true,
+  "schema": "ai3d.track8c3.external_mutation_repair.v1",
+  "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+}

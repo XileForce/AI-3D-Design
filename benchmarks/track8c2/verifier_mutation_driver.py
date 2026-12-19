@@ -31,7 +31,7 @@ def main() -> int:
     from studio.evidence.reconstruction import reconstruct_optimizer_budget, reconstruct_population, reconstruct_slicer_aggregation, reconstruct_statistics
     from studio.evidence.validators import evaluate_contract
 
-    def gate_case(gate, mutate=None, receipt_mutate=None, artifact_corrupt=False, remove=None, receipt_status=None):
+    def gate_case(gate, mutate=None, receipt_mutate=None, artifact_corrupt=False, remove=None, receipt_status=None, corrupt_content=None):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             contract, obs, artifacts = valid_observations(base)[gate]
@@ -46,7 +46,7 @@ def main() -> int:
             if receipt_status:
                 receipt["execution_status"] = receipt_status
             if artifact_corrupt and artifacts:
-                (base / artifacts[0]["path"]).write_bytes(b"corrupted-mutant-driver")
+                (base / artifacts[0]["path"]).write_bytes(corrupt_content if corrupt_content is not None else b"corrupted-mutant-driver")
             return evaluate_contract(contract, [receipt], base_dir=base)
 
     def expect_gate(gate, bad_cases):
@@ -73,7 +73,7 @@ def main() -> int:
                   and not ep(PredicateKind.EQUALS, float("nan"), float("nan"))
                   and not ep(PredicateKind.OBSERVATIONS_CONSISTENT, {"started_at_utc":"2026-01-01T00:00:02Z","finished_at_utc":"2026-01-01T00:00:01Z"}))
         elif driver == "artifact":
-            ok = gate_case("E").status == "PASS" and gate_case("E", artifact_corrupt=True).status != "PASS"
+            ok = gate_case("E4").status == "PASS" and gate_case("E4", artifact_corrupt=True, corrupt_content=b"bad").status != "PASS"
             if ok:
                 with tempfile.TemporaryDirectory() as td:
                     p = Path(td) / "a.bin"; p.write_bytes(b"abc")
@@ -183,7 +183,7 @@ def main() -> int:
         elif driver == "gateN":
             ok = expect_gate("N", [{"mutate":{"future_cost_leakage_detected":True}}, {"mutate":{"cost_ledger":[{"cost_s":-1.0,"cumulative_spent_s":-1.0}]}}])
         elif driver == "gateP":
-            ok = expect_gate("P", [{"mutate":{"instances":5999}}, {"mutate":{"unique_manufacturing_inputs":30}}, {"mutate":{"post_hoc_protocol_freeze":True}}])
+            ok = expect_gate("P", [{"mutate":{"instances":5999,"unique_manufacturing_inputs":5999,"diversity_disclosed":True}}, {"mutate":{"unique_manufacturing_inputs":30}}, {"mutate":{"post_hoc_protocol_freeze":True}}])
         elif driver == "gateY":
             ok = expect_gate("Y", [{"mutate":{"production_engine":"hybrid"}}, {"mutate":{"history_influence_enabled":True}}, {"mutate":{"readonly_printer":False}}])
         elif driver == "gateQ":

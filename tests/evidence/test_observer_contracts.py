@@ -1,4 +1,7 @@
 import copy
+from io import BytesIO
+
+from PIL import Image
 
 from studio.evidence.capabilities import (
     GATE_D, GATE_E, GATE_E1, GATE_E2, GATE_E3, GATE_E4, GATE_E5, GATE_F, GATE_G,
@@ -90,13 +93,22 @@ def test_gate_g_deferral_chronology(tmp_path):
     assert evaluate(GATE_G, obs, tmp_path).status == "INVALID_EVIDENCE"
 
 
+def _test_jpeg_bytes() -> bytes:
+    buffer = BytesIO()
+    Image.new("RGB", (64, 48), color=(32, 96, 160)).save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+TEST_JPEG_BYTES = _test_jpeg_bytes()
+
+
 def _gate_e_observations():
     return {
         "captured": True,
         "frame_sha256": "f" * 64,
-        "width": 1280,
-        "height": 720,
-        "size_bytes": 12345,
+        "width": 64,
+        "height": 48,
+        "size_bytes": len(TEST_JPEG_BYTES),
         "capture_classification": "live_chamber",
         "is_synthetic": False,
         "occurrence_id": "occ-1",
@@ -104,7 +116,7 @@ def _gate_e_observations():
 
 
 def test_gate_e_live_camera_artifact_and_synthetic_rejection(tmp_path):
-    artifact = artifact_file(tmp_path, "frame.jpg", b"jpeg")
+    artifact = artifact_file(tmp_path, "frame.jpg", TEST_JPEG_BYTES)
     obs = _gate_e_observations()
     obs["frame_sha256"] = artifact["sha256"]
     assert evaluate(GATE_E, obs, tmp_path, artifacts=[artifact]).status == "PASS"
@@ -116,7 +128,7 @@ def test_gate_e_live_camera_artifact_and_synthetic_rejection(tmp_path):
 
 
 def test_gate_e_private_frame_limitation_requires_sanitized_review_or_scope(tmp_path):
-    artifact = artifact_file(tmp_path, "frame.jpg", b"jpeg")
+    artifact = artifact_file(tmp_path, "frame.jpg", TEST_JPEG_BYTES)
     scoped_observations = _gate_e_observations()
     scoped_observations["frame_sha256"] = artifact["sha256"]
     receipt = receipt_for(

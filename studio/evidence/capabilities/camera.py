@@ -3,9 +3,26 @@
 from __future__ import annotations
 
 from studio.evidence.capabilities.common import contract, cr, digest_matches_referenced_artifact, fr, peq, penum, pfalse, pposint, pstr, ptrue, sha256_rule
+from studio.evidence.invariants import check_artifact_declared_actual_equality
 
 _frame_sha_field, _frame_sha_cross = sha256_rule("frame_sha256")
 _e2_sha_field, _e2_sha_cross = sha256_rule("raw_frame_sha256")
+
+
+def _frame_declared_actual_equality(obs, receipt_or_context):
+    return check_artifact_declared_actual_equality(obs, receipt_or_context, decode_image=True)
+
+
+def _persistent_declared_actual_equality(obs, receipt_or_context):
+    return check_artifact_declared_actual_equality(
+        obs,
+        receipt_or_context,
+        decode_image=False,
+        size_key="byte_size",
+        width_key="decoded_width",
+        height_key="decoded_height",
+        path_key="persisted_path",
+    )
 
 
 def _not_synthetic(obs, receipt):
@@ -57,7 +74,7 @@ GATE_E = contract(
         fr("is_synthetic", pfalse()),
         fr("occurrence_id", pstr()),
     ),
-    cross=(_frame_sha_cross, cr("not_synthetic", _not_synthetic), cr("frame_digest_matches_artifact", digest_matches_referenced_artifact("frame_sha256"))),
+    cross=(_frame_sha_cross, cr("not_synthetic", _not_synthetic), cr("frame_digest_matches_artifact", digest_matches_referenced_artifact("frame_sha256")), cr("frame_declared_actual_equality", _frame_declared_actual_equality)),
     require_artifact=True,
     allow_limitations=True,
     allowed_limitations=("private_frame_kept_local",),
@@ -109,6 +126,7 @@ GATE_E4 = contract(
         fr("persisted_path", pstr()),
         fr("byte_size", pposint()),
     ),
+    cross=(cr("persistent_declared_actual_equality", _persistent_declared_actual_equality),),
     require_artifact=True,
 )
 

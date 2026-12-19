@@ -34,6 +34,10 @@ Target `all` is required because `verify acceptance` covers the 26 A-Z gates onl
 
 The reproduction writes `reports/track8c3_external_mutation_reproduction.json`. A reproduction is counted only when the strict unmodified verifier still returns exit code 0, reports 39/39 `PASS`, and leaves the mutated target gate `PASS` even though the corrected semantic expectation is `INVALID_EVIDENCE` or `FAIL`.
 
+## Milestone 8C.3B repair evidence
+
+`benchmarks/track8c3/verify_external_repairs.py` reruns the original external mutation population through the repaired production strict CLI and writes `reports/track8c3_external_mutation_repair.json`. `benchmarks/track8c3/cross_field_mutations.py` writes `reports/track8c3_cross_field_mutations.json` for a 52-case campaign spanning all ten reusable invariant categories. Engineering details and positive-fixture migration notes are documented in `docs/TRACK8C3_VERIFICATION_REPAIRS.md`.
+
 ## Scope
 
 Track 8C.3 covers:
@@ -53,7 +57,7 @@ Track 8C.3 must not weaken contracts merely to make incomplete evidence pass, mu
 | Milestone | Objective | Initial status |
 |---|---|---|
 | 8C.3A | Capture baseline and reproduce all six external reviewer acceptance failures against the frozen verifier. | Implemented in this milestone |
-| 8C.3B | Repair cross-field semantic validation without weakening positive controls or hardcoding mutation IDs. | Planned |
+| 8C.3B | Repair cross-field semantic validation without weakening positive controls or hardcoding mutation IDs. | Implemented in this milestone |
 | 8C.3C | Harden registered algorithm identity, source fingerprinting, and independently verifiable execution traces. | Planned |
 | 8C.3D | Instrument candidate generation, eligibility, evaluation ordering, and final-selection evidence. | Planned |
 | 8C.3E | Close controlled optimizer trial-budget and expense-budget evidence gaps. | Planned |

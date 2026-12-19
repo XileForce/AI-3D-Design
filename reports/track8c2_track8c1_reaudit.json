@@ -534,6 +534,15 @@
             "field": "observer_controls_verified",
             "message": "value does not equal expected value",
             "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": null,
+            "field": "mandatory_browser_event_sequence",
+            "message": "mandatory step 'open' is missing",
+            "severity": "ERROR"
           }
         ],
         "gate_id": "J",
@@ -819,6 +828,15 @@
             "expected": null,
             "field": "ledger_has_no_future_cost",
             "message": "chronological cost ledger is absent",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": null,
+            "field": "budget_ledger_reconciliation",
+            "message": "cost ledger is empty or absent",
             "severity": "ERROR"
           }
         ],
@@ -2216,6 +2234,15 @@
             "field": "observer_controls_verified",
             "message": "value does not equal expected value",
             "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence",
+            "execution_id": "exec-529c0a23ad12",
+            "expected": null,
+            "field": "mandatory_browser_event_sequence",
+            "message": "mandatory step 'open' is missing",
+            "severity": "ERROR"
           }
         ],
         "gate_id": "J",
@@ -2501,6 +2528,15 @@
             "expected": null,
             "field": "ledger_has_no_future_cost",
             "message": "chronological cost ledger is absent",
+            "severity": "ERROR"
+          },
+          {
+            "actual": null,
+            "code": "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation",
+            "execution_id": "exec-abc10495d6c9",
+            "expected": null,
+            "field": "budget_ledger_reconciliation",
+            "message": "cost ledger is empty or absent",
             "severity": "ERROR"
           }
         ],

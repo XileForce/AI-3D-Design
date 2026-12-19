@@ -115,7 +115,7 @@ def test_gate_i_production_http_route_and_exactly_four_200s():
 def _j_valid():
     return {
         "engine": "chromium",
-        "steps_completed": ["open", "submit", "verify"],
+        "steps_completed": ["open", "ui_interact", "submit", "endpoint_executed", "persisted", "retry_verified", "history_retrieved", "observer_controls_verified"],
         "page_errors": [],
         "retry_idempotent_single_id": True,
         "persisted_history_count": 1,

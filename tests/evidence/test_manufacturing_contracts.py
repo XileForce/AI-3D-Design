@@ -146,7 +146,7 @@ def test_gate_z_bare_succeeded_is_rejected_and_real_lifecycle_passes():
     valid = {
         "manual_job_initiated": True,
         "occurrence_id": "physical-occ-1",
-        "lifecycle_transitions": ["started", "completed"],
+        "lifecycle_transitions": ["started", "printing", "completed"],
         "persisted_outcome_verified": True,
         "evidence_classification": "PHYSICAL_MANUFACTURING",
     }

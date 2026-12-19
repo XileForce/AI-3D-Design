@@ -166,7 +166,8 @@
       "detected": true,
       "finding_codes": [
         "PREDICATE_POSITIVE_INTEGER_FAILED",
-        "CROSS_FIELD_RULE_FAILED:confirmation_population_minimums"
+        "CROSS_FIELD_RULE_FAILED:confirmation_population_minimums",
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
       ],
       "gate": "P",
       "reviewer_baseline_failure": false,
@@ -184,7 +185,8 @@
       "detected": true,
       "finding_codes": [
         "PREDICATE_POSITIVE_INTEGER_FAILED",
-        "CROSS_FIELD_RULE_FAILED:confirmation_population_minimums"
+        "CROSS_FIELD_RULE_FAILED:confirmation_population_minimums",
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
       ],
       "gate": "P",
       "reviewer_baseline_failure": false,
@@ -253,7 +255,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "PREDICATE_POSITIVE_INTEGER_FAILED"
+        "PREDICATE_POSITIVE_INTEGER_FAILED",
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
       ],
       "gate": "E",
       "reviewer_baseline_failure": false,
@@ -270,7 +273,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "PREDICATE_POSITIVE_INTEGER_FAILED"
+        "PREDICATE_POSITIVE_INTEGER_FAILED",
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
       ],
       "gate": "E",
       "reviewer_baseline_failure": false,
@@ -945,6 +949,7 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality",
         "ARTIFACT_CHECKSUM_MISMATCH"
       ],
       "gate": "E",
@@ -1978,7 +1983,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "CROSS_FIELD_RULE_FAILED:temporal_population_at_least_two"
+        "CROSS_FIELD_RULE_FAILED:temporal_population_at_least_two",
+        "CROSS_FIELD_RULE_FAILED:temporal_cross_field_integrity"
       ],
       "gate": "H6",
       "reviewer_baseline_failure": false,

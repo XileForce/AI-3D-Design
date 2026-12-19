@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from studio.evidence.capabilities.common import contract, cr, fr, pcoll, peq, penum, pfalse, positive_int_list, positive_number_list, pposint, prange, pstr, ptrue
+from studio.evidence.invariants import check_budget_ledger_reconciliation, check_cardinality_bound
 from studio.evidence.predicates import is_strict_int, is_strict_number, is_strict_str
 
 
@@ -79,6 +80,40 @@ def _confirmation_population(obs, receipt):
     return True, ""
 
 
+def _confirmation_cardinality_integrity(obs, receipt):
+    instances = obs.get("instances")
+    for field in ("unique_manufacturing_inputs", "unique_geometry_feature_sets", "unique_problem_fingerprints"):
+        if field in obs:
+            ok, message = check_cardinality_bound(obs.get(field), instances, subset_label=field, total_label="instances")
+            if not ok:
+                return False, message
+    records = obs.get("per_instance_records")
+    if records is not None:
+        if not isinstance(records, list) or not records:
+            return False, "per_instance_records must be a non-empty list when present"
+        ok, message = check_cardinality_bound(len(records), instances, subset_label="per_instance_records", total_label="instances")
+        if not ok:
+            return False, message
+        identities = []
+        for index, row in enumerate(records):
+            if not isinstance(row, dict):
+                return False, f"per_instance_records[{index}] is not a typed row"
+            identity = row.get("manufacturing_input_id", row.get("manufacturing_input", row.get("input_fingerprint")))
+            if not is_strict_str(identity) or not identity.strip():
+                return False, f"per_instance_records[{index}] lacks a manufacturing input identity"
+            identities.append(identity)
+        declared = obs.get("unique_manufacturing_inputs")
+        if not is_strict_int(declared):
+            return False, "per_instance_records cannot be reconciled because unique_manufacturing_inputs is missing or invalid"
+        if len(set(identities)) != declared:
+            return False, "per_instance_records do not reconstruct unique_manufacturing_inputs"
+    return True, ""
+
+
+def _expense_budget_reconciliation(obs, receipt):
+    return check_budget_ledger_reconciliation(obs)
+
+
 def _confirmation_diversity(obs, receipt):
     pools = obs.get("unique_candidate_pools")
     inputs = obs.get("unique_manufacturing_inputs")
@@ -150,7 +185,7 @@ GATE_N = contract(
         fr("overrun_policy_verified", ptrue()),
         fr("uses_observable_pred_cost", ptrue()),
     ),
-    cross=(cr("expense_budgets_positive", _positive_numbers_field("expense_budgets_s")), cr("ledger_has_no_future_cost", _ledger_no_future_cost)),
+    cross=(cr("expense_budgets_positive", _positive_numbers_field("expense_budgets_s")), cr("ledger_has_no_future_cost", _ledger_no_future_cost), cr("budget_ledger_reconciliation", _expense_budget_reconciliation)),
 )
 
 GATE_O = contract(
@@ -177,6 +212,7 @@ GATE_P = contract(
     ),
     cross=(
         cr("confirmation_population_minimums", _confirmation_population),
+        cr("confirmation_cardinality_integrity", _confirmation_cardinality_integrity),
         cr("confirmation_diversity", _confirmation_diversity),
         cr("protocol_frozen_preexecution", _protocol_preexecution),
     ),

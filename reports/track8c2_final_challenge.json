@@ -209,7 +209,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "PREDICATE_POSITIVE_INTEGER_FAILED"
+        "PREDICATE_POSITIVE_INTEGER_FAILED",
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
       ],
       "mandatory": false,
       "note": "",
@@ -338,7 +339,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "CROSS_FIELD_RULE_FAILED:ledger_has_no_future_cost"
+        "CROSS_FIELD_RULE_FAILED:ledger_has_no_future_cost",
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
       ],
       "mandatory": false,
       "note": "",
@@ -464,7 +466,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "PREDICATE_EQUALS_FAILED"
+        "PREDICATE_EQUALS_FAILED",
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
       ],
       "mandatory": false,
       "note": "",
@@ -496,10 +499,10 @@
   "pre_freeze_hardening": [
     "Gate H now rejects a model response whose disclosed model/camera occurrence identities disagree; this closes the Section 17 occurrence-association attack before fingerprint freezing."
   ],
-  "runtime_s": 0.10469180002110079,
+  "runtime_s": 0.18981710000662133,
   "schema": "ai3d.track8c2.final_challenge.v1",
   "total_cases": 34,
   "unexpected_exceptions": 0,
-  "verifier_source_frozen_sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25",
-  "verifier_source_refrozen_sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+  "verifier_source_frozen_sha256": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3",
+  "verifier_source_refrozen_sha256": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
 }

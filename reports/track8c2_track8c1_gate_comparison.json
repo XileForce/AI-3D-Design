@@ -225,13 +225,13 @@
     "full_local_verification_status": "INVALID_EVIDENCE",
     "gate_id": "J",
     "original_verdict": "PASS",
-    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value",
+    "reason": "PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; PREDICATE_EQUALS_FAILED: value does not equal expected value; CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence: mandatory step 'open' is missing",
     "required_recovery": [
       "Do not infer current acceptance from historical v1 summary fields or successful-looking retries.",
       "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
       "Provide these missing independently observed fields: production_server_used, production_js_ui_exercised, observer_controls_verified"
     ],
-    "sanitized_finding_count": 3,
+    "sanitized_finding_count": 4,
     "verdict_changed": true
   },
   {
@@ -334,7 +334,7 @@
       "Re-execute the capability with complete typed observations and disk-verifiable artifacts; complete the missing fields instead of weakening the contract.",
       "Provide these missing independently observed fields: chronological_ledger_present, future_cost_leakage_detected, overrun_policy_verified, uses_observable_pred_cost"
     ],
-    "sanitized_finding_count": 5,
+    "sanitized_finding_count": 6,
     "verdict_changed": true
   },
   {

@@ -3,6 +3,28 @@
 from __future__ import annotations
 
 from studio.evidence.capabilities.common import contract, cr, fr, pcoll, peq, pfalse, pposint, pstr, ptrue
+from studio.evidence.invariants import check_mandatory_event_sequence
+
+
+CANONICAL_BROWSER_WORKFLOW_STEPS = (
+    "open",
+    "ui_interact",
+    "submit",
+    "endpoint_executed",
+    "persisted",
+    "retry_verified",
+    "history_retrieved",
+    "observer_controls_verified",
+)
+
+
+def _mandatory_browser_sequence(obs, receipt):
+    return check_mandatory_event_sequence(
+        obs.get("steps_completed"),
+        CANONICAL_BROWSER_WORKFLOW_STEPS,
+        label="steps_completed",
+        allow_extra_steps=True,
+    )
 
 
 def _no_page_errors(obs, receipt):
@@ -48,6 +70,7 @@ GATE_J = contract(
             and all(isinstance(step, str) and step.strip() for step in obs.get("steps_completed")),
             "steps_completed must be a non-empty list of step names",
         )),
+        cr("mandatory_browser_event_sequence", _mandatory_browser_sequence),
         cr("no_page_errors", _no_page_errors),
         cr("production_browser_path", _production_browser_path),
     ),

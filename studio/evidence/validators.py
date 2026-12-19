@@ -450,6 +450,7 @@ def evaluate_contract(
             rule_context = dict(context)
             rule_context.update({
                 "base_dir": base_dir,
+                "verification_level": verification_level,
                 "receipt": receipt,
                 "observations": observations,
                 "required_kinds": contract.required_kinds,

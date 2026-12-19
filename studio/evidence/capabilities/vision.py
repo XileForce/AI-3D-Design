@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from studio.evidence.capabilities.common import contract, cr, digest_matches_referenced_artifact, fr, pbool, pcoll, peq, penum, pfalse, pfinite, pposint, prange, pstr, ptrue, sha256_rule
-from studio.evidence.predicates import is_strict_int
+from studio.evidence.invariants import check_cardinality_bound, check_chronological_order, check_parent_child_identity
+from studio.evidence.predicates import is_strict_int, is_strict_str
 
 ASSESSMENTS = (
     "INSUFFICIENT_EVIDENCE",
@@ -35,6 +36,47 @@ def _single_frame_limitation_consistent(obs, receipt_or_context):
         return False, "single-frame/no-label limitation contradicts the labeled validation population"
     if obs.get("defect_labels_present") is True or obs.get("physical_labels_verified") is True:
         return False, "single-frame/no-label limitation contradicts disclosed defect labels"
+    return True, ""
+
+
+def _temporal_cross_field_integrity(obs, receipt):
+    frames = obs.get("frames_evaluated")
+    distinct = obs.get("distinct_frame_count")
+    ok, message = check_cardinality_bound(distinct, frames, subset_label="distinct_frame_count", total_label="frames_evaluated", minimum=2)
+    if not ok:
+        return False, message
+
+    timestamps = obs.get("frame_timestamps_utc")
+    if timestamps is not None:
+        if not isinstance(timestamps, list) or len(timestamps) != frames:
+            return False, "frame_timestamps_utc cardinality does not match frames_evaluated"
+        ok, message = check_chronological_order(timestamps, label="frame_timestamps_utc")
+        if not ok:
+            return False, message
+
+    frame_ids = obs.get("frame_ids")
+    if frame_ids is not None:
+        if not isinstance(frame_ids, list) or len(frame_ids) != frames or any(not is_strict_str(value) or not value.strip() for value in frame_ids):
+            return False, "frame_ids cardinality or typing does not match frames_evaluated"
+        if len(set(frame_ids)) != distinct:
+            return False, "frame_ids do not reconstruct distinct_frame_count"
+
+    occurrence_ids = obs.get("frame_occurrence_ids")
+    if occurrence_ids is not None:
+        if not isinstance(occurrence_ids, list) or len(occurrence_ids) != frames or any(not is_strict_str(value) or not value.strip() for value in occurrence_ids):
+            return False, "frame_occurrence_ids cardinality or typing does not match frames_evaluated"
+        parent = obs.get("occurrence_id") or obs.get("capture_occurrence_id") or occurrence_ids[0]
+        ok, message = check_parent_child_identity(
+            parent,
+            frame_ids if frame_ids is not None else [f"frame-{index}" for index in range(frames)],
+            child_parent_id=occurrence_ids,
+            parent_label="capture occurrence",
+            child_label="frame identity",
+        )
+        if not ok:
+            return False, message
+        if len(set(occurrence_ids)) != 1:
+            return False, "temporal frames do not belong to a single consistent capture occurrence"
     return True, ""
 
 
@@ -148,7 +190,7 @@ GATE_H6 = contract(
         is_strict_int(obs.get("frames_evaluated")) and obs.get("frames_evaluated") >= 2
         and is_strict_int(obs.get("distinct_frame_count")) and obs.get("distinct_frame_count") >= 2,
         "temporal inspection requires at least two distinct frames",
-    )),),
+    )), cr("temporal_cross_field_integrity", _temporal_cross_field_integrity)),
 )
 
 GATE_H7 = contract(

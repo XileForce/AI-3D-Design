@@ -38,6 +38,7 @@ from studio.evidence.predicates import (
     parse_utc_timestamp,
 )
 from studio.evidence.integrity import ArtifactRecord, DuplicateReport, detect_duplicates, verify_artifact_record
+from studio.evidence.invariants import INVARIANT_CATEGORIES
 from studio.evidence.lineage import check_event_chronology, validate_lineage
 from studio.evidence.provenance import (
     backend_fingerprint,
@@ -99,6 +100,7 @@ __all__ = [
     "SCHEMA_VERSION_V2",
     "SUPPORTED_SCHEMA_VERSIONS",
     "ALL_CONTRACTS",
+    "INVARIANT_CATEGORIES",
     "ArtifactRecord",
     "TraceCollector",
     "TraceEvent",

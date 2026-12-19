@@ -1,0 +1,942 @@
+{
+  "all_detected": true,
+  "campaign_id": "track8c3",
+  "case_count": 52,
+  "cases": [
+    {
+      "capability": "optimizer_confirmation_6000",
+      "case_id": "cardinality_unique_inputs_exceed_instances",
+      "category": "CARDINALITY_BOUND",
+      "crash_free": true,
+      "description": "unique manufacturing inputs exceed the confirmation instance population",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
+      ],
+      "gate_id": "P",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "unique_manufacturing_inputs (12000) cannot exceed instances (6000)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_confirmation_6000",
+      "case_id": "cardinality_geometry_sets_exceed_instances",
+      "category": "CARDINALITY_BOUND",
+      "crash_free": true,
+      "description": "unique geometry feature sets exceed the confirmation instance population",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
+      ],
+      "gate_id": "P",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "unique_geometry_feature_sets (6001) cannot exceed instances (6000)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_confirmation_6000",
+      "case_id": "cardinality_problem_fingerprints_exceed_instances",
+      "category": "CARDINALITY_BOUND",
+      "crash_free": true,
+      "description": "unique problem fingerprints exceed the confirmation instance population",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
+      ],
+      "gate_id": "P",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "unique_problem_fingerprints (6001) cannot exceed instances (6000)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "vision_temporal_inspection",
+      "case_id": "cardinality_distinct_frames_exceed_evaluated",
+      "category": "CARDINALITY_BOUND",
+      "crash_free": true,
+      "description": "distinct vision frames exceed evaluated frame population",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:temporal_cross_field_integrity"
+      ],
+      "gate_id": "H6",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "distinct_frame_count (200) cannot exceed frames_evaluated (2)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_confirmation_6000",
+      "case_id": "cardinality_instance_rows_exceed_instances",
+      "category": "CARDINALITY_BOUND",
+      "crash_free": true,
+      "description": "per-instance row count exceeds the declared instance population",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:confirmation_cardinality_integrity"
+      ],
+      "gate_id": "P",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "per_instance_records (6001) cannot exceed instances (6000)",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "subset_member_outside_domain",
+      "category": "SUBSET_RELATION",
+      "crash_free": true,
+      "description": "member outside the declared domain",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "members contains identities outside domain: ['z']",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "subset_empty_members",
+      "category": "SUBSET_RELATION",
+      "crash_free": true,
+      "description": "required non-empty member collection is empty",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "members must not be empty",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "subset_duplicate_members",
+      "category": "SUBSET_RELATION",
+      "crash_free": true,
+      "description": "duplicate child/member identities are rejected",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "members contains duplicate identities",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "subset_members_not_collection",
+      "category": "SUBSET_RELATION",
+      "crash_free": true,
+      "description": "member input is a string rather than a typed collection",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "members must be a collection",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "subset_domain_not_collection",
+      "category": "SUBSET_RELATION",
+      "crash_free": true,
+      "description": "domain input is a string rather than a typed collection",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "domain must be a collection",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "vision_temporal_inspection",
+      "case_id": "chronology_frame_timestamps_reversed",
+      "category": "CHRONOLOGICAL_ORDER",
+      "crash_free": true,
+      "description": "vision frame timestamps are reversed",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:temporal_cross_field_integrity"
+      ],
+      "gate_id": "H6",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "frame_timestamps_utc[0] occurs after frame_timestamps_utc[1]",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "vision_temporal_inspection",
+      "case_id": "chronology_frame_timestamp_malformed",
+      "category": "CHRONOLOGICAL_ORDER",
+      "crash_free": true,
+      "description": "a vision frame timestamp is malformed",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:temporal_cross_field_integrity"
+      ],
+      "gate_id": "H6",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "frame_timestamps_utc[1] is missing or is not a timezone-aware UTC timestamp",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "chronology_lifecycle_timestamps_reversed",
+      "category": "CHRONOLOGICAL_ORDER",
+      "crash_free": true,
+      "description": "physical lifecycle timestamp order contradicts transition order",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "lifecycle transition timestamps[0] occurs after lifecycle transition timestamps[1]",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "chronology_ledger_timestamps_reversed",
+      "category": "CHRONOLOGICAL_ORDER",
+      "crash_free": true,
+      "description": "cost ledger rows have reversed timestamps",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "cost ledger timestamps[0] occurs after cost ledger timestamps[1]",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "chronology_strict_equal_timestamps",
+      "category": "CHRONOLOGICAL_ORDER",
+      "crash_free": true,
+      "description": "strict ordering rejects equal adjacent timestamps",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "timestamps[0] occurs after or equal to timestamps[1]",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_terminal_before_start",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "terminal physical lifecycle state precedes initiation",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "physical lifecycle cannot begin with an active or terminal state before initiation",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_missing_active_state",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "start and terminal states lack active manufacturing evidence",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "physical lifecycle lacks an active manufacturing state between initiation and terminal completion",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_multiple_terminal_events",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "contradictory multiple terminal states",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "physical lifecycle must contain exactly one terminal event",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_transition_after_terminal",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "manufacturing activity after terminal completion",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "transitions after the terminal physical lifecycle state are contradictory",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_mid_print_cannot_full_lifecycle",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "mid-print session cannot satisfy full lifecycle acceptance",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "a mid_print observation session cannot establish a complete start-to-finish physical lifecycle",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "case_id": "state_occurrence_mismatch",
+      "category": "STATE_MACHINE_VALIDITY",
+      "crash_free": true,
+      "description": "lifecycle transitions mix two occurrence identities",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:physical_lifecycle_terminal"
+      ],
+      "gate_id": "Z",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "lifecycle transitions span inconsistent occurrence identities",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "browser_workflow",
+      "case_id": "sequence_browser_only_open",
+      "category": "MANDATORY_EVENT_SEQUENCE",
+      "crash_free": true,
+      "description": "browser workflow stops after open",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "gate_id": "J",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "mandatory step 'ui_interact' is missing",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "browser_workflow",
+      "case_id": "sequence_browser_missing_endpoint",
+      "category": "MANDATORY_EVENT_SEQUENCE",
+      "crash_free": true,
+      "description": "browser workflow omits endpoint execution",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "gate_id": "J",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "mandatory step 'endpoint_executed' is missing",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "browser_workflow",
+      "case_id": "sequence_browser_out_of_order",
+      "category": "MANDATORY_EVENT_SEQUENCE",
+      "crash_free": true,
+      "description": "submit occurs before required UI interaction",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "gate_id": "J",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "mandatory step 'submit' occurs out of canonical order",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "browser_workflow",
+      "case_id": "sequence_browser_missing_observer_verification",
+      "category": "MANDATORY_EVENT_SEQUENCE",
+      "crash_free": true,
+      "description": "browser workflow omits final observer-control verification",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "gate_id": "J",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "mandatory step 'observer_controls_verified' is missing",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "browser_workflow",
+      "case_id": "sequence_browser_duplicate_required_step",
+      "category": "MANDATORY_EVENT_SEQUENCE",
+      "crash_free": true,
+      "description": "mandatory browser step is repeated",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:mandatory_browser_event_sequence"
+      ],
+      "gate_id": "J",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "steps_completed repeats mandatory workflow steps: ['submit']",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "live_camera",
+      "case_id": "equality_frame_size_mismatch",
+      "category": "DECLARED_ACTUAL_EQUALITY",
+      "crash_free": true,
+      "description": "declared live-frame byte size does not match disk",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
+      ],
+      "gate_id": "E",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared size_bytes (9999999) does not match actual disk size (677)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "live_camera",
+      "case_id": "equality_frame_width_mismatch",
+      "category": "DECLARED_ACTUAL_EQUALITY",
+      "crash_free": true,
+      "description": "declared live-frame width contradicts decoded image width",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
+      ],
+      "gate_id": "E",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared image dimensions 65x48 do not match decoded dimensions 64x48",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "live_camera",
+      "case_id": "equality_frame_height_mismatch",
+      "category": "DECLARED_ACTUAL_EQUALITY",
+      "crash_free": true,
+      "description": "declared live-frame height contradicts decoded image height",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality"
+      ],
+      "gate_id": "E",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared image dimensions 64x49 do not match decoded dimensions 64x48",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "live_camera",
+      "case_id": "equality_frame_not_decodable",
+      "category": "DECLARED_ACTUAL_EQUALITY",
+      "crash_free": true,
+      "description": "referenced JPEG bytes cannot be decoded",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:frame_declared_actual_equality",
+        "ARTIFACT_CHECKSUM_MISMATCH"
+      ],
+      "gate_id": "E",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared size_bytes (677) does not match actual disk size (20); Artifact bytes recomputed from disk do not match the receipt SHA-256",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "persistent_camera_storage",
+      "case_id": "equality_persistent_byte_size_mismatch",
+      "category": "DECLARED_ACTUAL_EQUALITY",
+      "crash_free": true,
+      "description": "persistent frame byte size does not match disk",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:persistent_declared_actual_equality"
+      ],
+      "gate_id": "E4",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared byte_size (4) does not match actual disk size (3)",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "parent_empty_parent_id",
+      "category": "PARENT_CHILD_IDENTITY",
+      "crash_free": true,
+      "description": "empty parent identity",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "parent_id is missing or empty",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "parent_duplicate_child_ids",
+      "category": "PARENT_CHILD_IDENTITY",
+      "crash_free": true,
+      "description": "duplicate child frame identities",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "child_id does not contain distinct child identities",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "parent_child_same_identity",
+      "category": "PARENT_CHILD_IDENTITY",
+      "crash_free": true,
+      "description": "child reuses the parent identity",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "parent and child identities must be distinct",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "parent_wrong_attribution",
+      "category": "PARENT_CHILD_IDENTITY",
+      "crash_free": true,
+      "description": "child is attributed to a different parent occurrence",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "a child is attributed to a different parent identity",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "parent_attribution_cardinality_mismatch",
+      "category": "PARENT_CHILD_IDENTITY",
+      "crash_free": true,
+      "description": "child parent attribution count does not match child population",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "child-to-parent attribution cardinality does not match the child population",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_b6_overrun_unclassified_new_eval",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "B6 overrun has a new evaluation after budget exhaustion and no classified overrun",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "evaluation 1 started after cumulative spend already exceeded the applicable budget (1.0); budget overrun is not explicitly classified; declared overrun_s does not reconstruct as total_spent minus applicable budget",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_declared_overrun_mismatch",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "declared overrun amount does not reconstruct",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "declared overrun_s does not reconstruct as total_spent minus applicable budget",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_overrun_missing_policy",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "classified overrun lacks an explicit policy",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "budget overrun lacks an explicit overrun policy",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_new_eval_after_overrun_even_classified",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "even a correctly classified overrun cannot start another evaluation after exhaustion",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "evaluation 1 started after cumulative spend already exceeded the applicable budget (1.0)",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_cumulative_mismatch",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "ledger cumulative spend contradicts chronological rows",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "cost ledger row 1 cumulative spend does not reconstruct from chronological rows",
+      "semantic_rejection": true
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "case_id": "budget_negative_cost_row",
+      "category": "BUDGET_LEDGER_RECONCILIATION",
+      "crash_free": true,
+      "description": "cost ledger row has a negative cost",
+      "detected": true,
+      "finding_codes": [
+        "CROSS_FIELD_RULE_FAILED:ledger_has_no_future_cost",
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
+      ],
+      "gate_id": "N",
+      "kind": "production_contract",
+      "mutated_status": "INVALID_EVIDENCE",
+      "positive_control_passes": true,
+      "positive_status": "PASS",
+      "rejection_reason": "cost ledger row lacks a finite nonnegative cost_s; cost ledger row 0 lacks a finite nonnegative cost_s",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "campaign_observed_count_mismatch",
+      "category": "CAMPAIGN_POPULATION_CONSISTENCY",
+      "crash_free": true,
+      "description": "observed campaign count does not match declared denominator",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "campaign population observed count does not equal the declared denominator",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "campaign_unaccounted_execution",
+      "category": "CAMPAIGN_POPULATION_CONSISTENCY",
+      "crash_free": true,
+      "description": "campaign contains an unaccounted execution",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "campaign population contains 1 unaccounted executions",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "campaign_status_sum_mismatch",
+      "category": "CAMPAIGN_POPULATION_CONSISTENCY",
+      "crash_free": true,
+      "description": "status counts do not reconstruct the denominator",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "campaign status counts do not reconstruct the declared denominator",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "campaign_negative_status_count",
+      "category": "CAMPAIGN_POPULATION_CONSISTENCY",
+      "crash_free": true,
+      "description": "status population contains a negative count",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "campaign status counts contain invalid keys or negative/non-integer values",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "campaign_status_counts_empty",
+      "category": "CAMPAIGN_POPULATION_CONSISTENCY",
+      "crash_free": true,
+      "description": "status accounting is empty",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "campaign status counts are missing or empty",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "aggregate_wrong_declared_mean",
+      "category": "AGGREGATE_RECONSTRUCTION",
+      "crash_free": true,
+      "description": "declared mean differs from raw values",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "declared mean 2.1 does not reconstruct as 2.0",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "aggregate_empty_raw_values",
+      "category": "AGGREGATE_RECONSTRUCTION",
+      "crash_free": true,
+      "description": "raw population is empty",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "raw values for aggregate reconstruction are missing or empty",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "aggregate_nan_raw_value",
+      "category": "AGGREGATE_RECONSTRUCTION",
+      "crash_free": true,
+      "description": "raw values contain NaN",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "raw values contain a non-finite or non-numeric measurement",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "aggregate_string_raw_value",
+      "category": "AGGREGATE_RECONSTRUCTION",
+      "crash_free": true,
+      "description": "raw values contain a string measurement",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "raw values contain a non-finite or non-numeric measurement",
+      "semantic_rejection": true
+    },
+    {
+      "case_id": "aggregate_nan_declared_mean",
+      "category": "AGGREGATE_RECONSTRUCTION",
+      "crash_free": true,
+      "description": "declared aggregate is NaN",
+      "detected": true,
+      "kind": "direct_invariant",
+      "mutated_accepted": false,
+      "mutated_exception": null,
+      "positive_control_passes": true,
+      "positive_exception": null,
+      "positive_message": "",
+      "rejection_reason": "aggregate mean is not a finite number",
+      "semantic_rejection": true
+    }
+  ],
+  "crash_free_count": 52,
+  "detected_count": 52,
+  "detection_rate": 1.0,
+  "generated_at_utc": "2026-12-19T06:23:32.173970Z",
+  "invariant_categories": {
+    "AGGREGATE_RECONSTRUCTION": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "BUDGET_LEDGER_RECONCILIATION": {
+      "detected": 6,
+      "detection_rate": 1.0,
+      "total": 6
+    },
+    "CAMPAIGN_POPULATION_CONSISTENCY": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "CARDINALITY_BOUND": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "CHRONOLOGICAL_ORDER": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "DECLARED_ACTUAL_EQUALITY": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "MANDATORY_EVENT_SEQUENCE": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "PARENT_CHILD_IDENTITY": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    },
+    "STATE_MACHINE_VALIDITY": {
+      "detected": 6,
+      "detection_rate": 1.0,
+      "total": 6
+    },
+    "SUBSET_RELATION": {
+      "detected": 5,
+      "detection_rate": 1.0,
+      "total": 5
+    }
+  },
+  "missing_categories": [],
+  "positive_control_pass_count": 52,
+  "schema": "ai3d.track8c3.cross_field_mutations.v1",
+  "verifier_source_fingerprint": "75afde8e1e27b676840f668b3e4b59de7a0c0be2c84682a2e5869e7aff5c49e3"
+}

@@ -66,7 +66,7 @@
     }
   ],
   "property_count": 10,
-  "runtime_s": 4.353600500005996,
+  "runtime_s": 5.175709199975245,
   "schema": "ai3d.track8c2.property_tests.v1",
   "total_examples": 5500,
   "violations": 0
