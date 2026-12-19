@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "case": "positive",
+      "ok": true,
+      "message": "",
+      "expected_ok": true,
+      "passed": true
+    },
+    {
+      "case": "registered_budget_changed_alone",
+      "ok": false,
+      "message": "max_budget_s contradicts expense_budgets_s; applicable budget is not a registered budget",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "applicable_budget_changed_alone",
+      "ok": false,
+      "message": "max_budget_s contradicts expense_budgets_s; applicable budget is not a registered budget",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "both_changed",
+      "ok": false,
+      "message": "evaluation 1 started after cumulative spend already exceeded the applicable budget (1.0); budget overrun is not explicitly classified; declared overrun_s does not reconstruct as total_spent minus applicable budget",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "missing_budget_id",
+      "ok": false,
+      "message": "budget_id must be a non-empty registered budget identity",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "unknown_budget_id",
+      "ok": false,
+      "message": "budget_id is not present in the registered budget identities",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "budget_overrun",
+      "ok": false,
+      "message": "budget overrun is not explicitly classified; declared overrun_s does not reconstruct as total_spent minus applicable budget",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "incorrect_cumulative_spending",
+      "ok": false,
+      "message": "cost ledger row 0 cumulative spend does not reconstruct from chronological rows",
+      "expected_ok": false,
+      "passed": true
+    },
+    {
+      "case": "original_b6_without_extra_fields",
+      "ok": false,
+      "message": "max_budget_s contradicts expense_budgets_s; applicable budget is not a registered budget",
+      "expected_ok": false,
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "original_b6_rejected_without_fixture_sync": true
+}

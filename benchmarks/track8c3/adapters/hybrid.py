@@ -1,11 +1,8 @@
 """HYBRID_CURRENT adapter.
 
 Invokes the REAL ``studio.optimizer.router.run_adaptive_hybrid`` with the
-evaluator callback wired directly to ``service.evaluate`` — the same
-fixed-pool wiring pattern proven in ``benchmarks/track7e2/experiment.py``.
-NO ``min(outcomes[:6])``, NO prefix shortcut, NO fake booleans: the actual
-callable identity, source fingerprint, and real evaluation sequence are
-captured by the independent ledger and trace.
+evaluator callback wired directly to ``service.evaluate``. Controlled mode uses
+``ablate={"fixed_candidate_universe": True}``.
 """
 from __future__ import annotations
 
@@ -17,20 +14,19 @@ from studio.optimizer.router import run_adaptive_hybrid
 from benchmarks.track8c3.evaluation_service import BudgetExhausted, EvaluationService
 
 
-def run_controlled(service: EvaluationService, problem: Any, trial_budget: int, collector) -> dict[str, Any]:
+def run_controlled(service: EvaluationService, context: Any, trial_budget: int, collector) -> dict[str, Any]:
     candidates = service.available_candidates()
     proposals = []
     for row in candidates:
         cfg = row["config"]
-        proposals.append({**cfg, "family": "baseline" if row["baseline"] else "controlled"})
+        proposals.append({**cfg, "family": "baseline" if row["baseline"] else "controlled", "candidate_id": row["candidate_id"]})
     cancel = Event()
     escaped: list[str] = []
 
     def evaluate(cfg):
-        key = problem.key(cfg)
-        candidate_id = service.candidate_id_for_key(key)
+        candidate_id = cfg.get("candidate_id") or service.candidate_id_for_config(cfg)
         if candidate_id is None:
-            escaped.append(str(key))
+            escaped.append(str(cfg.get("configuration_fingerprint") or cfg.get("candidate_id")))
             raise RuntimeError("run_adaptive_hybrid escaped the immutable candidate universe")
         try:
             observed = service.evaluate(candidate_id)
@@ -53,8 +49,8 @@ def run_controlled(service: EvaluationService, problem: Any, trial_budget: int, 
         proposals,
         evaluate,
         objective="fastest",
-        brief=problem.brief,
-        features=problem.features,
+        brief=context.brief,
+        features=dict(context.features),
         cancel_event=cancel,
         max_trials=trial_budget,
         enable_history=False,
@@ -66,9 +62,16 @@ def run_controlled(service: EvaluationService, problem: Any, trial_budget: int, 
     selected = result.get("selected")
     selected_id = None
     if selected:
-        registry_row = (result.get("registry") or {}).get(selected.get("fingerprint"))
-        if registry_row is not None:
-            selected_id = service.candidate_id_for_key(problem.key(registry_row))
+        candidate_id = selected.get("candidate_id") or service.candidate_id_for_config(selected)
+        if candidate_id is None:
+            registry_row = (result.get("registry") or {}).get(selected.get("fingerprint"))
+            if registry_row is not None:
+                candidate_id = registry_row.get("candidate_id") or service.candidate_id_for_config(registry_row)
+        if candidate_id is not None:
+            history = {row["candidate_id"]: row for row in service.observed_history()}
+            observed = history.get(candidate_id)
+            if observed and observed["feasible"] and observed["verified"]:
+                selected_id = candidate_id
     return {
         "selected_candidate_id": selected_id,
         "stopping_reason": str(result.get("stopping_reason") or "completed"),

@@ -1,0 +1,917 @@
+{
+  "cases": [
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": "c0160",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": "c0080",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": "c0004",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": "c0002",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": "c0160",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": "c0080",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": "c0248",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": "c0425",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": "c0269",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": "c0160",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": "c0269",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": "c0477",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": "c0247",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "EXPENSE_BUDGET_EXHAUSTED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0477",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0247",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "EXPENSE_BUDGET_EXHAUSTED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0492",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0243",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": null,
+      "selection_status": "EXPENSE_BUDGET_EXHAUSTED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": "c0081",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": "c0456",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": "c0468",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": "c0223",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": null,
+      "selection_status": "EXPENSE_BUDGET_EXHAUSTED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "completely_infeasible_domain",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "sparse_feasible_region",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "infeasible_baseline_feasible_alternative",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": "c0492",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "feasible_baseline_infeasible_faster",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": "c0243",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "zero_remaining_evaluation_budget",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": null,
+      "selection_status": "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "insufficient_expense_budget",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": null,
+      "selection_status": "EXPENSE_BUDGET_EXHAUSTED",
+      "selected_feasible": null,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "TRACK6C_BASELINE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "APMS_AUTOMATIC",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "APMS_STANDARD",
+      "selected_candidate_id": "c0003",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "HYBRID_CURRENT",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "RANDOM_FEASIBLE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "MAXIMIN",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "PAIRWISE",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "selected_candidate_id": "c0000",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "selected_candidate_id": "c0040",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    },
+    {
+      "case": "no_verified_candidates",
+      "engine_id": "AMS_EXPERIMENTAL",
+      "selected_candidate_id": "c0012",
+      "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+      "selected_feasible": true,
+      "trace_verified": true,
+      "fallback_used": false,
+      "error": null
+    }
+  ],
+  "invalid_manufacturing_selections": 0,
+  "engine_count": 13,
+  "acceptance_zero_invalid": true
+}

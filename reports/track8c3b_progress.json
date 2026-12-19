@@ -1,0 +1,15 @@
+{
+  "current_phase": "validation",
+  "campaign_identity": "validation-enriched-b8",
+  "expected_instances": 3000,
+  "completed_instances": 3000,
+  "expected_comparisons": 39000,
+  "completed_comparisons": 39000,
+  "failed_evaluations": 0,
+  "pending_evaluations": 0,
+  "runtime_s": 309.747,
+  "throughput_instances_per_s": 9.6853,
+  "estimated_remaining_s": 0.0,
+  "last_verified_checkpoint": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c3b\\work\\validation-enriched-b8\\d7adca61993b1b98.json.gz",
+  "blocking_dependency": null
+}

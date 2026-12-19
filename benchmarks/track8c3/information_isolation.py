@@ -21,9 +21,10 @@ REPORT = ROOT / "reports" / "track8c3_information_isolation.json"
 PROBLEMS = (("separable", 0), ("mixed", 1), ("conditional", 2))
 TRIAL_BUDGET = 5
 PUBLIC_API = {
-    "available_candidates", "observable_features", "candidate_id_for_key", "key_for", "config_for",
-    "predict_cost", "production_quantity", "remaining_budget", "can_afford_predicted",
-    "evaluate", "observed_history", "ledger", "mark_selected", "summary",
+    "available_candidates", "observable_features", "candidate_id_for_key", "candidate_id_for_config",
+    "key_for", "config_for", "predict_cost", "production_quantity", "remaining_budget",
+    "can_afford_predicted", "evaluate", "observed_history", "ledger", "mark_selected", "summary",
+    "close", "cancel", "domain_size", "domain_fully_evaluated", "domain_has_feasible",
 }
 FORBIDDEN_OUTCOME_KEYS = {"seconds", "grams", "realized_cost_s", "feasible", "verified"}
 
@@ -126,8 +127,12 @@ def run_isolation_campaign(problems=PROBLEMS, trial_budget: int = TRIAL_BUDGET) 
             first_altered_positions = [
                 idx for idx, cid in enumerate(obj_run.evaluation_order) if cid in set(unprotected)
             ]
+            # If the first altered outcome is observed at index k, the decision
+            # that selected that candidate at index k must still match. Only
+            # later decisions may diverge.
             boundary = first_altered_positions[0] if first_altered_positions else len(obj_run.evaluation_order)
-            row["i2_decisions_identical_until_altered_observed"] = obj_run.evaluation_order[:boundary] == order[:boundary]
+            inclusive = min(len(order), boundary + 1) if first_altered_positions else len(order)
+            row["i2_decisions_identical_until_altered_observed"] = obj_run.evaluation_order[:inclusive] == order[:inclusive]
 
             # Invariant 3: metamorphic prefix-equivalence across combined outcome alterations.
             combined = {cid: {"seconds": 1.0, "grams": 0.5, "realized_cost_s": 19.0, "feasible": False} for cid in unprotected}
@@ -137,7 +142,8 @@ def run_isolation_campaign(problems=PROBLEMS, trial_budget: int = TRIAL_BUDGET) 
                 idx for idx, cid in enumerate(meta_run.evaluation_order) if cid in set(unprotected)
             ]
             boundary = first_altered_positions[0] if first_altered_positions else len(meta_run.evaluation_order)
-            row["i3_decisions_identical_until_altered_observed"] = meta_run.evaluation_order[:boundary] == order[:boundary]
+            inclusive = min(len(order), boundary + 1) if first_altered_positions else len(order)
+            row["i3_decisions_identical_until_altered_observed"] = meta_run.evaluation_order[:inclusive] == order[:inclusive]
 
             # Invariant 6: pre-existing confirmation records cannot influence development.
             confirmation_service = create_service(problem, trial_budget=trial_budget, expense_budget_s=1e6)
