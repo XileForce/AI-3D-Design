@@ -122,3 +122,13 @@ Adaptive Hybrid Manufacturing (`7d2.ahm.1`, `engine="hybrid"`) adds immutable Ma
 ## Track 8B observation
 
 `studio/observation/` and `studio/inspection/` add read-only H2D status, capture policy, and advisory image checks. They do not control the printer or load vision weights during a deferred session. Track 6C stays the production default. See `docs/TRACK8B.md`.
+
+## Track 8C.1 evidence integrity contract
+
+1. **No hardcoded acceptance booleans:** Report generators and auditors must never hardcode `*_verified: True`, `*_passed: True`, or literal assessment strings.
+2. **Three-layer separation:** Execution producers emit typed receipts (`studio/evidence/`), storage keeps immutable redacted JSONL receipts on disk, and `benchmarks/track8c1/independent_audit.py` evaluates gates without invoking producers.
+3. **Strict execution class separation:** Never promote `UNIT_TEST`, `SYNTHETIC`, or `REPLAY` evidence to satisfy `LIVE_TELEMETRY`, `LIVE_CAMERA`, `LOCAL_MODEL_INFERENCE`, `REAL_SLICER`, or `PHYSICAL_MANUFACTURING` gates.
+4. **Disk checksum verification:** Artifacts referenced by receipts must be re-hashed from disk before acceptance.
+5. **Complete denominators:** Always include failed, blocked, and unavailable jobs in denominators; never silently drop them.
+6. **Mandatory negative acceptance:** Run `.\.venv\Scripts\python.exe -m studio.cli verify evidence --negative` and require all mutations to be detected.
+7. **Production safety defaults:** Keep production engine `Track 6C`, historical influence disabled, printer access read-only, and visual inspection advisory unless independently promoted.

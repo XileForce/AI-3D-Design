@@ -1,0 +1,128 @@
+{
+  "all_detected": true,
+  "mutations": [
+    {
+      "detected": true,
+      "mutation": "remove_vision_receipt",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "remove_model_response",
+      "reasons": [
+        "missing_observations:response_sha256"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "alter_model_fingerprint",
+      "reasons": [
+        "model_digest_mismatch"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "delete_camera_artifact",
+      "reasons": [
+        "artifact_missing:deleted.png"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "stale_worker_heartbeat",
+      "reasons": [
+        "missing_observations:heartbeat_fresh"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "synthetic_as_live_camera",
+      "reasons": [
+        "wrong_execution_kind:SYNTHETIC"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "remove_benchmark_family",
+      "reasons": [
+        "missing_observations:families"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "remove_required_engine",
+      "reasons": [
+        "missing_observations:engines"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "corrupt_artifact_checksum",
+      "reasons": [
+        "checksum_mismatch:frame.png"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "remove_browser_trace",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "mock_as_real_slicer",
+      "reasons": [
+        "wrong_execution_kind:SYNTHETIC"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "source_changed_after_freeze",
+      "reasons": [
+        "source_fingerprint_mismatch"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "remove_failed_from_denominator",
+      "reasons": [
+        "missing_observations:failed_included_in_denominator"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    },
+    {
+      "detected": true,
+      "mutation": "failed_execution_status",
+      "reasons": [
+        "execution_status:FAILED"
+      ],
+      "resulting_status": "FAIL"
+    },
+    {
+      "detected": true,
+      "mutation": "wrong_historical_provenance",
+      "reasons": [
+        "wrong_execution_kind:REPLAY"
+      ],
+      "resulting_status": "INVALID_EVIDENCE"
+    }
+  ],
+  "mutations_detected": 15,
+  "mutations_total": 15,
+  "schema_version": 1
+}

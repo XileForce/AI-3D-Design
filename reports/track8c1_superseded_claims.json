@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "superseded_revision": "ee780e91abf3f340dc57bc0751f78ac2c80af505",
+  "claims": [
+    {
+      "file": "benchmarks/track8c/generate_reports.py",
+      "claim": "live_start_stop_verified: True",
+      "classification": "UNSUPPORTED_BY_EVIDENCE",
+      "reason": "Hardcoded boolean in report generator rather than derived from an immutable execution receipt.",
+      "remediation": "Re-execute live observer start/stop emitting LIVE_TELEMETRY execution receipt."
+    },
+    {
+      "file": "benchmarks/track8c/generate_reports.py",
+      "claim": "production_pipeline_executed: True",
+      "classification": "UNSUPPORTED_BY_EVIDENCE",
+      "reason": "Hardcoded boolean in report generator.",
+      "remediation": "Emit LOCAL_MODEL_INFERENCE receipt from actual operational pipeline."
+    },
+    {
+      "file": "benchmarks/track8c/generate_reports.py",
+      "claim": "structured_schema_validated: True",
+      "classification": "UNSUPPORTED_BY_EVIDENCE",
+      "reason": "Hardcoded boolean instead of reading persisted validation result.",
+      "remediation": "Record schema validation result inside receipt observations."
+    },
+    {
+      "file": "benchmarks/track8c/generate_reports.py",
+      "claim": "sample_live_assessment: INSUFFICIENT_EVIDENCE",
+      "classification": "HARDCODED_VALUE",
+      "reason": "Literal string embedded in report generator instead of loaded from inspection DB.",
+      "remediation": "Load actual assessment from persisted inspection record."
+    },
+    {
+      "file": "benchmarks/track8c/generate_reports.py",
+      "claim": "concurrent_retry_test_passed: True",
+      "classification": "UNSUPPORTED_BY_EVIDENCE",
+      "reason": "Hardcoded boolean; prior test also did not assert all 4 HTTP calls succeeded.",
+      "remediation": "Run live HTTP 4-thread retry test asserting all 4 responses return 200 and 1 logical physical_print_id."
+    },
+    {
+      "file": "benchmarks/track8c/run_benchmark.py",
+      "claim": "Track 8C optimizer comparison (Hybrid as first-6, production as first-8, hierarchical as full domain)",
+      "classification": "EXPLORATORY_ONLY",
+      "reason": "Used simplified pool slices and constant 5s evaluation cost rather than real generators, real Hybrid reference, and actual cost ledger.",
+      "remediation": "Rebuild Track 8C.1 optimizer benchmark invoking real algorithms, matched capacities, matched realized trials, and matched expense."
+    },
+    {
+      "file": "benchmarks/track8c/audit_acceptance.py",
+      "claim": "Unconditional PASS flags for Track 8C gates",
+      "classification": "INVALID_EVIDENCE",
+      "reason": "Auditor did not verify independent receipts or run negative acceptance mutations.",
+      "remediation": "Replace with studio/evidence/ + benchmarks/track8c1/independent_audit.py."
+    }
+  ]
+}

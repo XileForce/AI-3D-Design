@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "starting_revision": "ee780e91abf3f340dc57bc0751f78ac2c80af505",
+  "dirty_files": [
+    "benchmarks/track8c1/",
+    "reports/track8c1_negative_acceptance.json",
+    "studio/evidence/"
+  ],
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 16,
+  "disk_free_gb": 185.24,
+  "environment_fingerprint": "24913a9dc47710ca38a951e8165bb5ebc3c747e31202804d22a6aecc0fd52b00",
+  "bambu_studio_present": true,
+  "bambu_studio_version": "02.09.02.65",
+  "bambu_studio_fingerprint": "9d56b26e919ec5ef5f27ee27845dee7dd2b84fc47e7ede2bdac9682dbe5cc0d2",
+  "historical_7d3_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "historical_7d3_present": true,
+  "production_engine": "Track 6C",
+  "history_influence_enabled": false,
+  "readonly_printer": true,
+  "ollama_models": [
+    "qwen3.5:9b",
+    "qwen3-vl:8b-instruct",
+    "qwen3-vl:4b-instruct"
+  ]
+}

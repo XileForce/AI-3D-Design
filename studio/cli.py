@@ -537,6 +537,16 @@ def main(argv: list[str] | None = None) -> int:
     observe.add_argument("--skip-model", action="store_true", help="Run deterministic quality checks only.")
     hardware = sub.add_parser("hardware", help="Report local GPU capability without loading model weights.")
     hardware.add_argument("hardware_action", nargs="?", choices=("capabilities",), default="capabilities")
+    verify = sub.add_parser("verify", help="Independent evidence-derived verification and negative acceptance audit.")
+    verify.add_argument(
+        "verify_target",
+        nargs="?",
+        choices=("observer", "camera", "vision", "feedback", "optimizer", "manufacturing", "evidence", "acceptance", "all"),
+        default="acceptance",
+    )
+    verify.add_argument("--registry", default=None, help="Path to execution receipts JSONL.")
+    verify.add_argument("--negative", action="store_true", help="Run mandatory negative acceptance mutation suite.")
+    verify.add_argument("--json", action="store_true")
     experience = sub.add_parser("experience", help="Record local physical print feedback. Does not print or change calibration.")
     experience.add_argument("action", choices=("feedback", "history", "summary", "export", "import", "delete"))
     experience.add_argument("--project", default="")
@@ -663,6 +673,43 @@ def main(argv: list[str] | None = None) -> int:
             from studio.optimizer.journal import request_cancel
             print(request_cancel(resolve_project(args.project)))
             return 0
+        if args.command == "verify":
+            from benchmarks.track8c1.independent_audit import run_independent_audit
+            from benchmarks.track8c1.negative_acceptance import run_negative_acceptance_suite
+            from studio.evidence.schema import EXIT_CODES
+
+            reg_path = Path(args.registry) if args.registry else None
+            if args.negative or args.verify_target == "evidence":
+                neg = run_negative_acceptance_suite(
+                    Path("reports/track8c1_negative_acceptance.json") if reg_path is None else None
+                )
+                print(json.dumps(neg, indent=2))
+                return EXIT_CODES["PASS"] if neg["all_detected"] else EXIT_CODES["VALIDATION_FAILED"]
+            audit = run_independent_audit(
+                reg_path,
+                out_audit=Path("reports/track8c1_independent_audit.json") if reg_path is None else None,
+                out_acceptance=Path("reports/track8c1_acceptance.json") if reg_path is None else None,
+            )
+            target = args.verify_target
+            scope_map = {
+                "observer": {"D", "F", "G"},
+                "camera": {"E"},
+                "vision": {"H"},
+                "feedback": {"I", "J", "X"},
+                "optimizer": {"K", "L", "M", "N", "O", "P"},
+                "manufacturing": {"Q", "R", "S", "T", "U", "V", "W", "Y"},
+            }
+            if target in scope_map:
+                gates = [g for g in audit["gates"] if g["gate_id"] in scope_map[target]]
+            else:
+                gates = audit["gates"]
+            out = {"target": target, "gates": gates, "gate_counts": audit["gate_counts"]}
+            print(json.dumps(out, indent=2))
+            if any(g["status"] == "FAIL" for g in gates):
+                return EXIT_CODES["VALIDATION_FAILED"]
+            if any(g["status"] == "INVALID_EVIDENCE" for g in gates):
+                return EXIT_CODES["EVIDENCE_MISSING_OR_INCOMPATIBLE"]
+            return EXIT_CODES["PASS"]
         if args.command == "observe":
             from studio.observation.configuration import default_observation_root, load_config
             from studio.observation.health import build_health_report

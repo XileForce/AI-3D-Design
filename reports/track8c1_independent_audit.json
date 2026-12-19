@@ -1,0 +1,285 @@
+{
+  "all_required_passed": false,
+  "gate_counts": {
+    "INVALID_EVIDENCE": 21,
+    "PASS": 4,
+    "PENDING_REAL_PHYSICAL_PRINT": 1
+  },
+  "gates": [
+    {
+      "capability": "evidence_integrity",
+      "description": "Hardcoded acceptance claims eliminated.",
+      "execution_ids": [
+        "exec-3073867f2a9a"
+      ],
+      "gate_id": "A",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
+    },
+    {
+      "capability": "evidence_provenance",
+      "description": "Evidence provenance and compatibility implemented.",
+      "execution_ids": [
+        "exec-cb8a3a9f0d00"
+      ],
+      "gate_id": "B",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
+    },
+    {
+      "capability": "negative_acceptance",
+      "description": "Mandatory negative acceptance mutations detected.",
+      "execution_ids": [
+        "exec-e8a1798b0df0"
+      ],
+      "gate_id": "C",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
+    },
+    {
+      "capability": "observer_lifecycle",
+      "description": "Persistent observer lifecycle verified.",
+      "gate_id": "D",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "live_camera",
+      "description": "Live telemetry and camera execution verified.",
+      "gate_id": "E",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "inspection_queue_durability",
+      "description": "Durable inspection queue survives restart.",
+      "gate_id": "F",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "gaming_deferral",
+      "description": "Gaming deferral resumes successfully.",
+      "gate_id": "G",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "vision_inference",
+      "description": "Actual local model execution verified.",
+      "gate_id": "H",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "http_physical_feedback",
+      "description": "Physical occurrence integrity verified through live HTTP.",
+      "gate_id": "I",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "browser_workflow",
+      "description": "Real browser or HTTP+UI workflow executed.",
+      "gate_id": "J",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_generators",
+      "description": "Actual production generators benchmarked.",
+      "gate_id": "K",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_hybrid_reference",
+      "description": "Actual Hybrid reference behavior exercised.",
+      "gate_id": "L",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_matched_trials",
+      "description": "Matched realized evaluations executed.",
+      "gate_id": "M",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_matched_expense",
+      "description": "Matched actual expense executed.",
+      "gate_id": "N",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_quantity",
+      "description": "Quantity-aware optimization executed.",
+      "gate_id": "O",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "optimizer_confirmation_6000",
+      "description": "Fresh 6,000-instance confirmation completed.",
+      "gate_id": "P",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "historical_7d3_qualification",
+      "description": "Historical Track 7D.3 qualification resolved or specifically blocked.",
+      "gate_id": "Q",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "real_slicing_pairwise",
+      "description": "Real Pairwise Bambu Studio slicing executed.",
+      "gate_id": "R",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "effective_settings_verification",
+      "description": "Actual effective manufacturing settings verified.",
+      "gate_id": "S",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "contoured_handle_regression",
+      "description": "Contoured-handle root cause investigated through controlled traces.",
+      "gate_id": "T",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "f1_typed_rejection",
+      "description": "Typed F-1 rejection accounting verified.",
+      "gate_id": "U",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "bed_arrangement",
+      "description": "Real bed arrangement qualification executed.",
+      "gate_id": "V",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "advanced_settings",
+      "description": "Advanced manufacturing capabilities independently classified.",
+      "gate_id": "W",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "physical_experience_isolation",
+      "description": "Physical experience remains isolated from synthetic labels.",
+      "gate_id": "X",
+      "reasons": [
+        "missing_execution_receipt"
+      ],
+      "receipt_count": 0,
+      "status": "INVALID_EVIDENCE"
+    },
+    {
+      "capability": "production_safety_defaults",
+      "description": "Production defaults and read-only safety preserved.",
+      "execution_ids": [
+        "exec-b7772e3c837d"
+      ],
+      "gate_id": "Y",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
+    },
+    {
+      "capability": "real_physical_print_lifecycle",
+      "description": "Actual full physical print lifecycle verified when available.",
+      "gate_id": "Z",
+      "reasons": [
+        "no_new_physical_print_initiated_during_8c1"
+      ],
+      "receipt_count": 0,
+      "status": "PENDING_REAL_PHYSICAL_PRINT"
+    }
+  ],
+  "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
+  "schema_version": 1,
+  "total_receipts_read": 4
+}

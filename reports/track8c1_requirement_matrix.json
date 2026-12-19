@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "requirements": [
+    {"id": "8C1-P0-AUDIT", "description": "Independent baseline audit & superseded claims", "location": "reports/track8c1_baseline_audit.json", "validation_method": "disk_audit", "required_evidence": "JSON files committed", "actual_status": "LIVE_HARDWARE_VERIFIED", "blocking_reason": null},
+    {"id": "8C1-P1-EVIDENCE", "description": "Three-layer evidence receipt & independent acceptance", "location": "studio/evidence/", "validation_method": "unit+negative_mutation", "required_evidence": "15/15 mutations detected", "actual_status": "SYNTHETIC_VERIFIED", "blocking_reason": null},
+    {"id": "8C1-P2-CLI-VERIFY", "description": "Permanent studio.cli verify command & AGENTS.md contract", "location": "studio/cli.py", "validation_method": "cli_invocation", "required_evidence": "Exit codes 0-5", "actual_status": "IN_PROGRESS", "blocking_reason": null},
+    {"id": "8C1-P3-QUEUE", "description": "Durable SQLite inspection queue surviving restart & gaming", "location": "studio/observation/inspection_queue.py", "validation_method": "integration_test", "required_evidence": "INTEGRATION_TEST receipt", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P4-LIFECYCLE", "description": "Print lifecycle replay scenarios & cross-occurrence isolation", "location": "studio/observation/lifecycle.py", "validation_method": "replay", "required_evidence": "18-scenario transition ledger", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P5-VISION", "description": "Operational local Ollama 3-model comparison", "location": "studio/inspection/", "validation_method": "live_inference", "required_evidence": "LOCAL_MODEL_INFERENCE receipts", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P6-HTTP", "description": "Live HTTP 4-thread retry & conflict integration tests", "location": "studio/experience/http.py", "validation_method": "live_http", "required_evidence": "INTEGRATION_TEST receipt", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P7-OPT", "description": "Genuine optimizer adapters, generators, matched cost, 6000 confirmation", "location": "benchmarks/track8c1/", "validation_method": "synthetic_benchmark", "required_evidence": "Frozen protocol + bootstrap CIs", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P11-HIST", "description": "Historical Track 7D.3 (7f92134) isolated worktree qualification", "location": "benchmarks/track8c1/", "validation_method": "real_slicer", "required_evidence": "REAL_SLICER receipt", "actual_status": "NOT_STARTED", "blocking_reason": null},
+    {"id": "8C1-P12-SLICE", "description": "Real Bambu Studio Pairwise / Hierarchical Pairwise slicing", "location": "studio/optimizer/", "validation_method": "real_slicer", "required_evidence": "REAL_SLICER receipts + artifact checks", "actual_status": "NOT_STARTED", "blocking_reason": null}
+  ]
+}

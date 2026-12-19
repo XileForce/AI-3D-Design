@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "campaign_id": "track8c1",
+  "base_revision": "ee780e91abf3f340dc57bc0751f78ac2c80af505",
+  "branch": "main",
+  "production_defaults_preserved": {
+    "production_engine": "Track 6C",
+    "history_influence_enabled": false,
+    "adaptive_optimization": "experimental",
+    "automatic_printer_intervention": false,
+    "visual_inspection": "advisory"
+  },
+  "milestones": ["8C.1A", "8C.1B", "8C.1C", "8C.1D", "8C.1E", "8C.1F"]
+}
