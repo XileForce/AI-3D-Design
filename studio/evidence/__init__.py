@@ -1,5 +1,15 @@
 """Track 8C typed execution receipts, contracts, and independent evidence validation."""
 
+from studio.evidence.algorithms import (
+    TRACE_EVENT_TYPES,
+    AlgorithmRegistration,
+    AlgorithmRegistry,
+    TraceCollector,
+    TraceEvent,
+    build_default_algorithm_registry,
+    run_traced_challenger,
+    verify_execution_trace,
+)
 from studio.evidence.campaigns import CampaignManifest, validate_campaign_compatibility
 from studio.evidence.compatibility import (
     DEFAULT_CAPABILITY_SOURCES,
@@ -40,6 +50,13 @@ from studio.evidence.provenance import (
     sha256_json,
 )
 from studio.evidence.receipts import make_receipt, make_receipt_v2
+from studio.evidence.reconstruction import (
+    reconstruct_optimizer_budget,
+    reconstruct_population,
+    reconstruct_regret_decomposition,
+    reconstruct_slicer_aggregation,
+    reconstruct_statistics,
+)
 from studio.evidence.redaction import redact, redact_string
 from studio.evidence.schema import (
     EXECUTION_CLASSES,
@@ -65,6 +82,9 @@ from studio.evidence.capabilities import (
 )
 
 __all__ = [
+    "TRACE_EVENT_TYPES",
+    "AlgorithmRegistration",
+    "AlgorithmRegistry",
     "EXECUTION_CLASSES",
     "EXIT_CODES",
     "EXIT_CODES_V2",
@@ -79,6 +99,8 @@ __all__ = [
     "SUPPORTED_SCHEMA_VERSIONS",
     "ALL_CONTRACTS",
     "ArtifactRecord",
+    "TraceCollector",
+    "TraceEvent",
     "CampaignManifest",
     "CapabilityContract",
     "ContractRegistry",
@@ -97,6 +119,7 @@ __all__ = [
     "SUBGATE_CONTRACTS",
     "SourceDependencyManifest",
     "backend_fingerprint",
+    "build_default_algorithm_registry",
     "build_default_contract_registry",
     "check_event_chronology",
     "check_source_compatibility",
@@ -118,9 +141,15 @@ __all__ = [
     "make_receipt",
     "make_receipt_v2",
     "parse_utc_timestamp",
+    "reconstruct_optimizer_budget",
+    "reconstruct_population",
+    "reconstruct_regret_decomposition",
+    "reconstruct_slicer_aggregation",
+    "reconstruct_statistics",
     "redact",
     "redact_string",
     "resolve_exit_code",
+    "run_traced_challenger",
     "sha256_bytes",
     "sha256_file",
     "sha256_json",
@@ -129,6 +158,7 @@ __all__ = [
     "validate_receipt",
     "validate_receipt_v2",
     "verify_artifact_checksum",
+    "verify_execution_trace",
     "verify_artifact_record",
     "write_receipt",
 ]
