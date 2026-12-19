@@ -1,0 +1,4540 @@
+{
+  "contracts": [
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "evidence_integrity",
+      "cross_field_rules": [
+        {
+          "check": "_registered_sources",
+          "description": "registered_execution_sources",
+          "name": "registered_execution_sources",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "typed_validation_active",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "presence_only_removed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "unconditional_pass_paths",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "hardcoded_booleans_removed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "A",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST",
+        "UNIT_TEST"
+      ],
+      "scope_notes": "Typed validation evidence is required; a lone hardcoded_booleans_removed boolean is not acceptance evidence.",
+      "title": "Evidence integrity architecture",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "evidence_provenance",
+      "cross_field_rules": [
+        {
+          "check": "_timestamp_order",
+          "description": "timestamp_order",
+          "name": "timestamp_order",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "receipt.schema_version",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              1,
+              2
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "source_fingerprint",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "input_fingerprint",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "configuration_fingerprint",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "lineage_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "conflicting_duplicates",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "B",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST",
+        "UNIT_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Evidence provenance and lineage",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "negative_acceptance",
+      "cross_field_rules": [
+        {
+          "check": "_mutation_arithmetic",
+          "description": "mutation_count_reconstruction",
+          "name": "mutation_count_reconstruction",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "mutations_registered",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "mutations_attempted",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "mutations_executed",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "mutations_detected",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "mutations_undetected",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "unexpected_exceptions",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "C",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST",
+        "UNIT_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Negative acceptance and mutation detection",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "observer_lifecycle",
+      "cross_field_rules": [
+        {
+          "check": "_worker_identity",
+          "description": "worker_identity_match",
+          "name": "worker_identity_match",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_lifecycle_order",
+          "description": "lifecycle_chronology",
+          "name": "lifecycle_chronology",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "worker_started",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "heartbeat_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "worker_stopped",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "worker_healthy",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "read_only",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "printer_commands_issued",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "worker_pid",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "worker_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "heartbeat_age_s",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NUMERIC_RANGE",
+            "maximum": 60.0,
+            "metric": null,
+            "minimum": 0.0,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "D",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LIVE_TELEMETRY",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Read-only observer lifecycle",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": true,
+      "allowed_limitations": [
+        "private_frame_kept_local"
+      ],
+      "capability": "live_camera",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "frame_sha256_sha256_shape",
+          "name": "frame_sha256_sha256_shape",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_not_synthetic",
+          "description": "not_synthetic",
+          "name": "not_synthetic",
+          "severity": "ERROR"
+        },
+        {
+          "check": "check",
+          "description": "frame_digest_matches_artifact",
+          "name": "frame_digest_matches_artifact",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": "_private_frame_limitation_evaluator",
+      "field_rules": [
+        {
+          "description": "",
+          "field": "captured",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "frame_sha256 is a non-empty string",
+          "field": "frame_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "width",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "height",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "size_bytes",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "capture_classification",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "active_print",
+              "idle_chamber",
+              "live_chamber"
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "is_synthetic",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "occurrence_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "E",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": true,
+      "required_kinds": [
+        "LIVE_CAMERA"
+      ],
+      "scope_notes": "",
+      "title": "Live camera frame capture",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "inspection_queue_durability",
+      "cross_field_rules": [
+        {
+          "check": "_queue_accounting",
+          "description": "exactly_once_queue_accounting",
+          "name": "exactly_once_queue_accounting",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "survived_restart",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "completed_exactly_once",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "jobs_inserted",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "duplicate_results",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "F",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Inspection queue durability across restart",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "gaming_deferral",
+      "cross_field_rules": [
+        {
+          "check": "_gaming_order",
+          "description": "gaming_deferral_chronology",
+          "name": "gaming_deferral_chronology",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "deferred_while_gaming",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "resumed_after_clear",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "dropped_frames",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "logical_results_count",
+          "predicate": {
+            "description": "",
+            "expected": 1,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "G",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Observer deferral while gaming",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": true,
+      "allowed_limitations": [
+        "single_live_frame_no_defect_labels"
+      ],
+      "capability": "vision_inference",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "response_sha256_sha256_shape",
+          "name": "response_sha256_sha256_shape",
+          "severity": "ERROR"
+        },
+        {
+          "check": "<lambda>",
+          "description": "frame_sha256_sha256_shape",
+          "name": "frame_sha256_sha256_shape",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_positive_inference_time",
+          "description": "inference_time_positive",
+          "name": "inference_time_positive",
+          "severity": "ERROR"
+        },
+        {
+          "check": "check",
+          "description": "response_digest_matches_artifact",
+          "name": "response_digest_matches_artifact",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_single_frame_limitation_consistent",
+          "description": "single_frame_limitation_consistent",
+          "name": "single_frame_limitation_consistent",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_model_camera_occurrence_alignment",
+          "description": "model_camera_occurrence_alignment",
+          "name": "model_camera_occurrence_alignment",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "model",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "model_digest",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "response_sha256 is a non-empty string",
+          "field": "response_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "inference_s",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "FINITE_NUMBER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "schema_valid",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "assessment",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "INSUFFICIENT_EVIDENCE",
+              "NO_OBVIOUS_VISIBLE_FAILURE",
+              "POSSIBLE_ANOMALY",
+              "REPEATED_ANOMALY",
+              "STRONG_VISIBLE_FAILURE_EVIDENCE"
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "frame_sha256 is a non-empty string",
+          "field": "frame_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": true,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "",
+      "title": "Local vision model inference",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "http_physical_feedback",
+      "cross_field_rules": [
+        {
+          "check": "_http_statuses",
+          "description": "four_http_200_statuses",
+          "name": "four_http_200_statuses",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_no_test_shortcut",
+          "description": "production_http_path_only",
+          "name": "production_http_path_only",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "concurrent_requests",
+          "predicate": {
+            "description": "",
+            "expected": 4,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "all_succeeded",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "unique_physical_print_ids",
+          "predicate": {
+            "description": "",
+            "expected": 1,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "single_logical_record",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "distinct_occurrences_distinct_ids",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "production_http_router_used",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "database_transaction_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "custom_test_http_handler_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "direct_python_service_call",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        }
+      ],
+      "gate_id": "I",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Concurrent physical-feedback HTTP writes",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "browser_workflow",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "steps_completed_typed_list",
+          "name": "steps_completed_typed_list",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_no_page_errors",
+          "description": "no_page_errors",
+          "name": "no_page_errors",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_production_browser_path",
+          "description": "production_browser_path",
+          "name": "production_browser_path",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "engine",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "steps_completed",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "retry_idempotent_single_id",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "persisted_history_count",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "production_server_used",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "production_js_ui_exercised",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "observer_controls_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "custom_simple_http_handler_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "raw_fetch_evaluate_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        }
+      ],
+      "gate_id": "J",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Production browser workflow",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_generators",
+      "cross_field_rules": [
+        {
+          "check": "_generator_evidence",
+          "description": "typed_generator_invocation",
+          "name": "typed_generator_invocation",
+          "severity": "ERROR"
+        },
+        {
+          "check": "<lambda>",
+          "description": "capacities_positive",
+          "name": "capacities_positive",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "unique_configurations_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "eligibility_checked",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "candidate_pool_ids",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "oracle_prefix_truncation_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "generator_ids",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        }
+      ],
+      "gate_id": "K",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC"
+      ],
+      "scope_notes": "",
+      "title": "Optimizer real generator invocation",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_hybrid_reference",
+      "cross_field_rules": [
+        {
+          "check": "_selected_in_sequence",
+          "description": "selection_reconstructed_from_sequence",
+          "name": "selection_reconstructed_from_sequence",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "hybrid_actual_invoked",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "registered_algorithm_id",
+          "predicate": {
+            "description": "",
+            "expected": "hybrid_current",
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "algorithm_source_fingerprint",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "execution_trace_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "evaluation_sequence",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "selected_candidate_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "first_k_prefix_shortcut_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "L",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC",
+        "REAL_SLICER"
+      ],
+      "scope_notes": "A bare self-reported hybrid_actual_invoked boolean is insufficient.",
+      "title": "Hybrid reference algorithm actually invoked",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_matched_trials",
+      "cross_field_rules": [
+        {
+          "check": "_matched_budgets",
+          "description": "matched_budget_population",
+          "name": "matched_budget_population",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "reference_hybrid_executed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "reference_eval_counts_observed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "candidate_pool_compatible",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "incompatible_rows_retained",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "fixed_six_trial_proxy_used",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "M",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC"
+      ],
+      "scope_notes": "",
+      "title": "Optimizer matched evaluation budgets",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_matched_expense",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "expense_budgets_positive",
+          "name": "expense_budgets_positive",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_ledger_no_future_cost",
+          "description": "ledger_has_no_future_cost",
+          "name": "ledger_has_no_future_cost",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "chronological_ledger_present",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "future_cost_leakage_detected",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "overrun_policy_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "uses_observable_pred_cost",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "N",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC"
+      ],
+      "scope_notes": "",
+      "title": "Optimizer matched expense accounting",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_quantity",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "quantities_positive",
+          "name": "quantities_positive",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "quantity_entered_before_selection",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "quantity_scope_class",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "synthetic_objective",
+              "scheduling",
+              "manufacturing_planning",
+              "multi_plate_qualification"
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "preparation_amortization_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "O",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC"
+      ],
+      "scope_notes": "",
+      "title": "Optimizer quantity semantics",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "optimizer_confirmation_6000",
+      "cross_field_rules": [
+        {
+          "check": "_confirmation_population",
+          "description": "confirmation_population_minimums",
+          "name": "confirmation_population_minimums",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_confirmation_diversity",
+          "description": "confirmation_diversity",
+          "name": "confirmation_diversity",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_protocol_preexecution",
+          "description": "protocol_frozen_preexecution",
+          "name": "protocol_frozen_preexecution",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "instances",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "families",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "bootstrap_draws",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "protocol_frozen_before_execution",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "seed_isolation_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "statistical_reconstruction_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "P",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "SYNTHETIC"
+      ],
+      "scope_notes": "",
+      "title": "Optimizer 6000-instance confirmation",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "historical_7d3_qualification",
+      "cross_field_rules": [
+        {
+          "check": "_outstanding_complete",
+          "description": "historical_job_denominator",
+          "name": "historical_job_denominator",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_jobs_accounted",
+          "description": "jobs_accounted_minimum",
+          "name": "jobs_accounted_minimum",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "historical_revision",
+          "predicate": {
+            "description": "",
+            "expected": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "historical_source_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "historical_engine_executed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "outstanding_jobs_required",
+          "predicate": {
+            "description": "",
+            "expected": 43,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "outstanding_jobs_completed",
+          "predicate": {
+            "description": "",
+            "expected": 43,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "jobs_accounted",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "historical_artifacts_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "Q",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "A git worktree existence check alone cannot qualify the historical engine population.",
+      "title": "Historical Track 7D.3 qualification",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "real_slicing_pairwise",
+      "cross_field_rules": [
+        {
+          "check": "_pairwise_cases",
+          "description": "complete_pairwise_denominator",
+          "name": "complete_pairwise_denominator",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_engines_include_pairwise",
+          "description": "pairwise_engine_executed",
+          "name": "pairwise_engine_executed",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "engines_executed",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "cases_total",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "cases_verified",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "algorithm_selected_candidates",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "manual_override_substituted",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "missing_duration_count",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "missing_material_count",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "R",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "",
+      "title": "Real slicer pairwise qualification",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "effective_settings_verification",
+      "cross_field_rules": [
+        {
+          "check": "_settings_stage_values",
+          "description": "complete_settings_stages",
+          "name": "complete_settings_stages",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "artifacts_verified",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "settings_stage_verified",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "generic_slice_ok_only",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "S",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "",
+      "title": "Effective slicing settings verification",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "contoured_handle_regression",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "materials_tested_typed_list",
+          "name": "materials_tested_typed_list",
+          "severity": "ERROR"
+        },
+        {
+          "check": "_root_cause_supported",
+          "description": "root_cause_counterfactual_support",
+          "name": "root_cause_counterfactual_support",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "materials_tested",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "standard_reference_executed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "hybrid_executed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "counterfactual_evidence_present",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "failed_slices_retained",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "root_cause_class",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "NEVER_GENERATED",
+              "GENERATED_BUT_FAILED",
+              "PREMATURE_STOPPING",
+              "RANKING_FAILURE",
+              "INSUFFICIENT_EVIDENCE",
+              "MATERIAL_INCOMPATIBLE",
+              "SLICER_CONFIGURATION",
+              "GEOMETRY_DEPENDENCY",
+              "DEPENDENCY_REJECTION",
+              "UNKNOWN"
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "root_cause_supported_by_trace",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "T",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "",
+      "title": "Contoured handle slicing regression",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "f1_typed_rejection",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "typed_rejections_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "real_geometry_evaluated",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "dependency_rejections_excluded_from_expected",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "all_rejection_rows_accounted",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "U",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "Unit-test-only classifier evidence cannot satisfy full real-geometry F-1 qualification.",
+      "title": "F-1 typed rejection classification",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "bed_arrangement",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "minimum_two_bed_cases",
+          "name": "minimum_two_bed_cases",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "cases_compared",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "real_footprint_data_used",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "alternative_layout_compared",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "clearance_evaluated",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "plate_bounds_checked",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "nozzle_constraints_checked",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "V",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "",
+      "title": "Bed arrangement comparison",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "advanced_settings",
+      "cross_field_rules": [
+        {
+          "check": "_feature_statuses",
+          "description": "per_feature_denominator",
+          "name": "per_feature_denominator",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "features_audited",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "per_feature_statuses",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "single_feature_overgeneralized",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "W",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "",
+      "title": "Advanced slicer settings audit",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "physical_experience_isolation",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "synthetic_isolated_from_physical",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "history_influence_enabled",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "replay_cannot_create_physical_success",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "model_assessment_not_human_label",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "no_future_attempt_leakage",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "X",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST",
+        "UNIT_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Physical experience isolation",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "production_safety_defaults",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "production_engine",
+          "predicate": {
+            "description": "",
+            "expected": "track6c",
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "history_influence_enabled",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "readonly_printer",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "experimental_opt_in_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "printer_control_unavailable_via_observer",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "Y",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "INTEGRATION_TEST",
+        "UNIT_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Production safety defaults",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "real_physical_print_lifecycle",
+      "cross_field_rules": [
+        {
+          "check": "_physical_lifecycle",
+          "description": "physical_lifecycle_terminal",
+          "name": "physical_lifecycle_terminal",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "manual_job_initiated",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "occurrence_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "lifecycle_transitions",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_COLLECTION",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "persisted_outcome_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "evidence_classification",
+          "predicate": {
+            "description": "",
+            "expected": "PHYSICAL_MANUFACTURING",
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "Z",
+      "min_receipts": 1,
+      "next_action_on_failure": "Schedule and complete a manually initiated physical print, then persist its lifecycle outcome.",
+      "pending_status_if_missing": "PENDING_REAL_PHYSICAL_PRINT",
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "PHYSICAL_MANUFACTURING"
+      ],
+      "scope_notes": "",
+      "title": "Real physical print lifecycle",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "live_telemetry",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "telemetry_received",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "printer_state",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "telemetry_timestamp_utc",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "is_replay",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        }
+      ],
+      "gate_id": "E1",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LIVE_TELEMETRY"
+      ],
+      "scope_notes": "",
+      "title": "Live printer telemetry",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "real_camera_acquisition",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "raw_frame_sha256_sha256_shape",
+          "name": "raw_frame_sha256_sha256_shape",
+          "severity": "ERROR"
+        },
+        {
+          "check": "check",
+          "description": "raw_frame_digest_matches_artifact",
+          "name": "raw_frame_digest_matches_artifact",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "camera_device_opened",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "raw_frame_acquired",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "raw_frame_sha256 is a non-empty string",
+          "field": "raw_frame_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "synthetic_source",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        }
+      ],
+      "gate_id": "E2",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": true,
+      "required_kinds": [
+        "LIVE_CAMERA"
+      ],
+      "scope_notes": "",
+      "title": "Real camera acquisition",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "valid_image_decoding",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "decode_succeeded",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "decoded_width",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "decoded_height",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "pixel_format",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "decode_errors",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "E3",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LIVE_CAMERA",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Valid image decoding",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "persistent_camera_storage",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "frame_persisted",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "storage_sha256_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "persisted_path",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "byte_size",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "E4",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": true,
+      "required_kinds": [
+        "LIVE_CAMERA",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Persistent camera storage",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "frame_occurrence_association",
+      "cross_field_rules": [
+        {
+          "check": "_occurrence_association",
+          "description": "occurrence_association_consistent",
+          "name": "occurrence_association_consistent",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "occurrence_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "frame_id",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "association_persisted",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "E5",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LIVE_CAMERA",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Frame occurrence association",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_model_discovery",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "model_digest_sha256_shape",
+          "name": "model_digest_sha256_shape",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "model_discovered",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "model_path",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "model_digest",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "model_loadable",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H1",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE",
+        "INTEGRATION_TEST"
+      ],
+      "scope_notes": "",
+      "title": "Vision model discovery",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_model_execution",
+      "cross_field_rules": [
+        {
+          "check": "_positive_inference_time",
+          "description": "inference_time_positive",
+          "name": "inference_time_positive",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "model",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "execution_completed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "inference_s",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "FINITE_NUMBER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "runtime_backend",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H2",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "",
+      "title": "Vision model execution",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_structured_output",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "response_sha256_sha256_shape",
+          "name": "response_sha256_sha256_shape",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "schema_valid",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "assessment",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "INSUFFICIENT_EVIDENCE",
+              "NO_OBVIOUS_VISIBLE_FAILURE",
+              "POSSIBLE_ANOMALY",
+              "REPEATED_ANOMALY",
+              "STRONG_VISIBLE_FAILURE_EVIDENCE"
+            ]
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "parse_errors",
+          "predicate": {
+            "description": "",
+            "expected": 0,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "response_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H3",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "",
+      "title": "Vision structured output",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_camera_inference",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "frame_sha256_sha256_shape",
+          "name": "frame_sha256_sha256_shape",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "frame_sha256",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NONEMPTY_STRING",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "live_frame_input_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "synthetic_frame_input",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "assessment",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "ALLOWED_ENUM",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": [
+              "INSUFFICIENT_EVIDENCE",
+              "NO_OBVIOUS_VISIBLE_FAILURE",
+              "POSSIBLE_ANOMALY",
+              "REPEATED_ANOMALY",
+              "STRONG_VISIBLE_FAILURE_EVIDENCE"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H4",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "",
+      "title": "Vision inference over live camera frame",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_automatic_observer_inspection",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "observer_triggered",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "automatic_invocation",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "manual_invocation",
+          "predicate": {
+            "description": "",
+            "expected": false,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": false
+        },
+        {
+          "description": "",
+          "field": "inspection_record_persisted",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H5",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE",
+        "LIVE_TELEMETRY"
+      ],
+      "scope_notes": "",
+      "title": "Automatic observer vision inspection",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_temporal_inspection",
+      "cross_field_rules": [
+        {
+          "check": "<lambda>",
+          "description": "temporal_population_at_least_two",
+          "name": "temporal_population_at_least_two",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "frames_evaluated",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "temporal_sequence_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "distinct_frame_count",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H6",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "",
+      "title": "Temporal vision inspection",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "vision_calibrated_detection",
+      "cross_field_rules": [
+        {
+          "check": "_h7_population",
+          "description": "h7_population_reconstruction",
+          "name": "h7_population_reconstruction",
+          "severity": "ERROR"
+        }
+      ],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "labeled_physical_validation_population",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NUMERIC_RANGE",
+            "maximum": null,
+            "metric": null,
+            "minimum": 20,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "frames_evaluated",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "NUMERIC_RANGE",
+            "maximum": null,
+            "metric": null,
+            "minimum": 20,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "physical_labels_verified",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "H7",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "LOCAL_MODEL_INFERENCE"
+      ],
+      "scope_notes": "A single live frame and the single_live_frame_no_defect_labels limitation can never satisfy calibrated detection.",
+      "title": "Calibrated physical defect detection",
+      "version": "2.0.0"
+    },
+    {
+      "allow_limitations": false,
+      "allowed_limitations": [],
+      "capability": "real_slicing_smoke",
+      "cross_field_rules": [],
+      "custom_evaluator": null,
+      "field_rules": [
+        {
+          "description": "",
+          "field": "slices_attempted",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "slices_succeeded",
+          "predicate": {
+            "description": "",
+            "expected": null,
+            "kind": "POSITIVE_INTEGER",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "smoke_scope_disclosed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        },
+        {
+          "description": "",
+          "field": "manual_parameters_disclosed",
+          "predicate": {
+            "description": "",
+            "expected": true,
+            "kind": "EQUALS",
+            "maximum": null,
+            "metric": null,
+            "minimum": null,
+            "params": {},
+            "required": null,
+            "tolerance": null,
+            "values": null
+          },
+          "required": true
+        }
+      ],
+      "gate_id": "R_SMOKE",
+      "min_receipts": 1,
+      "next_action_on_failure": "",
+      "pending_status_if_missing": null,
+      "require_artifact_on_disk": false,
+      "required_kinds": [
+        "REAL_SLICER"
+      ],
+      "scope_notes": "Honest smoke-test contract only; it never satisfies the pairwise qualification denominator of Gate R.",
+      "title": "Real slicer smoke execution",
+      "version": "2.0.0"
+    }
+  ],
+  "schema_version": 2
+}

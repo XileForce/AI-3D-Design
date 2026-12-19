@@ -1,0 +1,186 @@
+{
+  "derived_from": "reports/track8c2_independent_audit.json",
+  "failed_count": 1,
+  "gate_count": 24,
+  "gates": [
+    {
+      "failed_checks": [],
+      "gate_id": "A",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Immutable historical registry and baseline provenance"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "B",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Original verifier weakness reproduction"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "C",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Corrected verifier rejects baseline regressions"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "D",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Typed semantic predicate vocabulary"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "E",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Complete capability contract registry"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "F",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Status and process-exit semantics"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "G",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Positive execution controls"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "H",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Deterministic negative acceptance breadth"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "I",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Property-based invariant campaign"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "J",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Verifier source mutation score"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "K",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Critical safety source mutations"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "L",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Reviewer-regression source mutations"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "M",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Independent final adversarial challenge"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "N",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Historical Track 8C.1 reaudit correction"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "O",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Independent metric reconstruction"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "P",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Smoke evidence separated from full qualification"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "Q",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Execution-class and physical evidence isolation"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "R",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Private local artifact handling"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "S",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Verification CLI and deterministic exit semantics"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "T",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Streaming scalability and memory behavior"
+    },
+    {
+      "failed_checks": [
+        "full_suite_passed_or_environmentally_limited"
+      ],
+      "gate_id": "U",
+      "limitation": null,
+      "status": "FAIL",
+      "title": "Permanent regression protection"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "V",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Production safety defaults preserved"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "W",
+      "limitation": null,
+      "status": "PASS",
+      "title": "No physical printer interaction or physical overclaim"
+    },
+    {
+      "failed_checks": [],
+      "gate_id": "X",
+      "limitation": null,
+      "status": "PASS",
+      "title": "Publication artifact reproducibility"
+    }
+  ],
+  "generated_at_utc": "2026-12-19T05:01:30.003194+00:00",
+  "overall_status": "FAIL",
+  "pass_with_limitations_count": 0,
+  "passed_count": 23,
+  "schema": "ai3d.track8c2.acceptance.v1",
+  "status_counts": {
+    "FAIL": 1,
+    "PASS": 23
+  }
+}

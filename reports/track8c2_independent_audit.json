@@ -1,0 +1,702 @@
+{
+  "gate_count": 24,
+  "gates": [
+    {
+      "checks": {
+        "baseline_revision_matches": true,
+        "git_diff_empty_for_registry": true,
+        "registry_sha256_matches_actual_file": true,
+        "registry_sha256_matches_baseline": true
+      },
+      "evidence": [
+        "track8c2_baseline_reproduction.json",
+        "track8c2_track8c1_reaudit.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "A",
+      "limitation": null,
+      "measured": {
+        "baseline_revision": "545f14bd84a37aaf25c55530c50e3b49db8dd0da",
+        "registry_sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78"
+      },
+      "status": "PASS",
+      "title": "Immutable historical registry and baseline provenance"
+    },
+    {
+      "checks": {
+        "all_six_reproduced": true,
+        "each_failure_reproduced": true,
+        "six_mutations_reproduced": true
+      },
+      "evidence": [
+        "track8c2_baseline_reproduction.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "B",
+      "limitation": null,
+      "measured": {
+        "reproduced_count": 6,
+        "total_mutations": 6
+      },
+      "status": "PASS",
+      "title": "Original verifier weakness reproduction"
+    },
+    {
+      "checks": {
+        "six_reviewer_cases_detected": true,
+        "six_reviewer_cases_present": true,
+        "summary_counts_agree": true
+      },
+      "evidence": [
+        "track8c2_deterministic_mutations.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "C",
+      "limitation": null,
+      "measured": {
+        "detected": 6,
+        "reviewer_cases": [
+          [
+            "incompatible_synthetic_for_live_camera",
+            "INCOMPATIBLE_EVIDENCE"
+          ],
+          [
+            "campaign_cross_campaign_without_reuse",
+            "REJECTED"
+          ],
+          [
+            "campaign_confirmation_before_protocol_freeze",
+            "REJECTED"
+          ],
+          [
+            "optimizer_removed_required_algorithm",
+            "INVALID_EVIDENCE"
+          ],
+          [
+            "optimizer_unevaluated_selected_candidate",
+            "INVALID_EVIDENCE"
+          ],
+          [
+            "reporting_altered_summary_mean",
+            "REJECTED"
+          ]
+        ]
+      },
+      "status": "PASS",
+      "title": "Corrected verifier rejects baseline regressions"
+    },
+    {
+      "checks": {
+        "architecture_report_records_predicates": true,
+        "exactly_22_predicate_kinds": true,
+        "vocabulary_probe_exit_zero": true
+      },
+      "evidence": [
+        "track8c2_architecture_audit.json",
+        "track8c2_regression_results.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "D",
+      "limitation": null,
+      "measured": {
+        "predicate_count": 22,
+        "predicate_names": [
+          "REQUIRED",
+          "STRICT_BOOLEAN",
+          "EQUALS",
+          "NOT_EQUALS",
+          "POSITIVE_INTEGER",
+          "NONNEGATIVE_INTEGER",
+          "FINITE_NUMBER",
+          "NUMERIC_RANGE",
+          "NONEMPTY_STRING",
+          "NONEMPTY_COLLECTION",
+          "ALLOWED_ENUM",
+          "REQUIRED_SUBSET",
+          "UNIQUE_COLLECTION",
+          "EXACT_POPULATION",
+          "MINIMUM_POPULATION",
+          "ARTIFACT_EXISTS",
+          "ARTIFACT_CHECKSUM_MATCHES",
+          "SOURCE_COMPATIBLE",
+          "EXECUTION_KIND_MATCHES",
+          "TIMESTAMP_ORDER_VALID",
+          "OBSERVATIONS_CONSISTENT",
+          "RECONSTRUCTED_METRIC_MATCHES"
+        ]
+      },
+      "status": "PASS",
+      "title": "Typed semantic predicate vocabulary"
+    },
+    {
+      "checks": {
+        "all_A_to_Z_gates_present": true,
+        "all_subgates_present": true,
+        "exactly_39_contracts": true,
+        "real_slicing_smoke_separate": true
+      },
+      "evidence": [
+        "track8c2_contract_registry.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "E",
+      "limitation": null,
+      "measured": {
+        "contract_count": 39,
+        "gate_ids": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "F",
+          "G",
+          "H",
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "R_SMOKE",
+          "S",
+          "T",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z"
+        ]
+      },
+      "status": "PASS",
+      "title": "Complete capability contract registry"
+    },
+    {
+      "checks": {
+        "exactly_10_gate_statuses": true,
+        "exit_codes_exactly_0_to_5": true
+      },
+      "evidence": [
+        "track8c2_regression_results.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "F",
+      "limitation": null,
+      "measured": {
+        "exit_codes": {
+          "DEPENDENCY_UNAVAILABLE": 2,
+          "EVIDENCE_MISSING_INVALID_OR_INCOMPATIBLE": 3,
+          "INTERNAL_ERROR": 5,
+          "PASS": 0,
+          "POPULATION_INCOMPLETE": 4,
+          "VALIDATION_FAILED": 1
+        },
+        "statuses": [
+          "PASS",
+          "PASS_WITH_LIMITATIONS",
+          "PARTIAL",
+          "FAIL",
+          "INVALID_EVIDENCE",
+          "MISSING_EVIDENCE",
+          "INCOMPATIBLE_EVIDENCE",
+          "BLOCKED_DEPENDENCY",
+          "PENDING_REAL_PHYSICAL_PRINT",
+          "NOT_APPLICABLE"
+        ]
+      },
+      "status": "PASS",
+      "title": "Status and process-exit semantics"
+    },
+    {
+      "checks": {
+        "44_controls": true,
+        "44_passed": true,
+        "all_passed": true
+      },
+      "evidence": [
+        "track8c2_positive_controls.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "G",
+      "limitation": null,
+      "measured": {
+        "control_count": 44,
+        "passed_count": 44
+      },
+      "status": "PASS",
+      "title": "Positive execution controls"
+    },
+    {
+      "checks": {
+        "170_cases": true,
+        "170_detected": true,
+        "detection_rate_one": true,
+        "eleven_categories": true,
+        "zero_unexpected_exceptions": true
+      },
+      "evidence": [
+        "track8c2_deterministic_mutations.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "H",
+      "limitation": null,
+      "measured": {
+        "categories": {
+          "contradictory_observations": {
+            "detected": 16,
+            "total": 16
+          },
+          "duplicate_and_population": {
+            "detected": 19,
+            "total": 19
+          },
+          "manufacturing_and_slicing": {
+            "detected": 17,
+            "total": 17
+          },
+          "missing_or_incompatible_evidence": {
+            "detected": 16,
+            "total": 16
+          },
+          "observer_and_queue": {
+            "detected": 17,
+            "total": 17
+          },
+          "optimizer_execution": {
+            "detected": 17,
+            "total": 17
+          },
+          "provenance_and_campaign": {
+            "detected": 17,
+            "total": 17
+          },
+          "reporting_and_aggregation": {
+            "detected": 5,
+            "total": 5
+          },
+          "safety_and_routing": {
+            "detected": 11,
+            "total": 11
+          },
+          "type_range_semantic": {
+            "detected": 22,
+            "total": 22
+          },
+          "vision_and_physical": {
+            "detected": 13,
+            "total": 13
+          }
+        },
+        "detected_cases": 170,
+        "total_cases": 170
+      },
+      "status": "PASS",
+      "title": "Deterministic negative acceptance breadth"
+    },
+    {
+      "checks": {
+        "5500_examples": true,
+        "all_passed": true,
+        "ten_properties": true,
+        "zero_violations": true
+      },
+      "evidence": [
+        "track8c2_property_tests.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "I",
+      "limitation": null,
+      "measured": {
+        "property_count": 10,
+        "total_examples": 5500,
+        "violations": 0
+      },
+      "status": "PASS",
+      "title": "Property-based invariant campaign"
+    },
+    {
+      "checks": {
+        "0_surviving": true,
+        "2_equivalent": true,
+        "52_killed": true,
+        "54_mutants": true,
+        "non_equivalent_score_100_percent": true
+      },
+      "evidence": [
+        "track8c2_verifier_mutation_score.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "J",
+      "limitation": null,
+      "measured": {
+        "equivalent_mutants": 2,
+        "killed_mutants": 52,
+        "mutation_score": 1.0,
+        "surviving_mutants": 0,
+        "total_mutants": 54
+      },
+      "status": "PASS",
+      "title": "Verifier source mutation score"
+    },
+    {
+      "checks": {
+        "critical_all_killed": true,
+        "critical_killed_10": true,
+        "critical_total_10": true
+      },
+      "evidence": [
+        "track8c2_verifier_mutation_score.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "K",
+      "limitation": null,
+      "measured": {
+        "critical_safety_killed": 10,
+        "critical_safety_total": 10
+      },
+      "status": "PASS",
+      "title": "Critical safety source mutations"
+    },
+    {
+      "checks": {
+        "reviewer_all_killed": true,
+        "reviewer_killed_6": true,
+        "reviewer_total_6": true
+      },
+      "evidence": [
+        "track8c2_verifier_mutation_score.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "L",
+      "limitation": null,
+      "measured": {
+        "reviewer_regression_killed": 6,
+        "reviewer_regression_total": 6
+      },
+      "status": "PASS",
+      "title": "Reviewer-regression source mutations"
+    },
+    {
+      "checks": {
+        "34_cases": true,
+        "34_detected": true,
+        "external_review_notice_present": true,
+        "mandatory_10_detected": true,
+        "zero_unexpected_exceptions": true
+      },
+      "evidence": [
+        "track8c2_final_challenge.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "M",
+      "limitation": null,
+      "measured": {
+        "detected_cases": 34,
+        "mandatory_detected": 10,
+        "total_cases": 34
+      },
+      "status": "PASS",
+      "title": "Independent final adversarial challenge"
+    },
+    {
+      "checks": {
+        "1_incompatible": true,
+        "1_physical_pending": true,
+        "24_invalid": true,
+        "25_gates_changed": true,
+        "26_gates_evaluated": true
+      },
+      "evidence": [
+        "track8c2_track8c1_reaudit.json",
+        "track8c2_track8c1_gate_comparison.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "N",
+      "limitation": null,
+      "measured": {
+        "changed_gate_count": 25,
+        "corrected_status_counts": {
+          "INCOMPATIBLE_EVIDENCE": 1,
+          "INVALID_EVIDENCE": 24,
+          "PENDING_REAL_PHYSICAL_PRINT": 1
+        }
+      },
+      "status": "PASS",
+      "title": "Historical Track 8C.1 reaudit correction"
+    },
+    {
+      "checks": {
+        "41_case_gap": true,
+        "43_historical_jobs_outstanding": true,
+        "five_missing_durations": true,
+        "five_missing_materials": true,
+        "five_smoke_slices_preserved": true,
+        "vision_measurements_preserved": true,
+        "zero_handle_alternatives": true
+      },
+      "evidence": [
+        "track8c2_metric_reconstruction.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "O",
+      "limitation": null,
+      "measured": {
+        "handle_alternatives_verified": 0,
+        "outstanding_historical_jobs": 43,
+        "slicing": {
+          "expected_case_gap": 41,
+          "missing_duration_count": 5,
+          "smoke_cases": 5
+        }
+      },
+      "status": "PASS",
+      "title": "Independent metric reconstruction"
+    },
+    {
+      "checks": {
+        "full_pairwise_remains_incomplete": true,
+        "separate_smoke_contract": true,
+        "smoke_mislabeling_challenge_detected": true,
+        "smoke_positive_control_passed": true
+      },
+      "evidence": [
+        "track8c2_metric_reconstruction.json",
+        "track8c2_final_challenge.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "P",
+      "limitation": null,
+      "measured": {
+        "expected_case_population": 46,
+        "smoke_cases": 5
+      },
+      "status": "PASS",
+      "title": "Smoke evidence separated from full qualification"
+    },
+    {
+      "checks": {
+        "pending_physical_control_honest": true,
+        "performance_synthetic_only": true,
+        "physical_gate_still_pending_in_reaudit": true,
+        "synthetic_for_live_detected": true
+      },
+      "evidence": [
+        "track8c2_positive_controls.json",
+        "track8c2_performance.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "Q",
+      "limitation": null,
+      "measured": {
+        "performance_synthetic_only": true,
+        "physical_control_status": "PENDING_REAL_PHYSICAL_PRINT"
+      },
+      "status": "PASS",
+      "title": "Execution-class and physical evidence isolation"
+    },
+    {
+      "checks": {
+        "limitations_not_unqualified_passes": true,
+        "private_frame_control_is_limited": true,
+        "single_frame_control_is_limited": true
+      },
+      "evidence": [
+        "track8c2_positive_controls.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "R",
+      "limitation": null,
+      "measured": {
+        "private_frame_status": "PASS_WITH_LIMITATIONS",
+        "single_frame_status": "PASS_WITH_LIMITATIONS"
+      },
+      "status": "PASS",
+      "title": "Private local artifact handling"
+    },
+    {
+      "checks": {
+        "cli_regression_file_present": true,
+        "core_evidence_cli_tests_pass": true,
+        "exit_code_definitions_complete": true
+      },
+      "evidence": [
+        "track8c2_regression_results.json",
+        "tests/evidence/test_verify_cli.py"
+      ],
+      "failed_checks": [],
+      "gate_id": "S",
+      "limitation": null,
+      "measured": {
+        "core_passed": 193,
+        "core_pytest_exit_code": 0
+      },
+      "status": "PASS",
+      "title": "Verification CLI and deterministic exit semantics"
+    },
+    {
+      "checks": {
+        "100k_memory_recorded": true,
+        "100k_under_60s": true,
+        "all_scales_clean": true,
+        "four_scales_present": true
+      },
+      "evidence": [
+        "track8c2_performance.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "T",
+      "limitation": null,
+      "measured": {
+        "artifact_check_duration_s": 0.01858360000187531,
+        "duplicate_conflicting_count": 0,
+        "duplicate_detection_duration_s": 0.6981408999999985,
+        "duplicate_identical_count": 99,
+        "failure_reporting_overhead_s": 0.005513799987966195,
+        "invalid_receipts": 0,
+        "peak_memory_mb": 29.423648834228516,
+        "receipt_count": 100000,
+        "registry_bytes": 74536726,
+        "stream_clean": true,
+        "throughput_receipts_per_s": 63271.0366707448,
+        "valid_receipts": 100000,
+        "validation_duration_s": 1.5805019999970682
+      },
+      "status": "PASS",
+      "title": "Streaming scalability and memory behavior"
+    },
+    {
+      "checks": {
+        "agents_contract_present": true,
+        "applicable_suite_exit_zero": true,
+        "applicable_suite_tests_passed": true,
+        "ci_workflow_present": true,
+        "full_suite_executed_and_recorded": true,
+        "full_suite_passed_or_environmentally_limited": false
+      },
+      "evidence": [
+        "track8c2_regression_results.json",
+        ".github/workflows/verify-evidence.yml",
+        "AGENTS.md"
+      ],
+      "failed_checks": [
+        "full_suite_passed_or_environmentally_limited"
+      ],
+      "gate_id": "U",
+      "limitation": null,
+      "measured": {
+        "applicable_suite": {
+          "counts": {
+            "deselected": 0,
+            "errors": 0,
+            "failed": 0,
+            "passed": 193,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "exit_code": 0,
+          "runtime_s": 22.94
+        },
+        "full_suite": {
+          "counts": {
+            "deselected": 0,
+            "errors": 0,
+            "failed": 2,
+            "passed": 432,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "exit_code": null,
+          "runtime_s": null
+        }
+      },
+      "status": "FAIL",
+      "title": "Permanent regression protection"
+    },
+    {
+      "checks": {
+        "historical_influence_default_off": true,
+        "production_engine_track6c": true
+      },
+      "evidence": [
+        "track8c2_regression_results.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "V",
+      "limitation": null,
+      "measured": {
+        "HISTORICAL_INFLUENCE_DEFAULT": false,
+        "PRODUCTION_ENGINE": "track6c"
+      },
+      "status": "PASS",
+      "title": "Production safety defaults preserved"
+    },
+    {
+      "checks": {
+        "performance_synthetic_only": true,
+        "physical_experience_contract_present": true,
+        "physical_lifecycle_not_claimed": true,
+        "production_storage_untouched": true
+      },
+      "evidence": [
+        "track8c2_performance.json",
+        "track8c2_track8c1_reaudit.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "W",
+      "limitation": null,
+      "measured": {
+        "physical_status_count": 1,
+        "production_storage_touched": false
+      },
+      "status": "PASS",
+      "title": "No physical printer interaction or physical overclaim"
+    },
+    {
+      "checks": {
+        "contract_registry_exported": true,
+        "final_fingerprint_matches_current_tree": true,
+        "regression_commands_recorded": true,
+        "required_companion_reports_parse": true
+      },
+      "evidence": [
+        "track8c2_execution_manifest.json",
+        "track8c2_regression_results.json"
+      ],
+      "failed_checks": [],
+      "gate_id": "X",
+      "limitation": null,
+      "measured": {
+        "regression_command_count": 2,
+        "verifier_source_fingerprint": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+      },
+      "status": "PASS",
+      "title": "Publication artifact reproducibility"
+    }
+  ],
+  "generated_at_utc": "2026-12-19T05:01:30.003194+00:00",
+  "method": "Each gate is evaluated from measured JSON artifacts, direct artifact checksums, or the regression commands executed by this publisher; no gate outcome is manually supplied.",
+  "schema": "ai3d.track8c2.independent_audit.v1",
+  "status_counts": {
+    "FAIL": 1,
+    "PASS": 23
+  }
+}

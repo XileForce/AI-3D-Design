@@ -1,0 +1,198 @@
+{
+  "generated_at_utc": "2026-12-19T05:01:30.003194+00:00",
+  "regression_input_provenance": "operator_supplied_existing_regression_artifact",
+  "runner": "benchmarks/track8c2/publish_results.py",
+  "runs": [
+    {
+      "command": [
+        "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/evidence/",
+        "tests/test_track8c1_evidence.py",
+        "tests/test_track8c1_queue.py",
+        "tests/test_track8c.py",
+        "tests/test_track8b_core.py",
+        "tests/test_track8a.py",
+        "tests/test_track7e1_defaults.py",
+        "tests/test_track7e_acceptance.py",
+        "-q"
+      ],
+      "command_text": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py tests/test_track8c.py tests/test_track8b_core.py tests/test_track8a.py tests/test_track7e1_defaults.py tests/test_track7e_acceptance.py -q",
+      "completed_progress_events": null,
+      "counts": {
+        "deselected": 0,
+        "errors": 0,
+        "failed": 0,
+        "passed": 193,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "exit_code": 0,
+      "failure_or_error_nodeids": [],
+      "name": "track8c_applicable_evidence_integration_suite",
+      "outcome": "completed",
+      "output_tail": "........................................................................ [ 37%]\n........................................................................ [ 74%]\n.................................................                        [100%]\n193 passed in 22.94s",
+      "partial_progress_only": false,
+      "runtime_s": 22.94,
+      "summary_line": "193 passed in 22.94s",
+      "timed_out": false,
+      "wall_clock_duration_s": 23.92908649999299
+    },
+    {
+      "command": [
+        "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q"
+      ],
+      "command_text": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m pytest tests/ -q",
+      "completed_progress_events": 434,
+      "counts": {
+        "deselected": 0,
+        "errors": 0,
+        "failed": 2,
+        "passed": 432,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "exit_code": null,
+      "failure_or_error_nodeids": [],
+      "name": "full_tests_directory",
+      "outcome": "terminated_after_timeout",
+      "output_tail": "........................................................................ [ 13%]\n........................................................................ [ 27%]\n........................................................................ [ 41%]\n............................................F........................... [ 55%]\n........................................................................ [ 68%]\n.....................................................................F..\n..",
+      "partial_progress_only": true,
+      "runtime_s": null,
+      "summary_line": "",
+      "timed_out": true,
+      "timeout_seconds": 1800,
+      "wall_clock_duration_s": 1800.117
+    }
+  ],
+  "runtime_checks": [
+    {
+      "command": [
+        "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+        "-c",
+        "import json; from studio.optimizer.flags import PRODUCTION_ENGINE,HISTORICAL_INFLUENCE_DEFAULT; print(json.dumps({'PRODUCTION_ENGINE':PRODUCTION_ENGINE,'HISTORICAL_INFLUENCE_DEFAULT':HISTORICAL_INFLUENCE_DEFAULT}))"
+      ],
+      "command_text": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -c import json; from studio.optimizer.flags import PRODUCTION_ENGINE,HISTORICAL_INFLUENCE_DEFAULT; print(json.dumps({'PRODUCTION_ENGINE':PRODUCTION_ENGINE,'HISTORICAL_INFLUENCE_DEFAULT':HISTORICAL_INFLUENCE_DEFAULT}))",
+      "exit_code": 0,
+      "measured": {
+        "HISTORICAL_INFLUENCE_DEFAULT": false,
+        "PRODUCTION_ENGINE": "track6c"
+      },
+      "name": "production_safety_flags",
+      "parse_error": null,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+        "-c",
+        "import json; from studio.evidence.predicates import PredicateKind; from studio.evidence.findings import GATE_STATUSES_V2,EXIT_CODES; print(json.dumps({'predicate_names':[x.name for x in PredicateKind],'statuses':list(GATE_STATUSES_V2),'exit_codes':EXIT_CODES},sort_keys=True))"
+      ],
+      "command_text": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -c import json; from studio.evidence.predicates import PredicateKind; from studio.evidence.findings import GATE_STATUSES_V2,EXIT_CODES; print(json.dumps({'predicate_names':[x.name for x in PredicateKind],'statuses':list(GATE_STATUSES_V2),'exit_codes':EXIT_CODES},sort_keys=True))",
+      "exit_code": 0,
+      "measured": {
+        "exit_codes": {
+          "DEPENDENCY_UNAVAILABLE": 2,
+          "EVIDENCE_MISSING_INVALID_OR_INCOMPATIBLE": 3,
+          "INTERNAL_ERROR": 5,
+          "PASS": 0,
+          "POPULATION_INCOMPLETE": 4,
+          "VALIDATION_FAILED": 1
+        },
+        "predicate_names": [
+          "REQUIRED",
+          "STRICT_BOOLEAN",
+          "EQUALS",
+          "NOT_EQUALS",
+          "POSITIVE_INTEGER",
+          "NONNEGATIVE_INTEGER",
+          "FINITE_NUMBER",
+          "NUMERIC_RANGE",
+          "NONEMPTY_STRING",
+          "NONEMPTY_COLLECTION",
+          "ALLOWED_ENUM",
+          "REQUIRED_SUBSET",
+          "UNIQUE_COLLECTION",
+          "EXACT_POPULATION",
+          "MINIMUM_POPULATION",
+          "ARTIFACT_EXISTS",
+          "ARTIFACT_CHECKSUM_MATCHES",
+          "SOURCE_COMPATIBLE",
+          "EXECUTION_KIND_MATCHES",
+          "TIMESTAMP_ORDER_VALID",
+          "OBSERVATIONS_CONSISTENT",
+          "RECONSTRUCTED_METRIC_MATCHES"
+        ],
+        "statuses": [
+          "PASS",
+          "PASS_WITH_LIMITATIONS",
+          "PARTIAL",
+          "FAIL",
+          "INVALID_EVIDENCE",
+          "MISSING_EVIDENCE",
+          "INCOMPATIBLE_EVIDENCE",
+          "BLOCKED_DEPENDENCY",
+          "PENDING_REAL_PHYSICAL_PRINT",
+          "NOT_APPLICABLE"
+        ]
+      },
+      "name": "verification_vocabulary",
+      "parse_error": null,
+      "stderr": ""
+    }
+  ],
+  "schema": "ai3d.track8c2.regression_results.v1",
+  "supplemental_diagnostics": {
+    "collected_tests": 522,
+    "collection_command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m pytest tests/ --collect-only -q",
+    "failure_progress_positions": [
+      261,
+      430
+    ],
+    "inferred_failed_nodeids_from_ordered_collection": [
+      "tests/test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice",
+      "tests/test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe]"
+    ],
+    "interrupted_nodeid_from_py_spy_and_ordered_collection": "tests/test_track7e1_harness.py::test_full_three_interruptions_match_uninterrupted",
+    "isolated_failure_rerun": {
+      "command": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe -m pytest tests/test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice tests/test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe] -q",
+      "counts": {
+        "errors": 0,
+        "failed": 2,
+        "passed": 0,
+        "skipped": 0
+      },
+      "exit_code": 1,
+      "failure_summaries": [
+        "test_track5c.py::test_strong_bracket_reinforcement_and_applied_slice raised FileNotFoundError for missing synthetic profile Generic PETG @BBL H2D.json",
+        "test_track7e1_harness.py::test_preflight_blocks_each_missing_dependency[exe] returned WINDOWS_PREFLIGHT_PASSED instead of BLOCKED_DEPENDENCY"
+      ],
+      "runtime_s": 11.55
+    },
+    "progress_interpretation": "The full pytest process was terminated after the documented 1800-second timeout before pytest printed failure details or a final summary. Counts are exact progress events in captured stdout, not final pytest counts.",
+    "termination": {
+      "process_cpu_s": 1744.359375,
+      "py_spy_repeatedly_showed": [
+        "studio.printability.analyze_printability",
+        "studio.assessment.assess",
+        "studio.manufacturing.prepare_project",
+        "benchmarks/track7e/harness.py run_harness"
+      ],
+      "terminated_after_s": 1800.117,
+      "working_set_mb": 3392.4
+    },
+    "track7e1_checkpoint_observation": {
+      "job_count": 222,
+      "pending_after_39_attempted_jobs": 183,
+      "state_file_observed_during_timeout": "pytest-207/test_full_three_interruptions_0/resume.full.state.json"
+    }
+  },
+  "tests_executed_by_publisher": false
+}

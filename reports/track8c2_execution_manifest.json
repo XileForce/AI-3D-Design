@@ -1,0 +1,43 @@
+{
+  "artifact_sha256": {
+    "reports/track8c2_acceptance.json": "4f3eacf07ee7be775869b6f2ff57e5828d090b373eb3b6b180b0e9115c87d216",
+    "reports/track8c2_architecture_audit.json": "eab480bd126202f3a75e056c8ad4d1b0580cf9916285f30924b084728914fb07",
+    "reports/track8c2_baseline_reproduction.json": "778562e0685de3831ecb00442d47da547cc923c9cc397743e13e01620eaf0973",
+    "reports/track8c2_contract_registry.json": "842552addbd07ea66ede0d3770333ed91c96cd0dda904d7bf7a496f7ca02ba53",
+    "reports/track8c2_deterministic_mutations.json": "cacde819aa30d4c4986b3cfb0dd713519390770a596dcee00da8a5b30e288128",
+    "reports/track8c2_deterministic_mutations.jsonl": "37b8d31b205a08dcec1d1b661252e5d0fdb8c98d7cc087a75ae803b8b9dc0771",
+    "reports/track8c2_final_challenge.json": "e74d2011a5952c52eec39b9709db7790520aa20659b1252c9036aa6af9452a06",
+    "reports/track8c2_final_challenge.jsonl": "33b76d5e0d26d6d472fcea4c35731e9cd02493f10f8aed34e6ecce25d2707d6a",
+    "reports/track8c2_independent_audit.json": "a949bb0ac26777c2c55cb4c267c15de65c1d2fbe067767dfbc2f9112987a23af",
+    "reports/track8c2_metric_reconstruction.json": "62e03b168e1552b9384b7d64d72e5ac3d0bddbd59f2195d9ad87ffc7826e7d7f",
+    "reports/track8c2_performance.json": "2382f52d96c40926a039587e867c5d63ded0413c508462c0f33b843942024cff",
+    "reports/track8c2_positive_controls.json": "b2dc4156a378070309999b52d729c5e5f254cae4f8ed93aaa6812a0201dfcf23",
+    "reports/track8c2_property_tests.json": "016ae0e5a433389afee1854c50b881a13bab9ffabe67942e86a4e78321ea0f7d",
+    "reports/track8c2_regression_results.json": "e765df5082784b1cff48b530dbe6d8c99206c11dd7c0d7a5f9545f8c7c18c654",
+    "reports/track8c2_remaining_work.md": "06bef0ebd6d7a70b045d36cd6d7c8a7edc608f16ef51c9ff9526bea1b7fa00e9",
+    "reports/track8c2_summary.md": "adf1529e91dd56df51d37475b25fda8eebb756d588d95b3f5da205c0c45d7f02",
+    "reports/track8c2_track8c1_gate_comparison.json": "345474b6c1481ddb6c08b9043a83928039220f883ec8e83f49f7d2035eb03cfe",
+    "reports/track8c2_track8c1_reaudit.json": "7f35f8c7991a1de598d52c0e3ad0cef18ea7f18e70e9702a079ef9dfbb94195c",
+    "reports/track8c2_verifier_mutation_score.json": "518439f66af3d42ed406cbbb05c351963a9ca9ebe36e82112190114d917d187a",
+    "reports/track8c2_verifier_mutation_score.jsonl": "771ccd72b093de7485c40bc8c3303ab7ec0c01294994b86f5f82670c6af12f83"
+  },
+  "generated_at_utc": "2026-12-19T05:01:30.003194+00:00",
+  "git_revision": "855dbd93644841746aff08d6f9888380a4a62949",
+  "git_status_porcelain": "?? benchmarks/track8c2/publish_results.py\n?? docs/TRACK8C2.md\n?? docs/TRACK8C2_ARCHITECTURE.md\n?? docs/TRACK8C2_EVIDENCE_CONTRACTS.md\n?? docs/TRACK8C2_MUTATION_TESTING.md\n?? docs/TRACK8C2_OPERATOR_GUIDE.md\n?? docs/TRACK8C2_REMAINING_WORK.md\n?? reports/track8c2_acceptance.json\n?? reports/track8c2_contract_registry.json\n?? reports/track8c2_execution_manifest.json\n?? reports/track8c2_independent_audit.json\n?? reports/track8c2_regression_results.json\n?? reports/track8c2_remaining_work.md\n?? reports/track8c2_summary.md",
+  "immutable_track8c1_registry": {
+    "git_diff_empty": true,
+    "path": "reports/track8c1_evidence_registry.jsonl",
+    "sha256": "1ed3b29d33ff7550814a73cc012931af4965c181bfa6cec081270a6318cb1e78"
+  },
+  "runtime": {
+    "hypothesis_version": "6.170.0",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pytest_version": "9.2.0",
+    "python_executable": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
+    "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "schema": "ai3d.track8c2.execution_manifest.v1",
+  "self_checksum_note": "track8c2_execution_manifest.json cannot contain the checksum of its own final serialized bytes; every other track8c2 report artifact present at publication time is checksummed above.",
+  "verifier_source_fingerprint_sha256": "55cb37bb11b37eb5ff06a15b3a105307fde53dc5c8cf0de9f261ac19ed734a25"
+}
