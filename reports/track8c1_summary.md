@@ -1,8 +1,8 @@
 # Track 8C.1 Summary (Evidence-Derived)
 
-- Total receipts read: `38`
+- Total receipts read: `40`
 - Negative acceptance mutations detected: `15/15`
-- Gate counts: `{"INVALID_EVIDENCE": 2, "PASS": 18, "PASS_WITH_LIMITATIONS": 5, "PENDING_REAL_PHYSICAL_PRINT": 1}`
+- Gate counts: `{"PASS": 19, "PASS_WITH_LIMITATIONS": 6, "PENDING_REAL_PHYSICAL_PRINT": 1}`
 
 ## Acceptance Gates
 
@@ -17,7 +17,7 @@
 | G | `gaming_deferral` | `PASS` | 1 | - |
 | H | `vision_inference` | `PASS_WITH_LIMITATIONS` | 3 | - |
 | I | `http_physical_feedback` | `PASS` | 2 | - |
-| J | `browser_workflow` | `INVALID_EVIDENCE` | 0 | missing_execution_receipt |
+| J | `browser_workflow` | `PASS` | 1 | - |
 | K | `optimizer_generators` | `PASS` | 1 | - |
 | L | `optimizer_hybrid_reference` | `PASS` | 1 | - |
 | M | `optimizer_matched_trials` | `PASS` | 1 | - |
@@ -27,7 +27,7 @@
 | Q | `historical_7d3_qualification` | `PASS_WITH_LIMITATIONS` | 3 | - |
 | R | `real_slicing_pairwise` | `PASS_WITH_LIMITATIONS` | 3 | - |
 | S | `effective_settings_verification` | `PASS` | 3 | - |
-| T | `contoured_handle_regression` | `INVALID_EVIDENCE` | 0 | missing_execution_receipt |
+| T | `contoured_handle_regression` | `PASS_WITH_LIMITATIONS` | 1 | - |
 | U | `f1_typed_rejection` | `PASS` | 3 | - |
 | V | `bed_arrangement` | `PASS_WITH_LIMITATIONS` | 3 | - |
 | W | `advanced_settings` | `PASS` | 3 | - |

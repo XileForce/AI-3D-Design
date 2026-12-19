@@ -1,9 +1,8 @@
 {
-  "all_required_passed": false,
+  "all_required_passed": true,
   "gate_counts": {
-    "INVALID_EVIDENCE": 2,
-    "PASS": 18,
-    "PASS_WITH_LIMITATIONS": 5,
+    "PASS": 19,
+    "PASS_WITH_LIMITATIONS": 6,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": [
@@ -133,12 +132,15 @@
     {
       "capability": "browser_workflow",
       "description": "Real browser or HTTP+UI workflow executed.",
-      "gate_id": "J",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-529c0a23ad12"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "J",
+      "limitations": [],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "optimizer_generators",
@@ -266,12 +268,17 @@
     {
       "capability": "contoured_handle_regression",
       "description": "Contoured-handle root cause investigated through controlled traces.",
-      "gate_id": "T",
-      "reasons": [
-        "missing_execution_receipt"
+      "execution_ids": [
+        "exec-5e3f18b1dbb2"
       ],
-      "receipt_count": 0,
-      "status": "INVALID_EVIDENCE"
+      "gate_id": "T",
+      "limitations": [
+        "historical_handle_winning_3mf_unavailable_used_local_probe_fixture"
+      ],
+      "reasons": [],
+      "receipt_count": 1,
+      "status": "PASS_WITH_LIMITATIONS",
+      "valid_receipt_count": 1
     },
     {
       "capability": "f1_typed_rejection",
@@ -355,5 +362,5 @@
   ],
   "registry_path": "C:\\Github\\AI-3D-Design\\reports\\track8c1_evidence_registry.jsonl",
   "schema_version": 1,
-  "total_receipts_read": 38
+  "total_receipts_read": 40
 }

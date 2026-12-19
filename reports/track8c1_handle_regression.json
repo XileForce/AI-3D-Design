@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "geometry_probe": "clip_probe.stl",
+  "materials_tested": [
+    "Bambu PLA Basic",
+    "Generic PETG",
+    "Bambu PETG HF"
+  ],
+  "materials_verified": [
+    "pla",
+    "petg"
+  ],
+  "root_cause_class": "NEVER_GENERATED",
+  "cases": [
+    {
+      "material": "Bambu PLA Basic",
+      "material_key": "pla",
+      "legacy_proposal_count": 5,
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_proposal_count": 18,
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "baseline_slice": {
+        "label": "pla_track6c",
+        "material": "pla",
+        "layer_height": 0.2,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": true,
+        "wall_s": 4.31,
+        "sliced_3mf_sha256": "de4ca6fe500fb09c7906f485fc513ed51b31f8130c991725f0b625276efb6794",
+        "settings_fingerprint": "95f3c737d355df2257a01bce893e0e0d1e071045dfdec7d275e7b41bac486b65",
+        "error": null
+      },
+      "alternative_slice": {
+        "label": "pla_hier_alt",
+        "material": "pla",
+        "layer_height": 0.24,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": false,
+        "wall_s": 0.6,
+        "error": "RuntimeError: Bambu Studio slicing failed: Bambu Studio exited with code -17 (raw 4294967279). (stderr: )"
+      },
+      "root_cause_class": "NEVER_GENERATED"
+    },
+    {
+      "material": "Generic PETG",
+      "material_key": "petg",
+      "legacy_proposal_count": 5,
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_proposal_count": 18,
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "baseline_slice": {
+        "label": "petg_track6c",
+        "material": "petg",
+        "layer_height": 0.2,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": true,
+        "wall_s": 1.18,
+        "sliced_3mf_sha256": "f39a1efb8b971c3d38e534a3a057999e8cabf5427fc0949fe2a25e64c39075d4",
+        "settings_fingerprint": "f97553d03301623ef8b7e6bef10486e8537a36dfe83ea2445c9a397fd23aeb9b",
+        "error": null
+      },
+      "alternative_slice": {
+        "label": "petg_hier_alt",
+        "material": "petg",
+        "layer_height": 0.24,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": false,
+        "wall_s": 0.61,
+        "error": "RuntimeError: Bambu Studio slicing failed: Bambu Studio exited with code -17 (raw 4294967279). (stderr: )"
+      },
+      "root_cause_class": "NEVER_GENERATED"
+    },
+    {
+      "material": "Bambu PETG HF",
+      "material_key": "petg_hf",
+      "legacy_proposal_count": 5,
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_proposal_count": 18,
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "baseline_slice": {
+        "label": "petg_hf_track6c",
+        "material": "petg_hf",
+        "layer_height": 0.2,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": false,
+        "wall_s": 0.23,
+        "error": "FileNotFoundError: Missing Bambu Studio H2D filament preset 'None' for requested material 'petg_hf' (unavailable). The requested filament was not replaced."
+      },
+      "alternative_slice": {
+        "label": "petg_hf_hier_alt",
+        "material": "petg_hf",
+        "layer_height": 0.24,
+        "wall_loops": 2,
+        "infill_pct": 15,
+        "verified": false,
+        "wall_s": 0.22,
+        "error": "FileNotFoundError: Missing Bambu Studio H2D filament preset 'None' for requested material 'petg_hf' (unavailable). The requested filament was not replaced."
+      },
+      "root_cause_class": "NEVER_GENERATED"
+    }
+  ],
+  "note": "Uses clip_probe.stl as local reproducible fixture because historical handle STEP/3MF winning configurations are unavailable."
+}

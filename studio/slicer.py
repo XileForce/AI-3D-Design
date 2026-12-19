@@ -306,7 +306,7 @@ def resolve_h2d_profiles(
     manufacturing_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve complete inherited H2D machine, process, and filament JSONs + fingerprint."""
-    exact = manufacturing_config is not None
+    exact = bool(manufacturing_config)
     rejected_overrides: list[dict[str, Any]] = []
     if manufacturing_config:
         nozzle_mm = float(manufacturing_config.get("nozzle_mm", nozzle_mm))
@@ -988,7 +988,7 @@ def slice_artifact(
 
     if not force:
         hit = _load_valid_cached()
-        if hit is not None and manufacturing_config is not None:
+        if hit is not None and manufacturing_config:
             cached_check = verify_applied_settings(hit[1], manufacturing_config)
             if not cached_check["ok"]:
                 hit = None
@@ -1158,7 +1158,7 @@ def slice_artifact(
                 raise RuntimeError(f"Filament assignment unverified for {expected_filament}.")
             if profiles["provenance"]["manual_calibration_required"]:
                 raise RuntimeError("Manual calibration required for " + str(profiles["provenance"]["manual_calibration_required"]))
-        if manufacturing_config is not None:
+        if manufacturing_config:
             applied = verify_applied_settings(out_3mf, manufacturing_config)
             if not applied["ok"]:
                 raise RuntimeError(

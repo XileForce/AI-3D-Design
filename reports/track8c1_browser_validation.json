@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "engine": "playwright_chromium_headless",
+  "steps_completed": [
+    "opened_webviewer:AI 3D Design Studio",
+    "fetched_health:running=True",
+    "submitted_feedback_and_retry_idempotent",
+    "verified_single_persisted_attempt"
+  ],
+  "step_count": 4,
+  "observer_running_during_test": true,
+  "retry_idempotent_single_id": true,
+  "persisted_history_count": 1,
+  "page_errors": []
+}

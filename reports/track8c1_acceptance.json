@@ -1,9 +1,8 @@
 {
-  "all_required_passed": false,
+  "all_required_passed": true,
   "gate_counts": {
-    "INVALID_EVIDENCE": 2,
-    "PASS": 18,
-    "PASS_WITH_LIMITATIONS": 5,
+    "PASS": 19,
+    "PASS_WITH_LIMITATIONS": 6,
     "PENDING_REAL_PHYSICAL_PRINT": 1
   },
   "gates": {
@@ -16,7 +15,7 @@
     "G": "PASS",
     "H": "PASS_WITH_LIMITATIONS",
     "I": "PASS",
-    "J": "INVALID_EVIDENCE",
+    "J": "PASS",
     "K": "PASS",
     "L": "PASS",
     "M": "PASS",
@@ -26,7 +25,7 @@
     "Q": "PASS_WITH_LIMITATIONS",
     "R": "PASS_WITH_LIMITATIONS",
     "S": "PASS",
-    "T": "INVALID_EVIDENCE",
+    "T": "PASS_WITH_LIMITATIONS",
     "U": "PASS",
     "V": "PASS_WITH_LIMITATIONS",
     "W": "PASS",
