@@ -1,0 +1,1271 @@
+{
+  "mode": "Smoke",
+  "backend": "SIMULATED",
+  "resume": false,
+  "preflight": {
+    "mode": "Preflight",
+    "backend": "SIMULATED",
+    "dependencies": {
+      "backend": "SIMULATED",
+      "bambu_studio_present": false,
+      "executable": null,
+      "discovery": {
+        "executable": null,
+        "version": null,
+        "source": null
+      },
+      "classification": "READY",
+      "real_slicing_available": false,
+      "simulated_substitution": false,
+      "physical_printer_required": false,
+      "production_engine": "track6c",
+      "historical_influence_default": false
+    },
+    "production_engine": "track6c",
+    "historical_influence": false,
+    "print_job_started": false,
+    "status": "READY"
+  },
+  "print_job_started": false,
+  "simulated_substitution": false,
+  "production_engine": "track6c",
+  "jobs": [
+    {
+      "job_id": "smoke_pla:pla:track6c",
+      "case": {
+        "id": "smoke_pla:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0040",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_pla_pla_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_pla_pla_track6c__PAIRWISE.json",
+        "sha256": "48f4153da38b459b5d2dc4155408d5ef78cdc6a5f55b0e1b471dfeae70f1925b",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "material": "pla",
+        "candidate_id": "c0040",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_pla:pla:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0040",
+          "material": "pla",
+          "duration_s": 290.5,
+          "filament_g": 10.35,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.08,
+            "wall_loops": 2,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 290.5,
+      "filament_g": 10.35,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.08,
+        "wall_loops": 2,
+        "infill_density_pct": 15,
+        "infill_pattern": "cubic",
+        "top_shell_layers": 13,
+        "bottom_shell_layers": 10,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.08",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "2",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "13",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "10",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "cubic",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "30d18143fed6d24146ca7b60465b44a54f5d867642d7d5a8d5e2618bcef5d9c9",
+        "shell_thickness_mm": {
+          "top": 1.04,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "48f4153da38b459b5d2dc4155408d5ef78cdc6a5f55b0e1b471dfeae70f1925b",
+      "accounting": {
+        "job_id": "smoke_pla:pla:track6c",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_generic_petg:petg:track6c",
+      "case": {
+        "id": "smoke_generic_petg:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0086",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_generic_petg_petg_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_generic_petg_petg_track6c__PAIRWISE.json",
+        "sha256": "ee21701fec80f20f6b8cd346bec2af8ed320f70350c1a7f2a1f55d6a53a15ac0",
+        "duration_s": 282.5,
+        "filament_g": 11.95,
+        "material": "pla",
+        "candidate_id": "c0086",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_generic_petg:petg:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0086",
+          "material": "pla",
+          "duration_s": 282.5,
+          "filament_g": 11.95,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.16,
+            "wall_loops": 4,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 282.5,
+      "filament_g": 11.95,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.16,
+        "wall_loops": 4,
+        "infill_density_pct": 15,
+        "infill_pattern": "grid",
+        "top_shell_layers": 7,
+        "bottom_shell_layers": 5,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.16",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "4",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "7",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "5",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "grid",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "82bed0a1c9fb4d42e35ed9777d473c2cddd024da3321c7cdfe08c3fb7a32a12d",
+        "shell_thickness_mm": {
+          "top": 1.12,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "ee21701fec80f20f6b8cd346bec2af8ed320f70350c1a7f2a1f55d6a53a15ac0",
+      "accounting": {
+        "job_id": "smoke_generic_petg:petg:track6c",
+        "duration_s": 282.5,
+        "filament_g": 11.95,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_strict:pla:track6c",
+      "case": {
+        "id": "smoke_strict:pla:track6c",
+        "fixture": "unsupported_island",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": true,
+        "geometry_sha256": "2481baf26a57cd7da784df7e27909921b659327821884c571505ea446d179d4f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/unsupported_island.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0040",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_strict_pla_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_strict_pla_track6c__PAIRWISE.json",
+        "sha256": "4e906ed660f911ad424946d7099d5a591d408e1fc3b66e1e4f29d1fd4ad3158e",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "material": "pla",
+        "candidate_id": "c0040",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_strict:pla:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0040",
+          "material": "pla",
+          "duration_s": 290.5,
+          "filament_g": 10.35,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.08,
+            "wall_loops": 2,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 290.5,
+      "filament_g": 10.35,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.08,
+        "wall_loops": 2,
+        "infill_density_pct": 15,
+        "infill_pattern": "cubic",
+        "top_shell_layers": 13,
+        "bottom_shell_layers": 10,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.08",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "2",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "13",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "10",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "cubic",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "30d18143fed6d24146ca7b60465b44a54f5d867642d7d5a8d5e2618bcef5d9c9",
+        "shell_thickness_mm": {
+          "top": 1.04,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "4e906ed660f911ad424946d7099d5a591d408e1fc3b66e1e4f29d1fd4ad3158e",
+      "accounting": {
+        "job_id": "smoke_strict:pla:track6c",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_support:pla:track6c",
+      "case": {
+        "id": "smoke_support:pla:track6c",
+        "fixture": "support_required",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "5b970d48f584d8b6e7395671369e6278cfc91da83f8c55868db6ca2b5cc14c2a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/support_required.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0080",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_support_pla_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_support_pla_track6c__PAIRWISE.json",
+        "sha256": "4106e9fa1daf1a37f5d85625294fd46c43ebbcffe073c38fd71f9699c2e36dd5",
+        "duration_s": 301.5,
+        "filament_g": 11.65,
+        "material": "pla",
+        "candidate_id": "c0080",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_support:pla:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0080",
+          "material": "pla",
+          "duration_s": 301.5,
+          "filament_g": 11.65,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.12,
+            "wall_loops": 3,
+            "infill_density_pct": 25,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 301.5,
+      "filament_g": 11.65,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.12,
+        "wall_loops": 3,
+        "infill_density_pct": 25,
+        "infill_pattern": "grid",
+        "top_shell_layers": 9,
+        "bottom_shell_layers": 7,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.12",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "3",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "9",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "7",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "25%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "grid",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "8e9ace4552b6ae3feb26d8afb9b73805d3ca85c81d80a447cb32998d5f43d012",
+        "shell_thickness_mm": {
+          "top": 1.08,
+          "bottom": 0.84
+        }
+      },
+      "artifact_sha256": "4106e9fa1daf1a37f5d85625294fd46c43ebbcffe073c38fd71f9699c2e36dd5",
+      "accounting": {
+        "job_id": "smoke_support:pla:track6c",
+        "duration_s": 301.5,
+        "filament_g": 11.65,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_ironing:pla:track6c",
+      "case": {
+        "id": "smoke_ironing:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0040",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_ironing_pla_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_ironing_pla_track6c__PAIRWISE.json",
+        "sha256": "0a8c539f5d55aa0d73ceb855fd2435d1f4970c572f4d6765d07cdab9799caddf",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "material": "pla",
+        "candidate_id": "c0040",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_ironing:pla:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0040",
+          "material": "pla",
+          "duration_s": 290.5,
+          "filament_g": 10.35,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.08,
+            "wall_loops": 2,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 290.5,
+      "filament_g": 10.35,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.08,
+        "wall_loops": 2,
+        "infill_density_pct": 15,
+        "infill_pattern": "cubic",
+        "top_shell_layers": 13,
+        "bottom_shell_layers": 10,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.08",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "2",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "13",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "10",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "cubic",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "30d18143fed6d24146ca7b60465b44a54f5d867642d7d5a8d5e2618bcef5d9c9",
+        "shell_thickness_mm": {
+          "top": 1.04,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "0a8c539f5d55aa0d73ceb855fd2435d1f4970c572f4d6765d07cdab9799caddf",
+      "accounting": {
+        "job_id": "smoke_ironing:pla:track6c",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_brim:pla:track6c",
+      "case": {
+        "id": "smoke_brim:pla:track6c",
+        "fixture": "tall_narrow",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "f6328c1147eb7ef7723e4b99058163aea12ec872a4677c2b2d640d825cd9289c",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/tall_narrow.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0086",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_brim_pla_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_brim_pla_track6c__PAIRWISE.json",
+        "sha256": "7c910d69a1e1c57ead4a0438ff1eb621ff764fafe73df959a391f434ff36ff80",
+        "duration_s": 282.5,
+        "filament_g": 11.95,
+        "material": "pla",
+        "candidate_id": "c0086",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_brim:pla:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0086",
+          "material": "pla",
+          "duration_s": 282.5,
+          "filament_g": 11.95,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.16,
+            "wall_loops": 4,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 282.5,
+      "filament_g": 11.95,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.16,
+        "wall_loops": 4,
+        "infill_density_pct": 15,
+        "infill_pattern": "grid",
+        "top_shell_layers": 7,
+        "bottom_shell_layers": 5,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.16",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "4",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "7",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "5",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "grid",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "82bed0a1c9fb4d42e35ed9777d473c2cddd024da3321c7cdfe08c3fb7a32a12d",
+        "shell_thickness_mm": {
+          "top": 1.12,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "7c910d69a1e1c57ead4a0438ff1eb621ff764fafe73df959a391f434ff36ff80",
+      "accounting": {
+        "job_id": "smoke_brim:pla:track6c",
+        "duration_s": 282.5,
+        "filament_g": 11.95,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    },
+    {
+      "job_id": "smoke_variant_mismatch:petg:track6c",
+      "case": {
+        "id": "smoke_variant_mismatch:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      "engine_id": "PAIRWISE",
+      "selection": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected_candidate_id": "c0040",
+        "evaluation_order": [
+          "c0000",
+          "c0040",
+          "c0080",
+          "c0086"
+        ]
+      },
+      "backend": "SIMULATED",
+      "status": "SUCCEEDED",
+      "artifact": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_variant_mismatch_petg_track6c__PAIRWISE.json",
+      "inspection": {
+        "ok": true,
+        "reason": null,
+        "path": "C:\\agent\\repos\\AI-3D-Design\\benchmarks\\track8c4\\work\\simulated\\smoke\\smoke_variant_mismatch_petg_track6c__PAIRWISE.json",
+        "sha256": "f47b170bd73ab43f958da40cc677d04450419554d4d4d43b0949fe3e2d73469e",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "material": "pla",
+        "candidate_id": "c0040",
+        "engine_id": "PAIRWISE",
+        "backend": "SIMULATED",
+        "payload": {
+          "job_id": "smoke_variant_mismatch:petg:track6c",
+          "engine_id": "PAIRWISE",
+          "candidate_id": "c0040",
+          "material": "pla",
+          "duration_s": 290.5,
+          "filament_g": 10.35,
+          "backend": "SIMULATED",
+          "compiled": {
+            "layer_height_mm": 0.08,
+            "wall_loops": 2,
+            "infill_density_pct": 15,
+            "material": "pla"
+          },
+          "estimate_class": "simulated_fixture",
+          "physical_measurement": false
+        }
+      },
+      "duration_s": 290.5,
+      "filament_g": 10.35,
+      "material": "pla",
+      "compiled": {
+        "material": "pla",
+        "nozzle_mm": 0.4,
+        "layer_height_mm": 0.08,
+        "wall_loops": 2,
+        "infill_density_pct": 15,
+        "infill_pattern": "cubic",
+        "top_shell_layers": 13,
+        "bottom_shell_layers": 10,
+        "support_strategy": "normal_auto",
+        "supports": true,
+        "support_policy": "automatic",
+        "brim_type": "auto_brim",
+        "seam_position": "aligned",
+        "objective": "fastest",
+        "locked_structural": {},
+        "material_recommendation": {},
+        "advanced_settings": {
+          "overrides": {
+            "ironing_type": "no ironing",
+            "wall_generator": "classic"
+          }
+        },
+        "process_settings": [
+          {
+            "key": "layer_height",
+            "value": "0.08",
+            "status": "supported"
+          },
+          {
+            "key": "wall_loops",
+            "value": "2",
+            "status": "supported"
+          },
+          {
+            "key": "top_shell_layers",
+            "value": "13",
+            "status": "supported"
+          },
+          {
+            "key": "bottom_shell_layers",
+            "value": "10",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_density",
+            "value": "15%",
+            "status": "supported"
+          },
+          {
+            "key": "sparse_infill_pattern",
+            "value": "cubic",
+            "status": "supported"
+          },
+          {
+            "key": "seam_position",
+            "value": "aligned",
+            "status": "supported"
+          },
+          {
+            "key": "brim_type",
+            "value": "auto_brim",
+            "status": "supported"
+          },
+          {
+            "key": "enable_support",
+            "value": "1",
+            "status": "supported"
+          },
+          {
+            "key": "support_type",
+            "value": "normal(auto)",
+            "status": "supported"
+          },
+          {
+            "key": "ironing_type",
+            "value": "no ironing",
+            "status": "supported"
+          },
+          {
+            "key": "enable_wrapping_detection",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "interlocking_beam",
+            "value": "0",
+            "status": "supported"
+          },
+          {
+            "key": "wall_generator",
+            "value": "classic",
+            "status": "supported"
+          }
+        ],
+        "family": "baseline",
+        "name": "baseline",
+        "configuration_fingerprint": "30d18143fed6d24146ca7b60465b44a54f5d867642d7d5a8d5e2618bcef5d9c9",
+        "shell_thickness_mm": {
+          "top": 1.04,
+          "bottom": 0.8
+        }
+      },
+      "artifact_sha256": "f47b170bd73ab43f958da40cc677d04450419554d4d4d43b0949fe3e2d73469e",
+      "accounting": {
+        "job_id": "smoke_variant_mismatch:petg:track6c",
+        "duration_s": 290.5,
+        "filament_g": 10.35,
+        "evaluation_expense_s": null,
+        "missing": [],
+        "complete": true,
+        "backend": "SIMULATED",
+        "estimate_class": "simulated_fixture"
+      }
+    }
+  ],
+  "expected_jobs": 7,
+  "executed_real_slicer": false,
+  "status": "COMPLETED",
+  "historical": null,
+  "handle": null,
+  "shortlist": [
+    "TRACK6C_BASELINE",
+    "PAIRWISE",
+    "GEOMETRY_WEIGHTED_MAXIMIN",
+    "MOSAIC_EXPERIMENTAL",
+    "HYBRID_CURRENT"
+  ]
+}

@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from studio.evidence.algorithms import TraceCollector
+from studio.optimizer.provenance import classify_candidate
 
 FIELDS = ("layer_height_mm", "infill_pattern", "infill_density_pct", "wall_loops", "wall_generator",
           "ironing_type", "brim_type", "support_strategy", "rotation_deg", "layout_mode")
@@ -117,6 +118,8 @@ def build_sealed_problem(problem: Any, *,
     outcomes: dict[str, dict[str, Any]] = {}
     seen_keys: set[Any] = set()
     fingerprints: list[str] = []
+    baseline_observable: dict[str, Any] | None = None
+    generator_meta = dict(getattr(problem, "candidate_provenance", None) or {})
     for config in problem.domain():
         key = problem.key(config)
         if key in seen_keys:
@@ -126,12 +129,29 @@ def build_sealed_problem(problem: Any, *,
         seconds, grams, cost, feasible, verified = problem.score(config)
         mutation = dict((outcome_mutations or {}).get(candidate_id) or {})
         frozen_config = copy.deepcopy(config)
+        observable = _observable_config_view(frozen_config)
+        is_baseline = not candidates
+        if is_baseline:
+            baseline_observable = dict(observable)
+        meta = dict(generator_meta.get(repr(key)) or generator_meta.get(str(key)) or {})
+        provenance = classify_candidate(
+            observable,
+            baseline_observable=baseline_observable or observable,
+            baseline=is_baseline,
+            generator_stage=meta.get("stage") or frozen_config.get("stage"),
+            generator_identity=meta.get("generator_identity") or getattr(problem, "generator_identity", None),
+            parent_candidate_id=None if is_baseline else "c0000",
+            generation_rationale=meta.get("reason") or frozen_config.get("reason"),
+            sequence=len(candidates),
+            observations_available=0,
+        )
         row = {
             "candidate_id": candidate_id,
             "key": key,
             "config": frozen_config,
-            "observable": _observable_config_view(frozen_config),
-            "baseline": not candidates,
+            "observable": observable,
+            "baseline": is_baseline,
+            "provenance": provenance,
         }
         candidates.append(row)
         fingerprints.append(_config_fingerprint(frozen_config))
@@ -202,10 +222,19 @@ class EvaluationService:
         sealed_problem = sealed or build_sealed_problem(problem, outcome_mutations=outcome_mutations)
         if sealed is not None and outcome_mutations:
             sealed_problem = build_sealed_problem(problem, outcome_mutations=outcome_mutations)
-        # Copy hidden outcomes into this service so one run cannot mutate another.
+        # Copy hidden outcomes and candidate rows so one run cannot mutate another
+        # or the reusable sealed problem table.
         outcomes = {cid: dict(row) for cid, row in sealed_problem.outcomes.items()}
+        candidates = tuple(
+            {
+                **row,
+                "observable": dict(row["observable"]),
+                "provenance": dict(row.get("provenance") or {}),
+            }
+            for row in sealed_problem.candidates
+        )
         state = {
-            "candidates": sealed_problem.candidates,
+            "candidates": candidates,
             "outcomes": outcomes,
             "by_key": dict(sealed_problem.by_key),
             "trial_budget": int(trial_budget),
@@ -221,6 +250,10 @@ class EvaluationService:
             "domain_size": sealed_problem.domain_size,
             "closed": False,
             "cancelled": False,
+            "search_pool_ids": [row["candidate_id"] for row in candidates],
+            "expansion_log": [],
+            "by_id": {row["candidate_id"]: row for row in candidates},
+            "cost_cache": {},
         }
         object.__setattr__(self, "_EvaluationService__state", state)
         holder = {"state": state}
@@ -257,16 +290,78 @@ class EvaluationService:
         return state
 
     def available_candidates(self) -> list[dict[str, Any]]:
-        """Sanitized observable candidates: identity + effective config only."""
-        return [
-            {
+        """Sanitized observable candidates: identity, config, and provenance."""
+        state = self._state()
+        allowed = set(state.get("search_pool_ids") or [])
+        rows = []
+        for row in state["candidates"]:
+            if allowed and row["candidate_id"] not in allowed:
+                continue
+            payload = {
                 "candidate_id": row["candidate_id"],
                 "config": row["config"],
                 "observable": dict(row["observable"]),
                 "baseline": row["baseline"],
+                "provenance": dict(row.get("provenance") or {}),
             }
-            for row in self._state()["candidates"]
-        ]
+            rows.append(payload)
+        return rows
+
+    def restrict_search_pool(self, candidate_ids: list[str]) -> None:
+        state = self._state()
+        known = {row["candidate_id"] for row in state["candidates"]}
+        filtered = [cid for cid in candidate_ids if cid in known]
+        if not filtered:
+            raise ValueError("search pool restriction cannot be empty")
+        state["search_pool_ids"] = filtered
+        state["domain_size"] = len(filtered)
+
+    def expand_search_pool(self, candidate_ids: list[str], *, parent_candidate_id: str | None, rationale: str) -> list[str]:
+        """Add legal domain members after observations. Requires a verified incumbent."""
+        state = self._state()
+        history = state["ledger"]
+        if not history:
+            raise RuntimeError("sequential expansion requires at least one evaluated candidate")
+        feasible = [entry for entry in history if entry.feasible and entry.verified]
+        if not feasible:
+            raise RuntimeError("sequential expansion requires a verified feasible incumbent")
+        incumbent = min(feasible, key=lambda entry: entry.seconds)
+        if parent_candidate_id is not None and parent_candidate_id != incumbent.candidate_id:
+            raise RuntimeError("expansion parent must match the verified incumbent")
+        known = {row["candidate_id"] for row in state["candidates"]}
+        added = []
+        current = list(state.get("search_pool_ids") or [])
+        seen = set(current)
+        observations = len(history)
+        for cid in candidate_ids:
+            if cid not in known or cid in seen:
+                continue
+            current.append(cid)
+            seen.add(cid)
+            added.append(cid)
+            for row in state["candidates"]:
+                if row["candidate_id"] == cid:
+                    provenance = dict(row.get("provenance") or {})
+                    provenance["stage"] = "E_local_refinement"
+                    provenance["stage_source"] = "observation_conditioned_expansion"
+                    provenance["parent_candidate_id"] = incumbent.candidate_id
+                    provenance["generation_rationale"] = rationale
+                    provenance["observations_available_at_generation"] = observations
+                    row["provenance"] = provenance
+                    break
+        state["search_pool_ids"] = current
+        state["domain_size"] = len(current)
+        if added:
+            state["expansion_log"].append({
+                "parent_candidate_id": incumbent.candidate_id,
+                "added": list(added),
+                "observations_available": observations,
+                "rationale": rationale,
+            })
+        return added
+
+    def expansion_log(self) -> list[dict[str, Any]]:
+        return [dict(row) for row in self._state().get("expansion_log") or []]
 
     def observable_features(self, candidate: Any) -> dict[str, Any]:
         row = self._row(candidate)
@@ -304,19 +399,26 @@ class EvaluationService:
             cid = candidate.get("candidate_id")
         else:
             cid = candidate
-        for row in state["candidates"]:
-            if row["candidate_id"] == cid:
-                return row
+        row = (state.get("by_id") or {}).get(cid)
+        if row is not None:
+            return row
         raise KeyError(f"unknown candidate: {cid!r}")
 
     def predict_cost(self, candidate: Any) -> float:
         """Observable-only rough evaluation-cost prediction in seconds."""
+        state = self._state()
+        cid = candidate.get("candidate_id") if isinstance(candidate, dict) else candidate
+        cached = (state.get("cost_cache") or {}).get(cid)
+        if cached is not None:
+            return cached
         obs = self._row(candidate)["observable"]
         layer = max(0.08, float(obs.get("layer_height_mm") or 0.2))
         density = float(obs.get("infill_density_pct") or 0) / 100.0
         walls = float(obs.get("wall_loops") or 2)
         support = 0.15 if obs.get("support_strategy") not in {None, "none"} else 0.0
-        return round(0.25 + 0.20 / layer * 0.2 + density * 0.4 + walls * 0.05 + support, 4)
+        value = round(0.25 + 0.20 / layer * 0.2 + density * 0.4 + walls * 0.05 + support, 4)
+        state.setdefault("cost_cache", {})[cid] = value
+        return value
 
     def production_quantity(self) -> int:
         return self._state()["quantity"]

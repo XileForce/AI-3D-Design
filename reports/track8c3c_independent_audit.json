@@ -1,0 +1,384 @@
+{
+  "mutations": {
+    "cases": {
+      "unevaluated_selection": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "unevaluated_selection",
+        "findings": [
+          "unevaluated_selection:audit:separable:0:PAIRWISE",
+          "selected_not_evaluated"
+        ],
+        "control_findings": []
+      },
+      "infeasible_winner": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "infeasible_winner",
+        "findings": [
+          "infeasible_winner:audit:separable:0:PAIRWISE",
+          "contradictory_selection_status:audit:separable:0:PAIRWISE",
+          "selected_feasibility_mismatch:audit:separable:0:PAIRWISE",
+          "declared_regret_mismatch:audit:separable:0:PAIRWISE",
+          "invalid_selection_mismatch",
+          "mean_regret_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "altered_candidate_identity": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "altered_candidate_identity",
+        "findings": [
+          "altered_candidate_identity:audit:separable:0:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "substituted_engine": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "engine_coverage_mismatch",
+        "findings": [
+          "engine_coverage_mismatch:audit:separable:0",
+          "engine_set_mismatch",
+          "mean_regret_mismatch:NOT_REGISTERED",
+          "gross_savings_mismatch:NOT_REGISTERED",
+          "net_savings_mismatch:NOT_REGISTERED",
+          "mean_expense_mismatch:PAIRWISE",
+          "engine_denominator_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "incorrect_selected_duration": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "declared_regret_mismatch",
+        "findings": [
+          "altered_candidate_identity:audit:separable:0:PAIRWISE",
+          "declared_regret_mismatch:audit:separable:0:PAIRWISE",
+          "mean_regret_mismatch:PAIRWISE",
+          "gross_savings_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "incorrect_oracle_duration": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "declared_regret_mismatch",
+        "findings": [
+          "declared_regret_mismatch:audit:separable:0:PAIRWISE",
+          "mean_regret_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "altered_regret": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "mean_regret_mismatch",
+        "findings": [
+          "mean_regret_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "altered_expense": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "mean_expense_mismatch",
+        "findings": [
+          "mean_expense_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "incorrect_quantity": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "incorrect_quantity",
+        "findings": [
+          "incorrect_quantity"
+        ],
+        "control_findings": []
+      },
+      "missing_failed_evaluation": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "engine_coverage_mismatch",
+        "findings": [
+          "engine_coverage_mismatch:audit:separable:0",
+          "mean_expense_mismatch:HYBRID_CURRENT",
+          "engine_denominator_mismatch:HYBRID_CURRENT",
+          "net_savings_mismatch:HYBRID_CURRENT"
+        ],
+        "control_findings": []
+      },
+      "missing_worst_performing_instance": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "population_size_mismatch",
+        "findings": [
+          "population_size_mismatch",
+          "unique_inputs_mismatch",
+          "mean_expense_mismatch:PAIRWISE",
+          "engine_denominator_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE",
+          "mean_expense_mismatch:HYBRID_CURRENT",
+          "engine_denominator_mismatch:HYBRID_CURRENT",
+          "net_savings_mismatch:HYBRID_CURRENT",
+          "incorrect_aggregation_denominator"
+        ],
+        "control_findings": []
+      },
+      "duplicate_best_performing_instance": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "duplicate_job_id",
+        "findings": [
+          "duplicate_job_id",
+          "mean_expense_mismatch:PAIRWISE",
+          "engine_denominator_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE",
+          "mean_expense_mismatch:HYBRID_CURRENT",
+          "engine_denominator_mismatch:HYBRID_CURRENT",
+          "net_savings_mismatch:HYBRID_CURRENT"
+        ],
+        "control_findings": []
+      },
+      "duplicate_engine_row": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "duplicate_engine_row",
+        "findings": [
+          "duplicate_engine_row:audit:separable:0",
+          "duplicate_engine_mismatch",
+          "mean_expense_mismatch:PAIRWISE",
+          "engine_denominator_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "missing_engine": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "engine_set_mismatch",
+        "findings": [
+          "engine_set_mismatch",
+          "mean_regret_mismatch:HYBRID_CURRENT",
+          "gross_savings_mismatch:HYBRID_CURRENT",
+          "net_savings_mismatch:HYBRID_CURRENT"
+        ],
+        "control_findings": []
+      },
+      "wrong_campaign": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "wrong_campaign",
+        "findings": [
+          "wrong_campaign"
+        ],
+        "control_findings": []
+      },
+      "wrong_dataset": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "wrong_dataset",
+        "findings": [
+          "wrong_dataset"
+        ],
+        "control_findings": []
+      },
+      "wrong_problem_fingerprint": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "unique_inputs_mismatch",
+        "findings": [
+          "unique_inputs_mismatch"
+        ],
+        "control_findings": []
+      },
+      "wrong_source_revision": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "wrong_source_revision",
+        "findings": [
+          "wrong_source_revision"
+        ],
+        "control_findings": []
+      },
+      "wrong_protocol": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "wrong_protocol",
+        "findings": [
+          "wrong_protocol"
+        ],
+        "control_findings": []
+      },
+      "retrospective_freeze": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "retrospective_protocol_freeze",
+        "findings": [
+          "retrospective_protocol_freeze"
+        ],
+        "control_findings": []
+      },
+      "invalid_confidence_interval": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "invalid_confidence_interval",
+        "findings": [
+          "invalid_confidence_interval"
+        ],
+        "control_findings": []
+      },
+      "changed_evaluation_order": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "eval_count_order_mismatch",
+        "findings": [
+          "eval_count_order_mismatch:audit:separable:0:PAIRWISE",
+          "mean_evaluations_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "expense_overrun": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "expense_overrun",
+        "findings": [
+          "expense_overrun:audit:separable:0:PAIRWISE",
+          "mean_expense_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "contradictory_selection_status": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "contradictory_selection_status",
+        "findings": [
+          "contradictory_selection_status:audit:separable:0:PAIRWISE",
+          "declared_regret_mismatch:audit:separable:0:PAIRWISE",
+          "mean_regret_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "invalid_fallback_credit": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "invalid_fallback_credit",
+        "findings": [
+          "invalid_fallback_credit:audit:separable:0:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "incorrect_baseline_eligibility": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "gross_savings_mismatch",
+        "findings": [
+          "gross_savings_mismatch:PAIRWISE",
+          "net_savings_mismatch:PAIRWISE",
+          "gross_savings_mismatch:HYBRID_CURRENT",
+          "net_savings_mismatch:HYBRID_CURRENT"
+        ],
+        "control_findings": []
+      },
+      "hidden_missing_observations": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "hidden_missing_observations",
+        "findings": [
+          "hidden_missing_observations:audit:mixed:1:PAIRWISE",
+          "mean_regret_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "incompatible_checkpoint": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "incompatible_checkpoint",
+        "findings": [
+          "incompatible_checkpoint:audit:separable:0"
+        ],
+        "control_findings": []
+      },
+      "incorrect_generator_identity": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "wrong_dataset",
+        "findings": [
+          "wrong_dataset"
+        ],
+        "control_findings": []
+      },
+      "incorrect_aggregation_denominator": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "engine_denominator_mismatch",
+        "findings": [
+          "engine_denominator_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "altered_evaluation_count": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "mean_evaluations_mismatch",
+        "findings": [
+          "mean_evaluations_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      },
+      "gross_reported_as_net": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "net_savings_mismatch",
+        "findings": [
+          "net_savings_mismatch:PAIRWISE"
+        ],
+        "control_findings": []
+      }
+    },
+    "detected": {
+      "unevaluated_selection": true,
+      "infeasible_winner": true,
+      "altered_candidate_identity": true,
+      "substituted_engine": true,
+      "incorrect_selected_duration": true,
+      "incorrect_oracle_duration": true,
+      "altered_regret": true,
+      "altered_expense": true,
+      "incorrect_quantity": true,
+      "missing_failed_evaluation": true,
+      "missing_worst_performing_instance": true,
+      "duplicate_best_performing_instance": true,
+      "duplicate_engine_row": true,
+      "missing_engine": true,
+      "wrong_campaign": true,
+      "wrong_dataset": true,
+      "wrong_problem_fingerprint": true,
+      "wrong_source_revision": true,
+      "wrong_protocol": true,
+      "retrospective_freeze": true,
+      "invalid_confidence_interval": true,
+      "changed_evaluation_order": true,
+      "expense_overrun": true,
+      "contradictory_selection_status": true,
+      "invalid_fallback_credit": true,
+      "incorrect_baseline_eligibility": true,
+      "hidden_missing_observations": true,
+      "incompatible_checkpoint": true,
+      "incorrect_generator_identity": true,
+      "incorrect_aggregation_denominator": true,
+      "altered_evaluation_count": true,
+      "gross_reported_as_net": true
+    },
+    "n_cases": 32,
+    "all_detected": true,
+    "surviving": []
+  }
+}

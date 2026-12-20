@@ -126,7 +126,8 @@ def select_hierarchical_pairwise(
                 for b in range(a + 1, m):
                     if (a, va, b, row.get(keys[b])) not in covered:
                         gain += 1
-            bonus = stage_bonus.get(str(row.get("stage") or ""), 1.0)
+            stage = row.get("stage") or row.get("interaction_order_stage")
+            bonus = stage_bonus.get(str(stage or ""), 1.0)
             denom = max(0.1, float(cost_fn(i))) if cost_fn else 1.0
             score = ((gain + 0.5) * bonus) / denom
             if score > best_score:

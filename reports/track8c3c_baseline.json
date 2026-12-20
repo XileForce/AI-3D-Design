@@ -1,0 +1,34 @@
+{
+  "track": "8C.3C",
+  "reviewed_pr": 1,
+  "reviewed_revision": "f49efb590bc26383ce4447608d3b9d29499ddbc5",
+  "main_baseline": "e79835a60842f4d822355e3b65ecd187f3689b99",
+  "pr_merged": false,
+  "working_branch": "cursor/track-8c3c-portfolio-search-8c73",
+  "head": "f49efb590bc26383ce4447608d3b9d29499ddbc5",
+  "cpu_logical": 4,
+  "memory_gb": 16,
+  "disk_free_gb": 235,
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "storage": {
+    "tracked_track8c3b_files": 9045,
+    "local_8c3b_work_shards": 154230,
+    "local_8c3b_work_mb": 230.93,
+    "strategy": "git-ignored work shards plus campaign jsonl.gz archives copied into reports/track8c3c/"
+  },
+  "reviewed_source_fingerprints": {
+    "benchmarks/track8c3b/independent_audit.py": "af6e80c2290c730d8fabc8ba9655c9a18f8f5eb2ee97a9aa291a9eb095061217",
+    "benchmarks/track8c3/adapters/base.py": "852d52cdedfc8fa9ffc2ba84c7104859ddb6d2f602ddfab7a0322bd1d96fc731",
+    "studio/optimizer/ams.py": "aaf6ea9a853cec399d98173dc629e8a1a67dd3627052b249f68b31045da27879",
+    "benchmarks/track8c4/dry_run.py": "ced94f6cf291c1762c0885df7806912ae7fc73692c05b334cf3fc3303c63ff00"
+  },
+  "known_defects_from_review": [
+    "pairwise_hierarchical_identical_stage_labels",
+    "ams_quantity_adaptation_disabled",
+    "auditor_hardcoded_passes",
+    "gross_reported_as_net",
+    "confirmation_report_overwrite",
+    "track8c4_dry_run_stub"
+  ]
+}
