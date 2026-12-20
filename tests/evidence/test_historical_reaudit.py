@@ -8,9 +8,14 @@ from benchmarks.track8c2.reaudit_track8c1 import REPO_ROOT, run_track8c1_reaudit
 
 
 def test_track8c1_registry_is_immutable():
+    from studio.evidence.registry_digest import HISTORICAL_CRLF_SHA256, inspect_registry_file
+
     baseline = json.loads((REPO_ROOT / "reports" / "track8c2_baseline_reproduction.json").read_text(encoding="utf-8"))
-    actual = hashlib.sha256((REPO_ROOT / "reports" / "track8c1_evidence_registry.jsonl").read_bytes()).hexdigest()
-    assert actual == baseline["registry_sha256"]
+    report = inspect_registry_file(REPO_ROOT / "reports" / "track8c1_evidence_registry.jsonl")
+    assert baseline["registry_sha256"] == HISTORICAL_CRLF_SHA256
+    assert report["matches_declared_convention"], report
+    assert report["canonical_crlf_sha256"] == HISTORICAL_CRLF_SHA256
+    assert report["raw_sha256"] in {report["historical_crlf_sha256"], report["lf_checkout_sha256"]}
 
 
 def test_historical_reaudit_is_deterministic_and_matches_committed_comparison():

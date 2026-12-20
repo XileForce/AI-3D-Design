@@ -113,12 +113,17 @@ def reconstruct_instances(instances: list[dict[str, Any]]) -> dict[str, Any]:
                 fallback_credit += 1
                 findings.append(f"invalid_fallback_credit:{instance.get('job_id')}:{engine}")
             outcomes = row.get("evaluated_outcomes") or {}
+            if selected and selected not in outcomes:
+                findings.append(f"missing_evaluated_outcome:{instance.get('job_id')}:{engine}")
             if selected and selected in outcomes:
                 observed = outcomes[selected]
                 if row.get("selected_seconds") is not None and abs(float(row["selected_seconds"]) - float(observed.get("seconds"))) > 1e-9:
                     findings.append(f"altered_candidate_identity:{instance.get('job_id')}:{engine}")
                 if bool(row.get("selected_feasible")) != bool(observed.get("feasible") and observed.get("verified", True)):
                     findings.append(f"selected_feasibility_mismatch:{instance.get('job_id')}:{engine}")
+                if row.get("selected_grams") is not None and observed.get("grams") is not None:
+                    if abs(float(row["selected_grams"]) - float(observed.get("grams"))) > 1e-9:
+                        findings.append(f"selected_grams_mismatch:{instance.get('job_id')}:{engine}")
             recomputed = independent_regret(
                 row.get("selected_seconds"),
                 oracle.get("baseline_seconds"),
@@ -248,27 +253,31 @@ def compare_to_report(reconstructed: dict[str, Any], report: dict[str, Any], *, 
         if declared_net is not None or recon_net is not None:
             if declared_net is None or recon_net is None or abs(float(declared_net) - float(recon_net)) > 1e-6:
                 findings.append(f"net_savings_mismatch:{engine}")
-    if report.get("campaign_id") and instances:
-        declared_campaign = report.get("campaign_id")
-        observed = {row.get("campaign_id") for row in instances if row.get("campaign_id")}
-        if observed and declared_campaign not in observed:
-            findings.append("wrong_campaign")
-    if report.get("kind") and instances:
-        kinds = {row.get("kind") for row in instances}
-        if report.get("kind") not in kinds:
-            findings.append("wrong_dataset")
-    if report.get("source_fingerprint") and instances:
-        sources = {row.get("source_fingerprint") for row in instances if row.get("source_fingerprint")}
-        if sources and report.get("source_fingerprint") not in sources:
-            findings.append("wrong_source_revision")
-    if report.get("protocol_fingerprint") and instances:
-        protocols = {row.get("protocol_fingerprint") for row in instances if row.get("protocol_fingerprint")}
-        if protocols and report.get("protocol_fingerprint") not in protocols:
-            findings.append("wrong_protocol")
-    if report.get("quantity") is not None and instances:
-        quantities = {row.get("quantity") for row in instances}
-        if report.get("quantity") not in quantities:
-            findings.append("incorrect_quantity")
+    if instances:
+        job_ids = [row.get("job_id") for row in instances]
+        if len(job_ids) != len(set(job_ids)):
+            findings.append("duplicate_job_id")
+        expected_engines = set((report.get("engines") or {}) or [])
+        for instance in instances:
+            job = instance.get("job_id")
+            if report.get("campaign_id") and instance.get("campaign_id") != report.get("campaign_id"):
+                findings.append(f"wrong_campaign:{job}")
+            if report.get("kind") and instance.get("kind") != report.get("kind"):
+                findings.append(f"wrong_dataset:{job}")
+            if report.get("source_fingerprint") and instance.get("source_fingerprint") != report.get("source_fingerprint"):
+                findings.append(f"wrong_source_revision:{job}")
+            if report.get("protocol_fingerprint") and instance.get("protocol_fingerprint") != report.get("protocol_fingerprint"):
+                findings.append(f"wrong_protocol:{job}")
+            scheduled = instance.get("scheduled_quantity", report.get("quantity"))
+            if report.get("quantity") is not None and instance.get("quantity") != report.get("quantity"):
+                findings.append(f"incorrect_quantity:{job}")
+            if scheduled is not None and instance.get("quantity") != scheduled and report.get("quantity") is None:
+                findings.append(f"incorrect_quantity:{job}")
+            row_engines = [row.get("engine_id") for row in instance.get("rows") or []]
+            if expected_engines and set(row_engines) != expected_engines:
+                findings.append(f"engine_set_mismatch:{job}")
+            if len(row_engines) != len(set(row_engines)):
+                findings.append(f"duplicate_engine_row:{job}")
     stats = report.get("statistical_endpoints") or {}
     ci = stats.get("ci95")
     if ci is not None:
@@ -415,6 +424,31 @@ def run_mutation_suite() -> dict[str, Any]:
         instances, report = _control_fixture()
         mutator(instances, report)
         cases[name] = _detect(instances, report, expected)
+
+    def mixed_source(instances, report):
+        instances[0]["source_fingerprint"] = "other-source"
+    mutate_row(mixed_source, "wrong_source_revision", "mixed_source_fingerprint")
+
+    def mixed_protocol(instances, report):
+        instances[0]["protocol_fingerprint"] = "other-protocol"
+    mutate_row(mixed_protocol, "wrong_protocol", "mixed_protocol_fingerprint")
+
+    def mixed_campaign(instances, report):
+        instances[0]["campaign_id"] = "other-campaign"
+    mutate_row(mixed_campaign, "wrong_campaign", "mixed_campaign_identity")
+
+    def mixed_dataset(instances, report):
+        instances[0]["kind"] = "historical_compatible"
+    mutate_row(mixed_dataset, "wrong_dataset", "mixed_dataset_kind")
+
+    def mixed_quantity(instances, report):
+        instances[0]["quantity"] = 25
+    mutate_row(mixed_quantity, "incorrect_quantity", "mixed_quantity")
+
+    def missing_outcome(instances, report):
+        selected = instances[0]["rows"][0]["selected_candidate_id"]
+        instances[0]["rows"][0]["evaluated_outcomes"].pop(selected, None)
+    mutate_row(missing_outcome, "missing_evaluated_outcome", "missing_evaluated_outcome")
 
     def unevaluated(instances, report):
         instances[0]["rows"][0]["selected_candidate_id"] = "c9999"

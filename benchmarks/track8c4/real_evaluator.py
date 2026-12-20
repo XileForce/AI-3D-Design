@@ -145,8 +145,10 @@ def evaluate_real(job: dict[str, Any], candidate: dict[str, Any], *, work: Path,
             "filament_g": None,
         }
     elapsed = time.perf_counter() - t0
-    duration = result.get("prediction_seconds") or result.get("print_time_s") or result.get("duration_s")
-    filament = result.get("filament_grams") or result.get("filament_g")
+    from studio.slicer import normalize_sliced_candidate
+    normalized = normalize_sliced_candidate({"candidate_id": candidate.get("candidate_id")}, result)
+    duration = normalized.get("prediction_seconds")
+    filament = normalized.get("filament_grams")
     receipt = work / f"{job['id'].replace(':', '_')}__{engine_id}__real.json"
     payload = {
         "job_id": job["id"],

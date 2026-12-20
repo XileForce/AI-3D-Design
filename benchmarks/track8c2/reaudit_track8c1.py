@@ -66,15 +66,21 @@ def _write_json(path: Path, value: Any) -> None:
 
 
 def verify_registry_immutable() -> dict[str, Any]:
+    from studio.evidence.registry_digest import inspect_registry_file
+
     baseline = _load_json(BASELINE_PATH)
     expected = baseline.get("registry_sha256")
-    actual = _sha256(REGISTRY_PATH)
+    inspected = inspect_registry_file(REGISTRY_PATH)
     return {
         "registry_path": str(REGISTRY_PATH),
         "baseline_path": str(BASELINE_PATH),
         "expected_sha256": expected,
-        "actual_sha256": actual,
-        "matches_baseline": isinstance(expected, str) and actual == expected,
+        "actual_sha256": inspected["raw_sha256"],
+        "canonical_crlf_sha256": inspected["canonical_crlf_sha256"],
+        "declared_convention": inspected["declared_convention"],
+        "raw_line_endings": inspected["raw_line_endings"],
+        "matches_baseline": isinstance(expected, str) and inspected["matches_declared_convention"] and inspected["canonical_crlf_sha256"] == expected,
+        "findings": inspected["findings"],
     }
 
 

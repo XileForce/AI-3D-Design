@@ -52,9 +52,18 @@ def _fetch_h2d_camera_bytes() -> tuple[bytes | None, str | None]:
 
 
 class ObserverWorker:
-    def __init__(self, root: Path | None = None, config: ObservationConfig | None = None):
+    def __init__(
+        self,
+        root: Path | None = None,
+        config: ObservationConfig | None = None,
+        *,
+        hardware: dict | None = None,
+        gaming_override: bool | None = None,
+    ):
         self.root = Path(root or default_observation_root())
         self.cfg = (config or load_config(self.root)).validated()
+        self.hardware = None if hardware is None else dict(hardware)
+        self.gaming_override = gaming_override
         self.worker_id = f"obs-{uuid.uuid4().hex[:12]}"
         self.repo = ObservationRepository(self.root)
         self.inspect_queue = DurableInspectionQueue(self.root / "inspection_queue.sqlite3")
@@ -113,7 +122,12 @@ class ObserverWorker:
         now = time.time()
         fresh = bool(self._last_telemetry_at and (now - self._last_telemetry_at) <= self.cfg.stale_telemetry_s)
         pending = self.inspect_queue.pending_count()
-        policy = compute_resource_policy(self.cfg.resource_mode, pending_backlog=pending)
+        policy = compute_resource_policy(
+            self.cfg.resource_mode,
+            hardware=self.hardware,
+            gaming_override=self.gaming_override,
+            pending_backlog=pending,
+        )
         write_worker_state(
             self.root,
             {
@@ -241,7 +255,12 @@ class ObserverWorker:
     def process_one_inspection(self, *, inspect_fn=None, now: float | None = None) -> dict[str, Any]:
         ts = time.time() if now is None else now
         pending = self.inspect_queue.pending_count()
-        policy = compute_resource_policy(self.cfg.resource_mode, pending_backlog=pending)
+        policy = compute_resource_policy(
+            self.cfg.resource_mode,
+            hardware=self.hardware,
+            gaming_override=self.gaming_override,
+            pending_backlog=pending,
+        )
         if not policy.allow_multimodal:
             return {"status": "deferred_policy", "resource_mode": self.cfg.resource_mode, "pending": pending}
         job = self.inspect_queue.claim_next_job(self.worker_id, lease_s=120.0, now=ts)

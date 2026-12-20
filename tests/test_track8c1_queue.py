@@ -23,10 +23,14 @@ def _png_bytes(seed: bytes) -> bytes:
     return buf.getvalue()
 
 
+GPU_HARDWARE = {"vram_mb": 16384, "gaming_deferral": False, "cpu_count": 8}
+CPU_HARDWARE = {"vram_mb": None, "gaming_deferral": False, "cpu_count": 4}
+
+
 def test_durable_queue_gaming_deferral_and_restart(tmp_path: Path) -> None:
     root = tmp_path / "obs"
-    cfg = ObservationConfig(resource_mode="gaming", auto_inspect=True).validated()
-    w1 = ObserverWorker(root=root, config=cfg)
+    cfg = ObservationConfig(resource_mode="GAMING", auto_inspect=True).validated()
+    w1 = ObserverWorker(root=root, config=cfg, hardware=GPU_HARDWARE)
 
     # Enqueue 3 keyframes while in gaming mode
     frames = [_png_bytes(b"\x10"), _png_bytes(b"\x50"), _png_bytes(b"\x90")]
@@ -51,8 +55,8 @@ def test_durable_queue_gaming_deferral_and_restart(tmp_path: Path) -> None:
     assert w1.inspect_queue.pending_count() == pending_before
 
     # Simulate full observer restart with gaming cleared
-    cfg2 = ObservationConfig(resource_mode="normal", auto_inspect=True).validated()
-    w2 = ObserverWorker(root=root, config=cfg2)
+    cfg2 = ObservationConfig(resource_mode="FULL_PERFORMANCE", auto_inspect=True).validated()
+    w2 = ObserverWorker(root=root, config=cfg2, hardware=GPU_HARDWARE)
     assert w2.inspect_queue.pending_count() == pending_before
 
     called = []
@@ -67,14 +71,52 @@ def test_durable_queue_gaming_deferral_and_restart(tmp_path: Path) -> None:
             "fusion": {"assessment": "INSUFFICIENT_EVIDENCE", "escalate_alert": False},
         }
 
+    drained = 0
     while w2.inspect_queue.pending_count() > 0:
+        assert drained < pending_before + 1
         out = w2.process_one_inspection(inspect_fn=fake_inspect, now=t0 + 1300)
         assert out["status"] == "completed"
+        drained += 1
 
     assert len(called) == pending_before
     results = w2.inspect_queue.list_results()
     assert len(results) == pending_before
     assert len({r["inspection_job_id"] for r in results}) == pending_before
+
+    # Repeated restart must not duplicate completed jobs.
+    w3 = ObserverWorker(root=root, config=cfg2, hardware=GPU_HARDWARE)
+    assert w3.inspect_queue.pending_count() == 0
+    assert len(w3.inspect_queue.list_results()) == pending_before
+
+
+def test_queue_cpu_only_low_resource_and_environment_override(tmp_path: Path, monkeypatch) -> None:
+    root = tmp_path / "obs"
+    cfg = ObservationConfig(resource_mode="FULL_PERFORMANCE", auto_inspect=True).validated()
+    worker = ObserverWorker(root=root, config=cfg, hardware=CPU_HARDWARE)
+    worker.inspect_queue.enqueue(
+        occurrence_id="o1", frame_id="f1", frame_content_fingerprint="a",
+        capture_reason="completion", now=1.0,
+    )
+    deferred = worker.process_one_inspection(now=2.0)
+    assert deferred["status"] == "deferred_policy"
+    assert worker.inspect_queue.pending_count() == 1
+
+    low = ObserverWorker(
+        root=root,
+        config=ObservationConfig(resource_mode="LOW_RESOURCE", auto_inspect=True).validated(),
+        hardware=GPU_HARDWARE,
+    )
+    assert low.process_one_inspection(now=3.0)["status"] == "deferred_policy"
+    assert low.inspect_queue.pending_count() == 1
+
+    monkeypatch.setenv("AI3D_GAMING", "1")
+    gaming = ObserverWorker(
+        root=root,
+        config=ObservationConfig(resource_mode="FULL_PERFORMANCE", auto_inspect=True).validated(),
+        hardware=GPU_HARDWARE,
+    )
+    assert gaming.process_one_inspection(now=4.0)["status"] == "deferred_policy"
+    assert gaming.inspect_queue.pending_count() == 1
 
 
 def test_priority_order_and_lease_recovery(tmp_path: Path) -> None:
@@ -106,8 +148,8 @@ def test_priority_order_and_lease_recovery(tmp_path: Path) -> None:
 
 def test_cross_occurrence_isolation(tmp_path: Path) -> None:
     root = tmp_path / "obs"
-    cfg = ObservationConfig(resource_mode="normal", auto_inspect=False).validated()
-    w = ObserverWorker(root=root, config=cfg)
+    cfg = ObservationConfig(resource_mode="BALANCED", auto_inspect=False).validated()
+    w = ObserverWorker(root=root, config=cfg, hardware=GPU_HARDWARE)
 
     w.process_event({"kind": "telemetry", "state": "running", "progress": 10.0, "layer": 10, "task_name": "job1"}, now=100.0, capture_fn=lambda: (_png_bytes(b"\x20"), None))
     occ1 = w._active_session["occurrence_id"]

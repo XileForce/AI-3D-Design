@@ -228,8 +228,9 @@ class EvaluationService:
         candidates = tuple(
             {
                 **row,
+                "config": copy.deepcopy(row["config"]),
                 "observable": dict(row["observable"]),
-                "provenance": dict(row.get("provenance") or {}),
+                "provenance": copy.deepcopy(row.get("provenance") or {}),
             }
             for row in sealed_problem.candidates
         )
@@ -299,10 +300,10 @@ class EvaluationService:
                 continue
             payload = {
                 "candidate_id": row["candidate_id"],
-                "config": row["config"],
+                "config": copy.deepcopy(row["config"]),
                 "observable": dict(row["observable"]),
                 "baseline": row["baseline"],
-                "provenance": dict(row.get("provenance") or {}),
+                "provenance": copy.deepcopy(row.get("provenance") or {}),
             }
             rows.append(payload)
         return rows
@@ -310,11 +311,19 @@ class EvaluationService:
     def restrict_search_pool(self, candidate_ids: list[str]) -> None:
         state = self._state()
         known = {row["candidate_id"] for row in state["candidates"]}
-        filtered = [cid for cid in candidate_ids if cid in known]
-        if not filtered:
+        if len(candidate_ids) != len(set(candidate_ids)):
+            raise ValueError("search pool restriction rejects duplicate candidate IDs")
+        unknown = [cid for cid in candidate_ids if cid not in known]
+        if unknown:
+            raise KeyError(f"unknown candidate: {unknown[0]!r}")
+        if not candidate_ids:
             raise ValueError("search pool restriction cannot be empty")
-        state["search_pool_ids"] = filtered
-        state["domain_size"] = len(filtered)
+        current = set(state.get("search_pool_ids") or [])
+        requested = set(candidate_ids)
+        if current and not requested.issubset(current):
+            raise ValueError("search pool restriction cannot widen the active pool")
+        state["search_pool_ids"] = list(candidate_ids)
+        state["domain_size"] = len(candidate_ids)
 
     def expand_search_pool(self, candidate_ids: list[str], *, parent_candidate_id: str | None, rationale: str) -> list[str]:
         """Add legal domain members after observations. Requires a verified incumbent."""
@@ -329,12 +338,17 @@ class EvaluationService:
         if parent_candidate_id is not None and parent_candidate_id != incumbent.candidate_id:
             raise RuntimeError("expansion parent must match the verified incumbent")
         known = {row["candidate_id"] for row in state["candidates"]}
+        if len(candidate_ids) != len(set(candidate_ids)):
+            raise ValueError("search pool expansion rejects duplicate candidate IDs")
+        unknown = [cid for cid in candidate_ids if cid not in known]
+        if unknown:
+            raise KeyError(f"unknown candidate: {unknown[0]!r}")
         added = []
         current = list(state.get("search_pool_ids") or [])
         seen = set(current)
         observations = len(history)
         for cid in candidate_ids:
-            if cid not in known or cid in seen:
+            if cid in seen:
                 continue
             current.append(cid)
             seen.add(cid)
@@ -361,7 +375,7 @@ class EvaluationService:
         return added
 
     def expansion_log(self) -> list[dict[str, Any]]:
-        return [dict(row) for row in self._state().get("expansion_log") or []]
+        return copy.deepcopy(self._state().get("expansion_log") or [])
 
     def observable_features(self, candidate: Any) -> dict[str, Any]:
         row = self._row(candidate)
@@ -388,7 +402,7 @@ class EvaluationService:
         return self._row(candidate)["key"]
 
     def config_for(self, candidate: Any) -> dict[str, Any]:
-        return self._row(candidate)["config"]
+        return copy.deepcopy(self._row(candidate)["config"])
 
     def domain_size(self) -> int:
         return int(self._state()["domain_size"])
@@ -449,6 +463,9 @@ class EvaluationService:
             raise BudgetExhausted("evaluation cancelled")
         row = self._row(candidate)
         cid = row["candidate_id"]
+        allowed = set(state.get("search_pool_ids") or [])
+        if allowed and cid not in allowed:
+            raise KeyError(f"candidate {cid!r} is outside the active evaluation pool")
         collector = state.get("collector")
         budget_before = state["expense_budget_s"] - state["spent_s"]
         if not self.can_afford_predicted(cid):
@@ -541,7 +558,18 @@ class EvaluationService:
     def domain_fully_evaluated(self) -> bool:
         state = self._state()
         evaluated = {entry.candidate_id for entry in state["ledger"]}
-        return len(evaluated) >= int(state["domain_size"])
+        active = set(state.get("search_pool_ids") or [])
+        return bool(active) and active.issubset(evaluated)
+
+    def legal_domain_size(self) -> int:
+        return len(self._state()["candidates"])
+
+    def active_pool_exhausted(self) -> bool:
+        return self.domain_fully_evaluated()
+
+    def globally_exhausted(self) -> bool:
+        evaluated = {entry.candidate_id for entry in self._state()["ledger"]}
+        return len(evaluated) >= len(self._state()["candidates"])
 
     def domain_has_feasible(self) -> bool | None:
         """Return True/False only when the entire domain has been observed."""

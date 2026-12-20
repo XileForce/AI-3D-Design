@@ -7,7 +7,7 @@ import numpy as np
 
 from studio.optimizer.challengers_8c import select_extra_trees_smbo
 from studio.optimizer.diversity import Acquisition, MixedDistance
-from studio.optimizer.generator import refine_after_observations
+from studio.optimizer.generator import extract_active_features, refine_after_observations
 from studio.optimizer.provenance import POOL_KEYS
 
 from benchmarks.track8c3.adapters.base import best_observed_feasible, build_pool, evaluate_index, objective_value, select_result
@@ -15,7 +15,7 @@ from benchmarks.track8c3.adapters.maximin import _assignments_parameters
 from benchmarks.track8c3.evaluation_service import EvaluationService
 
 
-def _neighbor_ids(service: EvaluationService, incumbent_id: str) -> list[str]:
+def _neighbor_ids(service: EvaluationService, incumbent_id: str, context: Any) -> list[str]:
     incumbent = service.observable_features(incumbent_id)
     observed = []
     for row in service.observed_history():
@@ -34,8 +34,10 @@ def _neighbor_ids(service: EvaluationService, incumbent_id: str) -> list[str]:
         all_rows.append(row)
     for key in keys:
         domains[key] = list(dict.fromkeys(item.get(key) for item in all_rows))
-    active = {"support_policy": "automatic", "material": "pla", "is_aero": False, "is_tpu": False,
-              "ironing_compatible": True, "strict_support_free": False}
+    brief = getattr(context, "brief", None)
+    features = dict(getattr(context, "features", None) or {})
+    incumbent_cfg = service.config_for(incumbent_id)
+    active = extract_active_features(incumbent_cfg, brief, features)
     generated = refine_after_observations(observed, domains, active, max_new=6)
     ids = []
     for cand in generated:
@@ -79,7 +81,7 @@ def run_controlled_sequential(service: EvaluationService, context: Any, trial_bu
         feasible = [row for row in history if row["feasible"] and row["verified"]]
         if feasible:
             incumbent_id = min(feasible, key=lambda row: row["seconds"])["candidate_id"]
-            neighbors = _neighbor_ids(service, incumbent_id)
+            neighbors = _neighbor_ids(service, incumbent_id, context)
             if neighbors:
                 added = service.expand_search_pool(
                     neighbors,

@@ -7,7 +7,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $PSScriptRoot
+$Root = (Resolve-Path (Split-Path -Parent $PSScriptRoot)).Path
+if (-not (Test-Path (Join-Path $Root "benchmarks\track8c4\harness.py"))) {
+    throw "Unable to resolve repository root from $PSScriptRoot"
+}
 $Python = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $Python)) {
     $Python = "python"

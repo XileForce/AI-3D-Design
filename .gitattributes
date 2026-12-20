@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Track 8C.1 registry digest is pinned to the original CRLF bytes.
+reports/track8c1_evidence_registry.jsonl text eol=crlf

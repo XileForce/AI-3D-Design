@@ -43,25 +43,42 @@ def _load_checkpoint(mode: str, backend: str) -> dict[str, Any]:
     return payload
 
 
-def _select_configuration(engine_id: str, seed: int) -> dict[str, Any]:
-    problem = Problem("separable", seed)
-    sealed = build_sealed_problem(problem)
-    result = run_adapter(engine_id, problem, trial_budget=4, sealed=sealed, quantity=1)
-    selected = None
-    compiled = None
-    if result.selected_candidate_id:
-        for row in sealed.candidates:
-            if row["candidate_id"] == result.selected_candidate_id:
-                selected = row
-                compiled = compile_candidate(problem.base, row["config"])
-                break
+def _select_configuration(engine_id: str, seed: int, case: dict[str, Any] | None = None, work: Path | None = None) -> dict[str, Any]:
+    """Evaluate proposed manufacturing configurations on the resolved case.
+
+    Synthetic Problem.score is not used on this path.
+    """
+    from benchmarks.track8c4.manufacturing import search_case
+
+    proposals = [
+        {"candidate_id": "baseline", "layer_height_mm": 0.20, "wall_loops": 3, "infill_density_pct": 15},
+        {"candidate_id": "faster", "layer_height_mm": 0.24, "wall_loops": 2, "infill_density_pct": 10},
+        {"candidate_id": "stronger", "layer_height_mm": 0.16, "wall_loops": 4, "infill_density_pct": 25},
+    ]
+    if engine_id == "TRACK6C_BASELINE":
+        proposals = proposals[:1]
+    budget = 1 if engine_id == "TRACK6C_BASELINE" else min(8, len(proposals))
+    manufacturing_case = dict(case or {})
+    manufacturing_case.setdefault("id", f"fixture:{seed}")
+    manufacturing_case.setdefault("material", manufacturing_case.get("material") or "pla")
+    manufacturing_case.setdefault("geometry_sha256", manufacturing_case.get("geometry_sha256") or "unresolved")
+    result = search_case(
+        manufacturing_case,
+        proposals,
+        backend="SIMULATED",
+        work=work or (WORK / "selection"),
+        engine_id=engine_id,
+        budget=budget,
+    )
+    selected = result.get("selected") or {}
     return {
         "engine_id": engine_id,
-        "selection_status": result.selection_status,
-        "selected_candidate_id": result.selected_candidate_id,
-        "evaluation_order": result.evaluation_order,
-        "compiled": compiled,
-        "problem_family": problem.family,
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED" if selected else "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+        "selected_candidate_id": (selected.get("compiled") or {}).get("layer_height_mm"),
+        "evaluation_order": [row.get("artifact") for row in result.get("evaluations") or []],
+        "compiled": selected.get("compiled"),
+        "eval_count": result.get("eval_count"),
+        "synthetic_score_used": False,
         "seed": seed,
     }
 
@@ -114,6 +131,7 @@ def run_mode(mode: str, *, backend: str = "SIMULATED", resume: bool = False,
             payload["audit"] = {"match": False, "findings": ["missing_execution_report"]}
             return payload
         report = json.loads(report_path.read_text(encoding="utf-8"))
+        report.setdefault("run_id", report.get("run_id") or "audit-readonly")
         payload["audit"] = audit_execution(report)
         payload["status"] = "AUDIT_PASS" if payload["audit"]["match"] else "AUDIT_FAIL"
         return payload
@@ -133,7 +151,7 @@ def run_mode(mode: str, *, backend: str = "SIMULATED", resume: bool = False,
         if resume and job_id in (checkpoint.get("jobs") or {}):
             jobs_out.append(checkpoint["jobs"][job_id])
             continue
-        selection = _select_configuration(engine_id, seed=index)
+        selection = _select_configuration(engine_id, seed=index, case=case, work=work)
         record = {
             "job_id": job_id,
             "case": case,
@@ -273,6 +291,8 @@ def main() -> int:
     }, indent=2))
     if result.get("status") in {"AUDIT_FAIL", "MISSING_EXECUTION_REPORT"}:
         return 1
+    if result.get("status") == "DEPENDENCY_UNAVAILABLE":
+        return 3
     return 0
 
 
