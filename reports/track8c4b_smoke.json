@@ -1,0 +1,363 @@
+{
+  "stage": "smoke",
+  "backend": "REAL_BAMBU_STUDIO",
+  "jobs": [
+    {
+      "case": {
+        "id": "smoke_pla:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": false,
+        "require_ironing": false,
+        "require_brim": false
+      },
+      "result": {
+        "status": "SUCCEEDED",
+        "duration_s": 1313.0,
+        "filament_g": 11.8,
+        "support_used": true,
+        "artifact": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\slices\\03c4a2126aef4ae0\\.cache\\slice\\c2204d4f1edb6053\\attempts\\20261220T130357-cdab4737\\sliced.3mf",
+        "artifact_sha256": "edce72e7b48d700c3c78233f2ba140ca26fac2456e52fda74e5f04e61622565a",
+        "elapsed_s": 4.585843900000327,
+        "cache_hit": true,
+        "verified": true,
+        "feasible": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']",
+        "detail": null,
+        "cache_key": "03c4a2126aef4ae0e9772dfb21e8f069848734b14b2672c88f05437005cb5688",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": true,
+          "material": "pla",
+          "filament_variant": "Bambu PLA Basic",
+          "configuration_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_pla:pla:track6c",
+        "status": "SUCCEEDED",
+        "expected": "SLICE_VERIFIED",
+        "passed": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']"
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_generic_petg:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": false,
+        "require_ironing": false,
+        "require_brim": false
+      },
+      "result": {
+        "status": "SUCCEEDED",
+        "duration_s": 1502.0,
+        "filament_g": 11.53,
+        "support_used": true,
+        "artifact": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\slices\\822ae36781c5a5b4\\.cache\\slice\\cb45143ed515070a\\attempts\\20261220T130358-91faa295\\sliced.3mf",
+        "artifact_sha256": "79f446909d55583b1c539fcfacb49a67c2ef8e50a78a310a3722e0898ce05e36",
+        "elapsed_s": 1.4263329999957932,
+        "cache_hit": true,
+        "verified": true,
+        "feasible": true,
+        "filament_settings_id": "['Generic PETG @BBL H2D']",
+        "detail": null,
+        "cache_key": "822ae36781c5a5b441b2e77e70336f8853aa7b416cf580c720f32f06621aa2da",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": true,
+          "material": "petg",
+          "filament_variant": "Generic PETG",
+          "configuration_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_generic_petg:petg:track6c",
+        "status": "SUCCEEDED",
+        "expected": "SLICE_VERIFIED",
+        "passed": true,
+        "filament_settings_id": "['Generic PETG @BBL H2D']"
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_strict:pla:track6c",
+        "fixture": "unsupported_island",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": "strict_support_free geometry review required: floating_region",
+        "geometry_sha256": "2481baf26a57cd7da784df7e27909921b659327821884c571505ea446d179d4f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/unsupported_island.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": false,
+        "require_ironing": false,
+        "require_brim": false
+      },
+      "result": {
+        "status": "REJECTED",
+        "duration_s": null,
+        "filament_g": null,
+        "support_used": null,
+        "artifact": null,
+        "artifact_sha256": null,
+        "elapsed_s": 2.9220691999944393,
+        "cache_hit": false,
+        "verified": false,
+        "feasible": false,
+        "detail": "RuntimeError: strict_support_free geometry review required: floating_region",
+        "cache_key": "e5fd9ecc2c53e31ec0993db664e37407cbfad594bb5c0c791f9432c06c803126",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": false,
+          "material": "pla",
+          "filament_variant": "Bambu PLA Basic",
+          "configuration_fingerprint": "330e3efa51233bc2459330091da3054b7cbd14f683de7a079b1ce656404b41f8"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_strict:pla:track6c",
+        "status": "REJECTED",
+        "expected": "strict_support_free rejection",
+        "passed": true
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_support:pla:track6c",
+        "fixture": "support_required",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "5b970d48f584d8b6e7395671369e6278cfc91da83f8c55868db6ca2b5cc14c2a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/support_required.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": true,
+        "require_ironing": false,
+        "require_brim": false
+      },
+      "result": {
+        "status": "SUCCEEDED",
+        "duration_s": 1124.0,
+        "filament_g": 5.65,
+        "support_used": true,
+        "artifact": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\slices\\90f5dd4b57e68f0b\\.cache\\slice\\9c64455dbadd730b\\attempts\\20261220T130400-fa4a5979\\sliced.3mf",
+        "artifact_sha256": "2ec607fb4868ceaa9b588c05ef1972300c6f5394ae75a5df6a86458801b4d666",
+        "elapsed_s": 1.5060751999990316,
+        "cache_hit": true,
+        "verified": true,
+        "feasible": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']",
+        "detail": null,
+        "cache_key": "90f5dd4b57e68f0b3be52bb12c57588066d7fbaa9e770d0a1cad7d0fb68cb28f",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": true,
+          "material": "pla",
+          "filament_variant": "Bambu PLA Basic",
+          "configuration_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_support:pla:track6c",
+        "status": "SUCCEEDED",
+        "expected": "SLICE_VERIFIED",
+        "passed": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']"
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_ironing:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": false,
+        "require_ironing": true,
+        "require_brim": false
+      },
+      "result": {
+        "status": "SUCCEEDED",
+        "duration_s": 2182.0,
+        "filament_g": 11.9,
+        "support_used": true,
+        "artifact": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\slices\\03a2dc4188deac2a\\.cache\\slice\\7260a55bc374eb4e\\attempts\\20261220T130401-d4567bb3\\sliced.3mf",
+        "artifact_sha256": "c0318a0a0e9a6a29aafc2ef3031b31b9645a76b08aeeb10d4e3c69cef496db9a",
+        "elapsed_s": 1.4917918999999529,
+        "cache_hit": true,
+        "verified": true,
+        "feasible": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']",
+        "detail": null,
+        "cache_key": "03a2dc4188deac2aa10fad8680d7a251d7a99a113fc01d63dc1fcd38bb9eeea7",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": true,
+          "material": "pla",
+          "filament_variant": "Bambu PLA Basic",
+          "configuration_fingerprint": "7e3dd7c515b3c43726a047b977012f79579438d96a196ae4ebc96f3c2b55ad83"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_ironing:pla:track6c",
+        "status": "SUCCEEDED",
+        "expected": "SLICE_VERIFIED",
+        "passed": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']"
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_brim:pla:track6c",
+        "fixture": "tall_narrow",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "f6328c1147eb7ef7723e4b99058163aea12ec872a4677c2b2d640d825cd9289c",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/tall_narrow.stl",
+        "optional": false,
+        "reject_material_mismatch": false,
+        "require_support": false,
+        "require_ironing": false,
+        "require_brim": true
+      },
+      "result": {
+        "status": "SUCCEEDED",
+        "duration_s": 2476.0,
+        "filament_g": 11.35,
+        "support_used": true,
+        "artifact": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\slices\\99c62d9d7d07ba24\\.cache\\slice\\f12921421fa2f678\\attempts\\20261220T130403-cf41615d\\sliced.3mf",
+        "artifact_sha256": "147f4d746a4c27d1b7ac250da4263ae28e099c5bd651fe6138499eb479e75ec7",
+        "elapsed_s": 2.319202300001052,
+        "cache_hit": true,
+        "verified": true,
+        "feasible": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']",
+        "detail": null,
+        "cache_key": "99c62d9d7d07ba24f1e1a4220cce1577cb94e61778ac6017fe51af8e4b884be6",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "outer_only",
+          "supports": true,
+          "material": "pla",
+          "filament_variant": "Bambu PLA Basic",
+          "configuration_fingerprint": "388b4dd2c7b5557e92e2036168b1062b71c3f94404169cc5f52a171b9fa31cf9"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_brim:pla:track6c",
+        "status": "SUCCEEDED",
+        "expected": "SLICE_VERIFIED",
+        "passed": true,
+        "filament_settings_id": "['Bambu PLA Basic @BBL H2D']"
+      }
+    },
+    {
+      "case": {
+        "id": "smoke_variant_mismatch:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": null,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false,
+        "reject_material_mismatch": true,
+        "require_support": false,
+        "require_ironing": false,
+        "require_brim": false
+      },
+      "result": {
+        "status": "REJECTED",
+        "duration_s": null,
+        "filament_g": null,
+        "support_used": null,
+        "artifact": null,
+        "artifact_sha256": null,
+        "elapsed_s": 0.24964870000258088,
+        "cache_hit": false,
+        "verified": false,
+        "feasible": false,
+        "detail": "FileNotFoundError: Missing Bambu Studio H2D filament preset 'Track 7E negative missing PETG variant @BBL H2D.json' for requested material 'petg' (explicit_variant_unavailable). The requested filament was not replaced.",
+        "cache_key": "9fa249c2877d4c7806f85e95fb6a93f4b18461048330301fa0918634db285a19",
+        "compiled": {
+          "layer_height_mm": 0.2,
+          "wall_loops": 3,
+          "infill_density_pct": 15,
+          "infill_pattern": "gyroid",
+          "brim_type": "no_brim",
+          "supports": true,
+          "material": "petg",
+          "filament_variant": "Track 7E negative missing PETG variant",
+          "configuration_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+        }
+      },
+      "verdict": {
+        "job_id": "smoke_variant_mismatch:petg:track6c",
+        "status": "REJECTED",
+        "expected": "explicit_variant_unavailable",
+        "passed": true
+      }
+    }
+  ],
+  "passed": true,
+  "expected_jobs": 7,
+  "print_job_started": false,
+  "production_engine": "track6c"
+}

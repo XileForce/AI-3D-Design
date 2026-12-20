@@ -1,0 +1,410 @@
+{
+  "original": [
+    {
+      "id": "original_f1_engine_cluster:pla:track6c",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:apms_automatic",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_automatic",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:apms_standard",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_standard",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7e1_no_history",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:track6c",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:apms_automatic",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_automatic",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:apms_standard",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_standard",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7e1_no_history",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    }
+  ],
+  "corrected": [
+    {
+      "id": "corrected_f1_engine_cluster:pla:track6c",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:apms_automatic",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_automatic",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:apms_standard",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_standard",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7e1_no_history",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:track6c",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:apms_automatic",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_automatic",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:apms_standard",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_standard",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7e1_no_history",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    }
+  ],
+  "original_rejected": 10,
+  "corrected_succeeded": 10,
+  "rows": [
+    {
+      "id": "original_f1_engine_cluster:pla:track6c",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:apms_automatic",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_automatic",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:apms_standard",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_standard",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "fixture": "original_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7e1_no_history",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:track6c",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:apms_automatic",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_automatic",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:apms_standard",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_standard",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "fixture": "original_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7e1_no_history",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "cohort": "original"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:track6c",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:apms_automatic",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_automatic",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:apms_standard",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "apms_standard",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7e1_no_history",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "pla",
+      "arm": "hybrid_7e1_no_history",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:track6c",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:apms_automatic",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_automatic",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:apms_standard",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "apms_standard",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7e1_no_history",
+      "fixture": "corrected_f1_engine_cluster",
+      "material": "petg",
+      "arm": "hybrid_7e1_no_history",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 926.0,
+      "cohort": "corrected"
+    }
+  ]
+}

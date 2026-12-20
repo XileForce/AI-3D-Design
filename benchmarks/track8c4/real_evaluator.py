@@ -99,6 +99,13 @@ def evaluate_simulated(job: dict[str, Any], candidate: dict[str, Any], *, work: 
     }
 
 
+def _variant_for(job: dict[str, Any]) -> str | None:
+    if job.get("reject_material_mismatch") or str(job.get("id") or "").startswith("smoke_variant_mismatch"):
+        return "Track 7E negative missing PETG variant"
+    profile = str(job.get("profile") or job.get("material_variant") or "").strip()
+    return profile or None
+
+
 def evaluate_real(job: dict[str, Any], candidate: dict[str, Any], *, work: Path, engine_id: str) -> dict[str, Any]:
     deps = classify_backend("REAL_BAMBU_STUDIO")
     if deps["classification"] == "DEPENDENCY_UNAVAILABLE":
@@ -111,10 +118,19 @@ def evaluate_real(job: dict[str, Any], candidate: dict[str, Any], *, work: Path,
             "detail": "Bambu Studio executable is not available in this environment.",
         }
     compiled = compile_candidate(job.get("base") or {}, candidate)
+    material = str(job.get("material") or compiled.get("material") or "pla")
+    compiled["material"] = material
+    variant = _variant_for(job)
+    if variant:
+        compiled["filament_variant"] = variant
+    policy = str(job.get("policy") or job.get("support_policy") or compiled.get("support_policy") or "automatic")
+    compiled["support_policy"] = policy
     geometry = job.get("geometry_reference")
     artifact_path = None
     if geometry:
-        candidate_path = ROOT / geometry
+        candidate_path = Path(geometry)
+        if not candidate_path.is_absolute():
+            candidate_path = ROOT / geometry
         if candidate_path.exists():
             artifact_path = candidate_path
     if artifact_path is None:
@@ -131,51 +147,51 @@ def evaluate_real(job: dict[str, Any], candidate: dict[str, Any], *, work: Path,
         result = slice_artifact(
             work,
             artifact_path=artifact_path,
-            material=str(job.get("material") or "pla"),
+            material=material,
+            support_policy=policy,
             manufacturing_config=compiled,
             update_project=False,
             force=True,
         )
     except Exception as exc:
+        detail = f"{type(exc).__name__}: {exc}"
+        status = "REJECTED" if "review required" in detail or "explicit_variant_unavailable" in detail or "was not replaced" in detail else "FAILED_SUBPROCESS"
         return {
-            "status": "FAILED_SUBPROCESS",
+            "status": status,
             "backend": "REAL_BAMBU_STUDIO",
-            "detail": f"{type(exc).__name__}: {exc}",
+            "detail": detail,
             "duration_s": None,
             "filament_g": None,
+            "elapsed_s": time.perf_counter() - t0,
+            "compiled": compiled,
+            "material": material,
+            "filament_variant": variant,
         }
     elapsed = time.perf_counter() - t0
-    from studio.slicer import normalize_sliced_candidate
-    normalized = normalize_sliced_candidate({"candidate_id": candidate.get("candidate_id")}, result)
-    duration = normalized.get("prediction_seconds")
-    filament = normalized.get("filament_grams")
-    receipt = work / f"{job['id'].replace(':', '_')}__{engine_id}__real.json"
-    payload = {
-        "job_id": job["id"],
-        "engine_id": engine_id,
-        "candidate_id": candidate.get("candidate_id") or "compiled",
-        "material": job.get("material"),
-        "duration_s": duration,
-        "filament_g": filament,
-        "backend": "REAL_BAMBU_STUDIO",
-        "slicer_result_keys": sorted(result),
-        "elapsed_s": elapsed,
-        "physical_measurement": False,
-        "estimate_class": "real_slicer",
-    }
-    _write_fixture_artifact(receipt, payload)
-    inspection = inspect_artifact(receipt)
-    status = "SUCCEEDED" if inspection["ok"] else "MISSING_DURATION_OR_FILAMENT"
+    from benchmarks.track8c4.inspect_3mf import inspect_sliced_3mf
+    sliced = Path(str(result.get("sliced_3mf") or ""))
+    inspection = inspect_sliced_3mf(sliced)
+    duration = inspection.get("duration_s")
+    filament = inspection.get("filament_g")
+    status = "SUCCEEDED" if inspection.get("ok") and result.get("verified") else "ARTIFACT_INSPECTION_FAILED"
     return {
         "status": status,
         "backend": "REAL_BAMBU_STUDIO",
-        "artifact": str(receipt),
+        "artifact": str(sliced) if sliced else None,
+        "artifact_sha256": inspection.get("sha256"),
         "inspection": inspection,
         "duration_s": duration,
         "filament_g": filament,
-        "material": job.get("material"),
+        "support_used": inspection.get("support_used"),
+        "material": material,
+        "filament_variant": variant,
         "compiled": compiled,
-        "raw": {k: result.get(k) for k in list(result)[:20]},
+        "elapsed_s": elapsed,
+        "slicer_verified": bool(result.get("verified")),
+        "verified": bool(inspection.get("ok") and result.get("verified")),
+        "feasible": bool(inspection.get("ok") and result.get("verified")),
+        "physical_measurement": False,
+        "estimate_class": "real_slicer",
     }
 
 

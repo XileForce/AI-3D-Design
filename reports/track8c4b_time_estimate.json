@@ -1,0 +1,8 @@
+{
+  "comparable_count": 43,
+  "arms": 10,
+  "nominal_trials": 2924,
+  "mean_slice_s": 1.6486585666668059,
+  "estimated_remaining_s": 4820.677648933741,
+  "note": "Cache reuse will reduce wall time; estimate is an upper bound before overlap."
+}

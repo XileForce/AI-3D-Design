@@ -1,0 +1,255 @@
+{
+  "mode": "Preflight",
+  "backend": "REAL_BAMBU_STUDIO",
+  "dependencies": {
+    "backend": "REAL_BAMBU_STUDIO",
+    "bambu_studio_present": true,
+    "executable": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+    "discovery": {
+      "executable": "C:\\Program Files\\Bambu Studio\\bambu-studio.exe",
+      "version": "02.09.02.65",
+      "source": "discovered"
+    },
+    "classification": "READY",
+    "real_slicing_available": true,
+    "simulated_substitution": false,
+    "physical_printer_required": false,
+    "production_engine": "track6c",
+    "historical_influence_default": false
+  },
+  "workstation": {
+    "profiles": [
+      {
+        "subdir": "machine",
+        "name": "Bambu Lab H2D 0.4 nozzle.json",
+        "present": true,
+        "sha256": "fa8705d5e654edb3597e77f85c495e24ccb3d6a90d486cef80a80296833f0c4d"
+      },
+      {
+        "subdir": "filament",
+        "name": "Bambu PLA Basic @BBL H2D.json",
+        "present": true,
+        "sha256": "f0bc448ca9d362d94fbe27ca8fcaa1849f50b20dbd0eef4b92e234bc06a4e5c1"
+      },
+      {
+        "subdir": "filament",
+        "name": "Generic PETG @BBL H2D.json",
+        "present": true,
+        "sha256": "7ac151cdbf27f93895af088289d6630c185961a58bd74a9e04c3824262637faf"
+      },
+      {
+        "subdir": "filament",
+        "name": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "present": true,
+        "sha256": "3e985e8248bdcd04da115f887c0c98d31ada74408263d7c0744b3d8f13838f94"
+      },
+      {
+        "subdir": "process",
+        "name": "0.20mm Standard @BBL H2D.json",
+        "present": true,
+        "sha256": "b7b8b85568a62ddb58f05c685058a61197e51e1ce9e4263d8d6e4bb6cea50b35"
+      },
+      {
+        "subdir": "process",
+        "name": "0.24mm Standard @BBL H2D.json",
+        "present": true,
+        "sha256": "6bd4f90f11d2d7d00c4cffec716897b61f8b5a169d69510882710619a77be9d4"
+      },
+      {
+        "subdir": "process",
+        "name": "0.16mm Balanced Quality @BBL H2D.json",
+        "present": true,
+        "sha256": "f927ac17d42f8a97b88e4610916e3afef587a2514bca877abe0792ffeb53928e"
+      }
+    ],
+    "missing_profiles": [],
+    "filament_resolution": {
+      "pla": {
+        "resolved": true,
+        "preset": "Bambu PLA Basic @BBL H2D.json",
+        "substitution": null,
+        "requested_material": "pla",
+        "requested_variant": "",
+        "nozzle_specific": false
+      },
+      "generic_petg": {
+        "resolved": true,
+        "preset": "Generic PETG @BBL H2D.json",
+        "substitution": null,
+        "requested_material": "petg",
+        "requested_variant": "Generic PETG"
+      },
+      "petg_hf": {
+        "resolved": true,
+        "preset": "Bambu PETG HF @BBL H2D 0.4 nozzle.json",
+        "substitution": null,
+        "requested_material": "petg_hf",
+        "requested_variant": "Bambu PETG HF"
+      },
+      "missing_variant": {
+        "resolved": false,
+        "preset": "Track 7E negative missing PETG variant @BBL H2D.json",
+        "substitution": "explicit_variant_unavailable",
+        "requested_material": "petg",
+        "requested_variant": "Track 7E negative missing PETG variant"
+      }
+    },
+    "historical_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+    "historical_revision_present": true,
+    "disk_free_gb": 200.71,
+    "geometry_count": 24,
+    "missing_geometry": [],
+    "geometry_hash_mismatch": [],
+    "geometries": [
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "present": true,
+        "sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "expected": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/unsupported_island.stl",
+        "present": true,
+        "sha256": "2481baf26a57cd7da784df7e27909921b659327821884c571505ea446d179d4f",
+        "expected": "2481baf26a57cd7da784df7e27909921b659327821884c571505ea446d179d4f"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/support_required.stl",
+        "present": true,
+        "sha256": "5b970d48f584d8b6e7395671369e6278cfc91da83f8c55868db6ca2b5cc14c2a",
+        "expected": "5b970d48f584d8b6e7395671369e6278cfc91da83f8c55868db6ca2b5cc14c2a"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/tall_narrow.stl",
+        "present": true,
+        "sha256": "f6328c1147eb7ef7723e4b99058163aea12ec872a4677c2b2d640d825cd9289c",
+        "expected": "f6328c1147eb7ef7723e4b99058163aea12ec872a4677c2b2d640d825cd9289c"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "present": true,
+        "sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "expected": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760"
+      },
+      {
+        "path": "projects/demos/dragon_display_base/exports/stl/artistic_mesh.stl",
+        "present": true,
+        "sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea",
+        "expected": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea"
+      },
+      {
+        "path": "projects/saturn_v_180_petg/exports/stl/rocket_body.stl",
+        "present": true,
+        "sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6",
+        "expected": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6"
+      },
+      {
+        "path": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "present": true,
+        "sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "expected": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d"
+      },
+      {
+        "path": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "present": true,
+        "sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "expected": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/decorative_relief_panel.stl",
+        "present": true,
+        "sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46",
+        "expected": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/overhang.stl",
+        "present": true,
+        "sha256": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116",
+        "expected": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/precision_sliding_cover.stl",
+        "present": true,
+        "sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+        "expected": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/hinged_retaining_clip.stl",
+        "present": true,
+        "sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+        "expected": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/fixtures/multi_part_assembly.stl",
+        "present": true,
+        "sha256": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954",
+        "expected": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_grip.stl",
+        "present": true,
+        "sha256": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29",
+        "expected": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_recessed_panel.stl",
+        "present": true,
+        "sha256": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd",
+        "expected": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_angled_vent.stl",
+        "present": true,
+        "sha256": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a",
+        "expected": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_cable_organizer.stl",
+        "present": true,
+        "sha256": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb",
+        "expected": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_instrument_case.stl",
+        "present": true,
+        "sha256": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607",
+        "expected": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_sloped_adapter.stl",
+        "present": true,
+        "sha256": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f",
+        "expected": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "present": true,
+        "sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "expected": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_stepped_foot.stl",
+        "present": true,
+        "sha256": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d",
+        "expected": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_ribbed_enclosure.stl",
+        "present": true,
+        "sha256": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d",
+        "expected": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d"
+      },
+      {
+        "path": "reports/track7e3_full.full.work/geometry/release/rel7e_storage_divider.stl",
+        "present": true,
+        "sha256": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9",
+        "expected": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9"
+      }
+    ]
+  },
+  "blockers": [],
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "print_job_started": false,
+  "status": "READY"
+}

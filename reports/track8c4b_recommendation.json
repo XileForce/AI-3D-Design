@@ -1,0 +1,61 @@
+{
+  "production_engine_unchanged": "track6c",
+  "historical_influence": false,
+  "recommendation": "Leave production on Track 6C. Real slicer estimates are not physical qualification.",
+  "best_quality_equivalent_arm_by_mean_net": "HIERARCHICAL_PAIRWISE@8",
+  "ranked": [
+    {
+      "arm": "HIERARCHICAL_PAIRWISE@8",
+      "mean_net_s": 1506.8105927800002,
+      "positive_net_fraction": 1.0
+    },
+    {
+      "arm": "GEOMETRY_WEIGHTED_MAXIMIN@8",
+      "mean_net_s": 1506.806820564,
+      "positive_net_fraction": 1.0
+    },
+    {
+      "arm": "COST_AWARE_HIERARCHICAL_PAIRWISE@8",
+      "mean_net_s": 1506.0223044280015,
+      "positive_net_fraction": 1.0
+    },
+    {
+      "arm": "PAIRWISE@8",
+      "mean_net_s": 1408.4235836320022,
+      "positive_net_fraction": 0.96
+    },
+    {
+      "arm": "MOSAIC_EXPERIMENTAL@8",
+      "mean_net_s": 1407.2144236185197,
+      "positive_net_fraction": 1.0
+    },
+    {
+      "arm": "HYBRID_CURRENT@8",
+      "mean_net_s": 930.3945077219513,
+      "positive_net_fraction": 0.9024390243902439
+    },
+    {
+      "arm": "APMS_STANDARD@8",
+      "mean_net_s": 903.314964943903,
+      "positive_net_fraction": 0.8780487804878049
+    },
+    {
+      "arm": "AMS_ADAPTIVE@8",
+      "mean_net_s": -0.9293192000041017,
+      "positive_net_fraction": 0.0
+    },
+    {
+      "arm": "COST_AWARE_HIERARCHICAL_PAIRWISE@3",
+      "mean_net_s": -1.1574854365845988,
+      "positive_net_fraction": 0.0
+    }
+  ],
+  "limitations": [
+    "Slicer-predicted duration is not a measured print time.",
+    "No physical strength, fit, surface, or completion claim is made.",
+    "Observer and physical-feedback work remain reserved for Track 8C.5.",
+    "Physical qualification stays pending until an independently initiated real print provides evidence."
+  ],
+  "smoke_passed": true,
+  "pilot_passed": true
+}

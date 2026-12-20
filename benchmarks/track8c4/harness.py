@@ -65,7 +65,7 @@ def _select_configuration(engine_id: str, seed: int, case: dict[str, Any] | None
     result = search_case(
         manufacturing_case,
         proposals,
-        backend="SIMULATED",
+        backend=str(manufacturing_case.get("backend") or "SIMULATED"),
         work=work or (WORK / "selection"),
         engine_id=engine_id,
         budget=budget,
@@ -151,6 +151,8 @@ def run_mode(mode: str, *, backend: str = "SIMULATED", resume: bool = False,
         if resume and job_id in (checkpoint.get("jobs") or {}):
             jobs_out.append(checkpoint["jobs"][job_id])
             continue
+        case = dict(case)
+        case["backend"] = backend
         selection = _select_configuration(engine_id, seed=index, case=case, work=work)
         record = {
             "job_id": job_id,

@@ -1,0 +1,70 @@
+{
+  "frozen": true,
+  "quantity": 1,
+  "population": "comparable_manufacturing_cases",
+  "comparable_count": 43,
+  "arms": [
+    {
+      "engine": "TRACK6C_BASELINE",
+      "budget": 1,
+      "role": "reference"
+    },
+    {
+      "engine": "APMS_STANDARD",
+      "budget": 8,
+      "role": "reference"
+    },
+    {
+      "engine": "HYBRID_CURRENT",
+      "budget": 8,
+      "role": "reference"
+    },
+    {
+      "engine": "PAIRWISE",
+      "budget": 8,
+      "role": "primary"
+    },
+    {
+      "engine": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "budget": 3,
+      "role": "primary"
+    },
+    {
+      "engine": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "budget": 8,
+      "role": "primary"
+    },
+    {
+      "engine": "MOSAIC_EXPERIMENTAL",
+      "budget": 8,
+      "role": "primary"
+    },
+    {
+      "engine": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "budget": 8,
+      "role": "secondary"
+    },
+    {
+      "engine": "HIERARCHICAL_PAIRWISE",
+      "budget": 8,
+      "role": "secondary"
+    },
+    {
+      "engine": "AMS_ADAPTIVE",
+      "budget": 8,
+      "role": "secondary"
+    }
+  ],
+  "exclusions": [
+    "dragon remains optional and is retained as unavailable if slicing fails",
+    "quality-changed rows are reported separately from quality-equivalent rows",
+    "no unrestricted Cartesian sweep"
+  ],
+  "net_seconds_formula": "baseline_duration_s - candidate_duration_s - max(0, candidate_prep_s - baseline_prep_s)",
+  "quality_equivalent": "same support_used and same material variant; layer-height or wall-loop changes are quality-changed",
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "pilot_mean_slice_s": 1.6486585666668059,
+  "source_fingerprint": "eedc641533d52780134791d8fd18edeeecf6ca8c42e6bba1f7da6a86570074c6",
+  "protocol_sha256": "6b1e63f3388d37f16b586f6e7ba7f18dee6650ce54142e681cc552df5a05f92f"
+}

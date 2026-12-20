@@ -35,10 +35,14 @@ def load_track7e3_jobs() -> list[dict[str, Any]]:
             "profile": row.get("profile"),
             "arm": row.get("arm"),
             "policy": row.get("policy"),
-            "expected_rejection": bool(row.get("expected_rejection")),
+            "expected_rejection": row.get("expected_rejection"),
             "geometry_sha256": row.get("geometry_sha256"),
             "geometry_reference": _portable_source(row.get("source")),
             "optional": bool(row.get("optional")),
+            "reject_material_mismatch": bool(row.get("reject_material_mismatch")),
+            "require_support": bool(row.get("require_support")),
+            "require_ironing": bool(row.get("require_ironing")),
+            "require_brim": bool(row.get("require_brim")),
         })
     return jobs
 

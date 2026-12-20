@@ -1,0 +1,3880 @@
+{
+  "cases": [
+    {
+      "id": "rel_contoured_handle:pla:track6c",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1236.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1312.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1366.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1115.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:pla:apms_automatic",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1236.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1312.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1366.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1115.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:pla:apms_standard",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1236.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1312.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1366.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1115.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:pla:hybrid_7d3_reference",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1236.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1312.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1366.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1115.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:pla:hybrid_7e1_no_history",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1332.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2124.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1533.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1115.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2474.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1236.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1312.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1366.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1115.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg:track6c",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1538.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1661.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1721.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1538.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg:apms_automatic",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1538.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1661.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1721.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1538.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg:apms_standard",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1538.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1661.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1721.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1538.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg:hybrid_7d3_reference",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1538.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1661.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1721.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1538.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg:hybrid_7e1_no_history",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1688.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2219.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1836.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1596.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1538.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1661.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1721.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1538.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:track6c",
+      "material": "petg_hf",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "c85a98bbdfcce3999dad72cfb965da89d086bc65452b6f37242e7fc92e14178d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e654b065bee86a8196cb1fe17fe85bba518cc0754b7cfa7c37e4bbd775cc7966",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b150ea7df25e7d87314d72050b8252ff96c7eff9aa29c91a9a6bde1442b25017",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "26bf502035de90f959bf5c5393ff6a6d5752cf044009c2bb0d89f6ac709d44a8",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b092b02b971dd1ec61aefd5468eb37bdc1aa3b6bc7e7d9612efc24bde0cb3939",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9af6bd730abc86d46491b491d000d9fbdb4811974840e29c35e83fad0435fe7d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "60ea2f30228350733f69c7144b494ea5ed8005589e77dc0e6b262c8da9424bb6",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5be852df4eff7f0338f065adf56012e724a16438f6d4bf671ab6d10044a16e0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "878a93fb1c2334e0a3e8a85e1e1cde422bdf53065087ed3c61c2af368be65f75",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "c9f8b2a1e710a5f014fde0d5cdf5f67b9b9cf6ec11871df5b3e11da606907393",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1402.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0ce662a8c4d30b5b477e56141889a0dc9abcc7898d9380a42041f5fa80995ccc",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "a938dc34ec7ad8750853fcb1b1314ed0503768a50ee50f6da5612cf053c33f4b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1578.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1402.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:apms_automatic",
+      "material": "petg_hf",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "c85a98bbdfcce3999dad72cfb965da89d086bc65452b6f37242e7fc92e14178d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e654b065bee86a8196cb1fe17fe85bba518cc0754b7cfa7c37e4bbd775cc7966",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b150ea7df25e7d87314d72050b8252ff96c7eff9aa29c91a9a6bde1442b25017",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "26bf502035de90f959bf5c5393ff6a6d5752cf044009c2bb0d89f6ac709d44a8",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b092b02b971dd1ec61aefd5468eb37bdc1aa3b6bc7e7d9612efc24bde0cb3939",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9af6bd730abc86d46491b491d000d9fbdb4811974840e29c35e83fad0435fe7d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "60ea2f30228350733f69c7144b494ea5ed8005589e77dc0e6b262c8da9424bb6",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5be852df4eff7f0338f065adf56012e724a16438f6d4bf671ab6d10044a16e0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "878a93fb1c2334e0a3e8a85e1e1cde422bdf53065087ed3c61c2af368be65f75",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "c9f8b2a1e710a5f014fde0d5cdf5f67b9b9cf6ec11871df5b3e11da606907393",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1402.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0ce662a8c4d30b5b477e56141889a0dc9abcc7898d9380a42041f5fa80995ccc",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "a938dc34ec7ad8750853fcb1b1314ed0503768a50ee50f6da5612cf053c33f4b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1578.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1402.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:apms_standard",
+      "material": "petg_hf",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "c85a98bbdfcce3999dad72cfb965da89d086bc65452b6f37242e7fc92e14178d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e654b065bee86a8196cb1fe17fe85bba518cc0754b7cfa7c37e4bbd775cc7966",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b150ea7df25e7d87314d72050b8252ff96c7eff9aa29c91a9a6bde1442b25017",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "26bf502035de90f959bf5c5393ff6a6d5752cf044009c2bb0d89f6ac709d44a8",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b092b02b971dd1ec61aefd5468eb37bdc1aa3b6bc7e7d9612efc24bde0cb3939",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9af6bd730abc86d46491b491d000d9fbdb4811974840e29c35e83fad0435fe7d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "60ea2f30228350733f69c7144b494ea5ed8005589e77dc0e6b262c8da9424bb6",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5be852df4eff7f0338f065adf56012e724a16438f6d4bf671ab6d10044a16e0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "878a93fb1c2334e0a3e8a85e1e1cde422bdf53065087ed3c61c2af368be65f75",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "c9f8b2a1e710a5f014fde0d5cdf5f67b9b9cf6ec11871df5b3e11da606907393",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1402.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0ce662a8c4d30b5b477e56141889a0dc9abcc7898d9380a42041f5fa80995ccc",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "a938dc34ec7ad8750853fcb1b1314ed0503768a50ee50f6da5612cf053c33f4b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1578.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1402.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:hybrid_7d3_reference",
+      "material": "petg_hf",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "c85a98bbdfcce3999dad72cfb965da89d086bc65452b6f37242e7fc92e14178d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e654b065bee86a8196cb1fe17fe85bba518cc0754b7cfa7c37e4bbd775cc7966",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b150ea7df25e7d87314d72050b8252ff96c7eff9aa29c91a9a6bde1442b25017",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "26bf502035de90f959bf5c5393ff6a6d5752cf044009c2bb0d89f6ac709d44a8",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b092b02b971dd1ec61aefd5468eb37bdc1aa3b6bc7e7d9612efc24bde0cb3939",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9af6bd730abc86d46491b491d000d9fbdb4811974840e29c35e83fad0435fe7d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "60ea2f30228350733f69c7144b494ea5ed8005589e77dc0e6b262c8da9424bb6",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5be852df4eff7f0338f065adf56012e724a16438f6d4bf671ab6d10044a16e0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "878a93fb1c2334e0a3e8a85e1e1cde422bdf53065087ed3c61c2af368be65f75",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "c9f8b2a1e710a5f014fde0d5cdf5f67b9b9cf6ec11871df5b3e11da606907393",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1402.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0ce662a8c4d30b5b477e56141889a0dc9abcc7898d9380a42041f5fa80995ccc",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "a938dc34ec7ad8750853fcb1b1314ed0503768a50ee50f6da5612cf053c33f4b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1578.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1402.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:hybrid_7e1_no_history",
+      "material": "petg_hf",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "c85a98bbdfcce3999dad72cfb965da89d086bc65452b6f37242e7fc92e14178d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e654b065bee86a8196cb1fe17fe85bba518cc0754b7cfa7c37e4bbd775cc7966",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b150ea7df25e7d87314d72050b8252ff96c7eff9aa29c91a9a6bde1442b25017",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "26bf502035de90f959bf5c5393ff6a6d5752cf044009c2bb0d89f6ac709d44a8",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "b092b02b971dd1ec61aefd5468eb37bdc1aa3b6bc7e7d9612efc24bde0cb3939",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9af6bd730abc86d46491b491d000d9fbdb4811974840e29c35e83fad0435fe7d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1555.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "60ea2f30228350733f69c7144b494ea5ed8005589e77dc0e6b262c8da9424bb6",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2155.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5be852df4eff7f0338f065adf56012e724a16438f6d4bf671ab6d10044a16e0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1714.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "878a93fb1c2334e0a3e8a85e1e1cde422bdf53065087ed3c61c2af368be65f75",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1439.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "c9f8b2a1e710a5f014fde0d5cdf5f67b9b9cf6ec11871df5b3e11da606907393",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2496.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1402.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "0ce662a8c4d30b5b477e56141889a0dc9abcc7898d9380a42041f5fa80995ccc",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1534.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "a938dc34ec7ad8750853fcb1b1314ed0503768a50ee50f6da5612cf053c33f4b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1578.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "hierarchical",
+        "generated": true,
+        "compiled_fingerprint": "0de7aaf7bd59acc37e836b83e96bf46e2f1a0e31e3f1c7e3261da40596b12cd2",
+        "layer_height_mm": 0.24,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1402.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:pla:track6c",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2289.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2422.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2488.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1925.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:pla:apms_automatic",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2289.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2422.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2488.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1925.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:pla:apms_standard",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2289.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2422.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2488.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1925.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:pla:hybrid_7d3_reference",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2289.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2422.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2488.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1925.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:pla:hybrid_7e1_no_history",
+      "material": "pla",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "247bed9a1ab7e548ccb882596addb65fbc3262965a960c4bf9c744c505eaacbe",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "554ee4745db973fbfce1af133a20522bfc6093f3c341a53e9d5c5fff30a77a4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "3a91f8ac4946a8d7f7cc203cefdef6eea51ac2151c5b5d8e790eb8c0200fb8e4",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "b8aa557939517a84c98dac4f7f1f4f9e904bfc0f31ba82c5e16717e30361d12f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2461.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "1b37f98cb4d29394a16c74f7f08023bb409ceb88d8fcc49c565d253298f82a2e",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "5656ab90e9d703efcba5ba58a65f5b589e86123a5498acc8a8d8d8f659c3923b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2911.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 1925.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e1cf6e0a740f57f7995bbff8aedbb4731de40e8e9f59f057c89b19d7e2aaf4c8",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4644.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "2409f65073c2da023f09bc1e7bddfad23b5f28aae7d198fea7e659e77ef3ee5c",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2289.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "715d19ef1dce173d06561ba07a664644654b3e4b051e589bb6dfcad298c8004b",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2422.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "257b63174e6b6aa14dd81a1537521fcb2b3e3b35f237b91b727954ffbba52b61",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2488.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 1925.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:petg:track6c",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2642.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2845.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 2425.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:petg:apms_automatic",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2642.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2845.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 2425.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:petg:apms_standard",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2642.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2845.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 2425.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:petg:hybrid_7d3_reference",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2642.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2845.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 2425.0,
+        "verified": true
+      }
+    },
+    {
+      "id": "rel7e_curved_handle:petg:hybrid_7e1_no_history",
+      "material": "petg",
+      "legacy_layer_heights": [
+        0.16,
+        0.2
+      ],
+      "hierarchical_layer_heights": [
+        0.16,
+        0.2,
+        0.24
+      ],
+      "stages": [
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "cd886e9d50bed2c22d5489ae79f99a1949cd611471d2f90f2f0a1400af9e5008",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "e76cb64c5fec977e40b7410fdd9462e5e7b95430a8c8f5587acb9a01774f15c6",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "legacy",
+          "generated": true,
+          "compiled_fingerprint": "5d031933760b54f6af2a7b3482870270e32c42b1ac58e118d61dc1539fc2e9ab",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "87a3d39b363052c657bf2f56a515e5eed24b34904df3bfa598d76c41e51e3159",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2773.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "49f9ebacc8d02e468246cde0cc66c3a32ca2787daed2248df0c89cb859cf4840",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3966.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "cd7109fe8fecc1934530d1acdc3e9c8ee30949ee9277103dca411076f14d2d0d",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 3189.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2425.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9ba719f0d642e379866cdec88a7e9328b9a945e50a2cf7418c4d3c7fd533a821",
+          "layer_height_mm": 0.16,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 4702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9461e277ddb91a781b418cbb89963e78be1c81cfa2c4ab12663fbc7fd6ff4660",
+          "layer_height_mm": 0.24,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2642.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "632600f3a37b538a0515d22c627072469dd0b372a271643f9a02e1edd91753b9",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2702.0,
+          "verified": true
+        },
+        {
+          "generator": "hierarchical",
+          "generated": true,
+          "compiled_fingerprint": "9a8656af907d23b893978b5017fef97ad3fc0401c3b74c404aabf0a97c7b17d2",
+          "layer_height_mm": 0.2,
+          "status": "SUCCEEDED",
+          "detail": null,
+          "duration_s": 2845.0,
+          "verified": true
+        }
+      ],
+      "selected": {
+        "generator": "legacy",
+        "generated": true,
+        "compiled_fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f",
+        "layer_height_mm": 0.2,
+        "status": "SUCCEEDED",
+        "detail": null,
+        "duration_s": 2425.0,
+        "verified": true
+      }
+    }
+  ],
+  "count": 25
+}

@@ -129,7 +129,10 @@ def evaluate_configuration(
             {
                 "id": resolved["job_id"],
                 "material": resolved["material"],
+                "profile": resolved.get("material_variant"),
+                "policy": resolved.get("support_policy"),
                 "geometry_reference": resolved.get("geometry_reference"),
+                "reject_material_mismatch": bool(case.get("reject_material_mismatch")),
                 "base": compiled,
             },
             compiled,

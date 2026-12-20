@@ -1,0 +1,579 @@
+{
+  "worktree_created": true,
+  "worktree_error": null,
+  "imported_module": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+  "jobs": [
+    {
+      "id": "rel_contoured_handle:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1332.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel_contoured_handle:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1688.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel_contoured_handle:petg_hf:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1555.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "flat_plaque:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1313.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "flat_plaque:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1502.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "dragon:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 32846.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": true
+    },
+    {
+      "id": "dragon:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 35361.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": true
+    },
+    {
+      "id": "saturn_v_rocket_body:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3970.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "saturn_v_rocket_body:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 7907.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": "no_verified_historical_evaluation",
+      "duration_s": 628.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": "no_verified_historical_evaluation",
+      "duration_s": 926.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "decorative_relief_panel:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1369.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "decorative_relief_panel:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1603.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "overhang:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1374.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "overhang:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1733.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "precision_sliding_cover:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1406.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "precision_sliding_cover:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1645.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "hinged_retaining_clip:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 929.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "hinged_retaining_clip:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1486.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "multi_part_assembly:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1185.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "multi_part_assembly:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1347.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_curved_grip:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3279.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_curved_grip:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 6067.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_recessed_panel:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2296.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_recessed_panel:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2549.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_angled_vent:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3390.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_angled_vent:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3797.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_cable_organizer:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1336.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_cable_organizer:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1694.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_instrument_case:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1409.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_instrument_case:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2456.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_sloped_adapter:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1552.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_sloped_adapter:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2111.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_curved_handle:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2461.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_curved_handle:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 2773.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_stepped_foot:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1357.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_stepped_foot:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1758.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_ribbed_enclosure:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3876.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_ribbed_enclosure:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 4273.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_storage_divider:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3284.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    },
+    {
+      "id": "rel7e_storage_divider:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 3699.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 1
+      },
+      "optional": false
+    }
+  ],
+  "accounted": 43,
+  "expected": 43,
+  "succeeded": 41,
+  "rejected": 2,
+  "failed": 0
+}

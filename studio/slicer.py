@@ -47,7 +47,7 @@ NOZZLE_PROCESS_MAP = {
         0.12: "0.12mm Fine @BBL H2D.json",
         0.16: "0.16mm Balanced Quality @BBL H2D.json",
         0.20: "0.20mm Standard @BBL H2D.json",
-        0.24: "0.24mm Draft @BBL H2D.json",
+        0.24: "0.24mm Standard @BBL H2D.json",
     },
     0.6: {
         0.18: "0.18mm Standard @BBL H2D 0.6 nozzle.json",
@@ -338,11 +338,10 @@ def resolve_h2d_profiles(
     best_lh = min(proc_choices, key=lambda k: abs(k - float(layer_height)))
     proc_file = proc_choices[best_lh]
     if not (sdir / "process" / proc_file).is_file():
-        # Fallback to any matching H2D process for that nozzle
-        candidates = sorted((sdir / "process").glob("*@BBL H2D*.json"))
-        if not candidates:
-            raise FileNotFoundError(f"No H2D process profiles found in {sdir / 'process'}")
-        proc_file = candidates[0].name
+        raise FileNotFoundError(
+            f"Missing Bambu Studio H2D process preset '{proc_file}' for {layer_height} mm "
+            f"on a {nozzle_key} mm nozzle. The requested process was not replaced."
+        )
     process, process_chain = resolve_preset_chain("process", proc_file, system_dir=sdir)
     plate = (manufacturing_config or {}).get("build_plate")
     plate_names = {"textured_pei":"Textured PEI Plate", "smooth_pei":"High Temp Plate",

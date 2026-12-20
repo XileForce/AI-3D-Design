@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "id": "smoke_pla:pla:track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1313.0,
+      "elapsed_s": 4.585843900000327,
+      "independent_ok": true,
+      "independent_duration_s": 1313.0
+    },
+    {
+      "id": "smoke_generic_petg:petg:track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1502.0,
+      "elapsed_s": 1.4263329999957932,
+      "independent_ok": true,
+      "independent_duration_s": 1502.0
+    },
+    {
+      "id": "rel_contoured_handle:pla:track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 1332.0,
+      "elapsed_s": 2.109958600005484,
+      "independent_ok": true,
+      "independent_duration_s": 1332.0
+    },
+    {
+      "id": "smoke_strict:pla:track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: floating_region",
+      "duration_s": null,
+      "elapsed_s": 0.003129999997327104,
+      "independent_ok": null,
+      "independent_duration_s": null
+    },
+    {
+      "id": "original_f1_engine_cluster:pla:track6c",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "elapsed_s": 1.2025431000074605,
+      "independent_ok": null,
+      "independent_duration_s": null
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:track6c",
+      "status": "SUCCEEDED",
+      "detail": null,
+      "duration_s": 628.0,
+      "elapsed_s": 4.252061100007268,
+      "independent_ok": true,
+      "independent_duration_s": 628.0
+    }
+  ],
+  "search_decision": {
+    "eval_count": 3,
+    "distinct_durations": [
+      1241.0,
+      1313.0,
+      1947.0
+    ],
+    "selected": {
+      "duration_s": 1241.0,
+      "compiled": {
+        "layer_height_mm": 0.24,
+        "wall_loops": 2,
+        "infill_density_pct": 15,
+        "infill_pattern": "gyroid",
+        "brim_type": "no_brim",
+        "supports": true
+      }
+    },
+    "fed_multiple_real_evaluations": true
+  },
+  "observed_mean_slice_s": 1.6486585666668059,
+  "observed_slice_count": 9,
+  "print_job_started": false,
+  "accepted_ok": true,
+  "rejected_ok": true,
+  "passed": true
+}
