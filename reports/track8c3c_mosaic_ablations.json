@@ -1,0 +1,22 @@
+{
+  "MOSAIC_EXPERIMENTAL": {
+    "mean_regret": 0.37913798820305844,
+    "evals": 8.0,
+    "net": 33.86469322695954
+  },
+  "MOSAIC_ADAPTIVE": {
+    "mean_regret": 0.4392512350849995,
+    "evals": 7.1825,
+    "net": 29.59249482919197
+  },
+  "MOSAIC_RANDOM_EXPERT": {
+    "mean_regret": 0.4435982708369904,
+    "evals": 8.0,
+    "net": 27.102471418617114
+  },
+  "MOSAIC_DETERMINISTIC_PORTFOLIO": {
+    "mean_regret": 0.39188263816332414,
+    "evals": 8.0,
+    "net": 35.93168382749687
+  }
+}

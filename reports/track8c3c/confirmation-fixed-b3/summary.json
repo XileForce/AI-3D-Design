@@ -1,0 +1,820 @@
+{
+  "instances": 600,
+  "unique_inputs": 600,
+  "invalid_feasible_selections": 0,
+  "hard_constraint_violations": 0,
+  "unexplained_missing_cases": 0,
+  "engines": {
+    "HYBRID_CURRENT": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.9781363622101864,
+        "median": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.021863637789813508,
+        "median": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 0.7966666666666666,
+        "median": 0.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 2.561433333333333,
+        "median": 0.0,
+        "p90": 1.4,
+        "p95": 9.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.01592784833333333,
+        "median": 0.014829499999999999,
+        "p90": 0.017545,
+        "p95": 0.019664,
+        "worst": 0.103187
+      },
+      "gross_benefit_s": {
+        "n": 248,
+        "mean": 1.242599976448451,
+        "median": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "worst": 38.84620368189644
+      },
+      "net_benefit_s": {
+        "n": 248,
+        "mean": -3.9540215263739165,
+        "median": -0.4161632000017561,
+        "p90": 0.28612840000714646,
+        "p95": 0.8234703999949852,
+        "worst": 37.73137238190102
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.413333,
+      "positive_net_jobs": 36,
+      "positive_net_fraction": 0.06,
+      "economically_unjustified_fraction": 0.94,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 1.242599976448451,
+        "mean_net_savings_s": -3.9540215263739165,
+        "positive_net_jobs": 36,
+        "positive_net_fraction": 0.14516129032258066,
+        "economically_unjustified_fraction": 0.94,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 0.033022874777371515,
+        "worst_unnecessary_preparation_s": 125.01712279999629,
+        "mean_incremental_prep_s": 1.5773611776667036,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "TRACK6C_BASELINE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.9482758620689655,
+        "median": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.05172413793103448,
+        "median": 0.0,
+        "p90": 0.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 1.0,
+        "median": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 3.3926666666666665,
+        "median": 0.7,
+        "p90": 9.0,
+        "p95": 19.2,
+        "worst": 42.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.014589955,
+        "median": 0.0140155,
+        "p90": 0.015696,
+        "p95": 0.016487,
+        "worst": 0.117526
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 0.0,
+        "median": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "worst": 0.0
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": -2.500096756206732,
+        "median": 0.2856963499914855,
+        "p90": 0.28803179999231365,
+        "p95": 0.28843679999117744,
+        "worst": 0.9082759000029182
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 500,
+      "positive_net_fraction": 0.833333,
+      "economically_unjustified_fraction": 0.166667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 0.0,
+        "mean_net_savings_s": -2.500096756206732,
+        "positive_net_jobs": 500,
+        "positive_net_fraction": 0.8620689655172413,
+        "economically_unjustified_fraction": 0.16666666666666666,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": null,
+        "worst_unnecessary_preparation_s": 41.01544329999888,
+        "mean_incremental_prep_s": 2.4072566173332013,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "PAIRWISE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.7023404005374028,
+        "median": 0.8682396808636565,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.2976595994625972,
+        "median": 0.13176031913634345,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.768,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.017984645,
+        "median": 0.016471,
+        "p90": 0.021776,
+        "p95": 0.0231,
+        "worst": 0.149514
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 28.024495733587592,
+        "median": 0.5858105243480054,
+        "p90": 95.36683762901555,
+        "p95": 123.59092689262889,
+        "worst": 281.9588512164389
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 18.974082755656944,
+        "median": -1.1142398500029231,
+        "p90": 90.94553629118936,
+        "p95": 122.4731458926266,
+        "worst": 282.70244381643306
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 260,
+      "positive_net_fraction": 0.433333,
+      "economically_unjustified_fraction": 0.566667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 28.024495733587592,
+        "mean_net_savings_s": 18.974082755656944,
+        "positive_net_jobs": 260,
+        "positive_net_fraction": 0.4482758620689655,
+        "economically_unjustified_fraction": 0.5666666666666667,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 8.51131656001819,
+        "worst_unnecessary_preparation_s": 125.02177600000869,
+        "mean_incremental_prep_s": 8.785984633999634,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.7023404005374028,
+        "median": 0.8682396808636565,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.2976595994625972,
+        "median": 0.13176031913634345,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.768,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.01846270833333333,
+        "median": 0.016565,
+        "p90": 0.021903,
+        "p95": 0.024062,
+        "worst": 0.118144
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 28.024495733587592,
+        "median": 0.5858105243480054,
+        "p90": 95.36683762901555,
+        "p95": 123.59092689262889,
+        "worst": 281.9588512164389
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 18.973716967725455,
+        "median": -1.1143521499994677,
+        "p90": 90.94461389119432,
+        "p95": 122.47272609263146,
+        "worst": 282.70158361643144
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 260,
+      "positive_net_fraction": 0.433333,
+      "economically_unjustified_fraction": 0.566667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 28.024495733587592,
+        "mean_net_savings_s": 18.973716967725455,
+        "positive_net_jobs": 260,
+        "positive_net_fraction": 0.4482758620689655,
+        "economically_unjustified_fraction": 0.5666666666666667,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 8.511304959274845,
+        "worst_unnecessary_preparation_s": 125.02256959999795,
+        "mean_incremental_prep_s": 8.786462723500174,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.6882590300444408,
+        "median": 0.9874164596453667,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.3117409699555593,
+        "median": 0.012583540354633296,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.788,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.015947203333333333,
+        "median": 0.0151505,
+        "p90": 0.017799,
+        "p95": 0.019332,
+        "worst": 0.088572
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 32.92691913273481,
+        "median": 0.0,
+        "p90": 107.00461299332892,
+        "p95": 170.53335525090665,
+        "worst": 329.7794738010492
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 23.857857152562563,
+        "median": -1.1137402499967721,
+        "p90": 105.87919029333207,
+        "p95": 171.2798965509146,
+        "worst": 330.5243441010517
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 234,
+      "positive_net_fraction": 0.39,
+      "economically_unjustified_fraction": 0.61,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 32.92691913273481,
+        "mean_net_savings_s": 23.857857152562563,
+        "positive_net_jobs": 234,
+        "positive_net_fraction": 0.40344827586206894,
+        "economically_unjustified_fraction": 0.61,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 5.953192618740422,
+        "worst_unnecessary_preparation_s": 125.08161480000126,
+        "mean_incremental_prep_s": 8.803947200166556,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.5755991329221292,
+        "median": 0.6098799582172857,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.42440086707787084,
+        "median": 0.3901200417827143,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.768,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.019006531666666666,
+        "median": 0.016901,
+        "p90": 0.0226,
+        "p95": 0.024734,
+        "worst": 0.161301
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 47.286366357681615,
+        "median": 14.844435455517214,
+        "p90": 134.70059738310772,
+        "p95": 190.04503669498035,
+        "worst": 392.51484185456627
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 38.23491785164709,
+        "median": 7.033438970103271,
+        "p90": 133.5846557831126,
+        "p95": 188.92621599497753,
+        "worst": 393.2580521545598
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 311,
+      "positive_net_fraction": 0.518333,
+      "economically_unjustified_fraction": 0.481667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 47.286366357681615,
+        "mean_net_savings_s": 38.23491785164709,
+        "positive_net_jobs": 311,
+        "positive_net_fraction": 0.5362068965517242,
+        "economically_unjustified_fraction": 0.4816666666666667,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 3.7342155101327266,
+        "worst_unnecessary_preparation_s": 125.02239099999133,
+        "mean_incremental_prep_s": 8.787006528666748,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "AMS_EXPERIMENTAL": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.5755991329221292,
+        "median": 0.6098799582172857,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.42440086707787084,
+        "median": 0.3901200417827143,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.768,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.020873618333333333,
+        "median": 0.018256500000000002,
+        "p90": 0.025496,
+        "p95": 0.028158,
+        "worst": 0.136362
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 47.286366357681615,
+        "median": 14.844435455517214,
+        "p90": 134.70059738310772,
+        "p95": 190.04503669498035,
+        "worst": 392.51484185456627
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 38.232945951992114,
+        "median": 7.065987970099195,
+        "p90": 133.5830081831107,
+        "p95": 188.92444979497478,
+        "worst": 393.25617105455524
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 311,
+      "positive_net_fraction": 0.518333,
+      "economically_unjustified_fraction": 0.481667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 47.286366357681615,
+        "mean_net_savings_s": 38.232945951992114,
+        "positive_net_jobs": 311,
+        "positive_net_fraction": 0.5362068965517242,
+        "economically_unjustified_fraction": 0.4816666666666667,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 3.7342349641364985,
+        "worst_unnecessary_preparation_s": 125.02590349999082,
+        "mean_incremental_prep_s": 8.78887360733322,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "AMS_ADAPTIVE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.5755991329221292,
+        "median": 0.6098799582172857,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.42440086707787084,
+        "median": 0.3901200417827143,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.768,
+        "median": 2.1,
+        "p90": 35.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.02092434166666667,
+        "median": 0.018279,
+        "p90": 0.025488,
+        "p95": 0.029015,
+        "worst": 0.133078
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 47.286366357681615,
+        "median": 14.844435455517214,
+        "p90": 134.70059738310772,
+        "p95": 190.04503669498035,
+        "worst": 392.51484185456627
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 38.232895724405765,
+        "median": 7.0667925700994605,
+        "p90": 133.58497768310443,
+        "p95": 188.92375239499043,
+        "worst": 393.2540395545649
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 311,
+      "positive_net_fraction": 0.518333,
+      "economically_unjustified_fraction": 0.481667,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 47.286366357681615,
+        "mean_net_savings_s": 38.232895724405765,
+        "positive_net_jobs": 311,
+        "positive_net_fraction": 0.5362068965517242,
+        "economically_unjustified_fraction": 0.4816666666666667,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 3.7342735012500974,
+        "worst_unnecessary_preparation_s": 125.03843239998969,
+        "mean_incremental_prep_s": 8.788924358999983,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.6781688774572574,
+        "median": 0.813084112149533,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.32183112254274265,
+        "median": 0.18691588785046698,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.653,
+        "median": 2.1,
+        "p90": 34.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.026323299999999997,
+        "median": 0.023127500000000002,
+        "p90": 0.03617,
+        "p95": 0.038436,
+        "worst": 0.250021
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 25.018035835157434,
+        "median": 11.0,
+        "p90": 74.56495292082695,
+        "p95": 109.44749144538537,
+        "worst": 190.75487641530322
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 16.078186484122835,
+        "median": -1.1180526999974973,
+        "p90": 73.43553852081973,
+        "p95": 108.93021854865778,
+        "worst": 191.48913321529608
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 273,
+      "positive_net_fraction": 0.455,
+      "economically_unjustified_fraction": 0.545,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 25.018035835157434,
+        "mean_net_savings_s": 16.078186484122835,
+        "positive_net_jobs": 273,
+        "positive_net_fraction": 0.4706896551724138,
+        "economically_unjustified_fraction": 0.545,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 15.971033531432472,
+        "worst_unnecessary_preparation_s": 125.03862920000392,
+        "mean_incremental_prep_s": 8.679323305166735,
+        "estimate_class": "synthetic_simulation"
+      }
+    },
+    "MOSAIC_ADAPTIVE": {
+      "n": 600,
+      "regret": {
+        "n": 580,
+        "mean": 0.6781688774572574,
+        "median": 0.813084112149533,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "opportunity_retention": {
+        "n": 580,
+        "mean": 0.32183112254274265,
+        "median": 0.18691588785046698,
+        "p90": 1.0,
+        "p95": 1.0,
+        "worst": 1.0
+      },
+      "evaluations": {
+        "n": 600,
+        "mean": 3.0,
+        "median": 3.0,
+        "p90": 3.0,
+        "p95": 3.0,
+        "worst": 3.0
+      },
+      "expense_s": {
+        "n": 600,
+        "mean": 9.653,
+        "median": 2.1,
+        "p90": 34.0,
+        "p95": 42.0,
+        "worst": 126.0
+      },
+      "overhead_s": {
+        "n": 600,
+        "mean": 0.026426945,
+        "median": 0.023377000000000002,
+        "p90": 0.035744,
+        "p95": 0.038277,
+        "worst": 0.263445
+      },
+      "gross_benefit_s": {
+        "n": 580,
+        "mean": 25.018035835157434,
+        "median": 11.0,
+        "p90": 74.56495292082695,
+        "p95": 109.44749144538537,
+        "worst": 190.75487641530322
+      },
+      "net_benefit_s": {
+        "n": 580,
+        "mean": 16.078072380847484,
+        "median": -1.1178416499984452,
+        "p90": 73.43808882082672,
+        "p95": 108.93001554865454,
+        "worst": 191.48852881529228
+      },
+      "invalid_selections": 0,
+      "missing": 0,
+      "eligible_selection_rate": 0.966667,
+      "positive_net_jobs": 273,
+      "positive_net_fraction": 0.455,
+      "economically_unjustified_fraction": 0.545,
+      "economics": {
+        "n": 600,
+        "mean_gross_savings_s": 25.018035835157434,
+        "mean_net_savings_s": 16.078072380847484,
+        "positive_net_jobs": 273,
+        "positive_net_fraction": 0.4706896551724138,
+        "economically_unjustified_fraction": 0.545,
+        "infeasible_baseline_recoveries": 0,
+        "mean_expense_per_second_saved": 15.971070853686895,
+        "worst_unnecessary_preparation_s": 125.03824530000566,
+        "mean_incremental_prep_s": 8.679426944332999,
+        "estimate_class": "synthetic_simulation"
+      }
+    }
+  },
+  "campaign_id": "confirmation-fixed-b3",
+  "split": "confirmation",
+  "kind": "interaction",
+  "budget": 3,
+  "expense_budget_s": 1000000.0,
+  "quantity": null,
+  "expected_population": 600,
+  "actual_population": 600,
+  "engine_set_fingerprint": "8f049212c7ce8d57b60afa28a100cc965e67aa174fac4d99257376dd8dbb2f81",
+  "protocol_fingerprint": "36bd1b703122b76ca677d528ef07efc234a97ef3f6157276bb90810d3538cc85",
+  "source_fingerprint": "701ccf6db2ac90a0bd436886172f432ea05fba77086d60a03ccecee9a045c078",
+  "executed_at": "2026-12-20T00:19:37",
+  "engines_registered": [
+    "TRACK6C_BASELINE",
+    "HYBRID_CURRENT",
+    "PAIRWISE",
+    "HIERARCHICAL_PAIRWISE",
+    "GEOMETRY_WEIGHTED_MAXIMIN",
+    "COST_AWARE_HIERARCHICAL_PAIRWISE",
+    "AMS_EXPERIMENTAL",
+    "AMS_ADAPTIVE",
+    "MOSAIC_EXPERIMENTAL",
+    "MOSAIC_ADAPTIVE"
+  ],
+  "archive": {
+    "campaign_id": "confirmation-fixed-b3",
+    "instances": 600,
+    "archive": "benchmarks/track8c3c/work/confirmation-fixed-b3/instances.jsonl.gz",
+    "sha256": "973df50c13ed7132177a7ef0995bbc12b77e6fb21a7babd637a8acf4cc99ba0b",
+    "bytes": 611471
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "pairwise_mean_regret": 0.33822668281939594,
+  "hierarchical_mean_regret": 0.3828431361429516,
+  "identical_evaluation_orders": {
+    "pairwise_vs_hierarchical_identical_orders": 3371,
+    "n": 6000,
+    "identical_fraction": 0.5618333333333333
+  },
+  "note": "Hierarchical now uses interaction-order provenance; sequences are no longer identical to plain Pairwise."
+}

@@ -14,6 +14,21 @@ Production remains Track 6C. Historical influence stays disabled. MOSAIC, AMS, a
 - Campaign outputs are isolated by campaign identity.
 - Track 8C.4 has a real harness with explicit `SIMULATED` and `REAL_BAMBU_STUDIO` backends.
 
+## Confirmation at eight evaluations
+
+Fresh interaction confirmation: 6,000 instances, 0 invalid feasible selections.
+
+| Strategy | Mean regret | Gross savings | Net savings | Evaluations |
+|---|---:|---:|---:|---:|
+| Pairwise | 0.3382 | 68.20 | 42.51 | 8.00 |
+| Cost-aware hierarchical Pairwise | 0.3574 | 65.75 | 39.74 | 8.00 |
+| MOSAIC | 0.3791 | 59.65 | 33.86 | 8.00 |
+| Hierarchical Pairwise | 0.3828 | 61.32 | 35.40 | 8.00 |
+| Geometry-weighted Maximin | 0.3836 | 65.20 | 39.49 | 8.00 |
+| Hybrid | 0.9646 | 3.79 | -4.01 | 1.10 |
+
+MOSAIC did not beat Pairwise. These are synthetic simulation results.
+
 ## Safety
 
 - Production engine: Track 6C

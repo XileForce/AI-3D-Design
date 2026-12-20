@@ -25,6 +25,7 @@ PUBLIC_API = {
     "key_for", "config_for", "predict_cost", "production_quantity", "remaining_budget",
     "can_afford_predicted", "evaluate", "observed_history", "ledger", "mark_selected", "summary",
     "close", "cancel", "domain_size", "domain_fully_evaluated", "domain_has_feasible",
+    "restrict_search_pool", "expand_search_pool", "expansion_log",
 }
 FORBIDDEN_OUTCOME_KEYS = {"seconds", "grams", "realized_cost_s", "feasible", "verified"}
 

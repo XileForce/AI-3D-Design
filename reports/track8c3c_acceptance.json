@@ -1,0 +1,23 @@
+{
+  "A_audit_failure_reproduced_and_corrected": true,
+  "B_mandatory_mutations_detected": true,
+  "C_no_campaign_overwriting": true,
+  "D_statistical_methodology_corrected": true,
+  "E_hierarchical_stages_preserved": true,
+  "F_sequential_generation_uses_observations": true,
+  "G_net_economics_corrected": true,
+  "H_quantity_sensitive_stopping_operational": true,
+  "I_mosaic_implemented": true,
+  "J_fixed_comparator_selected_on_validation": "PAIRWISE",
+  "K_protocol_frozen_before_confirmation": true,
+  "L_confirmation_executed": true,
+  "M_independent_reconstruction": true,
+  "N_invalid_feasible_selections": 0,
+  "O_real_slicer_pathway_implemented": true,
+  "P_simulated_harness_executed": true,
+  "Q_historical_manifests_prepared": true,
+  "R_production_defaults_preserved": true,
+  "mosaic_beat_best_fixed": false,
+  "best_fixed": "PAIRWISE",
+  "production_engine": "track6c"
+}

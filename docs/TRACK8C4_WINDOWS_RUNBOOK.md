@@ -1,31 +1,32 @@
 # Track 8C.4 Windows runbook
 
-This runbook prepares workstation slicing qualification. Cloud execution does not run Bambu Studio and does not claim real manufacturing qualification.
+Cloud execution can run the simulated harness. Real Bambu Studio qualification belongs on the H2D workstation. This runbook never starts a print.
 
 ## Commands
 
 ```powershell
-.\scripts\Validate-Track8C4.ps1 -Mode Preflight
-.\scripts\Validate-Track8C4.ps1 -Mode Smoke
-.\scripts\Validate-Track8C4.ps1 -Mode Historical
-.\scripts\Validate-Track8C4.ps1 -Mode HandleRegression
-.\scripts\Validate-Track8C4.ps1 -Mode Full
-.\scripts\Validate-Track8C4.ps1 -Mode Full -Resume
-.\scripts\Validate-Track8C4.ps1 -Mode Audit
+.\scripts\Validate-Track8C4.ps1 -Mode Preflight -Backend Real
+.\scripts\Validate-Track8C4.ps1 -Mode Smoke -Backend Real
+.\scripts\Validate-Track8C4.ps1 -Mode Historical -Backend Real
+.\scripts\Validate-Track8C4.ps1 -Mode HandleRegression -Backend Real
+.\scripts\Validate-Track8C4.ps1 -Mode Full -Backend Real
+.\scripts\Validate-Track8C4.ps1 -Mode Full -Backend Real -Resume
+.\scripts\Validate-Track8C4.ps1 -Mode Audit -Backend Real
 ```
 
-Python equivalent:
+Python equivalents:
 
 ```powershell
-.\.venv\Scripts\python.exe -m benchmarks.track8c4.dry_run --mode Preflight
+.\.venv\Scripts\python.exe -m benchmarks.track8c4.harness --mode Preflight --backend REAL_BAMBU_STUDIO
+.\.venv\Scripts\python.exe -m benchmarks.track8c4.harness --mode Smoke --backend SIMULATED
 ```
 
-## Population notes
+If Bambu Studio is absent, real mode returns `DEPENDENCY_UNAVAILABLE`. Simulation is never substituted for a requested real run.
 
-Do not combine the previous 5 smoke slices and 41 historical comparable cases into an assumed 46-case population. The 43 outstanding historical engine jobs remain a separate replay population. F-1 rejection cases and contoured-handle regression cases remain separate.
+## Populations
 
-## Recommended real-slicer shortlist
+Smoke, comparable manufacturing cases, 43 historical engine jobs, F-1 rejection cases, and contoured-handle cases remain separate. Enumerated counts are in `reports/track8c4_qualification_manifest.json`.
 
-Keep Track 6C, APMS Standard, and current Hybrid as references. From confirmation evidence, qualify hierarchical pairwise and geometry-weighted Maximin first. Keep AMS as a targeted falsification challenger because it beat Hybrid on unmatched budget-8 regret but did not beat pairwise covering.
+## Shortlist
 
-Estimated workstation workload: tens to low hundreds of real slices for the shortlist, not thousands of slices for dominated strategies.
+For budget-8 synthetic confirmation, qualify Pairwise first, then cost-aware hierarchical Pairwise, MOSAIC, hierarchical Pairwise, and geometry-weighted Maximin. Keep Track 6C and Hybrid as references. Keep AMS adaptive as a stopping challenger.
