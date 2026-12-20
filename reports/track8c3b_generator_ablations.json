@@ -1,0 +1,25 @@
+{
+  "components": {
+    "hierarchical_capacity_8": {
+      "n": 300,
+      "mean_generation_regret_s": 110.19120264860905
+    },
+    "hierarchical_capacity_32": {
+      "n": 300,
+      "mean_generation_regret_s": 78.62789400045777
+    },
+    "hierarchical_refined_32": {
+      "n": 300,
+      "mean_generation_regret_s": 76.94595328399626
+    },
+    "production": {
+      "n": 300,
+      "mean_generation_regret_s": 137.76166235599536
+    },
+    "expanded": {
+      "n": 300,
+      "mean_generation_regret_s": 116.55512276801358
+    }
+  },
+  "note": "Ablations compare generator universes under matched family/seed conditions."
+}

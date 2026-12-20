@@ -1,0 +1,13 @@
+{
+  "stub_engine": "HYBRID_CURRENT",
+  "stub_behavior": "evaluate one candidate and return no winner",
+  "native_selected_candidate_id": null,
+  "operational_selected_candidate_id": null,
+  "best_observed_candidate_id": "c0000",
+  "fallback_used": false,
+  "fallback_selected_candidate_id": null,
+  "selection_source": "none",
+  "selection_status": "ALGORITHM_FAILURE",
+  "native_performance_credited": false,
+  "note": "Best observed candidate is retained for regret decomposition and is not credited to the stubbed algorithm."
+}

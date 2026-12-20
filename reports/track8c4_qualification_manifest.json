@@ -1,0 +1,14 @@
+{
+  "track": "8C.4",
+  "cloud_preparation_only": true,
+  "real_manufacturing_qualification_claimed": false,
+  "commands": [
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Preflight",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Smoke",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Historical",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode HandleRegression",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Full",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Full -Resume",
+    ".\\scripts\\Validate-Track8C4.ps1 -Mode Audit"
+  ]
+}

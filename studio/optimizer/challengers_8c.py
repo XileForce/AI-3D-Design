@@ -73,9 +73,16 @@ def _pairwise_coverage_order(pool: list[dict[str, Any]], keys: list[str], budget
 
 
 def select_pairwise(pool: list[dict[str, Any]], keys: list[str], evaluate: Callable[[int], float], budget: int) -> dict[str, Any]:
+    if not pool or budget <= 0:
+        return {"algorithm": "pairwise", "selected": None, "best_value": None, "evaluated": [], "eval_count": 0,
+                "stopping_reason": "evaluation_budget_exhausted"}
     order = _pairwise_coverage_order(pool, keys, budget)
     results = [(i, float(evaluate(i))) for i in order]
-    best_i, best_y = min(results, key=lambda x: x[1])
+    feasible = [(i, y) for i, y in results if y < 1.0e6]
+    if not feasible:
+        return {"algorithm": "pairwise", "selected": None, "best_value": None, "evaluated": order, "eval_count": len(order),
+                "stopping_reason": "no_feasible_configuration_observed"}
+    best_i, best_y = min(feasible, key=lambda x: x[1])
     return {"algorithm": "pairwise", "selected": best_i, "best_value": best_y, "evaluated": order, "eval_count": len(order)}
 
 
@@ -89,7 +96,8 @@ def select_hierarchical_pairwise(
 ) -> dict[str, Any]:
     """Pairwise ordering with stage-aware priority and optional cost weighting."""
     if not pool or budget <= 0:
-        return {"algorithm": "hierarchical_pairwise", "selected": 0, "best_value": float("inf"), "evaluated": [], "eval_count": 0}
+        return {"algorithm": "hierarchical_pairwise", "selected": None, "best_value": None, "evaluated": [], "eval_count": 0,
+                "stopping_reason": "evaluation_budget_exhausted"}
     n = len(pool)
     selected = [0]
     used = {0}
@@ -131,9 +139,20 @@ def select_hierarchical_pairwise(
         _mark(best_i)
 
     results = [(i, float(evaluate(i))) for i in selected]
-    best_i, best_y = min(results, key=lambda x: x[1])
+    feasible = [(i, y) for i, y in results if y < 1.0e6]
+    algorithm = "cost_aware_hierarchical_pairwise" if cost_fn else "hierarchical_pairwise"
+    if not feasible:
+        return {
+            "algorithm": algorithm,
+            "selected": None,
+            "best_value": None,
+            "evaluated": selected,
+            "eval_count": len(selected),
+            "stopping_reason": "no_feasible_configuration_observed",
+        }
+    best_i, best_y = min(feasible, key=lambda x: x[1])
     return {
-        "algorithm": "cost_aware_hierarchical_pairwise" if cost_fn else "hierarchical_pairwise",
+        "algorithm": algorithm,
         "selected": best_i,
         "best_value": best_y,
         "evaluated": selected,
@@ -197,7 +216,7 @@ def select_extra_trees_smbo(
     """Uncertainty-aware sequential challenger using ExtraTrees + cost-aware EI."""
     n = len(pool)
     if n == 0 or budget <= 0:
-        return {"algorithm": "extra_trees_smbo", "selected": 0, "best_value": float("inf"), "evaluated": [], "eval_count": 0, "stopping_reason": "empty_pool"}
+        return {"algorithm": "extra_trees_smbo", "selected": None, "best_value": None, "evaluated": [], "eval_count": 0, "stopping_reason": "empty_pool_or_budget"}
 
     X = _encode_pool(pool, keys)
     rng = np.random.default_rng(seed)
@@ -238,11 +257,21 @@ def select_extra_trees_smbo(
         values.append(float(evaluate(chosen)))
         used.add(chosen)
 
-    best_pos_obs = int(np.argmin(values))
+    feasible_obs = [(idx, values[idx]) for idx in range(len(values)) if values[idx] < 1.0e6]
+    if not feasible_obs:
+        return {
+            "algorithm": "extra_trees_smbo",
+            "selected": None,
+            "best_value": None,
+            "evaluated": evaluated,
+            "eval_count": len(evaluated),
+            "stopping_reason": "no_feasible_configuration_observed",
+        }
+    best_pos_obs, best_value = min(feasible_obs, key=lambda item: item[1])
     return {
         "algorithm": "extra_trees_smbo",
         "selected": evaluated[best_pos_obs],
-        "best_value": values[best_pos_obs],
+        "best_value": best_value,
         "evaluated": evaluated,
         "eval_count": len(evaluated),
         "stopping_reason": stopping_reason,

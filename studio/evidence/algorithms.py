@@ -421,6 +421,7 @@ def verify_execution_trace(
     outstanding_requests: dict[str, int] = {}
     trace_uses_requests = any(isinstance(row, dict) and row.get("event_type") == "EVALUATION_REQUESTED" for row in rows)
     final_candidate = None
+    final_selection_status = None
     type_positions: dict[str, list[int]] = {}
     for index, row in enumerate(rows):
         event_type = row.get("event_type")
@@ -457,8 +458,10 @@ def verify_execution_trace(
                 findings.append(_finding("TRACE_PARENT_SEQUENCE_INVALID", "parent_event_seq must reference an earlier event in the same trace", field=f"{index}.parent_event_seq", actual=parent_seq))
         if event_type == "FINAL_SELECTION":
             final_candidate = row.get("candidate_id")
-            if final_candidate is None and isinstance(row.get("payload"), dict):
-                final_candidate = row["payload"].get("selected_candidate_id", row["payload"].get("candidate_id"))
+            payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+            if final_candidate is None:
+                final_candidate = payload.get("selected_candidate_id", payload.get("candidate_id"))
+            final_selection_status = payload.get("selection_status")
 
     if all(is_strict_int(seq) for seq in seqs):
         if seqs != sorted(seqs) or len(set(seqs)) != len(seqs):
@@ -483,8 +486,18 @@ def verify_execution_trace(
         if not (type_positions["ALGORITHM_STARTED"][0] < type_positions["FINAL_SELECTION"][-1] < type_positions["ALGORITHM_COMPLETED"][-1]):
             findings.append(_finding("TRACE_LIFECYCLE_ORDER_INVALID", "Lifecycle order must be ALGORITHM_STARTED -> FINAL_SELECTION -> ALGORITHM_COMPLETED", actual=type_positions))
 
+    unsuccessful_statuses = {
+        "NO_FEASIBLE_CONFIGURATION",
+        "NO_FEASIBLE_CONFIGURATION_OBSERVED",
+        "EVALUATION_BUDGET_EXHAUSTED",
+        "EXPENSE_BUDGET_EXHAUSTED",
+        "DEPENDENCY_UNAVAILABLE",
+        "ALGORITHM_FAILURE",
+        "INVALID_SELECTION",
+    }
     if final_candidate is None:
-        findings.append(_finding("TRACE_FINAL_SELECTION_MISSING", "FINAL_SELECTION lacks a candidate identity", expected="candidate_id"))
+        if final_selection_status not in unsuccessful_statuses:
+            findings.append(_finding("TRACE_FINAL_SELECTION_MISSING", "FINAL_SELECTION lacks a candidate identity", expected="candidate_id"))
     elif not any(_canonical_identity(final_candidate) == _canonical_identity(value) for value in evaluation_ids):
         findings.append(_finding("TRACE_SELECTED_NOT_EVALUATED", "Final selected candidate does not appear in claimed evaluation completion events", expected="evaluated candidate", actual=final_candidate))
 

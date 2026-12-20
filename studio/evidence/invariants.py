@@ -361,6 +361,13 @@ def check_budget_ledger_reconciliation(
     """Reconstruct a chronological cost ledger against the applicable declared budget."""
     budgets = obs.get("expense_budgets_s")
     explicit_budget = obs.get("max_budget_s")
+    budget_id = obs.get("budget_id")
+    registered_ids = obs.get("registered_budget_ids")
+    if "budget_id" in obs:
+        if not is_strict_str(budget_id) or not budget_id.strip():
+            return False, "budget_id must be a non-empty registered budget identity"
+        if isinstance(registered_ids, list) and budget_id not in registered_ids:
+            return False, "budget_id is not present in the registered budget identities"
     if "max_budget_s" in obs:
         if not is_strict_number(explicit_budget) or explicit_budget <= 0:
             return False, "max_budget_s must be a positive finite number when present"
@@ -369,6 +376,17 @@ def check_budget_ledger_reconciliation(
         applicable_budget = float(min(budgets))
     else:
         return False, "no positive applicable expense budget is declared"
+
+    if isinstance(budgets, list) and budgets:
+        if not all(is_strict_number(value) and value > 0 for value in budgets):
+            return False, "expense_budgets_s must contain only positive finite numbers"
+        registered = [float(value) for value in budgets]
+        if "max_budget_s" in obs and all(abs(applicable_budget - value) > 1e-9 for value in registered):
+            return False, "max_budget_s contradicts expense_budgets_s; applicable budget is not a registered budget"
+        if obs.get("applicable_budget_s") is not None:
+            declared_applicable = obs.get("applicable_budget_s")
+            if not is_strict_number(declared_applicable) or abs(float(declared_applicable) - applicable_budget) > 1e-9:
+                return False, "applicable_budget_s contradicts the resolved applicable budget"
 
     ledger = obs.get("cost_ledger")
     if not isinstance(ledger, list) or not ledger:

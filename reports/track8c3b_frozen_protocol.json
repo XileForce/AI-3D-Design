@@ -1,0 +1,155 @@
+{
+  "schema": "ai3d.track8c3b.experimental_protocol.v1",
+  "frozen_before_confirmation": true,
+  "freeze_commit": "390adec6be4caff81d8da1d2e42459cf2f5e4e49",
+  "frozen_at_utc": "2026-12-19T08:34:13.220207Z",
+  "source_revision_at_freeze_write": "e79835a60842f4d822355e3b65ecd187f3689b99",
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "primary_budget": 8,
+  "fixed_budgets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    18,
+    32
+  ],
+  "expense_budgets_s": [
+    5,
+    15,
+    30,
+    60,
+    120,
+    300
+  ],
+  "quantities": [
+    1,
+    5,
+    10,
+    25,
+    100
+  ],
+  "populations": {
+    "development": {
+      "instances": 3000,
+      "kind": "enriched"
+    },
+    "validation": {
+      "instances": 3000,
+      "kind": "enriched"
+    },
+    "confirmation": {
+      "instances": 6000,
+      "kind": "enriched",
+      "required_unique_inputs": 6000
+    },
+    "stress": {
+      "instances": 1200,
+      "kind": "enriched"
+    },
+    "historical_compatible_confirmation": {
+      "instances": 6000,
+      "kind": "historical_compatible"
+    }
+  },
+  "selection_rule": "Lowest validation mean normalized regret at budget 8; ties broken by higher opportunity retention, then engine id.",
+  "best_fixed_comparator": "HIERARCHICAL_PAIRWISE",
+  "primary_experimental_challenger": "AMS_EXPERIMENTAL",
+  "validation_ranking": [
+    {
+      "engine_id": "HIERARCHICAL_PAIRWISE",
+      "mean_regret": 0.28103992759492497,
+      "opportunity_retention": 0.718960072405075
+    },
+    {
+      "engine_id": "PAIRWISE",
+      "mean_regret": 0.28103992759492497,
+      "opportunity_retention": 0.718960072405075
+    },
+    {
+      "engine_id": "GEOMETRY_WEIGHTED_MAXIMIN",
+      "mean_regret": 0.29254898838521926,
+      "opportunity_retention": 0.7074510116147807
+    },
+    {
+      "engine_id": "COST_AWARE_HIERARCHICAL_PAIRWISE",
+      "mean_regret": 0.30759987615262585,
+      "opportunity_retention": 0.6924001238473743
+    },
+    {
+      "engine_id": "EXTRA_TREES_STYLE_SMBO",
+      "mean_regret": 0.3190137592703247,
+      "opportunity_retention": 0.6809862407296753
+    },
+    {
+      "engine_id": "MAXIMIN",
+      "mean_regret": 0.3278274333407297,
+      "opportunity_retention": 0.6721725666592703
+    },
+    {
+      "engine_id": "AMS_EXPERIMENTAL",
+      "mean_regret": 0.34976482606062065,
+      "opportunity_retention": 0.6502351739393792
+    },
+    {
+      "engine_id": "RANDOM_FEASIBLE",
+      "mean_regret": 0.41213972937043153,
+      "opportunity_retention": 0.5878602706295685
+    },
+    {
+      "engine_id": "SEQUENTIAL_REFINEMENT",
+      "mean_regret": 0.4485276513876013,
+      "opportunity_retention": 0.5514723486123987
+    },
+    {
+      "engine_id": "APMS_AUTOMATIC",
+      "mean_regret": 0.5383178095143814,
+      "opportunity_retention": 0.46168219048561854
+    },
+    {
+      "engine_id": "APMS_STANDARD",
+      "mean_regret": 0.7698061648238569,
+      "opportunity_retention": 0.23019383517614309
+    },
+    {
+      "engine_id": "HYBRID_CURRENT",
+      "mean_regret": 0.8904900718962652,
+      "opportunity_retention": 0.10950992810373483
+    },
+    {
+      "engine_id": "TRACK6C_BASELINE",
+      "mean_regret": 0.9386206896551724,
+      "opportunity_retention": 0.06137931034482759
+    }
+  ],
+  "primary_comparisons": [
+    "AMS_EXPERIMENTAL vs HYBRID_CURRENT at budget 8",
+    "AMS_EXPERIMENTAL vs best fixed comparator at budget 8",
+    "HIERARCHICAL_PAIRWISE vs HYBRID_CURRENT at budget 8"
+  ],
+  "bootstrap_draws": 2000,
+  "holm_adjustment": true,
+  "targets": {
+    "invalid_feasible_selections": 0,
+    "generation_regret_reduction_vs_production": 0.25,
+    "normalized_regret_reduction_vs_hybrid_budget8": 0.3,
+    "opportunity_retention_improvement_vs_hybrid_pp": 20,
+    "relative_regret_overhead_vs_maximin": 0.05,
+    "confirmation_inputs": 6000
+  },
+  "fingerprints": {
+    "studio/optimizer": "567f514218e8035cea06eabbd15860dbfeabd4ff24749522a79b41a65c83ff77",
+    "benchmarks/track8c3": "02fb6af167cb0ea8d391b9f40028f5b93b350aa6baa7137cf0d10b997b879392",
+    "benchmarks/track8c3b": "def0639c76b8005342016e5924b32e71c0d72dbccd693f48694f5fa275047900"
+  },
+  "exclusion_criteria": [
+    "none_feasible instances are reported separately from feasible-oracle regret",
+    "missing selections remain in denominators"
+  ]
+}

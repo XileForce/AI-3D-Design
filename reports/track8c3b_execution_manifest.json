@@ -1,0 +1,21 @@
+{
+  "campaign_id": "track8c3b",
+  "starting_revision": "e79835a60842f4d822355e3b65ecd187f3689b99",
+  "freeze_commit": "390adec6be4caff81d8da1d2e42459cf2f5e4e49",
+  "python": "3.12.10",
+  "cpu_logical": 4,
+  "memory_bytes": 17175719936,
+  "disk_free_bytes_at_start": 255046152192,
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "physical_printer": false,
+  "bambu_studio": false,
+  "existing_reused": [
+    "benchmarks/track8c3/evaluation_service.py",
+    "benchmarks/track8c3/adapters/",
+    "benchmarks/track7e2/problems.py",
+    "studio/optimizer/challengers_8c.py",
+    "studio/optimizer/generator.py",
+    "studio/evidence/"
+  ]
+}
