@@ -1,0 +1,52 @@
+{
+  "faults": {
+    "wrong_material": {
+      "raised": true,
+      "classification": "WRONG_MATERIAL",
+      "detail": "unknown_resin"
+    },
+    "missing_profile": {
+      "raised": true,
+      "classification": "MISSING_PROFILE",
+      "detail": "no profile for pla"
+    },
+    "failed_compilation": {
+      "raised": true,
+      "classification": "FAILED_COMPILATION",
+      "detail": "injected compilation failure"
+    },
+    "missing_duration": {
+      "raised": true,
+      "classification": "ARTIFACT_INSPECTION_FAILED",
+      "detail": "missing_fields:duration_s"
+    },
+    "missing_filament": {
+      "raised": true,
+      "classification": "ARTIFACT_INSPECTION_FAILED",
+      "detail": "missing_fields:filament_g"
+    },
+    "missing_executable": {
+      "status": "DEPENDENCY_UNAVAILABLE",
+      "backend": "REAL_BAMBU_STUDIO",
+      "classification": "DEPENDENCY_UNAVAILABLE",
+      "duration_s": null,
+      "filament_g": null,
+      "detail": "Bambu Studio executable is not available in this environment."
+    },
+    "incompatible_checkpoint": {
+      "rejected": true,
+      "jobs": {}
+    },
+    "unexpected_engine_substitution": {
+      "recorded_engine": "TRACK6C_BASELINE",
+      "selection_engine": "PAIRWISE",
+      "detected": true
+    },
+    "interrupted_campaign": {
+      "resumed_jobs": 7,
+      "expected": 7,
+      "resume_completed": true
+    }
+  },
+  "backend": "SIMULATED"
+}

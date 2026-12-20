@@ -139,6 +139,41 @@ ADAPTER_REGISTRY: dict[str, dict[str, Any]] = {
         "native_callable": "run_adaptive_manufacturing_search",
         "mode": "native",
     },
+    "AMS_ADAPTIVE": {
+        "module": "benchmarks.track8c3.adapters.ams_adaptive",
+        "callable": "run_controlled",
+        "native_module": "studio.optimizer.ams",
+        "native_callable": "run_adaptive_manufacturing_search",
+        "mode": "native",
+    },
+    "MOSAIC_EXPERIMENTAL": {
+        "module": "benchmarks.track8c3.adapters.mosaic",
+        "callable": "run_controlled",
+        "native_module": "studio.optimizer.mosaic",
+        "native_callable": "run_mosaic",
+        "mode": "native",
+    },
+    "MOSAIC_ADAPTIVE": {
+        "module": "benchmarks.track8c3.adapters.mosaic",
+        "callable": "run_controlled_adaptive",
+        "native_module": "studio.optimizer.mosaic",
+        "native_callable": "run_mosaic",
+        "mode": "native",
+    },
+    "MOSAIC_RANDOM_EXPERT": {
+        "module": "benchmarks.track8c3.adapters.mosaic",
+        "callable": "run_controlled_random_expert",
+        "native_module": "studio.optimizer.mosaic",
+        "native_callable": "run_mosaic",
+        "mode": "native",
+    },
+    "MOSAIC_DETERMINISTIC_PORTFOLIO": {
+        "module": "benchmarks.track8c3.adapters.mosaic",
+        "callable": "run_controlled_deterministic",
+        "native_module": "studio.optimizer.mosaic",
+        "native_callable": "run_mosaic",
+        "mode": "native",
+    },
 }
 
 ENGINE_IDS = tuple(ADAPTER_REGISTRY)
@@ -506,12 +541,32 @@ POOL_KEYS = ["layer_height_mm", "infill_pattern", "infill_density_pct", "wall_lo
 
 
 def build_pool(service: EvaluationService) -> tuple[list[dict[str, Any]], list[str]]:
-    """Observable pool rows for challenger callables, plus key names."""
+    """Observable pool rows for challenger callables, plus key names.
+
+    Genuine generator stages are preserved. Reference-domain candidates keep
+    interaction-order classification derived from observable parameter deltas.
+    Non-baseline candidates are never uniformly labeled as pairwise interactions.
+    """
     pool = []
     for row in service.available_candidates():
         obs = dict(row["observable"])
+        provenance = dict(row.get("provenance") or {})
         obs["candidate_id"] = row["candidate_id"]
-        obs["stage"] = "A_baseline" if row["baseline"] else "C_pairwise_interaction"
+        obs["baseline"] = bool(row["baseline"])
+        obs["stage"] = provenance.get("stage")
+        obs["stage_source"] = provenance.get("stage_source") or "unavailable"
+        obs["interaction_order"] = provenance.get("interaction_order")
+        obs["interaction_order_stage"] = provenance.get("interaction_order_stage")
+        obs["parent_candidate_id"] = provenance.get("parent_candidate_id")
+        obs["parameter_changes"] = list(provenance.get("parameter_changes") or [])
+        obs["generator_identity"] = provenance.get("generator_identity")
+        obs["generation_rationale"] = provenance.get("generation_rationale")
+        obs["conditional_activation"] = provenance.get("conditional_activation")
+        obs["creation_sequence"] = provenance.get("creation_sequence")
+        obs["observations_available_at_generation"] = provenance.get("observations_available_at_generation")
+        if obs["stage"] is None and row["baseline"]:
+            obs["stage"] = "A_baseline"
+            obs["stage_source"] = "baseline_identity"
         pool.append(obs)
     return pool, list(POOL_KEYS)
 

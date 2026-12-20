@@ -1,0 +1,8 @@
+{
+  "cpu_logical": 4,
+  "development_instances": 3000,
+  "confirmation_instances": 6000,
+  "pilot_seconds_per_instance_18_engines": 0.427,
+  "memory_lifecycle": "evaluation services closed after each adapter run",
+  "estimate_class": "cloud_synthetic_campaign"
+}

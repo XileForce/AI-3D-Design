@@ -1,0 +1,6 @@
+{
+  "freeze_commit": "2b1e74b2004627f2c114a5c2760eece7d3a610b5",
+  "protocol_fingerprint": "36bd1b703122b76ca677d528ef07efc234a97ef3f6157276bb90810d3538cc85",
+  "frozen_before_confirmation": true,
+  "note": "Confirmation execution starts only after this freeze commit was pushed."
+}

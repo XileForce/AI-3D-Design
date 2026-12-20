@@ -1,0 +1,14 @@
+{
+  "simulated_smoke_jobs": 7,
+  "real_backend_cloud": "DEPENDENCY_UNAVAILABLE",
+  "workstation_shortlist": [
+    "PAIRWISE",
+    "COST_AWARE_HIERARCHICAL_PAIRWISE",
+    "MOSAIC_EXPERIMENTAL",
+    "HIERARCHICAL_PAIRWISE",
+    "GEOMETRY_WEIGHTED_MAXIMIN",
+    "TRACK6C_BASELINE",
+    "HYBRID_CURRENT"
+  ],
+  "physical_print": false
+}

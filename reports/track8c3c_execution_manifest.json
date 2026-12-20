@@ -1,0 +1,17 @@
+{
+  "track": "8C.3C",
+  "branch": "cursor/track-8c3c-portfolio-search-8c73",
+  "base_revision": "f49efb590bc26383ce4447608d3b9d29499ddbc5",
+  "campaigns_planned": [
+    "development-interaction-b8",
+    "validation-interaction-b8",
+    "confirmation-interaction-b8",
+    "confirmation-historical-b8",
+    "stress-b8",
+    "fixed budgets",
+    "matched trials",
+    "expense",
+    "quantity"
+  ],
+  "production_promotion": false
+}

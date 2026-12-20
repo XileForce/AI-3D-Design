@@ -1,0 +1,438 @@
+{
+  "campaign_id": "confirmation-interaction-b8",
+  "instances": 6000,
+  "protocol_fingerprint": "36bd1b703122b76ca677d528ef07efc234a97ef3f6157276bb90810d3538cc85",
+  "primary_comparator": "PAIRWISE",
+  "statistical_analysis": {
+    "comparisons": [
+      {
+        "challenger": "MOSAIC_EXPERIMENTAL",
+        "comparator": "PAIRWISE",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": 0.040911305383662507,
+          "median_diff": 0.0,
+          "ties": 2274,
+          "std_diff": 0.41170452234311067
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": 0.040911305383662507,
+          "ci95": [
+            -0.00011051080119485427,
+            0.08479123883467204
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": 0.040911305383662507,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 2274,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "MOSAIC_EXPERIMENTAL",
+        "comparator": "HYBRID_CURRENT",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": -0.585419867562463,
+          "median_diff": -0.7009345794392521,
+          "ties": 1095,
+          "std_diff": 0.3956078887908221
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": -0.585419867562463,
+          "ci95": [
+            -0.6632994705651128,
+            -0.5064249984086763
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": -0.585419867562463,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 1095,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "MOSAIC_EXPERIMENTAL",
+        "comparator": "PAIRWISE",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": 0.040911305383662507,
+          "median_diff": 0.0,
+          "ties": 2274,
+          "std_diff": 0.41170452234311067
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": 0.040911305383662507,
+          "ci95": [
+            -0.00011051080119485427,
+            0.08479123883467204
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": 0.040911305383662507,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 2274,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "MOSAIC_EXPERIMENTAL",
+        "comparator": "GEOMETRY_WEIGHTED_MAXIMIN",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": -0.004507745764446781,
+          "median_diff": 0.0,
+          "ties": 2343,
+          "std_diff": 0.42790477550735523
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": -0.004507745764446781,
+          "ci95": [
+            -0.054761541359464316,
+            0.05117579068030975
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": -0.004507745764446781,
+          "p_value": 0.4287856071964018,
+          "draws": 2000,
+          "ties": 2343,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.4287856071964018,
+        "holm_adjusted_p": 0.4287856071964018,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "MOSAIC_EXPERIMENTAL",
+        "comparator": "AMS_EXPERIMENTAL",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": -0.06081750804292502,
+          "median_diff": 0.0,
+          "ties": 1889,
+          "std_diff": 0.4506600857696633
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": -0.06081750804292502,
+          "ci95": [
+            -0.1055496671659882,
+            -0.012031426156779443
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": -0.06081750804292502,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 1889,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "MOSAIC_ADAPTIVE",
+        "comparator": "AMS_ADAPTIVE",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": -0.03408135434091802,
+          "median_diff": 0.0,
+          "ties": 1937,
+          "std_diff": 0.46449186900817707
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": -0.03408135434091802,
+          "ci95": [
+            -0.08009213203379961,
+            0.013237814696616838
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": -0.03408135434091802,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 1937,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      },
+      {
+        "challenger": "HIERARCHICAL_PAIRWISE",
+        "comparator": "PAIRWISE",
+        "field": "normalized_regret",
+        "paired": {
+          "n": 5800,
+          "mean_diff": 0.0446164533235557,
+          "median_diff": 0.0,
+          "ties": 4861,
+          "std_diff": 0.23838257152298342
+        },
+        "bootstrap": {
+          "n": 5800,
+          "families": 29,
+          "mean_diff": 0.0446164533235557,
+          "ci95": [
+            0.020893754453056218,
+            0.0700334749509754
+          ],
+          "draws": 2000,
+          "method": "family_aware_bootstrap"
+        },
+        "randomization": {
+          "n": 5800,
+          "observed_mean_diff": 0.0446164533235557,
+          "p_value": 0.0004997501249375312,
+          "draws": 2000,
+          "ties": 4861,
+          "method": "paired_randomization",
+          "alternative": "two_sided"
+        },
+        "p_value": 0.0004997501249375312,
+        "holm_adjusted_p": 0.0034982508745627187,
+        "holm_family_size": 7
+      }
+    ],
+    "holm_family_size": 7,
+    "draws": 2000,
+    "method": "paired_randomization_with_family_aware_bootstrap_and_holm"
+  },
+  "worst_families_for_challenger": [
+    [
+      "three_way",
+      {
+        "n": 200,
+        "mean_regret": 0.8366100717654793
+      }
+    ],
+    [
+      "narrow",
+      {
+        "n": 200,
+        "mean_regret": 0.825
+      }
+    ],
+    [
+      "disconnected",
+      {
+        "n": 200,
+        "mean_regret": 0.809670802327751
+      }
+    ],
+    [
+      "quality",
+      {
+        "n": 200,
+        "mean_regret": 0.6616932052674165
+      }
+    ],
+    [
+      "dominated_pair",
+      {
+        "n": 200,
+        "mean_regret": 0.6325163140524241
+      }
+    ]
+  ],
+  "family_breakdown_challenger": {
+    "cheap_high_value": {
+      "n": 200,
+      "mean_regret": 0.26581859201841845
+    },
+    "quality_floor": {
+      "n": 200,
+      "mean_regret": 0.2765893125193185
+    },
+    "warm_start": {
+      "n": 200,
+      "mean_regret": 0.5294101718360477
+    },
+    "cache_incompatible": {
+      "n": 200,
+      "mean_regret": 0.5003154759163958
+    },
+    "misleading_history": {
+      "n": 200,
+      "mean_regret": 0.21301030821041197
+    },
+    "weak_pair": {
+      "n": 200,
+      "mean_regret": 0.24619255140896315
+    },
+    "mixed": {
+      "n": 200,
+      "mean_regret": 0.19042439585631565
+    },
+    "large_conditional": {
+      "n": 200,
+      "mean_regret": 0.3964920127870827
+    },
+    "conditional": {
+      "n": 200,
+      "mean_regret": 0.42542234619070113
+    },
+    "ironing": {
+      "n": 200,
+      "mean_regret": 0.43880770289030885
+    },
+    "separable": {
+      "n": 200,
+      "mean_regret": 0.2827885570110144
+    },
+    "strong_pair": {
+      "n": 200,
+      "mean_regret": 0.3962949615411401
+    },
+    "misleading": {
+      "n": 200,
+      "mean_regret": 0.5239218714498532
+    },
+    "three_way": {
+      "n": 200,
+      "mean_regret": 0.8366100717654793
+    },
+    "baseline_optimal": {
+      "n": 200,
+      "mean_regret": 0.0
+    },
+    "cancel": {
+      "n": 200,
+      "mean_regret": 0.30468740608317013
+    },
+    "quality": {
+      "n": 200,
+      "mean_regret": 0.6616932052674165
+    },
+    "material_incompatible": {
+      "n": 200,
+      "mean_regret": 0.2862524659487498
+    },
+    "support_policy": {
+      "n": 200,
+      "mean_regret": 0.2998929108092704
+    },
+    "disconnected": {
+      "n": 200,
+      "mean_regret": 0.809670802327751
+    },
+    "uncertain_geometry": {
+      "n": 200,
+      "mean_regret": 0.2135778254090954
+    },
+    "dominated_pair": {
+      "n": 200,
+      "mean_regret": 0.6325163140524241
+    },
+    "missing_evidence": {
+      "n": 200,
+      "mean_regret": 0.3108303029109563
+    },
+    "expensive_low_value": {
+      "n": 200,
+      "mean_regret": 0.20688422240942217
+    },
+    "narrow": {
+      "n": 200,
+      "mean_regret": 0.825
+    },
+    "structural": {
+      "n": 200,
+      "mean_regret": 0.3063668902643838
+    },
+    "pareto": {
+      "n": 200,
+      "mean_regret": 0.08839259084615321
+    },
+    "variable_cost": {
+      "n": 200,
+      "mean_regret": 0.2779763418000421
+    },
+    "batch": {
+      "n": 200,
+      "mean_regret": 0.24916204835840944
+    }
+  },
+  "independent_reconstruction": {
+    "population_size": 6000,
+    "mean_regret": {
+      "HYBRID_CURRENT": 0.9645578557655214,
+      "TRACK6C_BASELINE": 0.9475862068965517,
+      "PAIRWISE": 0.33822668281939594,
+      "HIERARCHICAL_PAIRWISE": 0.3828431361429516,
+      "COST_AWARE_HIERARCHICAL_PAIRWISE": 0.35736124765113897,
+      "GEOMETRY_WEIGHTED_MAXIMIN": 0.38364573396750523,
+      "MAXIMIN": 0.38841340859665896,
+      "AMS_EXPERIMENTAL": 0.43995549624598346,
+      "AMS_ADAPTIVE": 0.4733325894259176,
+      "MOSAIC_EXPERIMENTAL": 0.37913798820305844,
+      "MOSAIC_ADAPTIVE": 0.4392512350849995,
+      "MOSAIC_RANDOM_EXPERT": 0.4435982708369904,
+      "MOSAIC_DETERMINISTIC_PORTFOLIO": 0.39188263816332414,
+      "SEQUENTIAL_REFINEMENT": 0.50203010077408,
+      "EXTRA_TREES_STYLE_SMBO": 0.3952744066886156,
+      "RANDOM_FEASIBLE": 0.4582332791655594,
+      "APMS_AUTOMATIC": 0.8536845782478818,
+      "APMS_STANDARD": 0.8585186029555568
+    },
+    "invalid_selections": 0,
+    "selected_not_evaluated": 0
+  }
+}

@@ -1,0 +1,794 @@
+{
+  "1": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500706475689432,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9844827586206897,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5153165471770977,
+      "evals": 0.42333333333333334
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.501385745689928,
+      "evals": 1.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.50075109637944,
+      "evals": 1.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.502456691206833,
+      "evals": 1.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.501197005000486,
+      "evals": 1.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.502353590344729,
+      "evals": 1.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5022772027582434,
+      "evals": 1.0
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.502089329655192,
+      "evals": 1.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5026853010345826,
+      "evals": 1.0
+    }
+  },
+  "2": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5003951653447913,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9844827586206897,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -4.643358716935223,
+      "evals": 0.765
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.8522981029199762,
+      "p95_regret": 1.0,
+      "gross": 9.656567108903344,
+      "net": 3.861921360627516,
+      "evals": 2.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.8522981029199762,
+      "p95_regret": 1.0,
+      "gross": 9.656567108903344,
+      "net": 3.8617386882138525,
+      "evals": 2.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.8692569267927974,
+      "p95_regret": 1.0,
+      "gross": 8.865278870294441,
+      "net": 3.071191965294377,
+      "evals": 2.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.8098083420138866,
+      "p95_regret": 1.0,
+      "gross": 17.56011792600714,
+      "net": 11.764604956179744,
+      "evals": 2.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.8098083420138866,
+      "p95_regret": 1.0,
+      "gross": 17.56011792600714,
+      "net": 11.763357227386537,
+      "evals": 2.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.8098083420138866,
+      "p95_regret": 1.0,
+      "gross": 17.56011792600714,
+      "net": 11.763495437386656,
+      "evals": 2.0
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.8336038023744353,
+      "p95_regret": 1.0,
+      "gross": 10.921858609567801,
+      "net": 5.173949959395115,
+      "evals": 2.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.8336038023744353,
+      "p95_regret": 1.0,
+      "gross": 10.921858609567801,
+      "net": 5.17393542232595,
+      "evals": 2.0
+    }
+  },
+  "3": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500096756206732,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9781363622101864,
+      "p95_regret": 1.0,
+      "gross": 1.242599976448451,
+      "net": -3.9540215263739165,
+      "evals": 0.7966666666666666
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.7023404005374028,
+      "p95_regret": 1.0,
+      "gross": 28.024495733587592,
+      "net": 18.974082755656944,
+      "evals": 3.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.7023404005374028,
+      "p95_regret": 1.0,
+      "gross": 28.024495733587592,
+      "net": 18.973716967725455,
+      "evals": 3.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.6882590300444408,
+      "p95_regret": 1.0,
+      "gross": 32.92691913273481,
+      "net": 23.857857152562563,
+      "evals": 3.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5755991329221292,
+      "p95_regret": 1.0,
+      "gross": 47.286366357681615,
+      "net": 38.23491785164709,
+      "evals": 3.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.5755991329221292,
+      "p95_regret": 1.0,
+      "gross": 47.286366357681615,
+      "net": 38.232945951992114,
+      "evals": 3.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.5755991329221292,
+      "p95_regret": 1.0,
+      "gross": 47.286366357681615,
+      "net": 38.232895724405765,
+      "evals": 3.0
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.6781688774572574,
+      "p95_regret": 1.0,
+      "gross": 25.018035835157434,
+      "net": 16.078186484122835,
+      "evals": 3.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.6781688774572574,
+      "p95_regret": 1.0,
+      "gross": 25.018035835157434,
+      "net": 16.078072380847484,
+      "evals": 3.0
+    }
+  },
+  "4": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500069056034699,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9766487746205282,
+      "p95_regret": 1.0,
+      "gross": 1.4084564774542876,
+      "net": -4.335858161659277,
+      "evals": 0.825
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.5964290398199534,
+      "p95_regret": 1.0,
+      "gross": 41.5043584684758,
+      "net": 29.3008852215793,
+      "evals": 4.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.6112938541328853,
+      "p95_regret": 1.0,
+      "gross": 39.71335258128674,
+      "net": 27.575462619735063,
+      "evals": 4.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.64256306731368,
+      "p95_regret": 1.0,
+      "gross": 37.10738280333561,
+      "net": 24.83204247747322,
+      "evals": 4.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5712839972511132,
+      "p95_regret": 1.0,
+      "gross": 47.39484405966908,
+      "net": 34.933549199324155,
+      "evals": 4.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.5712839972511132,
+      "p95_regret": 1.0,
+      "gross": 47.39484405966908,
+      "net": 34.931593114841164,
+      "evals": 4.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.5712839972511132,
+      "p95_regret": 1.0,
+      "gross": 47.39484405966908,
+      "net": 35.10716908863446,
+      "evals": 3.941666666666667
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.6202896404518721,
+      "p95_regret": 1.0,
+      "gross": 30.45679208550718,
+      "net": 18.170916733265575,
+      "evals": 4.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.6463634323537304,
+      "p95_regret": 1.0,
+      "gross": 27.989213947713967,
+      "net": 16.064851330644995,
+      "evals": 3.815
+    }
+  },
+  "5": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500179664482973,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9766487746205282,
+      "p95_regret": 1.0,
+      "gross": 1.4084564774542876,
+      "net": -4.336017012868488,
+      "evals": 0.825
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.5205527808264798,
+      "p95_regret": 1.0,
+      "gross": 50.66106699744947,
+      "net": 34.86550245244932,
+      "evals": 5.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5492103788329532,
+      "p95_regret": 1.0,
+      "gross": 47.98170543362159,
+      "net": 32.29246153207029,
+      "evals": 5.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.5650398563236717,
+      "p95_regret": 1.0,
+      "gross": 46.537574230206666,
+      "net": 30.85058332658643,
+      "evals": 5.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5448381365640366,
+      "p95_regret": 1.0,
+      "gross": 49.263266804011046,
+      "net": 33.03188242625223,
+      "evals": 5.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.5399307751218728,
+      "p95_regret": 1.0,
+      "gross": 49.71650494292389,
+      "net": 33.5055202898205,
+      "evals": 5.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.5426997941316131,
+      "p95_regret": 1.0,
+      "gross": 49.50050085008192,
+      "net": 33.92209757594395,
+      "evals": 4.848333333333334
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.5366453312261732,
+      "p95_regret": 1.0,
+      "gross": 41.20195710000233,
+      "net": 25.58321601896769,
+      "evals": 5.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.5720826251662148,
+      "p95_regret": 1.0,
+      "gross": 37.0474686126137,
+      "net": 22.138806808648205,
+      "evals": 4.683333333333334
+    }
+  },
+  "6": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500140790862512,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.975607465038608,
+      "p95_regret": 1.0,
+      "gross": 1.645204194485226,
+      "net": -4.28232199301455,
+      "evals": 0.835
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.4870400876490987,
+      "p95_regret": 1.0,
+      "gross": 53.06087490797292,
+      "net": 33.628137996765716,
+      "evals": 6.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5023242803069171,
+      "p95_regret": 1.0,
+      "gross": 50.845819654935426,
+      "net": 31.54382201355637,
+      "evals": 6.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.5040443800319293,
+      "p95_regret": 1.0,
+      "gross": 53.70125954832639,
+      "net": 34.554158890912376,
+      "evals": 6.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.5068427421115193,
+      "p95_regret": 1.0,
+      "gross": 52.257265945164654,
+      "net": 32.4161594355096,
+      "evals": 6.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.5023477655723019,
+      "p95_regret": 1.0,
+      "gross": 52.863844696610954,
+      "net": 32.98105522109379,
+      "evals": 6.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.5116319083119495,
+      "p95_regret": 1.0,
+      "gross": 52.0667766047616,
+      "net": 33.32532018545162,
+      "evals": 5.755
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.46908098785627456,
+      "p95_regret": 1.0,
+      "gross": 49.04405599478139,
+      "net": 30.12024900960915,
+      "evals": 6.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.5203384013220846,
+      "p95_regret": 1.0,
+      "gross": 43.6511804087433,
+      "net": 25.776317538743495,
+      "evals": 5.525
+    }
+  },
+  "8": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.4999120731032822,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9642511473804961,
+      "p95_regret": 1.0,
+      "gross": 4.965181697690462,
+      "net": -2.861972020454628,
+      "evals": 1.1433333333333333
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.35900584956146664,
+      "p95_regret": 1.0,
+      "gross": 66.30195849283342,
+      "net": 40.546930923350345,
+      "evals": 8.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.39807417300948233,
+      "p95_regret": 1.0,
+      "gross": 60.52909978800843,
+      "net": 34.58532338904268,
+      "evals": 8.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.3708727719356646,
+      "p95_regret": 1.0,
+      "gross": 66.22231321211414,
+      "net": 40.569447628665976,
+      "evals": 8.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.35390239492941483,
+      "p95_regret": 1.0,
+      "gross": 66.72685353417815,
+      "net": 40.64899819831571,
+      "evals": 8.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.4544262633392544,
+      "p95_regret": 1.0,
+      "gross": 56.34295364281516,
+      "net": 29.75895234333242,
+      "evals": 8.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.48272976254953304,
+      "p95_regret": 1.0,
+      "gross": 54.58827765768577,
+      "net": 31.533199106134088,
+      "evals": 7.296666666666667
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.3819569015369246,
+      "p95_regret": 1.0,
+      "gross": 60.59670008775236,
+      "net": 34.75206442637298,
+      "evals": 8.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.4498208346110522,
+      "p95_regret": 1.0,
+      "gross": 53.67752694053781,
+      "net": 29.592153834847956,
+      "evals": 7.208333333333333
+    }
+  },
+  "10": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5003190744829973,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9707363032709518,
+      "p95_regret": 1.0,
+      "gross": 2.740659902599177,
+      "net": -5.519461035303755,
+      "evals": 1.3233333333333333
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.3238720002313343,
+      "p95_regret": 1.0,
+      "gross": 69.11282245221574,
+      "net": 36.340415608250055,
+      "evals": 10.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.3613649481442593,
+      "p95_regret": 1.0,
+      "gross": 62.98039868331122,
+      "net": 30.171505712793817,
+      "evals": 10.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.3012300300930591,
+      "p95_regret": 1.0,
+      "gross": 75.90066944949291,
+      "net": 43.212935387079305,
+      "evals": 10.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.3000955462480676,
+      "p95_regret": 1.0,
+      "gross": 71.28817863318449,
+      "net": 38.660436385943036,
+      "evals": 10.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.39586580190736975,
+      "p95_regret": 1.0,
+      "gross": 60.48114674679336,
+      "net": 27.086193541793044,
+      "evals": 10.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.4680645606848496,
+      "p95_regret": 1.0,
+      "gross": 56.394907533263165,
+      "net": 31.730303667055942,
+      "evals": 8.038333333333334
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.2929655339418166,
+      "p95_regret": 1.0,
+      "gross": 70.58160976874251,
+      "net": 38.06319122581173,
+      "evals": 10.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.3772082216543141,
+      "p95_regret": 1.0,
+      "gross": 60.926585931678545,
+      "net": 30.817929049954564,
+      "evals": 8.97
+    }
+  },
+  "12": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.4997315134486717,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9675145940889397,
+      "p95_regret": 1.0,
+      "gross": 4.703303259039332,
+      "net": -3.549478522815189,
+      "evals": 1.3233333333333333
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.29585364529936486,
+      "p95_regret": 1.0,
+      "gross": 70.66868004158226,
+      "net": 31.154773937099513,
+      "evals": 12.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.3362694835254809,
+      "p95_regret": 1.0,
+      "gross": 64.37726476289826,
+      "net": 24.814788309622532,
+      "evals": 12.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.25965164284700654,
+      "p95_regret": 1.0,
+      "gross": 80.60513775964046,
+      "net": 41.16841124274387,
+      "evals": 12.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.2633174615242249,
+      "p95_regret": 1.0,
+      "gross": 75.69653409857163,
+      "net": 36.323041335985366,
+      "evals": 12.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.3415709410956398,
+      "p95_regret": 1.0,
+      "gross": 65.87395044361956,
+      "net": 25.73815915758541,
+      "evals": 12.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.45202795151150876,
+      "p95_regret": 1.0,
+      "gross": 58.08371173850709,
+      "net": 32.656779826783705,
+      "evals": 8.435
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.24238959812396016,
+      "p95_regret": 1.0,
+      "gross": 77.34293114585694,
+      "net": 38.24288771189141,
+      "evals": 12.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.3407253468308978,
+      "p95_regret": 1.0,
+      "gross": 65.82213581471437,
+      "net": 29.887247511956122,
+      "evals": 10.673333333333334
+    }
+  },
+  "18": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.500304387241104,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9675145940889397,
+      "p95_regret": 1.0,
+      "gross": 4.703303259039332,
+      "net": -3.550306507089798,
+      "evals": 1.3233333333333333
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.22001336728777415,
+      "p95_regret": 1.0,
+      "gross": 79.48649819891058,
+      "net": 20.27884528391036,
+      "evals": 18.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.22396206567508326,
+      "p95_regret": 1.0,
+      "gross": 78.75902255416281,
+      "net": 19.529985242438702,
+      "evals": 18.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.19733509907002883,
+      "p95_regret": 1.0,
+      "gross": 86.94535163871315,
+      "net": 27.05716998216151,
+      "evals": 18.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.23010394287097818,
+      "p95_regret": 1.0,
+      "gross": 78.8965233439361,
+      "net": 18.38392243255622,
+      "evals": 18.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.20839608603541096,
+      "p95_regret": 1.0,
+      "gross": 77.38131951165222,
+      "net": 17.70112012665257,
+      "evals": 18.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.45040037408522954,
+      "p95_regret": 1.0,
+      "gross": 58.23458173897873,
+      "net": 32.263532813978635,
+      "evals": 9.01
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.17022595544025043,
+      "p95_regret": 1.0,
+      "gross": 85.3689973633628,
+      "net": 26.40276555474224,
+      "evals": 18.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.2856053204150732,
+      "p95_regret": 1.0,
+      "gross": 72.45601031964961,
+      "net": 18.882570959994418,
+      "evals": 15.783333333333333
+    }
+  },
+  "32": {
+    "TRACK6C_BASELINE": {
+      "mean_regret": 0.9482758620689655,
+      "p95_regret": 1.0,
+      "gross": 0.0,
+      "net": -2.5002389817239097,
+      "evals": 1.0
+    },
+    "HYBRID_CURRENT": {
+      "mean_regret": 0.9675145940889397,
+      "p95_regret": 1.0,
+      "gross": 4.703303259039332,
+      "net": -3.549677231283007,
+      "evals": 1.3233333333333333
+    },
+    "PAIRWISE": {
+      "mean_regret": 0.18938931065609865,
+      "p95_regret": 1.0,
+      "gross": 80.94718338344356,
+      "net": -23.82513338793541,
+      "evals": 32.0
+    },
+    "HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.17460927084555988,
+      "p95_regret": 0.9593796376100688,
+      "gross": 81.03071054863103,
+      "net": -25.48434507964447,
+      "evals": 32.0
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN": {
+      "mean_regret": 0.11421481824947871,
+      "p95_regret": 0.9460402618212534,
+      "gross": 96.4530942314107,
+      "net": -10.310881552899291,
+      "evals": 32.0
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+      "mean_regret": 0.19140434045482133,
+      "p95_regret": 0.9457675865789059,
+      "gross": 80.75858629284419,
+      "net": -28.17786271887992,
+      "evals": 32.0
+    },
+    "AMS_EXPERIMENTAL": {
+      "mean_regret": 0.1262198578831127,
+      "p95_regret": 1.0,
+      "gross": 86.7331875143038,
+      "net": -18.76449302380002,
+      "evals": 32.0
+    },
+    "AMS_ADAPTIVE": {
+      "mean_regret": 0.45040037408522954,
+      "p95_regret": 1.0,
+      "gross": 58.23458173897873,
+      "net": 32.24896827208257,
+      "evals": 9.496666666666666
+    },
+    "MOSAIC_EXPERIMENTAL": {
+      "mean_regret": 0.1271373957409248,
+      "p95_regret": 0.9593796376100688,
+      "gross": 91.59649216294069,
+      "net": -13.289666951197523,
+      "evals": 32.0
+    },
+    "MOSAIC_ADAPTIVE": {
+      "mean_regret": 0.2493630853940354,
+      "p95_regret": 1.0,
+      "gross": 77.60547926508946,
+      "net": -16.778530776806974,
+      "evals": 27.706666666666667
+    }
+  }
+}

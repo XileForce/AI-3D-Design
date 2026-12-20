@@ -98,9 +98,15 @@ def run_adaptive_manufacturing_search(
         "min_improvement_s": 2.0,
         "explore_complexity_threshold": 0.42,
         "quantity_extra_trials": True,
+        "execution_mode": "FIXED_BUDGET",
         "use_full_budget": True,
         **(hyperparameters or {}),
     }
+    mode = str(hp.get("execution_mode") or "FIXED_BUDGET").upper()
+    if mode == "ADAPTIVE_BUDGET":
+        hp["use_full_budget"] = False
+    elif mode == "FIXED_BUDGET":
+        hp["use_full_budget"] = True
     n = len(pool)
     if n == 0 or trial_budget <= 0:
         return {"algorithm": "ams_experimental", "selected": None, "evaluated": [], "eval_count": 0,
@@ -122,9 +128,9 @@ def run_adaptive_manufacturing_search(
     incumbent_value = None
 
     budget = int(trial_budget)
-    if hp["quantity_extra_trials"] and quantity >= 25 and characterization["complexity"] >= 0.35:
-        budget = min(n, max(budget, min(trial_budget + 2, trial_budget)))
-    # Quantity may justify using the full allotted budget; it never exceeds it.
+    # Adaptive mode may spend fewer trials than the allowance. It never exceeds
+    # the registered trial budget. Quantity changes the value of information,
+    # not a silent budget increase.
     budget = min(budget, int(trial_budget), n)
 
     def _observe(index: int) -> float:
@@ -189,6 +195,16 @@ def run_adaptive_manufacturing_search(
         if (not hp.get("use_full_budget")) and no_improve >= int(hp["patience"]) and feasible_count > 0 and observations >= 3:
             stopping_reason = "no_improvement_patience"
             break
+        if (not hp.get("use_full_budget")) and feasible_count > 0 and observations >= 3 and incumbent_value is not None:
+            remaining_costs = [_predicted_cost(i) for i in remaining]
+            cheapest = min(remaining_costs) if remaining_costs else 1.0
+            # Conservative remaining opportunity: observed spread, haircut, scaled by quantity.
+            observed_feasible = [value for value in values if value < 1.0e6]
+            spread = (max(observed_feasible) - min(observed_feasible)) if len(observed_feasible) >= 2 else 0.0
+            expected_gain = 0.35 * spread * max(1, int(quantity))
+            if expected_gain < cheapest and characterization["complexity"] < 0.50 and quantity <= 10 and no_improve >= 2:
+                stopping_reason = "quantity_aware_voi_stop"
+                break
 
         choice = None
         if feasible_count == 0:
@@ -224,7 +240,13 @@ def run_adaptive_manufacturing_search(
             if remaining_expense_fn is not None and predicted_cost > remaining_expense_fn() + 1e-9 and observations >= 1:
                 stopping_reason = "expense_budget_exhausted"
                 break
-            if (not hp.get("use_full_budget")) and predicted_gain < float(hp["min_improvement_s"]) and observations >= 4 and characterization["complexity"] < 0.55:
+            # Conservative VOI: quantity scales manufacturing benefit; uncertainty
+            # haircut prevents treating uncalibrated surrogate gain as measured.
+            voi = 0.55 * predicted_gain - predicted_cost
+            if (not hp.get("use_full_budget")) and voi < 0.0 and observations >= 3:
+                stopping_reason = "value_of_information_below_cost"
+                break
+            if (not hp.get("use_full_budget")) and predicted_gain < float(hp["min_improvement_s"]) and observations >= 4 and characterization["complexity"] < 0.55 and quantity <= 5:
                 stopping_reason = "value_of_information_below_cost"
                 break
 

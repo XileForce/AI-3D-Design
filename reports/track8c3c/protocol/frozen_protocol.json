@@ -1,0 +1,103 @@
+{
+  "track": "8C.3C",
+  "frozen_before_confirmation": true,
+  "freeze_recorded_before_confirmation": true,
+  "best_fixed_strategy": "PAIRWISE",
+  "primary_portfolio": "MOSAIC_EXPERIMENTAL",
+  "primary_comparator": "PAIRWISE",
+  "historical_reference": "HYBRID_CURRENT",
+  "engines": [
+    "TRACK6C_BASELINE",
+    "HYBRID_CURRENT",
+    "PAIRWISE",
+    "HIERARCHICAL_PAIRWISE",
+    "COST_AWARE_HIERARCHICAL_PAIRWISE",
+    "GEOMETRY_WEIGHTED_MAXIMIN",
+    "MAXIMIN",
+    "AMS_EXPERIMENTAL",
+    "AMS_ADAPTIVE",
+    "MOSAIC_EXPERIMENTAL",
+    "MOSAIC_ADAPTIVE",
+    "MOSAIC_RANDOM_EXPERT",
+    "MOSAIC_DETERMINISTIC_PORTFOLIO",
+    "SEQUENTIAL_REFINEMENT",
+    "EXTRA_TREES_STYLE_SMBO",
+    "RANDOM_FEASIBLE",
+    "APMS_AUTOMATIC",
+    "APMS_STANDARD"
+  ],
+  "confirmation_kind": "interaction",
+  "confirmation_split": "confirmation",
+  "confirmation_seeds": {
+    "start": 130000,
+    "count_per_family": 200,
+    "instances": 6000
+  },
+  "inspected_8c3b_confirmation_seeds_excluded": {
+    "start": 30000,
+    "count_per_family": 200
+  },
+  "primary_budget": 8,
+  "primary_endpoints": [
+    "mean_normalized_regret",
+    "net_elapsed_manufacturing_benefit",
+    "eligible_selection_rate",
+    "opportunity_retention",
+    "actual_preparation_expense",
+    "hard_manufacturing_constraint_violations"
+  ],
+  "statistical_methodology": {
+    "paired_mean_difference": true,
+    "family_aware_bootstrap_draws": 2000,
+    "paired_randomization_draws": 2000,
+    "holm_across_registered_primary_comparisons": true,
+    "ci": 0.95
+  },
+  "primary_comparisons": [
+    [
+      "MOSAIC_EXPERIMENTAL",
+      "PAIRWISE"
+    ],
+    [
+      "MOSAIC_EXPERIMENTAL",
+      "HYBRID_CURRENT"
+    ],
+    [
+      "MOSAIC_EXPERIMENTAL",
+      "PAIRWISE"
+    ],
+    [
+      "MOSAIC_EXPERIMENTAL",
+      "GEOMETRY_WEIGHTED_MAXIMIN"
+    ],
+    [
+      "MOSAIC_EXPERIMENTAL",
+      "AMS_EXPERIMENTAL"
+    ],
+    [
+      "MOSAIC_ADAPTIVE",
+      "AMS_ADAPTIVE"
+    ],
+    [
+      "HIERARCHICAL_PAIRWISE",
+      "PAIRWISE"
+    ]
+  ],
+  "targets": {
+    "invalid_manufacturing_selections": 0,
+    "unexplained_missing_cases": 0,
+    "mandatory_benchmark_corruptions_detected": 1.0,
+    "fresh_confirmation_inputs": 6000,
+    "original_workload_families": 30,
+    "portfolio_regret_improvement_versus_best_fixed": 0.05,
+    "adaptive_preparation_expense_reduction": 0.15,
+    "additional_hard_constraint_violations": 0
+  },
+  "validation_mosaic_mean_regret": 0.38734366052116137,
+  "validation_best_fixed_mean_regret": 0.341335688865725,
+  "source_fingerprint": "701ccf6db2ac90a0bd436886172f432ea05fba77086d60a03ccecee9a045c078",
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "promotion_authorized": false,
+  "protocol_fingerprint": "36bd1b703122b76ca677d528ef07efc234a97ef3f6157276bb90810d3538cc85"
+}

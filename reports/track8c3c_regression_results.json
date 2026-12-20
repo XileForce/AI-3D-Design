@@ -1,0 +1,4 @@
+{
+  "focused_tests": "tests/evidence/test_track8c3c_audit.py, test_track8c4_harness.py, test_track8c3b_correctness.py, test_track8c3_adapters_isolation.py",
+  "note": "Isolation allowlist updated for observation-conditioned expansion methods that do not expose hidden outcomes."
+}

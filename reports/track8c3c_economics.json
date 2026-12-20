@@ -1,0 +1,164 @@
+{
+  "HYBRID_CURRENT": {
+    "mean_gross_s": 3.7927081950017976,
+    "mean_net_s": -4.005616099584085,
+    "positive_net_jobs": 473,
+    "positive_net_fraction": 0.078833,
+    "economically_unjustified_fraction": 0.921167,
+    "mean_expense_s": 3.63206,
+    "estimate_class": "synthetic_simulation"
+  },
+  "TRACK6C_BASELINE": {
+    "mean_gross_s": 0.0,
+    "mean_net_s": -2.4994029624311147,
+    "positive_net_jobs": 5000,
+    "positive_net_fraction": 0.833333,
+    "economically_unjustified_fraction": 0.166667,
+    "mean_expense_s": 3.3926666666666665,
+    "estimate_class": "synthetic_simulation"
+  },
+  "PAIRWISE": {
+    "mean_gross_s": 68.20411346888959,
+    "mean_net_s": 42.512360990596335,
+    "positive_net_jobs": 3996,
+    "positive_net_fraction": 0.666,
+    "economically_unjustified_fraction": 0.334,
+    "mean_expense_s": 25.964,
+    "estimate_class": "synthetic_simulation"
+  },
+  "HIERARCHICAL_PAIRWISE": {
+    "mean_gross_s": 61.31640739159583,
+    "mean_net_s": 35.40309972542349,
+    "positive_net_jobs": 3854,
+    "positive_net_fraction": 0.642333,
+    "economically_unjustified_fraction": 0.357667,
+    "mean_expense_s": 26.177666666666667,
+    "estimate_class": "synthetic_simulation"
+  },
+  "COST_AWARE_HIERARCHICAL_PAIRWISE": {
+    "mean_gross_s": 65.75416371718048,
+    "mean_net_s": 39.73793862759438,
+    "positive_net_jobs": 3900,
+    "positive_net_fraction": 0.65,
+    "economically_unjustified_fraction": 0.35,
+    "mean_expense_s": 26.275833333333335,
+    "estimate_class": "synthetic_simulation"
+  },
+  "GEOMETRY_WEIGHTED_MAXIMIN": {
+    "mean_gross_s": 65.1966850097325,
+    "mean_net_s": 39.48788019852551,
+    "positive_net_jobs": 3888,
+    "positive_net_fraction": 0.648,
+    "economically_unjustified_fraction": 0.352,
+    "mean_expense_s": 25.9895,
+    "estimate_class": "synthetic_simulation"
+  },
+  "MAXIMIN": {
+    "mean_gross_s": 65.0766380516731,
+    "mean_net_s": 39.17594574369033,
+    "positive_net_jobs": 3955,
+    "positive_net_fraction": 0.659167,
+    "economically_unjustified_fraction": 0.340833,
+    "mean_expense_s": 26.174833333333332,
+    "estimate_class": "synthetic_simulation"
+  },
+  "AMS_EXPERIMENTAL": {
+    "mean_gross_s": 56.84872637166322,
+    "mean_net_s": 30.447846677611363,
+    "positive_net_jobs": 3602,
+    "positive_net_fraction": 0.600333,
+    "economically_unjustified_fraction": 0.399667,
+    "mean_expense_s": 26.64816666666667,
+    "estimate_class": "synthetic_simulation"
+  },
+  "AMS_ADAPTIVE": {
+    "mean_gross_s": 54.981485215126604,
+    "mean_net_s": 32.215368014850725,
+    "positive_net_jobs": 3452,
+    "positive_net_fraction": 0.575333,
+    "economically_unjustified_fraction": 0.424667,
+    "mean_expense_s": 23.13427666666667,
+    "estimate_class": "synthetic_simulation"
+  },
+  "MOSAIC_EXPERIMENTAL": {
+    "mean_gross_s": 59.651415783269925,
+    "mean_net_s": 33.86469322695954,
+    "positive_net_jobs": 3794,
+    "positive_net_fraction": 0.632333,
+    "economically_unjustified_fraction": 0.367667,
+    "mean_expense_s": 26.027333333333335,
+    "estimate_class": "synthetic_simulation"
+  },
+  "MOSAIC_ADAPTIVE": {
+    "mean_gross_s": 53.01167077317461,
+    "mean_net_s": 29.59249482919197,
+    "positive_net_jobs": 3320,
+    "positive_net_fraction": 0.553333,
+    "economically_unjustified_fraction": 0.446667,
+    "mean_expense_s": 23.742866666666668,
+    "estimate_class": "synthetic_simulation"
+  },
+  "MOSAIC_RANDOM_EXPERT": {
+    "mean_gross_s": 52.996049931272225,
+    "mean_net_s": 27.102471418617114,
+    "positive_net_jobs": 3822,
+    "positive_net_fraction": 0.637,
+    "economically_unjustified_fraction": 0.363,
+    "mean_expense_s": 26.132666666666665,
+    "estimate_class": "synthetic_simulation"
+  },
+  "MOSAIC_DETERMINISTIC_PORTFOLIO": {
+    "mean_gross_s": 61.601518185324394,
+    "mean_net_s": 35.93168382749687,
+    "positive_net_jobs": 3907,
+    "positive_net_fraction": 0.651167,
+    "economically_unjustified_fraction": 0.348833,
+    "mean_expense_s": 25.916333333333334,
+    "estimate_class": "synthetic_simulation"
+  },
+  "SEQUENTIAL_REFINEMENT": {
+    "mean_gross_s": 43.737744806414916,
+    "mean_net_s": 17.40623875575971,
+    "positive_net_jobs": 3396,
+    "positive_net_fraction": 0.566,
+    "economically_unjustified_fraction": 0.434,
+    "mean_expense_s": 26.578833333333332,
+    "estimate_class": "synthetic_simulation"
+  },
+  "EXTRA_TREES_STYLE_SMBO": {
+    "mean_gross_s": 63.43531125375386,
+    "mean_net_s": 37.43633793751268,
+    "positive_net_jobs": 3769,
+    "positive_net_fraction": 0.628167,
+    "economically_unjustified_fraction": 0.371833,
+    "mean_expense_s": 26.263333333333332,
+    "estimate_class": "synthetic_simulation"
+  },
+  "RANDOM_FEASIBLE": {
+    "mean_gross_s": 54.07780397895035,
+    "mean_net_s": 28.034606696174446,
+    "positive_net_jobs": 3658,
+    "positive_net_fraction": 0.609667,
+    "economically_unjustified_fraction": 0.390333,
+    "mean_expense_s": 26.314333333333334,
+    "estimate_class": "synthetic_simulation"
+  },
+  "APMS_AUTOMATIC": {
+    "mean_gross_s": 31.736691661075234,
+    "mean_net_s": 18.857770951580047,
+    "positive_net_jobs": 1179,
+    "positive_net_fraction": 0.1965,
+    "economically_unjustified_fraction": 0.8035,
+    "mean_expense_s": 5.727783333333333,
+    "estimate_class": "synthetic_simulation"
+  },
+  "APMS_STANDARD": {
+    "mean_gross_s": 14.75447434555758,
+    "mean_net_s": 4.0604401010335955,
+    "positive_net_jobs": 1702,
+    "positive_net_fraction": 0.283667,
+    "economically_unjustified_fraction": 0.716333,
+    "mean_expense_s": 6.554336666666666,
+    "estimate_class": "synthetic_simulation"
+  }
+}

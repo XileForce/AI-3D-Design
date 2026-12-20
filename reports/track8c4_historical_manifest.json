@@ -1,22 +1,2080 @@
 {
-  "comparable_manufacturing_cases_claimed_previously": 41,
-  "smoke_cases_previous": 5,
-  "historical_engine_jobs_outstanding": 43,
-  "overlap_resolution": "Do not combine 5 smoke slices and 41 historical cases into an assumed 46-case population. Smoke probes and historical qualification remain separate populations.",
-  "f1_rejection_cases": "original F-1 typed rejection cases remain a separate regression population",
-  "handle_regression": "contoured-handle regression remains a separate population",
-  "populations": {
-    "smoke": {
-      "count": 5,
-      "status": "SEPARATE_FROM_HISTORICAL"
-    },
-    "historical_comparable": {
-      "count": 41,
-      "status": "PENDING_WORKSTATION"
-    },
-    "historical_engine_jobs": {
-      "count": 43,
-      "status": "PENDING_REPLAY"
-    }
-  }
+  "historical_revision": "7f9213402ca1c98dddb3d78a9ceb285eb34ec211",
+  "historical_engine_jobs": {
+    "count": 43,
+    "cases": [
+      {
+        "id": "rel_contoured_handle:pla:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "flat_plaque:pla:hybrid_7d3_reference",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      {
+        "id": "flat_plaque:petg:hybrid_7d3_reference",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      {
+        "id": "dragon:pla:hybrid_7d3_reference",
+        "fixture": "dragon",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea",
+        "geometry_reference": "projects/demos/dragon_display_base/exports/stl/artistic_mesh.stl",
+        "optional": true
+      },
+      {
+        "id": "dragon:petg:hybrid_7d3_reference",
+        "fixture": "dragon",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea",
+        "geometry_reference": "projects/demos/dragon_display_base/exports/stl/artistic_mesh.stl",
+        "optional": true
+      },
+      {
+        "id": "saturn_v_rocket_body:pla:hybrid_7d3_reference",
+        "fixture": "saturn_v_rocket_body",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/rocket_body.stl",
+        "optional": false
+      },
+      {
+        "id": "saturn_v_rocket_body:petg:hybrid_7d3_reference",
+        "fixture": "saturn_v_rocket_body",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/rocket_body.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "decorative_relief_panel:pla:hybrid_7d3_reference",
+        "fixture": "decorative_relief_panel",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/decorative_relief_panel.stl",
+        "optional": false
+      },
+      {
+        "id": "decorative_relief_panel:petg:hybrid_7d3_reference",
+        "fixture": "decorative_relief_panel",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/decorative_relief_panel.stl",
+        "optional": false
+      },
+      {
+        "id": "overhang:pla:hybrid_7d3_reference",
+        "fixture": "overhang",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/overhang.stl",
+        "optional": false
+      },
+      {
+        "id": "overhang:petg:hybrid_7d3_reference",
+        "fixture": "overhang",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/overhang.stl",
+        "optional": false
+      },
+      {
+        "id": "precision_sliding_cover:pla:hybrid_7d3_reference",
+        "fixture": "precision_sliding_cover",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/precision_sliding_cover.stl",
+        "optional": false
+      },
+      {
+        "id": "precision_sliding_cover:petg:hybrid_7d3_reference",
+        "fixture": "precision_sliding_cover",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/precision_sliding_cover.stl",
+        "optional": false
+      },
+      {
+        "id": "hinged_retaining_clip:pla:hybrid_7d3_reference",
+        "fixture": "hinged_retaining_clip",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/hinged_retaining_clip.stl",
+        "optional": false
+      },
+      {
+        "id": "hinged_retaining_clip:petg:hybrid_7d3_reference",
+        "fixture": "hinged_retaining_clip",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/hinged_retaining_clip.stl",
+        "optional": false
+      },
+      {
+        "id": "multi_part_assembly:pla:hybrid_7d3_reference",
+        "fixture": "multi_part_assembly",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/multi_part_assembly.stl",
+        "optional": false
+      },
+      {
+        "id": "multi_part_assembly:petg:hybrid_7d3_reference",
+        "fixture": "multi_part_assembly",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/multi_part_assembly.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_grip:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_grip",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_grip.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_grip:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_grip",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_grip.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_recessed_panel:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_recessed_panel",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_recessed_panel.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_recessed_panel:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_recessed_panel",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_recessed_panel.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_angled_vent:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_angled_vent",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_angled_vent.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_angled_vent:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_angled_vent",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_angled_vent.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_cable_organizer:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_cable_organizer",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_cable_organizer.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_cable_organizer:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_cable_organizer",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_cable_organizer.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_instrument_case:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_instrument_case",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_instrument_case.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_instrument_case:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_instrument_case",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_instrument_case.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_sloped_adapter:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_sloped_adapter",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_sloped_adapter.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_sloped_adapter:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_sloped_adapter",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_sloped_adapter.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_stepped_foot:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_stepped_foot",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_stepped_foot.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_stepped_foot:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_stepped_foot",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_stepped_foot.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_ribbed_enclosure:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_ribbed_enclosure",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_ribbed_enclosure.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_ribbed_enclosure:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_ribbed_enclosure",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_ribbed_enclosure.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_storage_divider:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_storage_divider",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_storage_divider.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_storage_divider:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_storage_divider",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_storage_divider.stl",
+        "optional": false
+      }
+    ]
+  },
+  "comparable_manufacturing_cases": {
+    "count": 43,
+    "cases": [
+      {
+        "case_id": "corrected_f1_engine_cluster:petg",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "corrected_f1_engine_cluster:petg:track6c",
+          "corrected_f1_engine_cluster:petg:apms_automatic",
+          "corrected_f1_engine_cluster:petg:apms_standard",
+          "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+          "corrected_f1_engine_cluster:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "corrected_f1_engine_cluster:pla",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "corrected_f1_engine_cluster:pla:track6c",
+          "corrected_f1_engine_cluster:pla:apms_automatic",
+          "corrected_f1_engine_cluster:pla:apms_standard",
+          "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+          "corrected_f1_engine_cluster:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "decorative_relief_panel:petg",
+        "fixture": "decorative_relief_panel",
+        "material": "petg",
+        "geometry_sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/decorative_relief_panel.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "decorative_relief_panel:petg:track6c",
+          "decorative_relief_panel:petg:apms_automatic",
+          "decorative_relief_panel:petg:apms_standard",
+          "decorative_relief_panel:petg:hybrid_7d3_reference",
+          "decorative_relief_panel:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "decorative_relief_panel:pla",
+        "fixture": "decorative_relief_panel",
+        "material": "pla",
+        "geometry_sha256": "e03be9b8d57133826800523846fb1f4131b350280ccd4d8317153bd86e283c46",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/decorative_relief_panel.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "decorative_relief_panel:pla:track6c",
+          "decorative_relief_panel:pla:apms_automatic",
+          "decorative_relief_panel:pla:apms_standard",
+          "decorative_relief_panel:pla:hybrid_7d3_reference",
+          "decorative_relief_panel:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "dragon:petg",
+        "fixture": "dragon",
+        "material": "petg",
+        "geometry_sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea",
+        "geometry_reference": "projects/demos/dragon_display_base/exports/stl/artistic_mesh.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "dragon:petg:track6c",
+          "dragon:petg:apms_automatic",
+          "dragon:petg:apms_standard",
+          "dragon:petg:hybrid_7d3_reference",
+          "dragon:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "dragon:pla",
+        "fixture": "dragon",
+        "material": "pla",
+        "geometry_sha256": "57a03884b1a43dba3527cb9c78f994aa8071fd0749d4009dfd0db09493f379ea",
+        "geometry_reference": "projects/demos/dragon_display_base/exports/stl/artistic_mesh.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "dragon:pla:track6c",
+          "dragon:pla:apms_automatic",
+          "dragon:pla:apms_standard",
+          "dragon:pla:hybrid_7d3_reference",
+          "dragon:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "flat_plaque:petg",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "flat_plaque:petg:track6c",
+          "flat_plaque:petg:apms_automatic",
+          "flat_plaque:petg:apms_standard",
+          "flat_plaque:petg:hybrid_7d3_reference",
+          "flat_plaque:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "flat_plaque:pla",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "flat_plaque:pla:track6c",
+          "flat_plaque:pla:apms_automatic",
+          "flat_plaque:pla:apms_standard",
+          "flat_plaque:pla:hybrid_7d3_reference",
+          "flat_plaque:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "hinged_retaining_clip:petg",
+        "fixture": "hinged_retaining_clip",
+        "material": "petg",
+        "geometry_sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/hinged_retaining_clip.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "hinged_retaining_clip:petg:track6c",
+          "hinged_retaining_clip:petg:apms_automatic",
+          "hinged_retaining_clip:petg:apms_standard",
+          "hinged_retaining_clip:petg:hybrid_7d3_reference",
+          "hinged_retaining_clip:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "hinged_retaining_clip:pla",
+        "fixture": "hinged_retaining_clip",
+        "material": "pla",
+        "geometry_sha256": "511fcb53ac5f9a98c085197f39d80e3153afba5b2a0a361eb62158f054c01f47",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/hinged_retaining_clip.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "hinged_retaining_clip:pla:track6c",
+          "hinged_retaining_clip:pla:apms_automatic",
+          "hinged_retaining_clip:pla:apms_standard",
+          "hinged_retaining_clip:pla:hybrid_7d3_reference",
+          "hinged_retaining_clip:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "multi_part_assembly:petg",
+        "fixture": "multi_part_assembly",
+        "material": "petg",
+        "geometry_sha256": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/multi_part_assembly.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "multi_part_assembly:petg:track6c",
+          "multi_part_assembly:petg:apms_automatic",
+          "multi_part_assembly:petg:apms_standard",
+          "multi_part_assembly:petg:hybrid_7d3_reference",
+          "multi_part_assembly:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "multi_part_assembly:pla",
+        "fixture": "multi_part_assembly",
+        "material": "pla",
+        "geometry_sha256": "668b65c03fb8df160b84f11cdf3e0c5da7b1c325e3ccffe368ccebcffae06954",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/multi_part_assembly.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "multi_part_assembly:pla:track6c",
+          "multi_part_assembly:pla:apms_automatic",
+          "multi_part_assembly:pla:apms_standard",
+          "multi_part_assembly:pla:hybrid_7d3_reference",
+          "multi_part_assembly:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "original_f1_engine_cluster:petg",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "original_f1_engine_cluster:petg:track6c",
+          "original_f1_engine_cluster:petg:apms_automatic",
+          "original_f1_engine_cluster:petg:apms_standard",
+          "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+          "original_f1_engine_cluster:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "original_f1_engine_cluster:pla",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "original_f1_engine_cluster:pla:track6c",
+          "original_f1_engine_cluster:pla:apms_automatic",
+          "original_f1_engine_cluster:pla:apms_standard",
+          "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+          "original_f1_engine_cluster:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "overhang:petg",
+        "fixture": "overhang",
+        "material": "petg",
+        "geometry_sha256": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/overhang.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "overhang:petg:track6c",
+          "overhang:petg:apms_automatic",
+          "overhang:petg:apms_standard",
+          "overhang:petg:hybrid_7d3_reference",
+          "overhang:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "overhang:pla",
+        "fixture": "overhang",
+        "material": "pla",
+        "geometry_sha256": "a7a235ff0fe07afd49cbdb8bf66e72db9baee6d0654a6ce370a95b8312a2f116",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/overhang.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "overhang:pla:track6c",
+          "overhang:pla:apms_automatic",
+          "overhang:pla:apms_standard",
+          "overhang:pla:hybrid_7d3_reference",
+          "overhang:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "precision_sliding_cover:petg",
+        "fixture": "precision_sliding_cover",
+        "material": "petg",
+        "geometry_sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/precision_sliding_cover.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "precision_sliding_cover:petg:track6c",
+          "precision_sliding_cover:petg:apms_automatic",
+          "precision_sliding_cover:petg:apms_standard",
+          "precision_sliding_cover:petg:hybrid_7d3_reference",
+          "precision_sliding_cover:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "precision_sliding_cover:pla",
+        "fixture": "precision_sliding_cover",
+        "material": "pla",
+        "geometry_sha256": "578682808dbc28522acdf431cd4477b35daf98414754f6cb02b9aef99bf4a561",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/precision_sliding_cover.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "precision_sliding_cover:pla:track6c",
+          "precision_sliding_cover:pla:apms_automatic",
+          "precision_sliding_cover:pla:apms_standard",
+          "precision_sliding_cover:pla:hybrid_7d3_reference",
+          "precision_sliding_cover:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_angled_vent:petg",
+        "fixture": "rel7e_angled_vent",
+        "material": "petg",
+        "geometry_sha256": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_angled_vent.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_angled_vent:petg:track6c",
+          "rel7e_angled_vent:petg:apms_automatic",
+          "rel7e_angled_vent:petg:apms_standard",
+          "rel7e_angled_vent:petg:hybrid_7d3_reference",
+          "rel7e_angled_vent:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_angled_vent:pla",
+        "fixture": "rel7e_angled_vent",
+        "material": "pla",
+        "geometry_sha256": "ef0c0b618177fe9884ba80153f451292355bed7a698b36fa39151b3cb703285a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_angled_vent.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_angled_vent:pla:track6c",
+          "rel7e_angled_vent:pla:apms_automatic",
+          "rel7e_angled_vent:pla:apms_standard",
+          "rel7e_angled_vent:pla:hybrid_7d3_reference",
+          "rel7e_angled_vent:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_cable_organizer:petg",
+        "fixture": "rel7e_cable_organizer",
+        "material": "petg",
+        "geometry_sha256": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_cable_organizer.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_cable_organizer:petg:track6c",
+          "rel7e_cable_organizer:petg:apms_automatic",
+          "rel7e_cable_organizer:petg:apms_standard",
+          "rel7e_cable_organizer:petg:hybrid_7d3_reference",
+          "rel7e_cable_organizer:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_cable_organizer:pla",
+        "fixture": "rel7e_cable_organizer",
+        "material": "pla",
+        "geometry_sha256": "ff26f22882ca1af2ce38f8e34e813b392fc72b4b8192f8a5984251e3121c95bb",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_cable_organizer.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_cable_organizer:pla:track6c",
+          "rel7e_cable_organizer:pla:apms_automatic",
+          "rel7e_cable_organizer:pla:apms_standard",
+          "rel7e_cable_organizer:pla:hybrid_7d3_reference",
+          "rel7e_cable_organizer:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_curved_grip:petg",
+        "fixture": "rel7e_curved_grip",
+        "material": "petg",
+        "geometry_sha256": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_grip.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_curved_grip:petg:track6c",
+          "rel7e_curved_grip:petg:apms_automatic",
+          "rel7e_curved_grip:petg:apms_standard",
+          "rel7e_curved_grip:petg:hybrid_7d3_reference",
+          "rel7e_curved_grip:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_curved_grip:pla",
+        "fixture": "rel7e_curved_grip",
+        "material": "pla",
+        "geometry_sha256": "c7e9d1d89d17638baa04958fa1c1c740153553e9c43d3efa340de78ec119db29",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_grip.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_curved_grip:pla:track6c",
+          "rel7e_curved_grip:pla:apms_automatic",
+          "rel7e_curved_grip:pla:apms_standard",
+          "rel7e_curved_grip:pla:hybrid_7d3_reference",
+          "rel7e_curved_grip:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_curved_handle:petg",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_curved_handle:petg:track6c",
+          "rel7e_curved_handle:petg:apms_automatic",
+          "rel7e_curved_handle:petg:apms_standard",
+          "rel7e_curved_handle:petg:hybrid_7d3_reference",
+          "rel7e_curved_handle:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_curved_handle:pla",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_curved_handle:pla:track6c",
+          "rel7e_curved_handle:pla:apms_automatic",
+          "rel7e_curved_handle:pla:apms_standard",
+          "rel7e_curved_handle:pla:hybrid_7d3_reference",
+          "rel7e_curved_handle:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_instrument_case:petg",
+        "fixture": "rel7e_instrument_case",
+        "material": "petg",
+        "geometry_sha256": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_instrument_case.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_instrument_case:petg:track6c",
+          "rel7e_instrument_case:petg:apms_automatic",
+          "rel7e_instrument_case:petg:apms_standard",
+          "rel7e_instrument_case:petg:hybrid_7d3_reference",
+          "rel7e_instrument_case:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_instrument_case:pla",
+        "fixture": "rel7e_instrument_case",
+        "material": "pla",
+        "geometry_sha256": "6b1b9c9704b7dcceb9a8f1250475ad7ea6f822dbc0127b0175772a5b74728607",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_instrument_case.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_instrument_case:pla:track6c",
+          "rel7e_instrument_case:pla:apms_automatic",
+          "rel7e_instrument_case:pla:apms_standard",
+          "rel7e_instrument_case:pla:hybrid_7d3_reference",
+          "rel7e_instrument_case:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_recessed_panel:petg",
+        "fixture": "rel7e_recessed_panel",
+        "material": "petg",
+        "geometry_sha256": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_recessed_panel.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_recessed_panel:petg:track6c",
+          "rel7e_recessed_panel:petg:apms_automatic",
+          "rel7e_recessed_panel:petg:apms_standard",
+          "rel7e_recessed_panel:petg:hybrid_7d3_reference",
+          "rel7e_recessed_panel:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_recessed_panel:pla",
+        "fixture": "rel7e_recessed_panel",
+        "material": "pla",
+        "geometry_sha256": "a24abc9ac97fff30558cf098445af16fdee830d497bcf908197ae833626720dd",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_recessed_panel.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_recessed_panel:pla:track6c",
+          "rel7e_recessed_panel:pla:apms_automatic",
+          "rel7e_recessed_panel:pla:apms_standard",
+          "rel7e_recessed_panel:pla:hybrid_7d3_reference",
+          "rel7e_recessed_panel:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_ribbed_enclosure:petg",
+        "fixture": "rel7e_ribbed_enclosure",
+        "material": "petg",
+        "geometry_sha256": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_ribbed_enclosure.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_ribbed_enclosure:petg:track6c",
+          "rel7e_ribbed_enclosure:petg:apms_automatic",
+          "rel7e_ribbed_enclosure:petg:apms_standard",
+          "rel7e_ribbed_enclosure:petg:hybrid_7d3_reference",
+          "rel7e_ribbed_enclosure:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_ribbed_enclosure:pla",
+        "fixture": "rel7e_ribbed_enclosure",
+        "material": "pla",
+        "geometry_sha256": "5b1e128152360031bdac077303719a620c946ef0cda6a2c6ba10a1ebf1472e5d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_ribbed_enclosure.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_ribbed_enclosure:pla:track6c",
+          "rel7e_ribbed_enclosure:pla:apms_automatic",
+          "rel7e_ribbed_enclosure:pla:apms_standard",
+          "rel7e_ribbed_enclosure:pla:hybrid_7d3_reference",
+          "rel7e_ribbed_enclosure:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_sloped_adapter:petg",
+        "fixture": "rel7e_sloped_adapter",
+        "material": "petg",
+        "geometry_sha256": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_sloped_adapter.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_sloped_adapter:petg:track6c",
+          "rel7e_sloped_adapter:petg:apms_automatic",
+          "rel7e_sloped_adapter:petg:apms_standard",
+          "rel7e_sloped_adapter:petg:hybrid_7d3_reference",
+          "rel7e_sloped_adapter:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_sloped_adapter:pla",
+        "fixture": "rel7e_sloped_adapter",
+        "material": "pla",
+        "geometry_sha256": "d7e7358a1969e230ab7db3492c5ac94c7515cbdc83fe225e0f408f005ddb844f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_sloped_adapter.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_sloped_adapter:pla:track6c",
+          "rel7e_sloped_adapter:pla:apms_automatic",
+          "rel7e_sloped_adapter:pla:apms_standard",
+          "rel7e_sloped_adapter:pla:hybrid_7d3_reference",
+          "rel7e_sloped_adapter:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_stepped_foot:petg",
+        "fixture": "rel7e_stepped_foot",
+        "material": "petg",
+        "geometry_sha256": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_stepped_foot.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_stepped_foot:petg:track6c",
+          "rel7e_stepped_foot:petg:apms_automatic",
+          "rel7e_stepped_foot:petg:apms_standard",
+          "rel7e_stepped_foot:petg:hybrid_7d3_reference",
+          "rel7e_stepped_foot:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_stepped_foot:pla",
+        "fixture": "rel7e_stepped_foot",
+        "material": "pla",
+        "geometry_sha256": "35a434210a2cc384b9233a7c094b7be37fc0a65f03e2703b83492dc18b81833d",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_stepped_foot.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_stepped_foot:pla:track6c",
+          "rel7e_stepped_foot:pla:apms_automatic",
+          "rel7e_stepped_foot:pla:apms_standard",
+          "rel7e_stepped_foot:pla:hybrid_7d3_reference",
+          "rel7e_stepped_foot:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_storage_divider:petg",
+        "fixture": "rel7e_storage_divider",
+        "material": "petg",
+        "geometry_sha256": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_storage_divider.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_storage_divider:petg:track6c",
+          "rel7e_storage_divider:petg:apms_automatic",
+          "rel7e_storage_divider:petg:apms_standard",
+          "rel7e_storage_divider:petg:hybrid_7d3_reference",
+          "rel7e_storage_divider:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel7e_storage_divider:pla",
+        "fixture": "rel7e_storage_divider",
+        "material": "pla",
+        "geometry_sha256": "581a4049dbcf36610214419eb72f202823b0fd480a02358dfc61afac29efd7f9",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_storage_divider.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel7e_storage_divider:pla:track6c",
+          "rel7e_storage_divider:pla:apms_automatic",
+          "rel7e_storage_divider:pla:apms_standard",
+          "rel7e_storage_divider:pla:hybrid_7d3_reference",
+          "rel7e_storage_divider:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel_contoured_handle:petg",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel_contoured_handle:petg:track6c",
+          "rel_contoured_handle:petg:apms_automatic",
+          "rel_contoured_handle:petg:apms_standard",
+          "rel_contoured_handle:petg:hybrid_7d3_reference",
+          "rel_contoured_handle:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel_contoured_handle:petg_hf",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel_contoured_handle:petg_hf:track6c",
+          "rel_contoured_handle:petg_hf:apms_automatic",
+          "rel_contoured_handle:petg_hf:apms_standard",
+          "rel_contoured_handle:petg_hf:hybrid_7d3_reference",
+          "rel_contoured_handle:petg_hf:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "rel_contoured_handle:pla",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "rel_contoured_handle:pla:track6c",
+          "rel_contoured_handle:pla:apms_automatic",
+          "rel_contoured_handle:pla:apms_standard",
+          "rel_contoured_handle:pla:hybrid_7d3_reference",
+          "rel_contoured_handle:pla:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "saturn_v_rocket_body:petg",
+        "fixture": "saturn_v_rocket_body",
+        "material": "petg",
+        "geometry_sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/rocket_body.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "saturn_v_rocket_body:petg:track6c",
+          "saturn_v_rocket_body:petg:apms_automatic",
+          "saturn_v_rocket_body:petg:apms_standard",
+          "saturn_v_rocket_body:petg:hybrid_7d3_reference",
+          "saturn_v_rocket_body:petg:hybrid_7e1_no_history"
+        ]
+      },
+      {
+        "case_id": "saturn_v_rocket_body:pla",
+        "fixture": "saturn_v_rocket_body",
+        "material": "pla",
+        "geometry_sha256": "efc1d08d6791165742e2b6030fb38a89a0a243ff1406d0506cd9161d65c2b8d6",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/rocket_body.stl",
+        "arms": [
+          "apms_automatic",
+          "apms_standard",
+          "hybrid_7d3_reference",
+          "hybrid_7e1_no_history",
+          "track6c"
+        ],
+        "job_ids": [
+          "saturn_v_rocket_body:pla:track6c",
+          "saturn_v_rocket_body:pla:apms_automatic",
+          "saturn_v_rocket_body:pla:apms_standard",
+          "saturn_v_rocket_body:pla:hybrid_7d3_reference",
+          "saturn_v_rocket_body:pla:hybrid_7e1_no_history"
+        ]
+      }
+    ]
+  },
+  "smoke": {
+    "count": 7,
+    "cases": [
+      {
+        "id": "smoke_pla:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_generic_petg:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_strict:pla:track6c",
+        "fixture": "unsupported_island",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": true,
+        "geometry_sha256": "2481baf26a57cd7da784df7e27909921b659327821884c571505ea446d179d4f",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/unsupported_island.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_support:pla:track6c",
+        "fixture": "support_required",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "5b970d48f584d8b6e7395671369e6278cfc91da83f8c55868db6ca2b5cc14c2a",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/support_required.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_ironing:pla:track6c",
+        "fixture": "flat_plaque",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_brim:pla:track6c",
+        "fixture": "tall_narrow",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "f6328c1147eb7ef7723e4b99058163aea12ec872a4677c2b2d640d825cd9289c",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/tall_narrow.stl",
+        "optional": false
+      },
+      {
+        "id": "smoke_variant_mismatch:petg:track6c",
+        "fixture": "flat_plaque",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "0c4bb5142af863ccd69a9a46bf43f3cd6d8635a947e4e1ca2d15036e28343fe2",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/fixtures/flat_plaque.stl",
+        "optional": false
+      }
+    ]
+  },
+  "f1_rejection_cases": {
+    "count": 20,
+    "cases": [
+      {
+        "id": "original_f1_engine_cluster:pla:track6c",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:pla:apms_automatic",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_automatic",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:pla:apms_standard",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_standard",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:pla:hybrid_7e1_no_history",
+        "fixture": "original_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:track6c",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:apms_automatic",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_automatic",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:apms_standard",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_standard",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:hybrid_7e1_no_history",
+        "fixture": "original_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "278be12ad1a4997166cab3408d20e0a1b675e0e0da9af54b67fcd41df06e7b2d",
+        "geometry_reference": "projects/saturn_v_180_petg/archive/failed/20261216T060140-421dafec-c680a553/exports/stl/f1_engine_cluster.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:track6c",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:apms_automatic",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_automatic",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:apms_standard",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_standard",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:hybrid_7e1_no_history",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:track6c",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:apms_automatic",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_automatic",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:apms_standard",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_standard",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:hybrid_7e1_no_history",
+        "fixture": "corrected_f1_engine_cluster",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "strict_support_free",
+        "expected_rejection": false,
+        "geometry_sha256": "0bda3ac6fb0681e68608e69d7972f9be96c597fda6c87272e070f2da089e8c3f",
+        "geometry_reference": "projects/saturn_v_180_petg/exports/stl/f1_engine_cluster_print.stl",
+        "optional": false
+      }
+    ]
+  },
+  "handle_regression_cases": {
+    "count": 25,
+    "cases": [
+      {
+        "id": "rel_contoured_handle:pla:track6c",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:pla:apms_automatic",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_automatic",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:pla:apms_standard",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_standard",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:pla:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:pla:hybrid_7e1_no_history",
+        "fixture": "rel_contoured_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:track6c",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:apms_automatic",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_automatic",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:apms_standard",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_standard",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg:hybrid_7e1_no_history",
+        "fixture": "rel_contoured_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:track6c",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:apms_automatic",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "apms_automatic",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:apms_standard",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "apms_standard",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:hybrid_7d3_reference",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel_contoured_handle:petg_hf:hybrid_7e1_no_history",
+        "fixture": "rel_contoured_handle",
+        "material": "petg_hf",
+        "profile": "Bambu PETG HF",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "2de352fe1986921ac36d0f1398e3f0db80298ed50683c2661a019c5bef1a4760",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/rel_contoured_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:track6c",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:apms_automatic",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_automatic",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:apms_standard",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "apms_standard",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:pla:hybrid_7e1_no_history",
+        "fixture": "rel7e_curved_handle",
+        "material": "pla",
+        "profile": "Bambu PLA Basic",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:track6c",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "track6c",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:apms_automatic",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_automatic",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:apms_standard",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "apms_standard",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:hybrid_7d3_reference",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7d3_reference",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      },
+      {
+        "id": "rel7e_curved_handle:petg:hybrid_7e1_no_history",
+        "fixture": "rel7e_curved_handle",
+        "material": "petg",
+        "profile": "Generic PETG",
+        "arm": "hybrid_7e1_no_history",
+        "policy": "automatic",
+        "expected_rejection": false,
+        "geometry_sha256": "ea2f830684ba26f0c676c1bc870a2a394e3f6c713b033cd74f04d7a84c59a598",
+        "geometry_reference": "reports/track7e3_full.full.work/geometry/release/rel7e_curved_handle.stl",
+        "optional": false
+      }
+    ]
+  },
+  "enumerated_counts": {
+    "smoke": 7,
+    "comparable": 43,
+    "historical_engine_jobs": 43,
+    "f1": 20,
+    "handle": 25,
+    "all_jobs": 222
+  },
+  "isolation": "Historical source must be loaded from the recorded revision in an isolated worktree."
 }
