@@ -45,6 +45,74 @@ def _read_settings(archive: zipfile.ZipFile) -> dict[str, str]:
     return found
 
 
+def _finite_positive(value: Any) -> bool:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return number == number and number > 0 and number != float("inf")
+
+
+def gcode_has_positive_extrusion(text: str) -> dict[str, Any]:
+    """Count actual positive extrusion moves. Comments are not toolpaths."""
+    e_absolute = True
+    position = 0.0
+    extrusion_moves = 0
+    retractions = 0
+    layers = 0
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith(";") and "CHANGE_LAYER" in stripped.upper().replace(" ", "_"):
+            layers += 1
+        line = raw.partition(";")[0].strip()
+        if not line:
+            continue
+        op = line.split(None, 1)[0].upper()
+        if op == "M82":
+            e_absolute = True
+            continue
+        if op == "M83":
+            e_absolute = False
+            continue
+        if op not in {"G0", "G1"}:
+            if op == "G92" and "E" in line.upper():
+                fields = {part[0].upper(): part[1:] for part in line.split()[1:] if part}
+                try:
+                    position = float(fields.get("E", position))
+                except ValueError:
+                    return {"ok": False, "reason": "malformed_g92", "extrusion_moves": extrusion_moves}
+            continue
+        fields = {}
+        for part in line.split()[1:]:
+            if part and part[0].upper() in "XYZEF":
+                fields[part[0].upper()] = part[1:]
+        if "E" not in fields:
+            continue
+        try:
+            e_val = float(fields["E"])
+        except ValueError:
+            return {"ok": False, "reason": "malformed_e", "extrusion_moves": extrusion_moves}
+        if e_val != e_val or e_val in {float("inf"), float("-inf")}:
+            return {"ok": False, "reason": "nonfinite_e", "extrusion_moves": extrusion_moves}
+        delta = e_val - position if e_absolute else e_val
+        if e_absolute:
+            position = e_val
+        else:
+            position += e_val
+        moving = any(axis in fields for axis in "XY")
+        if delta > 1e-7 and moving:
+            extrusion_moves += 1
+        elif delta < -1e-7:
+            retractions += 1
+    return {
+        "ok": extrusion_moves > 0,
+        "reason": None if extrusion_moves > 0 else "no_positive_extrusion",
+        "extrusion_moves": extrusion_moves,
+        "retractions": retractions,
+        "layers": layers,
+    }
+
+
 def inspect_sliced_3mf(path: Path) -> dict[str, Any]:
     target = Path(path)
     if not target.is_file():
@@ -82,18 +150,36 @@ def inspect_sliced_3mf(path: Path) -> dict[str, Any]:
                     filament_g = round(sum(weights), 3)
                 if supports:
                     support_used = any(supports)
-            extrusion = False
+            if prediction_s is not None and not _finite_positive(prediction_s):
+                return {"ok": False, "reason": "nonfinite_or_negative_duration", "path": str(target), "sha256": digest}
+            if filament_g is not None and not _finite_positive(filament_g):
+                return {"ok": False, "reason": "nonfinite_or_negative_filament", "path": str(target), "sha256": digest}
+            extrusion_moves = 0
             layers = 0
+            retractions = 0
             for gcode_name in gcode_files:
                 text = archive.read(gcode_name).decode("utf-8", errors="replace")
-                if "G1" in text and "E" in text:
-                    extrusion = True
-                layers += text.count("; CHANGE_LAYER")
+                parsed = gcode_has_positive_extrusion(text)
+                if parsed.get("reason") in {"malformed_g92", "malformed_e", "nonfinite_e"}:
+                    return {"ok": False, "reason": parsed["reason"], "path": str(target), "sha256": digest}
+                extrusion_moves += int(parsed.get("extrusion_moves") or 0)
+                retractions += int(parsed.get("retractions") or 0)
+                layers += int(parsed.get("layers") or 0)
             filament_id = settings.get("filament_settings_id") or settings.get("filament_ids") or ""
-            ok = prediction_s is not None and filament_g is not None and extrusion
+            if not settings.get("layer_height") or not filament_id:
+                return {
+                    "ok": False,
+                    "reason": "missing_profile_or_filament",
+                    "path": str(target),
+                    "sha256": digest,
+                    "filament_settings_id": filament_id,
+                }
+            ok = prediction_s is not None and filament_g is not None and extrusion_moves > 0
             return {
                 "ok": ok,
                 "reason": None if ok else "missing_duration_or_filament_or_toolpath",
+                "extrusion_moves": extrusion_moves,
+                "retractions": retractions,
                 "path": str(target),
                 "sha256": digest,
                 "duration_s": prediction_s,

@@ -1,11 +1,77 @@
 {
   "cases": {
+    "mixed_source_fingerprint": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "wrong_source_revision",
+      "findings": [
+        "wrong_source_revision:audit:separable:0"
+      ],
+      "control_findings": []
+    },
+    "mixed_protocol_fingerprint": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "wrong_protocol",
+      "findings": [
+        "wrong_protocol:audit:separable:0"
+      ],
+      "control_findings": []
+    },
+    "mixed_campaign_identity": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "wrong_campaign",
+      "findings": [
+        "wrong_campaign:audit:separable:0"
+      ],
+      "control_findings": []
+    },
+    "mixed_dataset_kind": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "wrong_dataset",
+      "findings": [
+        "wrong_dataset:audit:separable:0"
+      ],
+      "control_findings": []
+    },
+    "mixed_quantity": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "incorrect_quantity",
+      "findings": [
+        "incorrect_quantity:audit:separable:0",
+        "incorrect_quantity:audit:separable:0:PAIRWISE",
+        "incorrect_quantity:audit:separable:0:HYBRID_CURRENT"
+      ],
+      "control_findings": []
+    },
+    "engine_row_quantity": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "incorrect_quantity",
+      "findings": [
+        "incorrect_quantity:audit:separable:0:PAIRWISE"
+      ],
+      "control_findings": []
+    },
+    "missing_evaluated_outcome": {
+      "control_passed": true,
+      "detected": true,
+      "expected_reason": "missing_evaluated_outcome",
+      "findings": [
+        "missing_evaluated_outcome:audit:separable:0:PAIRWISE"
+      ],
+      "control_findings": []
+    },
     "unevaluated_selection": {
       "control_passed": true,
       "detected": true,
       "expected_reason": "unevaluated_selection",
       "findings": [
         "unevaluated_selection:audit:separable:0:PAIRWISE",
+        "missing_evaluated_outcome:audit:separable:0:PAIRWISE",
         "selected_not_evaluated"
       ],
       "control_findings": []
@@ -46,7 +112,8 @@
         "net_savings_mismatch:NOT_REGISTERED",
         "mean_expense_mismatch:PAIRWISE",
         "engine_denominator_mismatch:PAIRWISE",
-        "net_savings_mismatch:PAIRWISE"
+        "net_savings_mismatch:PAIRWISE",
+        "engine_set_mismatch:audit:separable:0"
       ],
       "control_findings": []
     },
@@ -96,7 +163,15 @@
       "detected": true,
       "expected_reason": "incorrect_quantity",
       "findings": [
-        "incorrect_quantity"
+        "incorrect_quantity:audit:separable:0",
+        "incorrect_quantity:audit:separable:0:PAIRWISE",
+        "incorrect_quantity:audit:separable:0:HYBRID_CURRENT",
+        "incorrect_quantity:audit:mixed:1",
+        "incorrect_quantity:audit:mixed:1:PAIRWISE",
+        "incorrect_quantity:audit:mixed:1:HYBRID_CURRENT",
+        "incorrect_quantity:audit:quality:2",
+        "incorrect_quantity:audit:quality:2:PAIRWISE",
+        "incorrect_quantity:audit:quality:2:HYBRID_CURRENT"
       ],
       "control_findings": []
     },
@@ -108,7 +183,8 @@
         "engine_coverage_mismatch:audit:separable:0",
         "mean_expense_mismatch:HYBRID_CURRENT",
         "engine_denominator_mismatch:HYBRID_CURRENT",
-        "net_savings_mismatch:HYBRID_CURRENT"
+        "net_savings_mismatch:HYBRID_CURRENT",
+        "engine_set_mismatch:audit:separable:0"
       ],
       "control_findings": []
     },
@@ -165,7 +241,10 @@
         "engine_set_mismatch",
         "mean_regret_mismatch:HYBRID_CURRENT",
         "gross_savings_mismatch:HYBRID_CURRENT",
-        "net_savings_mismatch:HYBRID_CURRENT"
+        "net_savings_mismatch:HYBRID_CURRENT",
+        "engine_set_mismatch:audit:separable:0",
+        "engine_set_mismatch:audit:mixed:1",
+        "engine_set_mismatch:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -174,7 +253,9 @@
       "detected": true,
       "expected_reason": "wrong_campaign",
       "findings": [
-        "wrong_campaign"
+        "wrong_campaign:audit:separable:0",
+        "wrong_campaign:audit:mixed:1",
+        "wrong_campaign:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -183,7 +264,9 @@
       "detected": true,
       "expected_reason": "wrong_dataset",
       "findings": [
-        "wrong_dataset"
+        "wrong_dataset:audit:separable:0",
+        "wrong_dataset:audit:mixed:1",
+        "wrong_dataset:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -201,7 +284,9 @@
       "detected": true,
       "expected_reason": "wrong_source_revision",
       "findings": [
-        "wrong_source_revision"
+        "wrong_source_revision:audit:separable:0",
+        "wrong_source_revision:audit:mixed:1",
+        "wrong_source_revision:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -210,7 +295,9 @@
       "detected": true,
       "expected_reason": "wrong_protocol",
       "findings": [
-        "wrong_protocol"
+        "wrong_protocol:audit:separable:0",
+        "wrong_protocol:audit:mixed:1",
+        "wrong_protocol:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -301,7 +388,8 @@
       "detected": true,
       "expected_reason": "incompatible_checkpoint",
       "findings": [
-        "incompatible_checkpoint:audit:separable:0"
+        "incompatible_checkpoint:audit:separable:0",
+        "wrong_campaign:audit:separable:0"
       ],
       "control_findings": []
     },
@@ -310,7 +398,9 @@
       "detected": true,
       "expected_reason": "wrong_dataset",
       "findings": [
-        "wrong_dataset"
+        "wrong_dataset:audit:separable:0",
+        "wrong_dataset:audit:mixed:1",
+        "wrong_dataset:audit:quality:2"
       ],
       "control_findings": []
     },
@@ -343,6 +433,13 @@
     }
   },
   "detected": {
+    "mixed_source_fingerprint": true,
+    "mixed_protocol_fingerprint": true,
+    "mixed_campaign_identity": true,
+    "mixed_dataset_kind": true,
+    "mixed_quantity": true,
+    "engine_row_quantity": true,
+    "missing_evaluated_outcome": true,
     "unevaluated_selection": true,
     "infeasible_winner": true,
     "altered_candidate_identity": true,
@@ -376,7 +473,7 @@
     "altered_evaluation_count": true,
     "gross_reported_as_net": true
   },
-  "n_cases": 32,
+  "n_cases": 39,
   "all_detected": true,
   "surviving": []
 }

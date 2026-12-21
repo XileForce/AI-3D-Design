@@ -1,0 +1,1593 @@
+[
+  {
+    "case_id": "corrected_f1_engine_cluster:petg",
+    "baseline_duration_s": 926.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 926.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 926.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 925.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 925.0,
+    "hier_duration_s": 815.0
+  },
+  {
+    "case_id": "corrected_f1_engine_cluster:pla",
+    "baseline_duration_s": 628.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 628.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 627.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 628.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 627.0,
+    "hier_duration_s": 580.0
+  },
+  {
+    "case_id": "decorative_relief_panel:petg",
+    "baseline_duration_s": 1603.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1603.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1541.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1534.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1534.0,
+    "hier_duration_s": 1534.0
+  },
+  {
+    "case_id": "decorative_relief_panel:pla",
+    "baseline_duration_s": 1369.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1369.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1276.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1271.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1271.0,
+    "hier_duration_s": 1271.0
+  },
+  {
+    "case_id": "dragon:petg",
+    "baseline_duration_s": 35357.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 35357.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 24277.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 24530.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 24277.0,
+    "hier_duration_s": 24277.0
+  },
+  {
+    "case_id": "dragon:pla",
+    "baseline_duration_s": 32846.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 32846.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 17328.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 17493.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 17328.0,
+    "hier_duration_s": 17328.0
+  },
+  {
+    "case_id": "flat_plaque:petg",
+    "baseline_duration_s": 1502.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1502.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1451.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1448.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1448.0,
+    "hier_duration_s": 1448.0
+  },
+  {
+    "case_id": "flat_plaque:pla",
+    "baseline_duration_s": 1313.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1313.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1231.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1235.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1231.0,
+    "hier_duration_s": 1231.0
+  },
+  {
+    "case_id": "hinged_retaining_clip:petg",
+    "baseline_duration_s": 1486.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1486.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1491.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1488.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 0,
+    "winner_pattern": "gyroid",
+    "winner_duration_s": 1486.0,
+    "hier_duration_s": 1303.0
+  },
+  {
+    "case_id": "hinged_retaining_clip:pla",
+    "baseline_duration_s": 929.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 929.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 921.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 920.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 920.0,
+    "hier_duration_s": 859.0
+  },
+  {
+    "case_id": "multi_part_assembly:petg",
+    "baseline_duration_s": 1347.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1347.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1284.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1278.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1278.0,
+    "hier_duration_s": 1262.0
+  },
+  {
+    "case_id": "multi_part_assembly:pla",
+    "baseline_duration_s": 1185.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1185.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1078.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1082.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1078.0,
+    "hier_duration_s": 1078.0
+  },
+  {
+    "case_id": "original_f1_engine_cluster:petg",
+    "baseline_duration_s": null,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": null,
+    "winner_pattern": null,
+    "winner_duration_s": null,
+    "hier_duration_s": null
+  },
+  {
+    "case_id": "original_f1_engine_cluster:pla",
+    "baseline_duration_s": null,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "REJECTED",
+        "duration_s": null,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": null,
+    "winner_pattern": null,
+    "winner_duration_s": null,
+    "hier_duration_s": null
+  },
+  {
+    "case_id": "overhang:petg",
+    "baseline_duration_s": 1733.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1733.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1678.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1686.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1678.0,
+    "hier_duration_s": 1678.0
+  },
+  {
+    "case_id": "overhang:pla",
+    "baseline_duration_s": 1374.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1374.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1295.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1302.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1295.0,
+    "hier_duration_s": 1295.0
+  },
+  {
+    "case_id": "precision_sliding_cover:petg",
+    "baseline_duration_s": 1645.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1645.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1604.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1581.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1581.0,
+    "hier_duration_s": 1581.0
+  },
+  {
+    "case_id": "precision_sliding_cover:pla",
+    "baseline_duration_s": 1406.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1406.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1323.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1314.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1314.0,
+    "hier_duration_s": 1311.0
+  },
+  {
+    "case_id": "rel7e_angled_vent:petg",
+    "baseline_duration_s": 3797.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3797.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2890.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2850.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2850.0,
+    "hier_duration_s": 2850.0
+  },
+  {
+    "case_id": "rel7e_angled_vent:pla",
+    "baseline_duration_s": 3390.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3390.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2066.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1983.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1983.0,
+    "hier_duration_s": 1983.0
+  },
+  {
+    "case_id": "rel7e_cable_organizer:petg",
+    "baseline_duration_s": 1694.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1694.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1606.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1596.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1596.0,
+    "hier_duration_s": 1522.0
+  },
+  {
+    "case_id": "rel7e_cable_organizer:pla",
+    "baseline_duration_s": 1336.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1336.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1048.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1049.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1048.0,
+    "hier_duration_s": 1048.0
+  },
+  {
+    "case_id": "rel7e_curved_grip:petg",
+    "baseline_duration_s": 6067.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 6067.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 6025.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 6017.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 6017.0,
+    "hier_duration_s": 5121.0
+  },
+  {
+    "case_id": "rel7e_curved_grip:pla",
+    "baseline_duration_s": 3279.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3279.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2789.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2808.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 2789.0,
+    "hier_duration_s": 2671.0
+  },
+  {
+    "case_id": "rel7e_curved_handle:petg",
+    "baseline_duration_s": 2773.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2773.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2425.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2380.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2380.0,
+    "hier_duration_s": 2380.0
+  },
+  {
+    "case_id": "rel7e_curved_handle:pla",
+    "baseline_duration_s": 2461.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2461.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1925.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1908.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1908.0,
+    "hier_duration_s": 1908.0
+  },
+  {
+    "case_id": "rel7e_instrument_case:petg",
+    "baseline_duration_s": 2456.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2456.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2445.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2444.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2444.0,
+    "hier_duration_s": 2191.0
+  },
+  {
+    "case_id": "rel7e_instrument_case:pla",
+    "baseline_duration_s": 1409.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1409.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1388.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1388.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1388.0,
+    "hier_duration_s": 1269.0
+  },
+  {
+    "case_id": "rel7e_recessed_panel:petg",
+    "baseline_duration_s": 2549.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2549.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2060.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2027.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2027.0,
+    "hier_duration_s": 2027.0
+  },
+  {
+    "case_id": "rel7e_recessed_panel:pla",
+    "baseline_duration_s": 2296.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2296.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1592.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1565.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1565.0,
+    "hier_duration_s": 1565.0
+  },
+  {
+    "case_id": "rel7e_ribbed_enclosure:petg",
+    "baseline_duration_s": 4273.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 4273.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 3109.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 3058.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 3058.0,
+    "hier_duration_s": 3058.0
+  },
+  {
+    "case_id": "rel7e_ribbed_enclosure:pla",
+    "baseline_duration_s": 3876.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3876.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2257.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2166.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2166.0,
+    "hier_duration_s": 2166.0
+  },
+  {
+    "case_id": "rel7e_sloped_adapter:petg",
+    "baseline_duration_s": 2111.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 2111.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2048.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2029.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2029.0,
+    "hier_duration_s": 1842.0
+  },
+  {
+    "case_id": "rel7e_sloped_adapter:pla",
+    "baseline_duration_s": 1552.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1552.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1189.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1181.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1181.0,
+    "hier_duration_s": 1181.0
+  },
+  {
+    "case_id": "rel7e_stepped_foot:petg",
+    "baseline_duration_s": 1758.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1758.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1701.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1722.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1701.0,
+    "hier_duration_s": 1561.0
+  },
+  {
+    "case_id": "rel7e_stepped_foot:pla",
+    "baseline_duration_s": 1357.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1357.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1065.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1094.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1065.0,
+    "hier_duration_s": 1065.0
+  },
+  {
+    "case_id": "rel7e_storage_divider:petg",
+    "baseline_duration_s": 3699.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3699.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 3047.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2986.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2986.0,
+    "hier_duration_s": 2986.0
+  },
+  {
+    "case_id": "rel7e_storage_divider:pla",
+    "baseline_duration_s": 3284.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3284.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 2360.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 2316.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 2316.0,
+    "hier_duration_s": 2316.0
+  },
+  {
+    "case_id": "rel_contoured_handle:petg",
+    "baseline_duration_s": 1688.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1688.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1596.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1579.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1579.0,
+    "hier_duration_s": 1538.0
+  },
+  {
+    "case_id": "rel_contoured_handle:petg_hf",
+    "baseline_duration_s": 1555.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1555.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1439.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1414.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 10,
+    "winner_pattern": "grid",
+    "winner_duration_s": 1414.0,
+    "hier_duration_s": 1414.0
+  },
+  {
+    "case_id": "rel_contoured_handle:pla",
+    "baseline_duration_s": 1332.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 1332.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 1115.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 1116.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 1115.0,
+    "hier_duration_s": 1115.0
+  },
+  {
+    "case_id": "saturn_v_rocket_body:petg",
+    "baseline_duration_s": 7907.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 7907.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 7984.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 8123.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 0,
+    "winner_pattern": "gyroid",
+    "winner_duration_s": 7907.0,
+    "hier_duration_s": 5739.0
+  },
+  {
+    "case_id": "saturn_v_rocket_body:pla",
+    "baseline_duration_s": 3970.0,
+    "candidates": [
+      {
+        "index": 0,
+        "status": "SUCCEEDED",
+        "duration_s": 3970.0,
+        "infill_pattern": "gyroid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 3,
+        "status": "SUCCEEDED",
+        "duration_s": 3946.0,
+        "infill_pattern": "cubic",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      },
+      {
+        "index": 10,
+        "status": "SUCCEEDED",
+        "duration_s": 3950.0,
+        "infill_pattern": "grid",
+        "layer_height_mm": 0.2,
+        "wall_loops": 3,
+        "infill_density_pct": 15
+      }
+    ],
+    "winner_index": 3,
+    "winner_pattern": "cubic",
+    "winner_duration_s": 3946.0,
+    "hier_duration_s": 3267.0
+  }
+]

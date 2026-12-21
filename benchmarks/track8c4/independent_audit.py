@@ -40,6 +40,7 @@ def audit_execution(report: dict[str, Any]) -> dict[str, Any]:
     blocked = 0
     reconstructed = []
     seen_ids = []
+    from benchmarks.track8c4.inspect_3mf import inspect_sliced_3mf
     for job in jobs:
         job_id = job.get("job_id")
         seen_ids.append(job_id)
@@ -51,24 +52,29 @@ def audit_execution(report: dict[str, Any]) -> dict[str, Any]:
                 findings.append(f"missing_artifact:{job_id}")
                 continue
             path = Path(artifact)
-            inspection = inspect_artifact(path)
             if backend == "REAL_BAMBU_STUDIO":
                 if path.suffix.lower() != ".3mf":
                     findings.append(f"real_artifact_not_3mf:{job_id}")
+                    continue
                 if job.get("backend") != "REAL_BAMBU_STUDIO":
                     findings.append(f"backend_mismatch:{job_id}")
                 if job.get("material") and report.get("expected_material") and job.get("material") != report.get("expected_material"):
                     findings.append(f"material_mismatch:{job_id}")
                 if job.get("engine_id") and job.get("expected_engine_id") and job.get("engine_id") != job.get("expected_engine_id"):
                     findings.append(f"engine_mismatch:{job_id}")
-                nested = _stats_from_receipt(job)
-                if nested.get("prediction_seconds") is None or nested.get("filament_grams") is None:
-                    findings.append(f"missing_nested_stats:{job_id}")
                 if not path.exists():
                     findings.append(f"missing_artifact:{job_id}")
-                elif job.get("artifact_sha256") and sha256_file(path) != job.get("artifact_sha256"):
+                    continue
+                inspection = inspect_sliced_3mf(path)
+                if not inspection.get("ok"):
+                    findings.append(f"artifact_inspection_failed:{job_id}:{inspection.get('reason')}")
+                if job.get("artifact_sha256") and inspection.get("sha256") != job.get("artifact_sha256"):
                     findings.append(f"checksum_mismatch:{job_id}")
+                if job.get("duration_s") is not None and inspection.get("duration_s") != job.get("duration_s"):
+                    findings.append(f"duration_mismatch:{job_id}")
+                reconstructed.append(inspection)
             else:
+                inspection = inspect_artifact(path)
                 if not inspection["ok"]:
                     findings.append(f"artifact_inspection_failed:{job_id}")
                 if job.get("artifact_sha256") and inspection.get("sha256") != job.get("artifact_sha256"):
@@ -77,7 +83,7 @@ def audit_execution(report: dict[str, Any]) -> dict[str, Any]:
                     findings.append(f"duration_mismatch:{job_id}")
                 if inspection.get("filament_g") != job.get("filament_g"):
                     findings.append(f"filament_mismatch:{job_id}")
-            reconstructed.append(inspection)
+                reconstructed.append(inspection)
         elif status in {"DEPENDENCY_UNAVAILABLE", "BLOCKED"}:
             blocked += 1
         elif status in {None, ""}:

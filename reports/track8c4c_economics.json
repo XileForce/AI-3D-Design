@@ -1,0 +1,126 @@
+{
+  "arms": {
+    "TRACK6C_BASELINE@1": {
+      "logical_evaluations": 43,
+      "cache_hits": 9,
+      "uncached": 34,
+      "successes": 41,
+      "rejections": 2,
+      "failures": 0,
+      "cold_start_s": 199.90873720002128,
+      "warm_observed_s": 223.37945550004952,
+      "unique_configurations": 5
+    },
+    "APMS_STANDARD@8": {
+      "logical_evaluations": 283,
+      "cache_hits": 36,
+      "uncached": 247,
+      "successes": 281,
+      "rejections": 2,
+      "failures": 0,
+      "cold_start_s": 1078.3573140999215,
+      "warm_observed_s": 1155.3567450999544,
+      "unique_configurations": 34
+    },
+    "HYBRID_CURRENT@8": {
+      "logical_evaluations": 83,
+      "cache_hits": 81,
+      "uncached": 2,
+      "successes": 81,
+      "rejections": 2,
+      "failures": 0,
+      "cold_start_s": 0.044697900011669844,
+      "warm_observed_s": 348.8220352000062,
+      "unique_configurations": 9
+    },
+    "PAIRWISE@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 70,
+      "uncached": 274,
+      "successes": 327,
+      "rejections": 16,
+      "failures": 1,
+      "cold_start_s": 2614.574555200292,
+      "warm_observed_s": 2921.1608686003165,
+      "unique_configurations": 40
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE@3": {
+      "logical_evaluations": 129,
+      "cache_hits": 85,
+      "uncached": 44,
+      "successes": 123,
+      "rejections": 6,
+      "failures": 0,
+      "cold_start_s": 216.4967649999744,
+      "warm_observed_s": 696.7076439000812,
+      "unique_configurations": 15
+    },
+    "COST_AWARE_HIERARCHICAL_PAIRWISE@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 289,
+      "uncached": 55,
+      "successes": 328,
+      "rejections": 16,
+      "failures": 0,
+      "cold_start_s": 197.77696120004111,
+      "warm_observed_s": 1520.929204600252,
+      "unique_configurations": 40
+    },
+    "MOSAIC_EXPERIMENTAL@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 260,
+      "uncached": 84,
+      "successes": 328,
+      "rejections": 16,
+      "failures": 0,
+      "cold_start_s": 357.2507934000605,
+      "warm_observed_s": 1526.2486026002443,
+      "unique_configurations": 48
+    },
+    "GEOMETRY_WEIGHTED_MAXIMIN@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 328,
+      "uncached": 16,
+      "successes": 328,
+      "rejections": 16,
+      "failures": 0,
+      "cold_start_s": 0.37900190000073053,
+      "warm_observed_s": 1583.7892981001933,
+      "unique_configurations": 40
+    },
+    "HIERARCHICAL_PAIRWISE@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 328,
+      "uncached": 16,
+      "successes": 328,
+      "rejections": 16,
+      "failures": 0,
+      "cold_start_s": 0.36792489999788813,
+      "warm_observed_s": 1577.7889278002986,
+      "unique_configurations": 40
+    },
+    "AMS_ADAPTIVE@8": {
+      "logical_evaluations": 344,
+      "cache_hits": 293,
+      "uncached": 51,
+      "successes": 328,
+      "rejections": 16,
+      "failures": 0,
+      "cold_start_s": 207.70977590007533,
+      "warm_observed_s": 1764.250047000256,
+      "unique_configurations": 50
+    }
+  },
+  "failed_attempts": [
+    {
+      "case_id": "rel_contoured_handle:petg_hf",
+      "arm": "PAIRWISE@8",
+      "index": 8,
+      "elapsed_s": 1332.3013309999951,
+      "status": "FAILED_SUBPROCESS"
+    }
+  ],
+  "campaign_cache_hits": 1779,
+  "campaign_invocations": 823,
+  "physical_evidence": false
+}

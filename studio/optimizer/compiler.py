@@ -145,6 +145,11 @@ def compile_configuration(baseline: dict[str, Any], assignment: dict[str, Any] |
         assignment.pop(key, None)
     config["family"] = assignment.get("family") or config.get("family") or "baseline"
     config["name"] = assignment.get("name") or config.get("name") or "baseline"
+    for meta in ("stage", "reason", "parent", "interaction_order_stage"):
+        if assignment.get(meta) is not None:
+            config[meta] = assignment.get(meta)
+        elif config.get(meta) is None and baseline.get(meta) is not None:
+            config[meta] = baseline.get(meta)
     _sync_process(config)
     config["configuration_fingerprint"] = configuration_fingerprint(config)
     config["shell_thickness_mm"] = {

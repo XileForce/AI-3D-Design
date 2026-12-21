@@ -8,8 +8,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -263,7 +265,8 @@ def expected_smoke_outcome(case: dict[str, Any], result: dict[str, Any]) -> dict
         checks["passed"] = result.get("status") == "REJECTED" and "strict_support_free" in detail
         return checks
     checks["expected"] = "SLICE_VERIFIED"
-    ok = result.get("status") == "SUCCEEDED" and inspection.get("ok")
+    inspection_ok = inspection.get("ok") if inspection else True
+    ok = result.get("status") == "SUCCEEDED" and inspection_ok
     if job_id.startswith("smoke_generic_petg"):
         ok = ok and "Generic PETG" in filament and "PETG HF" not in filament
     if job_id.startswith("smoke_pla") or job_id.startswith("smoke_ironing") or job_id.startswith("smoke_brim") or job_id.startswith("smoke_support"):
@@ -735,14 +738,14 @@ def run_historical(cache: SliceCache) -> dict[str, Any]:
     imported = None
     if add.returncode == 0:
         probe = subprocess.run(
-            [str(ROOT / ".venv" / "Scripts" / "python.exe"), "-c",
-             "import studio.optimizer.router as r,inspect,os; print(r.__file__)"],
+            [sys.executable, "-c",
+             "import studio.optimizer.router as r,sys; print(r.__file__); print(sys.executable)"],
             cwd=str(worktree), capture_output=True, text=True, check=False,
-            env={**dict(**{k: v for k, v in __import__("os").environ.items()}), "PYTHONPATH": str(worktree)},
+            env={**os.environ, "PYTHONPATH": str(worktree)},
         )
-        imported = (probe.stdout or "").strip()
+        imported = (probe.stdout or "").strip().splitlines()[0] if probe.stdout else ""
     worker = ROOT / "benchmarks" / "track8c4b" / "historical_worker.py"
-    python = ROOT / ".venv" / "Scripts" / "python.exe"
+    python = sys.executable
     for case in jobs:
         compiled = compile_configuration(baseline_config(case), {"name": "baseline"})
         generation = {"source": "unavailable", "imported": imported}

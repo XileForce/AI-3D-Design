@@ -1,0 +1,35 @@
+{
+  "policy": {
+    "candidates": [
+      "gyroid",
+      "cubic",
+      "grid"
+    ],
+    "skipped": false,
+    "reason": null
+  },
+  "replay": {
+    "usable_cases": 41,
+    "improved": 39,
+    "tied": 2,
+    "pattern_wins": {
+      "grid": 25,
+      "cubic": 14,
+      "gyroid": 2
+    },
+    "median_gross_s": 98.0,
+    "ties_old_comparable": 25,
+    "old_comparable": 25,
+    "recovered_gross_s": 38789.0,
+    "hierarchical_gross_s": 43884.0,
+    "recovery_ratio": 0.8838984595752438,
+    "recovery_ratio_excluding_dragon": 0.7052528057387482,
+    "retrospective_subset": true,
+    "timed_three_trial_execution": false
+  },
+  "production_engine": "track6c",
+  "promotion": false,
+  "claim": "retrospective_three_candidate_replay",
+  "infill_only_claim": false,
+  "note": "Settings other than infill were not independently re-verified on every 3MF in this retrospective pass."
+}

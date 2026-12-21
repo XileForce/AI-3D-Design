@@ -10,6 +10,7 @@ Verifies, with real subprocess evidence on the host platform:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import platform
 import re
@@ -17,6 +18,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports" / "track8c3_platform_compatibility.json"
@@ -76,23 +78,120 @@ def _registry_graceful_check() -> dict:
     }
 
 
+SCAN_ROOTS = (
+    "benchmarks/track8c2",
+    "benchmarks/track8c3",
+    "benchmarks/track8c3b",
+    "benchmarks/track8c3c",
+    "benchmarks/track8c4",
+    "benchmarks/track8c4b",
+    "benchmarks/track8c4c",
+)
+_INTERPRETER_RE = re.compile(r"(?:\.venv)|(?:python\.exe)|(?:Scripts[/\\\\]python)", re.I)
+_SUBPROCESS_FUNCS = {"run", "Popen", "call", "check_call", "check_output"}
+
+
+def _joined_string(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for value in node.values:
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                parts.append(value.value)
+            else:
+                return None
+        return "".join(parts)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = _joined_string(node.left)
+        right = _joined_string(node.right)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
+def _call_name(node: ast.Call) -> str:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return ""
+
+
+def audit_source_for_interpreter_paths(source: str, *, filename: str = "<mem>") -> list[dict[str, Any]]:
+    """Flag executable interpreter paths. Docstrings and inert records are ignored."""
+    import ast
+
+    findings: list[dict[str, Any]] = []
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        return [{"file": filename, "line": exc.lineno or 0, "text": f"syntax_error:{exc.msg}", "kind": "syntax_error"}]
+
+    assigned: dict[str, tuple[int, str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            value = _joined_string(node.value)
+            if value and _INTERPRETER_RE.search(value):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        assigned[target.id] = (node.lineno, value)
+        if isinstance(node, ast.Call) and _call_name(node) in _SUBPROCESS_FUNCS:
+            blobs: list[tuple[int, str]] = []
+            for arg in list(node.args) + [kw.value for kw in node.keywords]:
+                text = _joined_string(arg)
+                if text:
+                    blobs.append((getattr(arg, "lineno", node.lineno), text))
+                elif isinstance(arg, (ast.List, ast.Tuple)):
+                    for elt in arg.elts:
+                        piece = _joined_string(elt)
+                        if piece:
+                            blobs.append((getattr(elt, "lineno", node.lineno), piece))
+                        elif isinstance(elt, ast.Name) and elt.id in assigned:
+                            blobs.append((elt.lineno, assigned[elt.id][1]))
+                        elif isinstance(elt, ast.Call) and isinstance(elt.func, ast.Name) and elt.func.id == "str" and elt.args:
+                            inner = elt.args[0]
+                            if isinstance(inner, ast.Name) and inner.id in assigned:
+                                blobs.append((elt.lineno, assigned[inner.id][1]))
+                            piece = _joined_string(inner)
+                            if piece:
+                                blobs.append((getattr(inner, "lineno", node.lineno), piece))
+                elif isinstance(arg, ast.Name) and arg.id in assigned:
+                    blobs.append((arg.lineno, assigned[arg.id][1]))
+            for lineno, text in blobs:
+                if _INTERPRETER_RE.search(text) and "sys.executable" not in text:
+                    findings.append({
+                        "file": filename,
+                        "line": lineno,
+                        "text": text[:160],
+                        "kind": "executable_interpreter_path",
+                    })
+    return findings
+
+
 def _portable_interpreter_audit() -> dict:
-    """Scan benchmark entry points for hardcoded platform interpreter paths."""
+    """Scan benchmark entry points for executable hardcoded interpreter paths."""
+    import ast  # noqa: F401  used by audit_source_for_interpreter_paths
     findings = []
-    pattern = re.compile(r"\.venv|python\.exe|Scripts[/\\\\]python")
-    for base in (ROOT / "benchmarks" / "track8c2", ROOT / "benchmarks" / "track8c3"):
-        for path in sorted(base.glob("*.py")):
+    for rel in SCAN_ROOTS:
+        base = ROOT / rel
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*.py")):
             if path.resolve() == Path(__file__).resolve():
-                continue  # this file legitimately contains the detection pattern
-            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if pattern.search(line) and not line.strip().startswith("#"):
-                    findings.append({"file": str(path.relative_to(ROOT)), "line": lineno, "text": line.strip()[:160]})
+                continue
+            source = path.read_text(encoding="utf-8")
+            for row in audit_source_for_interpreter_paths(source, filename=str(path.relative_to(ROOT)).replace("\\", "/")):
+                findings.append(row)
+                print(f"INTERPRETER_PATH {row['file']}:{row['line']}: {row['text']}")
     mutation = ROOT / "benchmarks" / "track8c2" / "verifier_mutation_testing.py"
     uses_sys_executable = "PYTHON = Path(sys.executable)" in mutation.read_text(encoding="utf-8")
     return {
         "verifier_mutation_testing_uses_sys_executable": uses_sys_executable,
         "hardcoded_windows_interpreter_references": findings,
         "clean": uses_sys_executable and not findings,
+        "scan_roots": list(SCAN_ROOTS),
     }
 
 

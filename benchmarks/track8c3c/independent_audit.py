@@ -269,10 +269,19 @@ def compare_to_report(reconstructed: dict[str, Any], report: dict[str, Any], *, 
             if report.get("protocol_fingerprint") and instance.get("protocol_fingerprint") != report.get("protocol_fingerprint"):
                 findings.append(f"wrong_protocol:{job}")
             scheduled = instance.get("scheduled_quantity", report.get("quantity"))
+            if instance.get("quantity") is None:
+                findings.append(f"missing_quantity:{job}")
             if report.get("quantity") is not None and instance.get("quantity") != report.get("quantity"):
                 findings.append(f"incorrect_quantity:{job}")
             if scheduled is not None and instance.get("quantity") != scheduled and report.get("quantity") is None:
                 findings.append(f"incorrect_quantity:{job}")
+            for row in instance.get("rows") or []:
+                if row.get("quantity") is None:
+                    continue
+                if instance.get("quantity") is not None and row.get("quantity") != instance.get("quantity"):
+                    findings.append(f"incorrect_quantity:{job}:{row.get('engine_id')}")
+                if scheduled is not None and row.get("quantity") != scheduled:
+                    findings.append(f"incorrect_quantity:{job}:{row.get('engine_id')}")
             row_engines = [row.get("engine_id") for row in instance.get("rows") or []]
             if expected_engines and set(row_engines) != expected_engines:
                 findings.append(f"engine_set_mismatch:{job}")
@@ -444,6 +453,10 @@ def run_mutation_suite() -> dict[str, Any]:
     def mixed_quantity(instances, report):
         instances[0]["quantity"] = 25
     mutate_row(mixed_quantity, "incorrect_quantity", "mixed_quantity")
+
+    def engine_row_quantity(instances, report):
+        instances[0]["rows"][0]["quantity"] = 25
+    mutate_row(engine_row_quantity, "incorrect_quantity", "engine_row_quantity")
 
     def missing_outcome(instances, report):
         selected = instances[0]["rows"][0]["selected_candidate_id"]
