@@ -1,0 +1,660 @@
+{
+  "run_id": "pilot-01",
+  "status": "COMPLETED",
+  "backend": "REAL_BAMBU_STUDIO",
+  "cases": [
+    {
+      "case_id": "pilot_box_short:pla:pilot",
+      "geometry_sha256": "119b57d2ba7c65bcb8fbd5785ccba1c0bd2e946970e66b5a8fc2393a2a14e39d",
+      "material": "pla",
+      "baseline_duration_s": 656.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 616.0,
+          "elapsed_s": 1.0357121999986703,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 616.0,
+          "elapsed_s": 1.0357121999986703,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 656.0,
+            "elapsed_s": 3.781124999994063,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 619.0,
+            "elapsed_s": 1.0907203999959165,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 616.0,
+            "elapsed_s": 1.0357121999986703,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 40.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_box_short:petg:pilot",
+      "geometry_sha256": "119b57d2ba7c65bcb8fbd5785ccba1c0bd2e946970e66b5a8fc2393a2a14e39d",
+      "material": "petg",
+      "baseline_duration_s": 899.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 894.0,
+          "elapsed_s": 1.0031993000011425,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 894.0,
+          "elapsed_s": 1.0031993000011425,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 899.0,
+            "elapsed_s": 1.2298627999989549,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 897.0,
+            "elapsed_s": 1.0712477000051877,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 894.0,
+            "elapsed_s": 1.0031993000011425,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 5.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_box_long:pla:pilot",
+      "geometry_sha256": "f1361f6f9cafc4f6a512a66b9e041c0863987fb485916f3d6f328f452e8f6480",
+      "material": "pla",
+      "baseline_duration_s": 2742.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 2096.0,
+          "elapsed_s": 1.6290709000022616,
+          "cache_hit": false,
+          "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+        },
+        "fastest_observed": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 2096.0,
+          "elapsed_s": 1.6290709000022616,
+          "cache_hit": false,
+          "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 2742.0,
+            "elapsed_s": 2.733354700001655,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 2096.0,
+            "elapsed_s": 1.6290709000022616,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 2099.0,
+            "elapsed_s": 1.4367592000053264,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "cubic"
+      },
+      "gross_seconds_saved": 646.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_box_long:petg:pilot",
+      "geometry_sha256": "f1361f6f9cafc4f6a512a66b9e041c0863987fb485916f3d6f328f452e8f6480",
+      "material": "petg",
+      "baseline_duration_s": 4334.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 4272.0,
+          "elapsed_s": 1.8491042999958154,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 4272.0,
+          "elapsed_s": 1.8491042999958154,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 4334.0,
+            "elapsed_s": 3.2986219999875175,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 4293.0,
+            "elapsed_s": 1.9041327000013553,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 4272.0,
+            "elapsed_s": 1.8491042999958154,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 62.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_bracket:pla:pilot",
+      "geometry_sha256": "492d5b80019bef4769904e165e8350185fd4930313a728be4200e1290365d3f1",
+      "material": "pla",
+      "baseline_duration_s": 1107.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 966.0,
+          "elapsed_s": 1.246223199996166,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 966.0,
+          "elapsed_s": 1.246223199996166,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 1107.0,
+            "elapsed_s": 1.5825858000025619,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 998.0,
+            "elapsed_s": 1.2490795999910915,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 966.0,
+            "elapsed_s": 1.246223199996166,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 141.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_bracket:petg:pilot",
+      "geometry_sha256": "492d5b80019bef4769904e165e8350185fd4930313a728be4200e1290365d3f1",
+      "material": "petg",
+      "baseline_duration_s": 1803.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1770.0,
+          "elapsed_s": 1.316695500005153,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1770.0,
+          "elapsed_s": 1.316695500005153,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 1803.0,
+            "elapsed_s": 1.5601437000004807,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 1800.0,
+            "elapsed_s": 1.378174500001478,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 1770.0,
+            "elapsed_s": 1.316695500005153,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 33.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_overhang_control:pla:pilot",
+      "geometry_sha256": "ceef3bdb04512cd2fc5591575515769a9b30740e35c1747801f02481aea4fadf",
+      "material": "pla",
+      "baseline_duration_s": 761.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 728.0,
+          "elapsed_s": 1.1963073999941116,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 728.0,
+          "elapsed_s": 1.1963073999941116,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 761.0,
+            "elapsed_s": 1.3728796999930637,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 732.0,
+            "elapsed_s": 1.193855400008033,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 728.0,
+            "elapsed_s": 1.1963073999941116,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 33.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_overhang_control:petg:pilot",
+      "geometry_sha256": "ceef3bdb04512cd2fc5591575515769a9b30740e35c1747801f02481aea4fadf",
+      "material": "petg",
+      "baseline_duration_s": 1248.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1246.0,
+          "elapsed_s": 1.1697232000005897,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1246.0,
+          "elapsed_s": 1.1697232000005897,
+          "cache_hit": false,
+          "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 1248.0,
+            "elapsed_s": 1.301840500003891,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 1255.0,
+            "elapsed_s": 1.2113096000102814,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 1246.0,
+            "elapsed_s": 1.1697232000005897,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 2.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_plaque:pla:pilot",
+      "geometry_sha256": "3affaf8b5c6147447548c12e93d76db714c37417e12054bddad11cf8d4fb90f5",
+      "material": "pla",
+      "baseline_duration_s": 736.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 688.0,
+          "elapsed_s": 1.1722017000138294,
+          "cache_hit": false,
+          "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+        },
+        "fastest_observed": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 688.0,
+          "elapsed_s": 1.1722017000138294,
+          "cache_hit": false,
+          "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 736.0,
+            "elapsed_s": 1.2094248999928823,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 688.0,
+            "elapsed_s": 1.1722017000138294,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 688.0,
+            "elapsed_s": 1.1714865999965696,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "cubic"
+      },
+      "gross_seconds_saved": 48.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_plaque:petg:pilot",
+      "geometry_sha256": "3affaf8b5c6147447548c12e93d76db714c37417e12054bddad11cf8d4fb90f5",
+      "material": "petg",
+      "baseline_duration_s": 842.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 827.0,
+          "elapsed_s": 1.169769300002372,
+          "cache_hit": false,
+          "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+        },
+        "fastest_observed": {
+          "pattern": "cubic",
+          "status": "SUCCEEDED",
+          "duration_s": 827.0,
+          "elapsed_s": 1.169769300002372,
+          "cache_hit": false,
+          "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 842.0,
+            "elapsed_s": 1.211795199997141,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 827.0,
+            "elapsed_s": 1.169769300002372,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 827.0,
+            "elapsed_s": 1.1831125000026077,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "cubic"
+      },
+      "gross_seconds_saved": 15.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_cylinder:pla:pilot",
+      "geometry_sha256": "46371822c5eb4cf5f0d12761a46b2c32c0a793221ad1eab2a462fd2504cc6b93",
+      "material": "pla",
+      "baseline_duration_s": 1364.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1242.0,
+          "elapsed_s": 1.4043313000001945,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "fastest_observed": {
+          "pattern": "grid",
+          "status": "SUCCEEDED",
+          "duration_s": 1242.0,
+          "elapsed_s": 1.4043313000001945,
+          "cache_hit": false,
+          "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 1364.0,
+            "elapsed_s": 2.018145399997593,
+            "cache_hit": false,
+            "fingerprint": "adfb6224355dd3bfb985eb6d448b1b53727996fd39661b9e7248a0f51d57e64e"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 1246.0,
+            "elapsed_s": 1.6281633000035072,
+            "cache_hit": false,
+            "fingerprint": "39a8c5dcf47c292fdd3627d1f865bfeedbd4d7dbd04872b0d05f78f83299b827"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 1242.0,
+            "elapsed_s": 1.4043313000001945,
+            "cache_hit": false,
+            "fingerprint": "72f67c0878cba22782d4fc6a8b459651baf06407ea7f89eecddb7c3609581194"
+          }
+        ],
+        "native_selected_pattern": "grid"
+      },
+      "gross_seconds_saved": 122.0,
+      "fourth_option_used": false
+    },
+    {
+      "case_id": "pilot_cylinder:petg:pilot",
+      "geometry_sha256": "46371822c5eb4cf5f0d12761a46b2c32c0a793221ad1eab2a462fd2504cc6b93",
+      "material": "petg",
+      "baseline_duration_s": 2564.0,
+      "three_candidate": {
+        "selection_status": "FEASIBLE_CONFIGURATION_SELECTED",
+        "selected": {
+          "pattern": "gyroid",
+          "status": "SUCCEEDED",
+          "duration_s": 2564.0,
+          "elapsed_s": 1.9507828999921912,
+          "cache_hit": false,
+          "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+        },
+        "fastest_observed": {
+          "pattern": "gyroid",
+          "status": "SUCCEEDED",
+          "duration_s": 2564.0,
+          "elapsed_s": 1.9507828999921912,
+          "cache_hit": false,
+          "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+        },
+        "evaluations": [
+          {
+            "pattern": "gyroid",
+            "status": "SUCCEEDED",
+            "duration_s": 2564.0,
+            "elapsed_s": 1.9507828999921912,
+            "cache_hit": false,
+            "fingerprint": "0ae043e637f9a905c8052c6bf512772f4c5eb8f5d6cd1fd6367397ee935220a5"
+          },
+          {
+            "pattern": "cubic",
+            "status": "SUCCEEDED",
+            "duration_s": 2564.0,
+            "elapsed_s": 1.5564723999996204,
+            "cache_hit": false,
+            "fingerprint": "48818df49f596a2177f0bb0f09fc96d212ce0e3514a10f06b927d7c133a30f4f"
+          },
+          {
+            "pattern": "grid",
+            "status": "SUCCEEDED",
+            "duration_s": 2565.0,
+            "elapsed_s": 1.4552925000025425,
+            "cache_hit": false,
+            "fingerprint": "d279f21ca817667ce2259a4df53e031728b94df73d9cf7e8b756cf8474a3381b"
+          }
+        ],
+        "native_selected_pattern": "gyroid"
+      },
+      "gross_seconds_saved": 0.0,
+      "fourth_option_used": false
+    }
+  ],
+  "wall_s": 62.612962100000004,
+  "print_job_started": false,
+  "physical_evidence": false,
+  "production_engine": "track6c",
+  "fourth_option_default": false
+}

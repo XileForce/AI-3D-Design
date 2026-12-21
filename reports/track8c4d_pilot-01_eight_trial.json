@@ -1,0 +1,188 @@
+{
+  "run_id": "pilot-01",
+  "label": "post_freeze_eight_trial_measurement",
+  "cases": [
+    {
+      "case_id": "pilot_box_short:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "pairwise_fastest_diagnostic": 609.0,
+      "pairwise_selected_duration_s": 609.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "hierarchical_fastest_diagnostic": 609.0,
+      "hierarchical_selected_duration_s": 609.0
+    },
+    {
+      "case_id": "pilot_box_short:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "pairwise_fastest_diagnostic": 814.0,
+      "pairwise_selected_duration_s": 814.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "hierarchical_fastest_diagnostic": 814.0,
+      "hierarchical_selected_duration_s": 814.0
+    },
+    {
+      "case_id": "pilot_box_long:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 3,
+        "fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803"
+      },
+      "pairwise_fastest_diagnostic": 2096.0,
+      "pairwise_selected_duration_s": 2096.0,
+      "hierarchical_native": {
+        "candidate_id": 3,
+        "fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803"
+      },
+      "hierarchical_fastest_diagnostic": 2096.0,
+      "hierarchical_selected_duration_s": 2096.0
+    },
+    {
+      "case_id": "pilot_box_long:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "pairwise_fastest_diagnostic": 3711.0,
+      "pairwise_selected_duration_s": 3711.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "hierarchical_fastest_diagnostic": 3711.0,
+      "hierarchical_selected_duration_s": 3711.0
+    },
+    {
+      "case_id": "pilot_bracket:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 10,
+        "fingerprint": "884b30589675d3f869f8f9f5a40b5d8312f8deb03b7fc31ccde92d42b184d7ce"
+      },
+      "pairwise_fastest_diagnostic": 966.0,
+      "pairwise_selected_duration_s": 966.0,
+      "hierarchical_native": {
+        "candidate_id": 10,
+        "fingerprint": "884b30589675d3f869f8f9f5a40b5d8312f8deb03b7fc31ccde92d42b184d7ce"
+      },
+      "hierarchical_fastest_diagnostic": 966.0,
+      "hierarchical_selected_duration_s": 966.0
+    },
+    {
+      "case_id": "pilot_bracket:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "pairwise_fastest_diagnostic": 1570.0,
+      "pairwise_selected_duration_s": 1570.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "hierarchical_fastest_diagnostic": 1570.0,
+      "hierarchical_selected_duration_s": 1570.0
+    },
+    {
+      "case_id": "pilot_overhang_control:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "pairwise_fastest_diagnostic": 695.0,
+      "pairwise_selected_duration_s": 695.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "hierarchical_fastest_diagnostic": 695.0,
+      "hierarchical_selected_duration_s": 695.0
+    },
+    {
+      "case_id": "pilot_overhang_control:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "pairwise_fastest_diagnostic": 1107.0,
+      "pairwise_selected_duration_s": 1107.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "hierarchical_fastest_diagnostic": 1107.0,
+      "hierarchical_selected_duration_s": 1107.0
+    },
+    {
+      "case_id": "pilot_plaque:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 3,
+        "fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803"
+      },
+      "pairwise_fastest_diagnostic": 688.0,
+      "pairwise_selected_duration_s": 688.0,
+      "hierarchical_native": {
+        "candidate_id": 3,
+        "fingerprint": "62fc2fe51023a7fdf62888060a9dd5fdae1e9ba29faab621e9a0b32f49e2d803"
+      },
+      "hierarchical_fastest_diagnostic": 688.0,
+      "hierarchical_selected_duration_s": 688.0
+    },
+    {
+      "case_id": "pilot_plaque:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 3,
+        "fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f"
+      },
+      "pairwise_fastest_diagnostic": 827.0,
+      "pairwise_selected_duration_s": 827.0,
+      "hierarchical_native": {
+        "candidate_id": 3,
+        "fingerprint": "e9a64e2278037a28d5d45d88b10fe364030cd573951680b2f5f946b3ecc9005f"
+      },
+      "hierarchical_fastest_diagnostic": 827.0,
+      "hierarchical_selected_duration_s": 827.0
+    },
+    {
+      "case_id": "pilot_cylinder:pla:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "pairwise_fastest_diagnostic": 1180.0,
+      "pairwise_selected_duration_s": 1180.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "cff3b2dd482ba7a72bfb6f27c65def8dbc743c6ee2adbf516a90c95db2afabee"
+      },
+      "hierarchical_fastest_diagnostic": 1180.0,
+      "hierarchical_selected_duration_s": 1180.0
+    },
+    {
+      "case_id": "pilot_cylinder:petg:pilot",
+      "pairwise_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "pairwise_fastest_diagnostic": 2206.0,
+      "pairwise_selected_duration_s": 2206.0,
+      "hierarchical_native": {
+        "candidate_id": 15,
+        "fingerprint": "b31f8fdf9c2ca608172cfb58e3588c12882be0329b0190c15575d240a8918666"
+      },
+      "hierarchical_fastest_diagnostic": 2206.0,
+      "hierarchical_selected_duration_s": 2206.0
+    }
+  ],
+  "wall_s": 200.39127279999957,
+  "physical_evidence": false
+}

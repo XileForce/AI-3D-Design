@@ -1,0 +1,8 @@
+{
+  "run_id": "pilot-01",
+  "status": "COMPLETED",
+  "passed": true,
+  "cases": 12,
+  "physical_evidence": false,
+  "read_only": true
+}
