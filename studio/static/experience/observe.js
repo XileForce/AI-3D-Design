@@ -9,6 +9,8 @@
   const healthEl = document.getElementById("observeHealth");
   const alertsEl = document.getElementById("observeAlerts");
   const reviewEl = document.getElementById("observeReview");
+  const historyEl = document.getElementById("observeHistory");
+  const timelineEl = document.getElementById("observeTimeline");
   const previewEl = document.getElementById("observePreview");
   if (!checkBtn || !statusEl || typeof apiFetch !== "function") return;
 
@@ -122,6 +124,56 @@
         statusEl.textContent = err.message;
       }
     });
+  }
+  async function loadHistory() {
+    if (!historyEl || !timelineEl) return;
+    const data = await apiFetch("/api/observe/sessions");
+    const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+    historyEl.innerHTML = "";
+    if (!sessions.length) {
+      timelineEl.textContent = "No prints recorded yet.";
+      window.selectedOccurrenceId = null;
+      return;
+    }
+    sessions.forEach((session) => {
+      const option = document.createElement("option");
+      option.value = session.occurrence_id;
+      option.textContent = `${session.occurrence_id} · ${session.state || "UNKNOWN"}`;
+      historyEl.appendChild(option);
+    });
+    if (!window.selectedOccurrenceId) window.selectedOccurrenceId = sessions[0].occurrence_id;
+    historyEl.value = window.selectedOccurrenceId;
+    await loadReview(window.selectedOccurrenceId);
+  }
+
+  async function loadReview(occurrenceId) {
+    if (!occurrenceId || !timelineEl) return;
+    window.selectedOccurrenceId = occurrenceId;
+    const review = await apiFetch(`/api/observe/review?occurrence_id=${encodeURIComponent(occurrenceId)}`);
+    const frames = Array.isArray(review.frames) ? review.frames : [];
+    const physical = review.physical_result === "unknown" ? "unknown" : (review.physical_result.rating || "recorded");
+    timelineEl.innerHTML = "";
+    const summary = document.createElement("div");
+    summary.textContent = `Selected print ${occurrenceId}. Printer ${review.printer_reported_outcome || "unknown"}. Visual ${review.visual_assessment || "none"}. Physical ${physical}. Frames ${review.frame_count || frames.length}.`;
+    timelineEl.appendChild(summary);
+    frames.forEach((frame) => {
+      const row = document.createElement("div");
+      row.textContent = `${frame.reason || "capture"} · layer ${frame.layer == null ? "unknown" : frame.layer}`;
+      if (frame.relative_path) {
+        const img = document.createElement("img");
+        img.alt = frame.reason || "print frame";
+        img.src = `/api/observe/frame?path=${encodeURIComponent(frame.relative_path)}`;
+        img.style.width = "72px";
+        img.style.marginRight = "6px";
+        row.prepend(img);
+      }
+      timelineEl.appendChild(row);
+    });
+  }
+
+  if (historyEl) {
+    historyEl.addEventListener("change", () => loadReview(historyEl.value));
+    loadHistory().catch((err) => { if (timelineEl) timelineEl.textContent = err.message; });
   }
   if (modeSelect) {
     modeSelect.addEventListener("change", async () => {

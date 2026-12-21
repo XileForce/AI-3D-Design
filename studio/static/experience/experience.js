@@ -71,11 +71,22 @@
       });
     }
     const materialName = document.getElementById("expMaterial").value.trim();
+    const occurrenceId = window.selectedOccurrenceId || null;
+    const submissionKey = occurrenceId ? `feedback:${occurrenceId}` : "feedback:unassociated";
+    let submissionId = sessionStorage.getItem(submissionKey);
+    const previousRating = sessionStorage.getItem(`${submissionKey}:rating`);
+    if (!submissionId || (previousRating && previousRating !== String(rating || ""))) {
+      submissionId = `sub-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      sessionStorage.setItem(submissionKey, submissionId);
+    }
+    sessionStorage.setItem(`${submissionKey}:rating`, String(rating || ""));
     const payload = {
       rating: rating || null,
       text: document.getElementById("expNotes").value,
       revision: document.getElementById("expRevision").value,
       measurements,
+      occurrence_id: occurrenceId,
+      submission_id: submissionId,
     };
     if (materialName) payload.material = { material_family: materialName };
     try {

@@ -30,11 +30,12 @@ class CaptureScheduler:
     def mark_anomaly(self, now: float, *, duration_s: float = 180.0) -> None:
         self.anomaly_until = max(self.anomaly_until, now + duration_s)
 
-    def record_capture(self, now: float, *, state: str, progress: float | None, reason: str) -> None:
+    def record_capture(self, now: float, *, state: str, progress: float | None, reason: str, milestone_step: float = 10.0) -> None:
         self.last_capture_at = now
         self.last_state = state
         if progress is not None:
-            self.last_milestone = int(progress // 10)
+            step = max(5.0, float(milestone_step))
+            self.last_milestone = int(progress // step)
         self.captured_events.append(reason)
         if len(self.captured_events) > 100:
             self.captured_events = self.captured_events[-100:]
@@ -104,6 +105,17 @@ class CaptureScheduler:
             return CaptureDecision(True, "periodic_normal", is_keyframe=False)
 
         return CaptureDecision(False, "interval_not_elapsed")
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "CaptureScheduler":
+        data = data or {}
+        return cls(
+            last_capture_at=data.get("last_capture_at"),
+            last_milestone=int(data.get("last_milestone") if data.get("last_milestone") is not None else -1),
+            last_state=str(data.get("last_state") or "UNKNOWN"),
+            anomaly_until=float(data.get("anomaly_until") or 0.0),
+            completion_followup_due=data.get("completion_followup_due"),
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {

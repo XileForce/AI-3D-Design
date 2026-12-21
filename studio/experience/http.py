@@ -123,6 +123,8 @@ def handle_post(handler: Any, body: dict[str, Any]) -> None:
     try:
         if path == "/api/experience/feedback":
             revision = str(body.get("revision") or "").strip()
+            if body.get("occurrence_id") and not revision and not body.get("sliced_artifact_sha256"):
+                project = None
             identity = {
                 "project_id": project.name if project else body.get("project_id"),
                 "design_revision_id": revision or None,

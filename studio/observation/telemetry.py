@@ -61,6 +61,8 @@ def normalize_job_reading(
         "progress": progress,
         "gcode_filename": _blank(wanted.get("gcode_filename")),
         "task_name": _blank(wanted.get("task_name")),
+        "start_time": _blank(wanted.get("start_time")),
+        "print_id": _blank(wanted.get("print_id") or wanted.get("start_time")),
         "elapsed": _blank(wanted.get("print_elapsed_time") or wanted.get("elapsed")),
         "remaining": _blank(wanted.get("remaining_time") or wanted.get("remaining")),
         "current_layer": current_layer,

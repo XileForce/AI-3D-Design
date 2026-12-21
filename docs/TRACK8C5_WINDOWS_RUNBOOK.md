@@ -6,6 +6,7 @@ Production remains Track 6C. Historical influence stays off. Observation is read
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
+& $py -m pytest tests/evidence/test_track8c5c_boundaries.py -q
 & $py -m pytest tests/evidence/test_track8c4d.py tests/test_track8c1_queue.py -q
 & $py -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py -q
 & $py -m studio.cli verify evidence --negative --json
@@ -17,7 +18,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## Workstation preflight
 
-Do not start a second observer until the running worker and its build are identified. Do not interrupt an active print.
+Do not start a second observer until the running worker and its build are identified. `observe health` reports `build_id`. Use the corrected build before relying on automatic attribution. Do not interrupt an active print. Test background deferral only in an isolated replay directory.
 
 ```powershell
 & $py -m studio.cli observe capabilities

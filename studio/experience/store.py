@@ -292,15 +292,24 @@ def apply_migrations(conn: sqlite3.Connection, target: int = SCHEMA_VERSION) -> 
         )
         """
     )
+    conn.execute("BEGIN IMMEDIATE")
     current = int(conn.execute("PRAGMA user_version").fetchone()[0])
     while current < target:
         current += 1
         script = MIGRATIONS.get(current)
         if script is None:
             raise ExperienceStorageError(f"Missing experience schema migration {current}.")
-        conn.executescript(script)
+        for statement in script.split(";"):
+            sql = statement.strip()
+            if not sql:
+                continue
+            try:
+                conn.execute(sql)
+            except sqlite3.OperationalError as exc:
+                if "duplicate column name" not in str(exc).lower():
+                    raise
         conn.execute(f"PRAGMA user_version = {current}")
-        conn.commit()
+    conn.commit()
 
 
 def _json(value: Any) -> str:
@@ -405,6 +414,23 @@ class ExperienceStore:
         observed = hashlib.sha256(path.read_bytes()).hexdigest()
         intact = observed == row["sha256"]
         return {"intact": intact, "reason": None if intact else "checksum_mismatch", "photo_id": photo_id, "sha256": observed}
+
+    def find_occurrence_feedback(self, occurrence_id: str | None) -> dict[str, Any] | None:
+        if not occurrence_id:
+            return None
+        return self.one(
+            """
+            SELECT o.outcome_id, o.attempt_id, o.quick_rating, o.submission_id, o.created_at,
+                   a.physical_print_id, p.occurrence_id
+            FROM physical_outcomes o
+            JOIN print_attempts a ON a.attempt_id = o.attempt_id
+            JOIN physical_prints p ON p.physical_print_id = a.physical_print_id
+            WHERE p.occurrence_id = ?
+            ORDER BY o.created_at DESC
+            LIMIT 1
+            """,
+            (occurrence_id,),
+        )
 
     def find_submission(self, submission_id: str | None) -> dict[str, Any] | None:
         if not submission_id:

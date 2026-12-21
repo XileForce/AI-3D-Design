@@ -767,14 +767,31 @@ def main(argv: list[str] | None = None) -> int:
                 from studio.inspection.service import inspect_image
                 from studio.observation.evidence import store_inspection
                 cfg = load_config(obs_root)
-                latest = obs_root / "latest.jpg"
-                if not latest.is_file():
-                    from studio.observation.camera import capture_h2d_snapshot
-                    cap = capture_h2d_snapshot()
-                    if not cap.get("saved"):
-                        print(json.dumps(cap, indent=2))
-                        return 1
-                data = latest.read_bytes()
+                if cfg.resource_mode in {"GAMING", "OBSERVATION_ONLY"}:
+                    print(json.dumps({"status": "deferred_policy", "model_calls": 0, "assessment": "INSUFFICIENT_EVIDENCE"}, indent=2))
+                    return 0
+                if args.occurrence:
+                    repo = ObservationRepository(obs_root)
+                    frames = [row for row in repo.list_frames(args.occurrence, limit=200) if not row.get("duplicate")]
+                    if not frames:
+                        print(json.dumps({"error": "No frame is associated with this occurrence."}, indent=2))
+                        return 2
+                    frame = sorted(frames, key=lambda row: float(row.get("epoch") or 0))[-1]
+                    path = obs_root / str(frame.get("relative_path") or "")
+                    data = path.read_bytes()
+                    import hashlib
+                    if hashlib.sha256(data).hexdigest() != frame.get("sha256"):
+                        print(json.dumps({"error": "Frame digest does not match the stored occurrence."}, indent=2))
+                        return 2
+                else:
+                    latest = obs_root / "latest.jpg"
+                    if not latest.is_file():
+                        from studio.observation.camera import capture_h2d_snapshot
+                        cap = capture_h2d_snapshot()
+                        if not cap.get("saved"):
+                            print(json.dumps(cap, indent=2))
+                            return 1
+                    data = latest.read_bytes()
                 result = inspect_image(
                     data,
                     occurrence_id=args.occurrence,

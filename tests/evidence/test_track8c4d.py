@@ -147,10 +147,20 @@ def test_real_job_rejects_material_grams_checksum_and_placeholder_execution(tmp_
             "profile": "Bambu PLA Basic",
             "filament_g": 12.4,
             "duration_s": 1800.0,
-            "verified": True,
+            "evidence_class": "REAL_SLICER",
+            "backend": "REAL_BAMBU_STUDIO",
+            "run_id": "control-run",
+            "configuration_fingerprint": "cfg-test",
+            "toolpath_verified": True,
         },
     }, live=True)
-    assert live_ok["passed"] is True, live_ok["findings"]
+    assert live_ok["content_passed"] is True
+    assert live_ok["live_credit"] is False
+    caller_flag = verify_real_job(base, {
+        "material": "pla",
+        "execution": {"execution_id": "exec-test", "artifact_sha256": digest, "verified": True},
+    }, live=True)
+    assert caller_flag["live_credit"] is False
 
 
 def test_deleted_archive_is_rejected(tmp_path: Path):

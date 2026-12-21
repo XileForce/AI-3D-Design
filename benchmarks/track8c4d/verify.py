@@ -124,30 +124,40 @@ def verify_real_job(job: dict[str, Any], spec: dict[str, Any], *, live: bool = T
     elif inspection.get("duration_s") is not None and float(job["duration_s"]) != float(inspection["duration_s"]):
         findings.append("duration_mismatch")
     content_findings = list(findings)
-    if live and not spec.get("allow_legacy_receipt"):
+    live_findings: list[str] = []
+    if live:
         execution = spec.get("execution") if isinstance(spec.get("execution"), dict) else None
         execution_id = job.get("execution_id")
+        if spec.get("allow_legacy_receipt"):
+            live_findings.append("legacy_receipt_not_live")
         if not execution_id:
-            findings.append("missing_execution_record")
-        elif not execution or execution.get("execution_id") != execution_id or execution.get("verified") is not True:
-            findings.append("unverified_execution")
+            live_findings.append("missing_execution_record")
+        elif not execution or execution.get("execution_id") != execution_id:
+            live_findings.append("unverified_execution")
+        elif execution.get("evidence_class") != "REAL_SLICER" or execution.get("backend") != "REAL_BAMBU_STUDIO":
+            live_findings.append("untyped_execution")
+        elif not spec.get("execution_receipt_path") or not Path(str(spec.get("execution_receipt_path"))).is_file():
+            live_findings.append("missing_independent_receipt")
+        elif not execution.get("run_id") or not execution.get("configuration_fingerprint") or execution.get("toolpath_verified") is not True:
+            live_findings.append("incomplete_execution_binding")
         else:
             if digest and execution.get("artifact_sha256") != digest:
-                findings.append("execution_artifact_mismatch")
+                live_findings.append("execution_artifact_mismatch")
             profile = str(spec.get("profile") or "")
             if profile and profile not in str(execution.get("profile") or "") and profile not in filament:
-                findings.append("execution_profile_mismatch")
-            if execution.get("filament_g") is not None and job.get("filament_g") is not None:
-                if abs(float(execution["filament_g"]) - float(job["filament_g"])) > 0.05:
-                    findings.append("execution_grams_mismatch")
-            if execution.get("duration_s") is not None and job.get("duration_s") is not None:
-                if float(execution["duration_s"]) != float(job["duration_s"]):
-                    findings.append("execution_duration_mismatch")
+                live_findings.append("execution_profile_mismatch")
+            if execution.get("filament_g") is None or execution.get("duration_s") is None:
+                live_findings.append("execution_measurement_missing")
+            elif job.get("filament_g") is not None and abs(float(execution["filament_g"]) - float(job["filament_g"])) > 0.05:
+                live_findings.append("execution_grams_mismatch")
+            elif job.get("duration_s") is not None and float(execution["duration_s"]) != float(job["duration_s"]):
+                live_findings.append("execution_duration_mismatch")
+        findings.extend(live_findings)
     return {
         "passed": not findings,
         "findings": findings,
         "content_passed": not content_findings,
-        "live_credit": live and not findings,
+        "live_credit": bool(live and not content_findings and not live_findings),
         "inspection": inspection,
         "read_only": True,
         "evidence_class": "REAL_SLICER" if live and not findings else "SYNTHETIC",
@@ -171,6 +181,8 @@ def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, ex
         findings.append("plan_not_frozen")
     if not plan.get("run_id"):
         findings.append("missing_plan_run_id")
+    if not pilot.get("run_id"):
+        findings.append("missing_pilot_run_id")
     if plan.get("run_id") and pilot.get("run_id") and plan.get("run_id") != pilot.get("run_id"):
         findings.append("run_id_mismatch")
     if pilot.get("backend") != "REAL_BAMBU_STUDIO":
@@ -191,8 +203,10 @@ def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, ex
         decision = row.get("three_candidate") or {}
         evaluations = list(decision.get("evaluations") or [])
         patterns = [str(item.get("pattern") or "") for item in evaluations]
-        if patterns and patterns != list(expected_arms):
+        if patterns != list(expected_arms):
             findings.append(f"arm_coverage:{row.get('case_id')}")
+        if not evaluations:
+            findings.append(f"empty_evaluations:{row.get('case_id')}")
         if not row.get("geometry_sha256"):
             findings.append(f"missing_geometry_fingerprint:{row.get('case_id')}")
         selected = decision.get("selected")
@@ -203,6 +217,8 @@ def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, ex
         if not selected:
             findings.append(f"missing_selection:{row.get('case_id')}")
             continue
+        if selected.get("pattern") not in patterns:
+            findings.append(f"selection_not_evaluated:{row.get('case_id')}")
         if selected.get("vetoed") or selected.get("status") != "SUCCEEDED":
             findings.append(f"ineligible_selection:{row.get('case_id')}")
         if not selected.get("fingerprint"):
@@ -211,7 +227,12 @@ def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, ex
             findings.append(f"nonfinite_measurement:{row.get('case_id')}")
             continue
         receipt = selected.get("receipt") if isinstance(selected.get("receipt"), dict) else None
-        if not receipt or receipt.get("execution_id") != selected.get("execution_id") or not receipt.get("artifact_sha256"):
+        if (
+            not receipt
+            or not selected.get("execution_id")
+            or receipt.get("execution_id") != selected.get("execution_id")
+            or not receipt.get("artifact_sha256")
+        ):
             findings.append(f"unlinked_receipt:{row.get('case_id')}")
         saved = float(row["baseline_duration_s"]) - float(selected["duration_s"])
         if row.get("gross_seconds_saved") is not None and abs(float(row["gross_seconds_saved"]) - saved) > 1e-6:

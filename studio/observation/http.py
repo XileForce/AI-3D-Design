@@ -38,6 +38,26 @@ def _safe_under(root: Path, relative_path: str) -> Path | None:
     return target
 
 
+def _physical_result(occurrence_id: str) -> dict[str, Any] | str:
+    try:
+        from studio.experience.service import open_store
+        row = open_store().find_occurrence_feedback(occurrence_id)
+    except Exception:
+        row = None
+    if not row or not row.get("quick_rating"):
+        return "unknown"
+    return {"rating": row.get("quick_rating"), "verified_measurement": False, "source": "human_report"}
+
+
+def _committed_assessment(root: Path, occurrence_id: str, inspections: list[dict[str, Any]]) -> str | None:
+    from studio.observation.inspection_queue import DurableInspectionQueue
+    queue = DurableInspectionQueue(root / "inspection_queue.sqlite3")
+    committed = [row for row in queue.list_results() if row.get("occurrence_id") == occurrence_id]
+    if committed:
+        return committed[-1].get("assessment")
+    return None
+
+
 def build_review(root: Path, occurrence_id: str, *, redacted: bool = False) -> dict[str, Any]:
     repo = ObservationRepository(root)
     session = repo.get_session(occurrence_id)
@@ -56,8 +76,8 @@ def build_review(root: Path, occurrence_id: str, *, redacted: bool = False) -> d
         "total_layers": session.get("total_layers"),
         "printer_reported_outcome": session.get("state"),
         "printer_reported_complete": bool(session.get("printer_reported_complete")),
-        "visual_assessment": (inspections[0].get("assessment") if inspections else None),
-        "physical_result": "unknown",
+        "visual_assessment": _committed_assessment(root, occurrence_id, inspections),
+        "physical_result": _physical_result(occurrence_id),
         "confirmed_physical_success": False,
         "resource_mode": (session.get("lifecycle_snapshot") or {}).get("resource_mode"),
         "frames": [
@@ -83,11 +103,24 @@ def build_review(root: Path, occurrence_id: str, *, redacted: bool = False) -> d
         "gaps": [row for row in (session.get("capture_obligations") or []) if row.get("status") in {"deferred", "missed"}],
         "physical_evidence": False,
         "evidence_class": "REPLAY",
+        "frame_count": len(frames),
     }
     if redacted:
-        payload.pop("frames", None)
-        payload["frame_count"] = len(frames)
-        payload["capture_reasons"] = [row.get("capture_reason") for row in frames if row.get("capture_reason")]
+        return {
+            "occurrence_id": occurrence_id,
+            "monitoring": payload["monitoring"],
+            "current_layer": payload["current_layer"],
+            "total_layers": payload["total_layers"],
+            "printer_reported_complete": payload["printer_reported_complete"],
+            "visual_assessment": payload["visual_assessment"],
+            "physical_result": payload["physical_result"] if payload["physical_result"] == "unknown" else {"rating": payload["physical_result"].get("rating"), "verified_measurement": False},
+            "frame_count": len(frames),
+            "capture_reasons": [row.get("capture_reason") for row in frames if row.get("capture_reason")],
+            "gaps": [{"status": row.get("status"), "reason": row.get("reason")} for row in payload["gaps"]],
+            "alert_count": len(alerts),
+            "evidence_class": "REPLAY",
+            "confirmed_physical_success": False,
+        }
     return payload
 
 
