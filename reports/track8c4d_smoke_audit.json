@@ -1,0 +1,27 @@
+{
+  "findings": [
+    "smoke_id_sequence_mismatch",
+    "duplicate_smoke_id"
+  ],
+  "passed": false,
+  "expected_ids": [
+    "smoke_pla:pla:track6c",
+    "smoke_generic_petg:petg:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_support:pla:track6c",
+    "smoke_ironing:pla:track6c",
+    "smoke_brim:pla:track6c",
+    "smoke_variant_mismatch:petg:track6c"
+  ],
+  "observed_ids": [
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c",
+    "smoke_strict:pla:track6c"
+  ],
+  "read_only": true,
+  "jobs": 7
+}

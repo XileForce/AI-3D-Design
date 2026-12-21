@@ -57,6 +57,15 @@
         ],
         "control_findings": []
       },
+      "missing_engine_quantity": {
+        "control_passed": true,
+        "detected": true,
+        "expected_reason": "missing_engine_quantity",
+        "findings": [
+          "missing_engine_quantity:audit:separable:0:PAIRWISE"
+        ],
+        "control_findings": []
+      },
       "missing_evaluated_outcome": {
         "control_passed": true,
         "detected": true,
@@ -440,6 +449,7 @@
       "mixed_dataset_kind": true,
       "mixed_quantity": true,
       "engine_row_quantity": true,
+      "missing_engine_quantity": true,
       "missing_evaluated_outcome": true,
       "unevaluated_selection": true,
       "infeasible_winner": true,
@@ -474,7 +484,7 @@
       "altered_evaluation_count": true,
       "gross_reported_as_net": true
     },
-    "n_cases": 39,
+    "n_cases": 40,
     "all_detected": true,
     "surviving": []
   }

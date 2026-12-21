@@ -1,0 +1,26 @@
+{
+  "run_id": "pilot-01",
+  "frozen": true,
+  "families": [
+    "pilot_box_short",
+    "pilot_box_long",
+    "pilot_bracket",
+    "pilot_overhang_control",
+    "pilot_plaque",
+    "pilot_cylinder"
+  ],
+  "materials": [
+    "pla",
+    "petg"
+  ],
+  "arms": [
+    "TRACK6C_BASELINE",
+    "THREE_CANDIDATE",
+    "PAIRWISE@8",
+    "HIERARCHICAL_PAIRWISE@8"
+  ],
+  "fourth_option_default": false,
+  "fourth_option_authorized_families": [],
+  "production_engine": "track6c",
+  "print_job_started": false
+}

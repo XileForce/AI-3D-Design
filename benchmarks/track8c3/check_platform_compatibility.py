@@ -86,6 +86,7 @@ SCAN_ROOTS = (
     "benchmarks/track8c4",
     "benchmarks/track8c4b",
     "benchmarks/track8c4c",
+    "benchmarks/track8c4d",
 )
 _INTERPRETER_RE = re.compile(r"(?:\.venv)|(?:python\.exe)|(?:Scripts[/\\\\]python)", re.I)
 _SUBPROCESS_FUNCS = {"run", "Popen", "call", "check_call", "check_output"}

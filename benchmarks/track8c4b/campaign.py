@@ -102,19 +102,26 @@ def baseline_config(case: dict[str, Any]) -> dict[str, Any]:
 
 def _features_for(case: dict[str, Any]) -> dict[str, Any]:
     policy = str(case.get("policy") or "automatic")
-    features: dict[str, Any] = {"inferred": {"triangle_count": 1}}
-    if policy == "strict_support_free":
-        geometry = ROOT / str(case["geometry_reference"])
-        blockers: list[str] = []
-        try:
-            import trimesh
+    geometry = ROOT / str(case["geometry_reference"])
+    features: dict[str, Any] = {"inferred": {}, "thin_feature_risk": None}
+    try:
+        import trimesh
+        from studio.optimizer.geometry import analyze_mesh
+        loaded = trimesh.load(geometry, force="mesh")
+        measured = analyze_mesh(loaded)
+        features.update(measured if isinstance(measured, dict) else {})
+        features["thin_feature_risk"] = bool((measured.get("inferred") or {}).get("thin_stack"))
+        if policy == "strict_support_free":
             from studio.assessment import obvious_floating
-            loaded = trimesh.load(geometry, force="mesh")
+            blockers: list[str] = []
             if obvious_floating(loaded):
                 blockers.append("floating_region")
-        except Exception:
-            blockers.append("geometry_screen_unavailable")
-        features["blockers"] = blockers
+            features["blockers"] = blockers
+    except Exception:
+        features["inferred"] = {}
+        features["measurement_error"] = "geometry_features_unavailable"
+        if policy == "strict_support_free":
+            features["blockers"] = ["geometry_screen_unavailable"]
     return features
 
 
@@ -308,26 +315,10 @@ def run_smoke(cache: SliceCache) -> dict[str, Any]:
 
 
 def audit_smoke(smoke: dict[str, Any]) -> dict[str, Any]:
-    findings = []
-    if len(smoke.get("jobs") or []) != 7:
-        findings.append("smoke_denominator")
-    for job in smoke.get("jobs") or []:
-        verdict = job.get("verdict") or {}
-        if not verdict.get("passed"):
-            findings.append(f"smoke_failed:{verdict.get('job_id')}")
-        result = job.get("result") or {}
-        if result.get("status") == "SUCCEEDED":
-            artifact = result.get("artifact")
-            if not artifact or not Path(artifact).is_file():
-                findings.append(f"missing_3mf:{verdict.get('job_id')}")
-            else:
-                inspection = inspect_sliced_3mf(Path(artifact))
-                if not inspection.get("ok"):
-                    findings.append(f"independent_inspect_failed:{verdict.get('job_id')}")
-                if result.get("artifact_sha256") and inspection.get("sha256") != result.get("artifact_sha256"):
-                    findings.append(f"checksum_mismatch:{verdict.get('job_id')}")
-    payload = {"findings": findings, "passed": not findings, "jobs": len(smoke.get("jobs") or [])}
-    _write(REPORTS / "track8c4b_smoke_audit.json", payload)
+    from benchmarks.track8c4d.verify import verify_smoke
+    payload = verify_smoke(smoke)
+    payload["jobs"] = len(smoke.get("jobs") or [])
+    _write(REPORTS / "track8c4d_smoke_audit.json", payload)
     return payload
 
 
@@ -469,7 +460,31 @@ def run_arm(cache: SliceCache, case: dict[str, Any], engine: str, budget: int) -
         )
     else:
         raise ValueError(engine)
-    selected = _select_from_log(pool, log)
+    fastest = _select_from_log(pool, log)
+    from benchmarks.track8c4d.decisions import from_pairwise, native_decision
+    if engine in {"PAIRWISE", "HIERARCHICAL_PAIRWISE", "COST_AWARE_HIERARCHICAL_PAIRWISE", "MOSAIC_EXPERIMENTAL", "AMS_ADAPTIVE"}:
+        decision = from_pairwise(native if isinstance(native, dict) else {}, pool, log, engine)
+    else:
+        decision = native_decision(
+            requested_engine=engine,
+            executed_engine=engine,
+            native_selected_id=(native or {}).get("selected") if isinstance(native, dict) else None,
+            native_fingerprint=None,
+            eligible=[row.get("index") for row in log if row.get("status") == "SUCCEEDED"],
+            vetoes=[row.get("index") for row in log if row.get("status") != "SUCCEEDED"],
+            abstained=not bool((native or {}).get("selected") if isinstance(native, dict) else None) and engine != "TRACK6C_BASELINE",
+            stopping_reason=(native or {}).get("stopping_reason") if isinstance(native, dict) else None,
+            fallback_used=False,
+            fastest_observed=fastest,
+        )
+    selected = None
+    native_id = (decision.get("native_selected") or {}).get("candidate_id")
+    if isinstance(native_id, int) and 0 <= native_id < len(pool):
+        match = next((row for row in log if row.get("index") == native_id and row.get("status") == "SUCCEEDED"), None)
+        if match:
+            selected = {"duration_s": match["duration_s"], "compiled": pool[native_id]}
+    elif engine == "TRACK6C_BASELINE" and fastest:
+        selected = fastest
     prep = time.perf_counter() - t0
     search_cost = sum(float(row.get("elapsed_s") or 0.0) for row in log if not row.get("cache_hit"))
     return {
@@ -477,6 +492,8 @@ def run_arm(cache: SliceCache, case: dict[str, Any], engine: str, budget: int) -
         "budget": budget,
         "eval_count": len(log),
         "pool_size": len(pool),
+        "decision": decision,
+        "fastest_observed_diagnostic": fastest,
         "selected": None if selected is None else {
             "duration_s": selected["duration_s"],
             "compiled": {k: selected["compiled"].get(k) for k in (

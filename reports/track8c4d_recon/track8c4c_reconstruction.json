@@ -1,0 +1,100 @@
+{
+  "read_only": true,
+  "cases": 43,
+  "arms_per_case": [
+    10
+  ],
+  "logical_evaluations": 2602,
+  "evaluation_status": {
+    "SUCCEEDED": 2493,
+    "REJECTED": 108,
+    "FAILED_SUBPROCESS": 1
+  },
+  "cache_hits": 1779,
+  "uncached_evaluations": 823,
+  "paired_rows": 387,
+  "unavailable_paired_rows": 18,
+  "identical_budget8_success_cases": 41,
+  "identical_budget8_settings": {
+    "PAIRWISE@8": 41,
+    "HIERARCHICAL_PAIRWISE@8": 41,
+    "COST_AWARE_HIERARCHICAL_PAIRWISE@8": 41,
+    "GEOMETRY_WEIGHTED_MAXIMIN@8": 41
+  },
+  "pairwise_hierarchical_ordered_indices_agree": 43,
+  "pairwise_cache": {
+    "hits": 70,
+    "uncached": 274
+  },
+  "hierarchical_cache": {
+    "hits": 328,
+    "uncached": 16
+  },
+  "hierarchical_quality": {
+    "comparable": 25,
+    "changed": 16,
+    "unavailable": 2,
+    "mean_net_s": 1506.8105927800002,
+    "median_net_s": 371.0,
+    "dragon_share_of_net": 0.7060741443535472,
+    "other_mean_net_s": 481.40281823913074,
+    "other_median_net_s": 292.0
+  },
+  "three_candidate_replay": {
+    "usable_cases": 41,
+    "improved": 39,
+    "tied": 2,
+    "pattern_wins": {
+      "grid": 25,
+      "cubic": 14,
+      "gyroid": 2
+    },
+    "median_gross_s": 98.0,
+    "ties_old_comparable": 25,
+    "old_comparable": 25,
+    "recovered_gross_s": 38789.0,
+    "hierarchical_gross_s": 43884.0,
+    "recovery_ratio": 0.8838984595752438,
+    "recovery_ratio_excluding_dragon": 0.7052528057387482,
+    "retrospective_subset": true,
+    "timed_three_trial_execution": false
+  },
+  "historical": {
+    "jobs": 43,
+    "eval_count_histogram": {
+      "1": 39,
+      "0": 4
+    },
+    "fallback_rows": [
+      {
+        "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "status": "REJECTED",
+        "eval_count": 0,
+        "reobserved": true
+      },
+      {
+        "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "status": "REJECTED",
+        "eval_count": 0,
+        "reobserved": true
+      },
+      {
+        "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+        "status": "SUCCEEDED",
+        "eval_count": 0,
+        "reobserved": true
+      },
+      {
+        "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+        "status": "SUCCEEDED",
+        "eval_count": 0,
+        "reobserved": true
+      }
+    ]
+  },
+  "smoke_jobs": 7,
+  "handle_cases": 25,
+  "f1_original_rejected": 10,
+  "f1_corrected_succeeded": 10,
+  "physical_evidence": false
+}

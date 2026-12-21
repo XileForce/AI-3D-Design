@@ -277,6 +277,7 @@ def compare_to_report(reconstructed: dict[str, Any], report: dict[str, Any], *, 
                 findings.append(f"incorrect_quantity:{job}")
             for row in instance.get("rows") or []:
                 if row.get("quantity") is None:
+                    findings.append(f"missing_engine_quantity:{job}:{row.get('engine_id')}")
                     continue
                 if instance.get("quantity") is not None and row.get("quantity") != instance.get("quantity"):
                     findings.append(f"incorrect_quantity:{job}:{row.get('engine_id')}")
@@ -457,6 +458,10 @@ def run_mutation_suite() -> dict[str, Any]:
     def engine_row_quantity(instances, report):
         instances[0]["rows"][0]["quantity"] = 25
     mutate_row(engine_row_quantity, "incorrect_quantity", "engine_row_quantity")
+
+    def missing_engine_quantity(instances, report):
+        instances[0]["rows"][0].pop("quantity", None)
+    mutate_row(missing_engine_quantity, "missing_engine_quantity", "missing_engine_quantity")
 
     def missing_outcome(instances, report):
         selected = instances[0]["rows"][0]["selected_candidate_id"]
