@@ -38,6 +38,59 @@ def _safe_under(root: Path, relative_path: str) -> Path | None:
     return target
 
 
+def build_review(root: Path, occurrence_id: str, *, redacted: bool = False) -> dict[str, Any]:
+    repo = ObservationRepository(root)
+    session = repo.get_session(occurrence_id)
+    if session is None:
+        return {"error": "occurrence_not_found", "occurrence_id": occurrence_id}
+    frames = repo.list_frames(occurrence_id, limit=200)
+    frames.sort(key=lambda row: float(row.get("epoch") or 0))
+    inspections = repo.list_inspections(occurrence_id, limit=50)
+    alerts = [row for row in repo.list_alerts(limit=100) if row.get("occurrence_id") == occurrence_id]
+    payload = {
+        "occurrence_id": occurrence_id,
+        "monitoring": session.get("state"),
+        "connectivity": (session.get("lifecycle_snapshot") or {}).get("connectivity"),
+        "last_progress": session.get("last_progress"),
+        "current_layer": session.get("last_layer"),
+        "total_layers": session.get("total_layers"),
+        "printer_reported_outcome": session.get("state"),
+        "printer_reported_complete": bool(session.get("printer_reported_complete")),
+        "visual_assessment": (inspections[0].get("assessment") if inspections else None),
+        "physical_result": "unknown",
+        "confirmed_physical_success": False,
+        "resource_mode": (session.get("lifecycle_snapshot") or {}).get("resource_mode"),
+        "frames": [
+            {
+                "frame_id": row.get("frame_id"),
+                "reason": row.get("capture_reason"),
+                "epoch": row.get("epoch"),
+                "layer": row.get("layer"),
+                "progress": row.get("progress"),
+                "duplicate": bool(row.get("duplicate")),
+                "relative_path": None if redacted else row.get("relative_path"),
+            }
+            for row in frames
+        ],
+        "inspections": [
+            {"assessment": row.get("assessment"), "model": row.get("model"), "advisory": True}
+            for row in inspections
+        ],
+        "alerts": [
+            {"alert_id": row.get("alert_id"), "acknowledged": bool(row.get("acknowledged")), "summary": row.get("summary")}
+            for row in alerts
+        ],
+        "gaps": [row for row in (session.get("capture_obligations") or []) if row.get("status") in {"deferred", "missed"}],
+        "physical_evidence": False,
+        "evidence_class": "REPLAY",
+    }
+    if redacted:
+        payload.pop("frames", None)
+        payload["frame_count"] = len(frames)
+        payload["capture_reasons"] = [row.get("capture_reason") for row in frames if row.get("capture_reason")]
+    return payload
+
+
 def handle_get(handler: Any) -> None:
     parsed = urlsplit(handler.path)
     query = parse_qs(parsed.query)
@@ -65,6 +118,13 @@ def handle_get(handler: Any) -> None:
         return
     if path == "/api/observe/alerts":
         handler._send_json({"alerts": repo.list_alerts(limit=50)})
+        return
+    if path == "/api/observe/review":
+        occ = (query.get("occurrence_id") or [""])[0]
+        if not occ:
+            handler._send_json({"error": "occurrence_id required"}, status=400)
+            return
+        handler._send_json(build_review(root, occ))
         return
     if path == "/api/observe/history":
         occ = (query.get("occurrence_id") or [""])[0]
@@ -107,14 +167,36 @@ def handle_post(handler: Any, body: dict[str, Any]) -> None:
     if path == "/api/observe/inspect":
         from studio.inspection.service import inspect_image
         from studio.observation.evidence import store_inspection
-        latest = root / "latest.jpg"
-        if not latest.is_file():
-            handler._send_json({"error": "No captured frame available."}, status=404)
-            return
         cfg = load_config(root)
         occ = body.get("occurrence_id") or None
+        frame_id = body.get("frame_id")
+        image_bytes = None
+        if occ and frame_id:
+            match = next((row for row in repo.list_frames(str(occ), limit=500) if row.get("frame_id") == frame_id and not row.get("duplicate")), None)
+            if match is None:
+                handler._send_json({"error": "Frame is not part of this occurrence."}, status=404)
+                return
+            digest = str(body.get("sha256") or match.get("sha256") or "")
+            if digest and match.get("sha256") and digest != match.get("sha256"):
+                handler._send_json({"error": "Frame digest does not match the stored occurrence."}, status=409)
+                return
+            target = _safe_under(root, str(match.get("relative_path") or ""))
+            if target is None or not target.is_file():
+                handler._send_json({"error": "Stored frame is missing."}, status=404)
+                return
+            image_bytes = target.read_bytes()
+        else:
+            latest = root / "latest.jpg"
+            if not latest.is_file():
+                handler._send_json({"error": "No captured frame available."}, status=404)
+                return
+            image_bytes = latest.read_bytes()
+            occ = None
+        if cfg.resource_mode in {"GAMING", "OBSERVATION_ONLY"}:
+            handler._send_json({"status": "deferred_policy", "model_calls": 0, "assessment": "INSUFFICIENT_EVIDENCE", "advisory": True})
+            return
         result = inspect_image(
-            latest.read_bytes(),
+            image_bytes,
             occurrence_id=occ,
             resource_mode=str(body.get("resource_mode") or cfg.resource_mode),
             endpoint=cfg.ollama_endpoint,

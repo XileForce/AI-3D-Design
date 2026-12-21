@@ -8,6 +8,7 @@
   const statusEl = document.getElementById("observeStatus");
   const healthEl = document.getElementById("observeHealth");
   const alertsEl = document.getElementById("observeAlerts");
+  const reviewEl = document.getElementById("observeReview");
   const previewEl = document.getElementById("observePreview");
   if (!checkBtn || !statusEl || typeof apiFetch !== "function") return;
 
@@ -31,6 +32,12 @@
     }
     if (modeSelect && obs.resource_mode) {
       modeSelect.value = obs.resource_mode;
+    }
+    if (reviewEl) {
+      const current = data.current_layer == null ? "unknown" : data.current_layer;
+      const total = data.total_layers == null ? "unknown" : data.total_layers;
+      const mode = (data.observer && (data.observer.effective_resource_policy || {}).effective_mode) || (data.observer && data.observer.resource_mode) || "unknown";
+      reviewEl.textContent = `Layers ${current} / ${total}. Resource ${mode}. Printer outcome and visual findings stay separate from a physical result, which stays unknown until you record one.`;
     }
     if (alertsEl) {
       const alerts = Array.isArray(data.alerts) ? data.alerts.filter((a) => !a.acknowledged) : [];

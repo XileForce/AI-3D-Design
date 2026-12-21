@@ -2258,7 +2258,8 @@
       "control_passed": true,
       "detected": true,
       "finding_codes": [
-        "CROSS_FIELD_RULE_FAILED:expense_budgets_positive"
+        "CROSS_FIELD_RULE_FAILED:expense_budgets_positive",
+        "CROSS_FIELD_RULE_FAILED:budget_ledger_reconciliation"
       ],
       "gate": "N",
       "reviewer_baseline_failure": false,

@@ -93,6 +93,7 @@ def store_frame(
     protected: bool = False,
     min_free_disk_mb: float = 256.0,
     update_latest: bool = True,
+    epoch: float | None = None,
 ) -> dict[str, Any]:
     """Validate and atomically store an immutable camera frame with metadata."""
     if free_disk_mb(root) < min_free_disk_mb:
@@ -135,13 +136,29 @@ def store_frame(
     frame_id = f"fr-{uuid.uuid4().hex[:12]}"
     utc_ts, offset = _utc_and_offset()
     if duplicate_of:
+        reason_row = {
+            "frame_id": duplicate_of,
+            "occurrence_id": occurrence_id,
+            "utc_timestamp": utc_ts,
+            "epoch": time.time() if epoch is None else float(epoch),
+            "sha256": sha,
+            "capture_reason": capture_reason,
+            "duplicate": True,
+            "duplicate_of": duplicate_of,
+            "is_keyframe": is_keyframe,
+            "defects_implied": False,
+        }
+        with meta_index.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(reason_row, sort_keys=True, default=str) + "\n")
         return {
             "saved": False,
+            "recorded": True,
             "duplicate": True,
             "duplicate_of": duplicate_of,
             "frame_id": duplicate_of,
             "occurrence_id": occurrence_id,
             "sha256": sha,
+            "capture_reason": capture_reason,
             "status": "DEDUPLICATED",
             "defects_implied": False,
             "transmitted_externally": EXTERNAL_IMAGE_TRANSFERS,
@@ -159,7 +176,7 @@ def store_frame(
             "occurrence_id": occurrence_id,
             "utc_timestamp": utc_ts,
             "local_offset": offset,
-            "epoch": time.time(),
+            "epoch": time.time() if epoch is None else float(epoch),
             "source": source,
             "lifecycle_state": state,
             "progress": progress,

@@ -23,23 +23,50 @@ def _ws_url(base_url: str) -> str:
     return urllib.parse.urlunparse((scheme, parsed.netloc, (parsed.path or "") + "/api/websocket", "", "", ""))
 
 
-def extract_job_from_states(states: dict[str, str], *, now: float | None = None, source: str = "ha_ws") -> dict[str, Any]:
+def extract_job_from_states(
+    states: dict[str, str],
+    *,
+    now: float | None = None,
+    source: str = "ha_ws",
+    sequence: int | None = None,
+    connection_id: str | None = None,
+) -> dict[str, Any]:
     ts = time.time() if now is None else now
     wanted = {name: states.get(name) for name in (*_SENSORS, *_BINARY)}
+    return normalize_job_reading(wanted, now=ts, source=source, sequence=sequence, connection_id=connection_id)
+
+
+def normalize_job_reading(
+    wanted: dict[str, Any],
+    *,
+    now: float,
+    source: str,
+    sequence: int | None = None,
+    connection_id: str | None = None,
+) -> dict[str, Any]:
+    from studio.observation.home_assistant import _validated_layer
+
     state = map_print_status(wanted.get("print_status"), online=wanted.get("online"), error=wanted.get("print_error"))
+    current_layer = _validated_layer(wanted.get("current_layer"))
+    total_layers = _validated_layer(wanted.get("total_layer_count") or wanted.get("total_layers") or wanted.get("layers"))
+    progress = _number(wanted.get("print_progress") if "print_progress" in wanted else wanted.get("progress"))
     return {
         "kind": "telemetry",
         "source": source,
-        "timestamp": ts,
+        "connection_id": connection_id,
+        "sequence": sequence,
+        "timestamp": now,
         "state": state,
         "print_status": wanted.get("print_status"),
-        "progress": _number(wanted.get("print_progress")),
+        "progress": progress,
         "gcode_filename": _blank(wanted.get("gcode_filename")),
         "task_name": _blank(wanted.get("task_name")),
-        "elapsed": _blank(wanted.get("print_elapsed_time")),
-        "remaining": _blank(wanted.get("remaining_time")),
-        "layer": _number(wanted.get("total_layer_count")),
-        "bed_type": _blank(wanted.get("print_bed_type")),
+        "elapsed": _blank(wanted.get("print_elapsed_time") or wanted.get("elapsed")),
+        "remaining": _blank(wanted.get("remaining_time") or wanted.get("remaining")),
+        "current_layer": current_layer,
+        "total_layers": total_layers,
+        "layer": current_layer,
+        "bed_type": _blank(wanted.get("print_bed_type") or wanted.get("bed_type")),
         "print_type": _blank(wanted.get("print_type")),
         "nozzle_size": _blank(wanted.get("nozzle_size")),
         "left_nozzle_size": _blank(wanted.get("left_nozzle_size")),
@@ -150,7 +177,9 @@ class HomeAssistantTelemetryStream:
             "task_name": job.get("task_name"),
             "elapsed": job.get("elapsed"),
             "remaining": job.get("remaining"),
-            "layer": _number(job.get("layers")),
+            "current_layer": job.get("current_layer"),
+            "total_layers": job.get("total_layers"),
+            "layer": job.get("current_layer"),
             "bed_type": job.get("bed_type"),
             "sd_card_status": job.get("sd_card_status"),
             "hms_errors": job.get("hms_errors"),

@@ -114,7 +114,9 @@ class PrintLifecycle:
     last_event_ts: float = 0.0
     last_task_name: str | None = None
     last_layer: int | None = None
+    total_layers: int | None = None
     last_sequence: int = -1
+    last_sequence_by_source: dict[str, int] = field(default_factory=dict)
     printer_reported_complete: bool = False
     confirmed_physical_success: bool = False
     conflicts: list[dict[str, Any]] = field(default_factory=list)
@@ -127,8 +129,11 @@ class PrintLifecycle:
             "last_progress": self.last_progress,
             "last_event_ts": self.last_event_ts,
             "last_task_name": self.last_task_name,
+            "version": 1,
             "last_layer": self.last_layer,
+            "total_layers": self.total_layers,
             "last_sequence": self.last_sequence,
+            "last_sequence_by_source": dict(self.last_sequence_by_source),
             "printer_reported_complete": self.printer_reported_complete,
             "confirmed_physical_success": False,
             "conflicts": self.conflicts[-20:],
@@ -146,7 +151,9 @@ class PrintLifecycle:
             last_event_ts=float(data.get("last_event_ts") or 0.0),
             last_task_name=data.get("last_task_name"),
             last_layer=data.get("last_layer"),
+            total_layers=data.get("total_layers"),
             last_sequence=int(data.get("last_sequence") if data.get("last_sequence") is not None else -1),
+            last_sequence_by_source={str(k): int(v) for k, v in (data.get("last_sequence_by_source") or {}).items()},
             printer_reported_complete=bool(data.get("printer_reported_complete")),
             confirmed_physical_success=False,
             conflicts=list(data.get("conflicts") or []),
@@ -173,10 +180,23 @@ class PrintLifecycle:
         kind = str(event.get("kind") or "telemetry")
         event_ts = float(event.get("timestamp") if event.get("timestamp") is not None else now)
         seq = event.get("sequence")
-        if seq is not None and int(seq) <= self.last_sequence:
-            return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "duplicate_or_out_of_order_sequence", "new_job": False}
-        if self.last_event_ts and event_ts < self.last_event_ts:
-            return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "out_of_order_timestamp", "new_job": False}
+        source_key = f"{event.get('source') or 'default'}:{event.get('connection_id') or ''}"
+        progress = event.get("progress")
+        if kind == "telemetry" and progress is not None:
+            try:
+                float(progress)
+            except (TypeError, ValueError):
+                return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "malformed_telemetry", "new_job": False, "rejected": True}
+        if seq is not None:
+            try:
+                seq_val = int(seq)
+            except (TypeError, ValueError):
+                return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "malformed_telemetry", "new_job": False, "rejected": True}
+            last_seq = self.last_sequence_by_source.get(source_key, -1)
+            if seq_val <= last_seq:
+                return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "duplicate_or_out_of_order_sequence", "new_job": False, "rejected": True}
+        if self.last_event_ts and event_ts + 1e-9 < self.last_event_ts:
+            return {"changed": False, "state": self.state, "connectivity": self.connectivity, "reason": "out_of_order_timestamp", "new_job": False, "rejected": True}
 
         prev = self.state
         if kind == "disconnect":
@@ -200,7 +220,9 @@ class PrintLifecycle:
 
         self.connectivity = "ONLINE"
         if seq is not None:
-            self.last_sequence = int(seq)
+            seq_val = int(seq)
+            self.last_sequence = seq_val
+            self.last_sequence_by_source[source_key] = seq_val
         self.last_event_ts = event_ts
 
         reported = normalize_reported_state(event.get("state"))
@@ -210,17 +232,37 @@ class PrintLifecycle:
         except (TypeError, ValueError):
             prog_val = None
         task_name = event.get("task_name")
-        layer = event.get("layer")
+        layer = event.get("current_layer", event.get("layer"))
         try:
             layer_val = int(float(layer)) if layer is not None else None
         except (TypeError, ValueError):
             layer_val = None
+        try:
+            total_layers = int(float(event["total_layers"])) if event.get("total_layers") is not None else None
+        except (TypeError, ValueError):
+            total_layers = None
 
         new_job = False
         reason = "unchanged"
         target = prev
 
         # Detect rapid transition to a new job: progress dropped substantially or task changed while active/terminal
+        if task_name and self.last_task_name and task_name != self.last_task_name and reported not in ACTIVE_PRINT_STATES:
+            self.conflicts.append({
+                "kind": "terminal_identity_mismatch",
+                "previous_task": self.last_task_name,
+                "task_name": task_name,
+                "reported": reported,
+                "timestamp": now,
+            })
+            return {
+                "changed": False,
+                "state": prev,
+                "connectivity": self.connectivity,
+                "reason": "terminal_identity_mismatch",
+                "new_job": False,
+                "rejected": True,
+            }
         if task_name and self.last_task_name and task_name != self.last_task_name and reported in ACTIVE_PRINT_STATES:
             new_job = True
             self.printer_reported_complete = False
@@ -232,11 +274,22 @@ class PrintLifecycle:
             and self.last_progress is not None
             and prog_val + 15.0 < self.last_progress
             and reported in ACTIVE_PRINT_STATES
+            and not (task_name and self.last_task_name and task_name != self.last_task_name)
         ):
-            new_job = True
-            self.printer_reported_complete = False
-            target = reported
-            reason = "progress_reset_new_job"
+            self.conflicts.append({
+                "kind": "progress_drop_ambiguous",
+                "previous_progress": self.last_progress,
+                "progress": prog_val,
+                "timestamp": now,
+            })
+            return {
+                "changed": False,
+                "state": prev,
+                "connectivity": self.connectivity,
+                "reason": "progress_drop_ambiguous",
+                "new_job": False,
+                "rejected": True,
+            }
         elif prev in TERMINAL_STATES and reported in {"PREPARING", "HEATING", "CALIBRATING", "PRINTING"}:
             new_job = True
             self.printer_reported_complete = False
@@ -289,6 +342,8 @@ class PrintLifecycle:
             self.last_task_name = str(task_name)
         if layer_val is not None:
             self.last_layer = layer_val
+        if total_layers is not None:
+            self.total_layers = total_layers
 
         changed = target != prev
         if changed or new_job:

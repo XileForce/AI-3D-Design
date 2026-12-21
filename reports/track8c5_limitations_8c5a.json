@@ -1,0 +1,23 @@
+{
+  "report_id": "track8c5_limitations_8c5a",
+  "track": "8C.5A",
+  "preserves_original_4d_files": true,
+  "production_engine": "track6c",
+  "historical_influence": false,
+  "printer_commands_issued": 0,
+  "pilot_01_status": "historical_timing_evidence_only",
+  "findings": [
+    "The historical 8C.4D pilot audit passed on status COMPLETED without requiring receipts.",
+    "Stored pilot geometry hashes match rectangular boxes. Bracket, cylinder, and overhang labels are not evidence of those shapes.",
+    "The eight-trial follow-up remains exploratory because requirements changed and execution records are incomplete.",
+    "No optimizer promotion or physical improvement is claimed.",
+    "Live camera, live telemetry, local model inference, and physical manufacturing remain distinct from replay and synthetic fixtures."
+  ],
+  "deferred": [
+    "new geometry generators",
+    "production baseline equivalence",
+    "isolated cold and warm comparisons",
+    "further slicer runs"
+  ],
+  "evidence_class": "REPLAY"
+}

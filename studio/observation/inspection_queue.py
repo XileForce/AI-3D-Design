@@ -267,6 +267,62 @@ class DurableInspectionQueue:
                 conn.execute("ROLLBACK")
                 raise
 
+    def _authorize_lease(
+        self,
+        conn: sqlite3.Connection,
+        job_id: str,
+        *,
+        attempt_id: str | None,
+        worker_id: str | None,
+        now: float,
+    ) -> str | None:
+        job = conn.execute(
+            "SELECT status, lease_owner, lease_expiration FROM inspection_jobs WHERE inspection_job_id=?",
+            (job_id,),
+        ).fetchone()
+        if job is None:
+            return "missing"
+        if job["status"] not in {"LEASED", "RUNNING"}:
+            return "not_leased"
+        if job["lease_expiration"] is not None and float(job["lease_expiration"]) < float(now):
+            return "lease_expired"
+        if worker_id and job["lease_owner"] and job["lease_owner"] != worker_id:
+            return "stale_worker"
+        if attempt_id:
+            attempt = conn.execute(
+                "SELECT worker_id, finished_at FROM inspection_attempts WHERE attempt_id=?",
+                (attempt_id,),
+            ).fetchone()
+            if attempt is None or attempt["finished_at"] is not None:
+                return "stale_attempt"
+            if job["lease_owner"] and attempt["worker_id"] != job["lease_owner"]:
+                return "stale_attempt"
+        return None
+
+    def renew_lease(self, job_id: str, *, worker_id: str, attempt_id: str, lease_s: float = 120.0, now: float | None = None) -> dict[str, Any]:
+        ts = time.time() if now is None else now
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                denied = self._authorize_lease(conn, job_id, attempt_id=attempt_id, worker_id=worker_id, now=ts)
+                if denied:
+                    conn.execute("COMMIT")
+                    return {"renewed": False, "reason": denied}
+                expires = ts + max(5.0, float(lease_s))
+                conn.execute(
+                    "UPDATE inspection_jobs SET lease_expiration=? WHERE inspection_job_id=?",
+                    (expires, job_id),
+                )
+                conn.execute(
+                    "UPDATE inspection_leases SET expires_at=? WHERE inspection_job_id=?",
+                    (expires, job_id),
+                )
+                conn.execute("COMMIT")
+                return {"renewed": True, "expires_at": expires}
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+
     def defer_job(
         self,
         job_id: str,
@@ -275,14 +331,20 @@ class DurableInspectionQueue:
         reason: str = "gaming_mode",
         retry_after_s: float = 5.0,
         attempt_id: str | None = None,
+        worker_id: str | None = None,
         now: float | None = None,
-    ) -> None:
+    ) -> dict[str, Any]:
         if status not in {"DEFERRED_RESOURCE", "DEFERRED_DEPENDENCY", "RETRY_SCHEDULED"}:
             raise ValueError(f"Invalid deferral status: {status}")
         ts = time.time() if now is None else now
         with self._lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
+                if attempt_id or worker_id:
+                    denied = self._authorize_lease(conn, job_id, attempt_id=attempt_id, worker_id=worker_id, now=ts)
+                    if denied:
+                        conn.execute("COMMIT")
+                        return {"deferred": False, "reason": denied}
                 # Resource deferral should not burn retry attempts
                 if status in {"DEFERRED_RESOURCE", "DEFERRED_DEPENDENCY"}:
                     conn.execute(
@@ -312,6 +374,7 @@ class DurableInspectionQueue:
                         (ts, status, reason, attempt_id),
                     )
                 conn.execute("COMMIT")
+                return {"deferred": True}
             except Exception:
                 conn.execute("ROLLBACK")
                 raise
@@ -323,12 +386,18 @@ class DurableInspectionQueue:
         error: str,
         retry_after_s: float = 15.0,
         attempt_id: str | None = None,
+        worker_id: str | None = None,
         now: float | None = None,
     ) -> str:
         ts = time.time() if now is None else now
         with self._lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
+                if attempt_id or worker_id:
+                    denied = self._authorize_lease(conn, job_id, attempt_id=attempt_id, worker_id=worker_id, now=ts)
+                    if denied:
+                        conn.execute("COMMIT")
+                        return "STALE_ATTEMPT"
                 row = conn.execute(
                     "SELECT attempt_count, max_attempts FROM inspection_jobs WHERE inspection_job_id=?", (job_id,)
                 ).fetchone()
@@ -365,6 +434,7 @@ class DurableInspectionQueue:
         result_id: str,
         payload: dict[str, Any],
         attempt_id: str | None = None,
+        worker_id: str | None = None,
         now: float | None = None,
     ) -> dict[str, Any]:
         ts = time.time() if now is None else now
@@ -376,7 +446,12 @@ class DurableInspectionQueue:
                 ).fetchone()
                 if existing is not None:
                     conn.execute("COMMIT")
-                    return {"idempotent_replay": True, "result_id": existing["result_id"]}
+                    return {"idempotent_replay": True, "published": True, "result_id": existing["result_id"]}
+                if attempt_id or worker_id:
+                    denied = self._authorize_lease(conn, job_id, attempt_id=attempt_id, worker_id=worker_id, now=ts)
+                    if denied:
+                        conn.execute("COMMIT")
+                        return {"published": False, "idempotent_replay": False, "reason": denied}
                 job = conn.execute(
                     "SELECT occurrence_id, frame_id FROM inspection_jobs WHERE inspection_job_id=?", (job_id,)
                 ).fetchone()
@@ -417,7 +492,7 @@ class DurableInspectionQueue:
                         (ts, attempt_id),
                     )
                 conn.execute("COMMIT")
-                return {"idempotent_replay": False, "result_id": result_id}
+                return {"idempotent_replay": False, "published": True, "result_id": result_id}
             except Exception:
                 conn.execute("ROLLBACK")
                 raise

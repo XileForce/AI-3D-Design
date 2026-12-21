@@ -91,11 +91,11 @@ def verify_smoke(smoke: dict[str, Any], *, manifest: dict[str, Any] | None = Non
     }
 
 
-def verify_real_job(job: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
+def verify_real_job(job: dict[str, Any], spec: dict[str, Any], *, live: bool = True) -> dict[str, Any]:
     findings: list[str] = []
     artifact = job.get("artifact")
     if not artifact or not Path(artifact).is_file():
-        return {"passed": False, "findings": ["missing_artifact"], "read_only": True}
+        return {"passed": False, "findings": ["missing_artifact"], "read_only": True, "live_credit": False}
     path = Path(artifact)
     if path.suffix.lower() != ".3mf":
         findings.append("real_artifact_not_3mf")
@@ -115,15 +115,119 @@ def verify_real_job(job: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]
         findings.append("filament_mismatch")
     if expected_material == "petg" and spec.get("profile") == "Generic PETG" and "PETG HF" in filament:
         findings.append("filament_mismatch")
-    if job.get("filament_g") is not None and inspection.get("filament_g") is not None:
-        if abs(float(job["filament_g"]) - float(inspection["filament_g"])) > 0.05:
-            findings.append("filament_grams_mismatch")
-    if job.get("duration_s") is not None and inspection.get("duration_s") is not None:
-        if float(job["duration_s"]) != float(inspection["duration_s"]):
-            findings.append("duration_mismatch")
-    if not job.get("execution_id") and not spec.get("allow_legacy_receipt"):
-        findings.append("missing_execution_record")
-    return {"passed": not findings, "findings": findings, "inspection": inspection, "read_only": True}
+    if job.get("filament_g") is None:
+        findings.append("missing_grams")
+    elif inspection.get("filament_g") is not None and abs(float(job["filament_g"]) - float(inspection["filament_g"])) > 0.05:
+        findings.append("filament_grams_mismatch")
+    if job.get("duration_s") is None:
+        findings.append("missing_duration")
+    elif inspection.get("duration_s") is not None and float(job["duration_s"]) != float(inspection["duration_s"]):
+        findings.append("duration_mismatch")
+    content_findings = list(findings)
+    if live and not spec.get("allow_legacy_receipt"):
+        execution = spec.get("execution") if isinstance(spec.get("execution"), dict) else None
+        execution_id = job.get("execution_id")
+        if not execution_id:
+            findings.append("missing_execution_record")
+        elif not execution or execution.get("execution_id") != execution_id or execution.get("verified") is not True:
+            findings.append("unverified_execution")
+        else:
+            if digest and execution.get("artifact_sha256") != digest:
+                findings.append("execution_artifact_mismatch")
+            profile = str(spec.get("profile") or "")
+            if profile and profile not in str(execution.get("profile") or "") and profile not in filament:
+                findings.append("execution_profile_mismatch")
+            if execution.get("filament_g") is not None and job.get("filament_g") is not None:
+                if abs(float(execution["filament_g"]) - float(job["filament_g"])) > 0.05:
+                    findings.append("execution_grams_mismatch")
+            if execution.get("duration_s") is not None and job.get("duration_s") is not None:
+                if float(execution["duration_s"]) != float(job["duration_s"]):
+                    findings.append("execution_duration_mismatch")
+    return {
+        "passed": not findings,
+        "findings": findings,
+        "content_passed": not content_findings,
+        "live_credit": live and not findings,
+        "inspection": inspection,
+        "read_only": True,
+        "evidence_class": "REAL_SLICER" if live and not findings else "SYNTHETIC",
+    }
+
+
+def _finite(value: Any) -> bool:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return number == number and number not in {float("inf"), float("-inf")}
+
+
+def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, expected_arms: tuple[str, ...] = ("gyroid", "cubic", "grid")) -> dict[str, Any]:
+    """Reject status-only audits. Content checks do not grant live slicer credit."""
+    findings: list[str] = []
+    plan = plan or {}
+    cases = list(pilot.get("cases") or [])
+    if not plan.get("frozen"):
+        findings.append("plan_not_frozen")
+    if not plan.get("run_id"):
+        findings.append("missing_plan_run_id")
+    if plan.get("run_id") and pilot.get("run_id") and plan.get("run_id") != pilot.get("run_id"):
+        findings.append("run_id_mismatch")
+    if pilot.get("backend") != "REAL_BAMBU_STUDIO":
+        findings.append("backend_mismatch")
+    if not cases:
+        findings.append("empty_cases")
+    families = list(plan.get("families") or [])
+    materials = list(plan.get("materials") or [])
+    expected_ids = [f"{family}:{material}:pilot" for family in families for material in materials]
+    seen = [str(row.get("case_id") or "") for row in cases]
+    if expected_ids and seen != expected_ids:
+        findings.append("scheduled_case_mismatch")
+    if len(seen) != len(set(seen)):
+        findings.append("duplicate_cases")
+    recomputed_saved = 0.0
+    measured = 0
+    for row in cases:
+        decision = row.get("three_candidate") or {}
+        evaluations = list(decision.get("evaluations") or [])
+        patterns = [str(item.get("pattern") or "") for item in evaluations]
+        if patterns and patterns != list(expected_arms):
+            findings.append(f"arm_coverage:{row.get('case_id')}")
+        if not row.get("geometry_sha256"):
+            findings.append(f"missing_geometry_fingerprint:{row.get('case_id')}")
+        selected = decision.get("selected")
+        if decision.get("selection_status") == "ABSTAINED":
+            if selected:
+                findings.append(f"abstention_has_selection:{row.get('case_id')}")
+            continue
+        if not selected:
+            findings.append(f"missing_selection:{row.get('case_id')}")
+            continue
+        if selected.get("vetoed") or selected.get("status") != "SUCCEEDED":
+            findings.append(f"ineligible_selection:{row.get('case_id')}")
+        if not selected.get("fingerprint"):
+            findings.append(f"missing_compiled_fingerprint:{row.get('case_id')}")
+        if not _finite(selected.get("duration_s")) or not _finite(row.get("baseline_duration_s")):
+            findings.append(f"nonfinite_measurement:{row.get('case_id')}")
+            continue
+        receipt = selected.get("receipt") if isinstance(selected.get("receipt"), dict) else None
+        if not receipt or receipt.get("execution_id") != selected.get("execution_id") or not receipt.get("artifact_sha256"):
+            findings.append(f"unlinked_receipt:{row.get('case_id')}")
+        saved = float(row["baseline_duration_s"]) - float(selected["duration_s"])
+        if row.get("gross_seconds_saved") is not None and abs(float(row["gross_seconds_saved"]) - saved) > 1e-6:
+            findings.append(f"timing_contradiction:{row.get('case_id')}")
+        recomputed_saved += saved
+        measured += 1
+    return {
+        "passed": not findings,
+        "findings": list(dict.fromkeys(findings)),
+        "cases": len(cases),
+        "measured_cases": measured,
+        "recomputed_gross_seconds_saved": recomputed_saved,
+        "live_credit": False,
+        "physical_evidence": False,
+        "read_only": True,
+    }
 
 
 def write_audit(path: Path, payload: dict[str, Any]) -> None:

@@ -19,7 +19,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5223270999849774,
+      "runtime_s": 0.37982890001148917,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -34,7 +34,7 @@
       "path": "studio/evidence/capabilities/safety.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5449857999919914,
+      "runtime_s": 0.40304309999919496,
       "stderr": "",
       "stdout": "gateY:mutant-behavior-observed\n"
     },
@@ -49,7 +49,7 @@
       "path": "studio/evidence/validators.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5566639000026044,
+      "runtime_s": 0.4109380999871064,
       "stderr": "",
       "stdout": "failed:mutant-behavior-observed\n"
     },
@@ -64,7 +64,7 @@
       "path": "studio/evidence/integrity.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5617898000054993,
+      "runtime_s": 0.41375129998777993,
       "stderr": "",
       "stdout": "artifact:mutant-behavior-observed\n"
     },
@@ -79,7 +79,7 @@
       "path": "studio/evidence/capabilities/safety.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5376833000045735,
+      "runtime_s": 0.41621440000017174,
       "stderr": "",
       "stdout": "gateY:mutant-behavior-observed\n"
     },
@@ -94,7 +94,7 @@
       "path": "studio/evidence/capabilities/safety.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5549731999926735,
+      "runtime_s": 0.40171879998524673,
       "stderr": "",
       "stdout": "gateY:mutant-behavior-observed\n"
     },
@@ -109,7 +109,7 @@
       "path": "studio/evidence/validators.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5705251000181306,
+      "runtime_s": 0.4200137000007089,
       "stderr": "",
       "stdout": "source:mutant-behavior-observed\n"
     },
@@ -124,7 +124,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5253484999993816,
+      "runtime_s": 0.37491479999152943,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -139,7 +139,7 @@
       "path": "studio/evidence/validators.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5593613999953959,
+      "runtime_s": 0.40991879999637604,
       "stderr": "",
       "stdout": "artifact:mutant-behavior-observed\n"
     },
@@ -154,7 +154,7 @@
       "path": "studio/evidence/validators.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5733094000024721,
+      "runtime_s": 0.4230989000061527,
       "stderr": "",
       "stdout": "wrongkind:mutant-behavior-observed\n"
     },
@@ -169,7 +169,7 @@
       "path": "studio/evidence/capabilities/optimizer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5474796000053175,
+      "runtime_s": 0.39697080000769347,
       "stderr": "",
       "stdout": "gateP:mutant-behavior-observed\n"
     },
@@ -184,7 +184,7 @@
       "path": "studio/evidence/capabilities/observer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5743543999851681,
+      "runtime_s": 0.4000467000005301,
       "stderr": "",
       "stdout": "gateG:mutant-behavior-observed\n"
     },
@@ -199,7 +199,7 @@
       "path": "studio/evidence/capabilities/optimizer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5819824999780394,
+      "runtime_s": 0.3917864999966696,
       "stderr": "",
       "stdout": "gateN:mutant-behavior-observed\n"
     },
@@ -214,7 +214,7 @@
       "path": "studio/evidence/capabilities/manufacturing.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.538169100007508,
+      "runtime_s": 0.396563900023466,
       "stderr": "",
       "stdout": "gateQ:mutant-behavior-observed\n"
     },
@@ -229,7 +229,7 @@
       "path": "studio/evidence/capabilities/manufacturing.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5350195000064559,
+      "runtime_s": 0.394500499998685,
       "stderr": "",
       "stdout": "gateR:mutant-behavior-observed\n"
     },
@@ -244,7 +244,7 @@
       "path": "studio/evidence/capabilities/manufacturing.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5279368999763392,
+      "runtime_s": 0.39734340002178214,
       "stderr": "",
       "stdout": "gateR:mutant-behavior-observed\n"
     },
@@ -259,7 +259,7 @@
       "path": "studio/evidence/capabilities/manufacturing.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.48028859999612905,
+      "runtime_s": 0.386605600011535,
       "stderr": "",
       "stdout": "gateZ:mutant-behavior-observed\n"
     },
@@ -274,7 +274,7 @@
       "path": "studio/evidence/capabilities/observer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5718696000112686,
+      "runtime_s": 0.39699159999145195,
       "stderr": "",
       "stdout": "gateF:mutant-behavior-observed\n"
     },
@@ -289,7 +289,7 @@
       "path": "studio/evidence/capabilities/optimizer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.45686280002701096,
+      "runtime_s": 0.37285489999339916,
       "stderr": "",
       "stdout": "gateL:mutant-behavior-observed\n"
     },
@@ -304,7 +304,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5399890000117011,
+      "runtime_s": 0.35906630000681616,
       "stderr": "",
       "stdout": "population:mutant-behavior-observed\n"
     },
@@ -319,7 +319,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": "equivalent defensive duplicate: the symmetric second-operand NaN/Inf guard rejects the same floating-point equality cases",
       "returncode": 0,
-      "runtime_s": 0.5805637000012212,
+      "runtime_s": 0.4028656000155024,
       "stderr": "",
       "stdout": "types:correct\n"
     },
@@ -334,7 +334,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5106338000041433,
+      "runtime_s": 0.3560177000181284,
       "stderr": "",
       "stdout": "population:mutant-behavior-observed\n"
     },
@@ -349,7 +349,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5790034999954514,
+      "runtime_s": 0.4103019000031054,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -364,7 +364,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5652031000063289,
+      "runtime_s": 0.41436379999504425,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -379,7 +379,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5800185000116471,
+      "runtime_s": 0.41145859999232925,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -394,7 +394,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5682522999995854,
+      "runtime_s": 0.40755539998644963,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -409,7 +409,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.58146499999566,
+      "runtime_s": 0.39914010002394207,
       "stderr": "",
       "stdout": "types:mutant-behavior-observed\n"
     },
@@ -424,7 +424,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5646057999983896,
+      "runtime_s": 0.398802900017472,
       "stderr": "",
       "stdout": "gateY:mutant-behavior-observed\n"
     },
@@ -439,7 +439,7 @@
       "path": "studio/evidence/integrity.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5836241000215523,
+      "runtime_s": 0.41898220000439323,
       "stderr": "",
       "stdout": "artifact:mutant-behavior-observed\n"
     },
@@ -454,7 +454,7 @@
       "path": "studio/evidence/campaigns.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5380929000093602,
+      "runtime_s": 0.36430710001150146,
       "stderr": "",
       "stdout": "campaign:mutant-behavior-observed\n"
     },
@@ -469,7 +469,7 @@
       "path": "studio/evidence/validators.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.555209099984495,
+      "runtime_s": 0.40332039998611435,
       "stderr": "",
       "stdout": "source:mutant-behavior-observed\n"
     },
@@ -484,7 +484,7 @@
       "path": "studio/evidence/campaigns.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5531305000185966,
+      "runtime_s": 0.35918060000403784,
       "stderr": "",
       "stdout": "campaign:mutant-behavior-observed\n"
     },
@@ -499,7 +499,7 @@
       "path": "studio/evidence/integrity.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.4987344000255689,
+      "runtime_s": 0.36693710001418367,
       "stderr": "",
       "stdout": "duplicates:mutant-behavior-observed\n"
     },
@@ -514,7 +514,7 @@
       "path": "studio/evidence/campaigns.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5366139999823645,
+      "runtime_s": 0.36097189999418333,
       "stderr": "",
       "stdout": "campaign:mutant-behavior-observed\n"
     },
@@ -529,7 +529,7 @@
       "path": "studio/evidence/validators.py",
       "reason": "redundant defense-in-depth mutant: strict receipt schema validation rejects reversed start/finish timestamps before this validator branch can change acceptance behavior",
       "returncode": 0,
-      "runtime_s": 0.5658941000001505,
+      "runtime_s": 0.40294500000891276,
       "stderr": "",
       "stdout": "timestamps:correct\n"
     },
@@ -544,7 +544,7 @@
       "path": "studio/evidence/campaigns.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.49830340000335127,
+      "runtime_s": 0.36623769998550415,
       "stderr": "",
       "stdout": "campaign:mutant-behavior-observed\n"
     },
@@ -559,7 +559,7 @@
       "path": "studio/evidence/campaigns.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.48826309997821227,
+      "runtime_s": 0.37453470000764355,
       "stderr": "",
       "stdout": "campaign:mutant-behavior-observed\n"
     },
@@ -574,7 +574,7 @@
       "path": "studio/evidence/compatibility.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.6117683000047691,
+      "runtime_s": 0.4014529999985825,
       "stderr": "",
       "stdout": "source:mutant-behavior-observed\n"
     },
@@ -589,7 +589,7 @@
       "path": "studio/evidence/compatibility.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5380811000068206,
+      "runtime_s": 0.39410949999000877,
       "stderr": "",
       "stdout": "source:mutant-behavior-observed\n"
     },
@@ -604,7 +604,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.4699426000006497,
+      "runtime_s": 0.35608399999910034,
       "stderr": "",
       "stdout": "budget:mutant-behavior-observed\n"
     },
@@ -619,7 +619,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.495648500014795,
+      "runtime_s": 0.352595400006976,
       "stderr": "",
       "stdout": "statistics:mutant-behavior-observed\n"
     },
@@ -634,7 +634,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5175427999929525,
+      "runtime_s": 0.3744841000007,
       "stderr": "",
       "stdout": "slicer:mutant-behavior-observed\n"
     },
@@ -649,7 +649,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.48119300001417287,
+      "runtime_s": 0.35993130001588725,
       "stderr": "",
       "stdout": "budget:mutant-behavior-observed\n"
     },
@@ -664,7 +664,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.4811610000033397,
+      "runtime_s": 0.36444209999172017,
       "stderr": "",
       "stdout": "budget:mutant-behavior-observed\n"
     },
@@ -679,7 +679,7 @@
       "path": "studio/evidence/predicates.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.500678299984429,
+      "runtime_s": 0.3622251999913715,
       "stderr": "",
       "stdout": "statistics:mutant-behavior-observed\n"
     },
@@ -694,7 +694,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5072461999952793,
+      "runtime_s": 0.3801511000201572,
       "stderr": "",
       "stdout": "population:mutant-behavior-observed\n"
     },
@@ -709,7 +709,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 2,
-      "runtime_s": 0.5078155999945011,
+      "runtime_s": 0.37619869998889044,
       "stderr": "",
       "stdout": "driver-error:TypeError:unsupported operand type(s) for +=: 'float' and 'NoneType'\n"
     },
@@ -724,7 +724,7 @@
       "path": "studio/evidence/reconstruction.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.4910552000219468,
+      "runtime_s": 0.3733172999927774,
       "stderr": "",
       "stdout": "population:mutant-behavior-observed\n"
     },
@@ -739,7 +739,7 @@
       "path": "studio/evidence/capabilities/safety.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5847786999947857,
+      "runtime_s": 0.4148509000078775,
       "stderr": "",
       "stdout": "gateC:mutant-behavior-observed\n"
     },
@@ -754,7 +754,7 @@
       "path": "studio/evidence/capabilities/observer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5463358999986667,
+      "runtime_s": 0.40853809998952784,
       "stderr": "",
       "stdout": "gateD:mutant-behavior-observed\n"
     },
@@ -769,7 +769,7 @@
       "path": "studio/evidence/capabilities/optimizer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5510288999939803,
+      "runtime_s": 0.40587019998929463,
       "stderr": "",
       "stdout": "gateL:mutant-behavior-observed\n"
     },
@@ -784,7 +784,7 @@
       "path": "studio/evidence/capabilities/optimizer.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5960501000226941,
+      "runtime_s": 0.416228099988075,
       "stderr": "",
       "stdout": "gateP:mutant-behavior-observed\n"
     },
@@ -799,7 +799,7 @@
       "path": "studio/evidence/capabilities/manufacturing.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5835913999762852,
+      "runtime_s": 0.40302160001010634,
       "stderr": "",
       "stdout": "gateR:mutant-behavior-observed\n"
     },
@@ -814,7 +814,7 @@
       "path": "studio/evidence/capabilities/safety.py",
       "reason": null,
       "returncode": 1,
-      "runtime_s": 0.5873065999767277,
+      "runtime_s": 0.4228784999868367,
       "stderr": "",
       "stdout": "gateY:mutant-behavior-observed\n"
     }
@@ -823,7 +823,7 @@
   "reviewer_regression_all_killed": true,
   "reviewer_regression_killed": 6,
   "reviewer_regression_total": 6,
-  "runtime_s": 13.00115939998068,
+  "runtime_s": 10.255370700004278,
   "schema": "ai3d.track8c2.verifier_mutation_score.v1",
   "surviving_mutant_ids": [],
   "surviving_mutants": 0,

@@ -5,6 +5,7 @@ Strictly read-only: no printer-control imports, methods, or HTTP/WS commands.
 
 from __future__ import annotations
 
+import json
 import os
 import queue
 import signal
@@ -81,11 +82,15 @@ class ObserverWorker:
         self._last_retention_at: float = 0.0
         self._last_tick_at: float = 0.0
         self._errors: list[str] = []
+        self._rejected_events: list[dict[str, Any]] = []
+        self._obligations: list[dict[str, Any]] = []
+        self._awaiting_recovery_confirmation = False
         self._started_at: float = 0.0
         self._stream = HomeAssistantTelemetryStream(
             on_event=self._enqueue_event,
             stop_check=self._should_stop,
         )
+        self._load_obligations()
 
     def _should_stop(self) -> bool:
         return self._stop_event.is_set() or stop_flag_path(self.root).is_file()
@@ -103,14 +108,60 @@ class ObserverWorker:
             except queue.Full:
                 pass
 
+    def _obligations_path(self) -> Path:
+        return self.root / "capture_obligations.json"
+
+    def _load_obligations(self) -> None:
+        path = self._obligations_path()
+        if not path.is_file():
+            self._obligations = []
+            return
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            self._obligations = []
+            return
+        self._obligations = list(payload.get("obligations") or [])
+        pending = next((row for row in self._obligations if row.get("status") == "pending"), None)
+        if pending and pending.get("due_epoch") is not None:
+            self.scheduler.completion_followup_due = float(pending["due_epoch"])
+
+    def _save_obligations(self) -> None:
+        self.root.mkdir(parents=True, exist_ok=True)
+        self._obligations_path().write_text(
+            json.dumps({"version": 1, "obligations": self._obligations}, indent=2, default=str) + "\n",
+            encoding="utf-8",
+        )
+
+    def _sync_counts(self, session: dict[str, Any]) -> None:
+        occ = str(session["occurrence_id"])
+        frames = [row for row in self.repo.list_frames(occ, limit=10000) if not row.get("duplicate")]
+        session["frame_count"] = len(frames)
+        session["keyframe_count"] = sum(1 for row in frames if row.get("is_keyframe"))
+        session["inspection_count"] = len(self.repo.list_inspections(occ, limit=10000))
+        session["lifecycle_snapshot"] = self.lifecycle.to_dict()
+        session["scheduler_snapshot"] = self.scheduler.to_dict()
+        session["capture_obligations"] = [row for row in self._obligations if row.get("occurrence_id") == occ]
+
     def _recover_session(self) -> None:
+        self._load_obligations()
         session = self.repo.active_session()
-        if session and session.get("state") in ACTIVE_PRINT_STATES:
+        if not session:
+            return
+        if session.get("lifecycle_snapshot"):
+            self.lifecycle = PrintLifecycle.from_dict(session.get("lifecycle_snapshot"))
+        if session.get("state") in ACTIVE_PRINT_STATES:
             self._active_session = session
-            self.lifecycle.state = str(session.get("state") or "UNKNOWN")
-            self.lifecycle.last_task_name = session.get("task_name")
+            self.lifecycle.state = str(session.get("state") or self.lifecycle.state or "UNKNOWN")
+            self.lifecycle.last_task_name = session.get("task_name") or self.lifecycle.last_task_name
+            self._awaiting_recovery_confirmation = True
             self.lifecycle.apply({"kind": "observer_restart", "timestamp": time.time()}, now=time.time())
-            self.logger.info("Recovered active session %s in state %s", session["occurrence_id"], self.lifecycle.state)
+            self.logger.info("Recovered active session %s in state %s; capture waits for matching telemetry", session["occurrence_id"], self.lifecycle.state)
+            return
+        self._active_session = session
+        self.lifecycle.state = str(session.get("state") or self.lifecycle.state or "UNKNOWN")
+        self.lifecycle.last_task_name = session.get("task_name") or self.lifecycle.last_task_name
+        self.logger.info("Recovered completed occurrence %s for pending follow-up", session["occurrence_id"])
 
     def _record_error(self, message: str) -> None:
         self._errors.append(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}: {message}")
@@ -162,14 +213,134 @@ class ObserverWorker:
             },
         )
 
+    def _current_layer(self, event: dict[str, Any] | None = None) -> int | None:
+        if event is not None and event.get("current_layer") is not None:
+            try:
+                return int(event["current_layer"])
+            except (TypeError, ValueError):
+                return None
+        if self.lifecycle.last_layer is not None:
+            return int(self.lifecycle.last_layer)
+        if self._active_session and self._active_session.get("last_layer") is not None:
+            try:
+                return int(self._active_session["last_layer"])
+            except (TypeError, ValueError):
+                return None
+        return None
+
+    def perform_capture(
+        self,
+        *,
+        occurrence_id: str,
+        reason: str,
+        is_keyframe: bool,
+        protected: bool,
+        now: float,
+        capture_fn=None,
+        progress: float | None = None,
+        layer: int | None = None,
+    ) -> dict[str, Any]:
+        attempt = {
+            "occurrence_id": occurrence_id,
+            "reason": reason,
+            "attempted_at": now,
+            "status": "attempted",
+        }
+        fn = capture_fn or _fetch_h2d_camera_bytes
+        data, err = fn()
+        if not data:
+            attempt["status"] = "camera_unavailable"
+            attempt["error"] = err
+            self._record_error(f"camera_capture:{err or 'empty'}")
+            return {"captured": None, "attempt": attempt, "defects_implied": False}
+        captured = store_frame(
+            self.root,
+            occurrence_id,
+            data,
+            state=self.lifecycle.state,
+            progress=progress,
+            layer=layer,
+            capture_reason=reason,
+            is_keyframe=is_keyframe,
+            protected=protected,
+            min_free_disk_mb=self.cfg.min_free_disk_mb,
+            epoch=now,
+        )
+        if not captured.get("saved") and not captured.get("recorded"):
+            attempt["status"] = captured.get("status") or "rejected"
+            attempt["error"] = captured.get("reason")
+            return {"captured": captured, "attempt": attempt, "defects_implied": False}
+        self.scheduler.record_capture(now, state=self.lifecycle.state, progress=progress, reason=reason)
+        self._last_frame_meta = captured
+        if captured.get("saved"):
+            self._last_frame_bytes = data
+            self._last_frame_occurrence = occurrence_id
+        session = self.repo.get_session(occurrence_id)
+        if session:
+            self._sync_counts(session)
+            self.repo.save_session(session)
+            if self._active_session and self._active_session.get("occurrence_id") == occurrence_id:
+                self._active_session = session
+        if self.cfg.auto_inspect and is_keyframe and captured.get("saved"):
+            import hashlib
+            fp = str(captured.get("sha256") or hashlib.sha256(data).hexdigest())
+            self.inspect_queue.enqueue(
+                occurrence_id=occurrence_id,
+                frame_id=captured["frame_id"],
+                frame_path=captured.get("path"),
+                frame_content_fingerprint=fp,
+                capture_timestamp=now,
+                capture_reason=reason,
+                requested_model=self.cfg.ollama_model,
+                now=now,
+            )
+        if reason == "confirmed_completion":
+            due = now + float(self.cfg.post_completion_delay_s)
+            self._obligations.append({
+                "occurrence_id": occurrence_id,
+                "reason": "post_completion_followup",
+                "due_epoch": due,
+                "status": "pending",
+            })
+            self.scheduler.completion_followup_due = due
+            self._save_obligations()
+        if reason == "post_completion_followup":
+            for row in self._obligations:
+                if row.get("occurrence_id") == occurrence_id and row.get("status") == "pending":
+                    row["status"] = "completed"
+            self._save_obligations()
+        attempt["status"] = "duplicate" if captured.get("duplicate") else "saved"
+        return {"captured": captured, "attempt": attempt, "defects_implied": False}
+
     def process_event(self, event: dict[str, Any], *, now: float | None = None, capture_fn=None) -> dict[str, Any]:
         ts = time.time() if now is None else now
         prev_state = self.lifecycle.state
         res = self.lifecycle.apply(event, now=ts)
+        if res.get("rejected") or res.get("reason") in {
+            "duplicate_or_out_of_order_sequence",
+            "out_of_order_timestamp",
+            "malformed_telemetry",
+            "stale_telemetry_ignored",
+            "progress_drop_ambiguous",
+            "terminal_identity_mismatch",
+        }:
+            self._rejected_events.append({"event": {k: event.get(k) for k in ("source", "sequence", "progress", "state", "timestamp")}, "reason": res.get("reason"), "at": ts})
+            return {"lifecycle": res, "capture_decision": "rejected", "captured": None, "rejected": True}
+
+        if self._awaiting_recovery_confirmation:
+            same_task = event.get("task_name") and event.get("task_name") == self.lifecycle.last_task_name
+            if not same_task or self.lifecycle.state not in ACTIVE_PRINT_STATES:
+                return {"lifecycle": res, "capture_decision": "awaiting_recovery_confirmation", "captured": None}
+            self._awaiting_recovery_confirmation = False
         if event.get("kind") == "telemetry":
             self._last_telemetry_at = ts
 
         if res.get("new_job") or (self._active_session is None and self.lifecycle.state in ACTIVE_PRINT_STATES):
+            if self._active_session is not None:
+                for row in self._obligations:
+                    if row.get("occurrence_id") == self._active_session.get("occurrence_id") and row.get("status") == "pending":
+                        row["status"] = "superseded"
+                self._save_obligations()
             self._active_session = self.repo.new_occurrence(
                 task_name=event.get("task_name"),
                 gcode_filename=event.get("gcode_filename"),
@@ -177,7 +348,6 @@ class ObserverWorker:
                 state=self.lifecycle.state,
                 now=ts,
             )
-            # Cross-occurrence isolation: never leak frames, scheduler, or context across prints
             self.scheduler = CaptureScheduler()
             self._last_frame_bytes = None
             self._last_frame_meta = None
@@ -187,10 +357,12 @@ class ObserverWorker:
         if self._active_session is not None:
             self._active_session["state"] = self.lifecycle.state
             self._active_session["printer_reported_complete"] = self.lifecycle.printer_reported_complete
-            if event.get("progress") is not None:
-                self._active_session["last_progress"] = event.get("progress")
-            if event.get("layer") is not None:
-                self._active_session["last_layer"] = event.get("layer")
+            if self.lifecycle.last_progress is not None:
+                self._active_session["last_progress"] = self.lifecycle.last_progress
+            if self.lifecycle.last_layer is not None:
+                self._active_session["last_layer"] = self.lifecycle.last_layer
+            if self.lifecycle.total_layers is not None:
+                self._active_session["total_layers"] = self.lifecycle.total_layers
             if res.get("changed"):
                 self._active_session.setdefault("transitions", []).append({
                     "from": prev_state,
@@ -199,61 +371,60 @@ class ObserverWorker:
                     "timestamp": ts,
                 })
             append_telemetry(self.root, self._active_session["occurrence_id"], event)
+            self._sync_counts(self._active_session)
             self.repo.save_session(self._active_session)
 
         decision = self.scheduler.evaluate(
             state=self.lifecycle.state,
             previous_state=prev_state,
-            progress=event.get("progress"),
-            layer=int(event["layer"]) if event.get("layer") is not None else None,
+            progress=self.lifecycle.last_progress,
+            layer=self._current_layer(event),
             now=ts,
             cfg=self.cfg,
         )
         captured = None
         if decision.should_capture and self._active_session is not None:
-            fn = capture_fn or _fetch_h2d_camera_bytes
-            data, err = fn()
-            if data:
-                captured = store_frame(
-                    self.root,
-                    self._active_session["occurrence_id"],
-                    data,
-                    state=self.lifecycle.state,
-                    progress=event.get("progress"),
-                    layer=int(event["layer"]) if event.get("layer") is not None else None,
-                    capture_reason=decision.reason,
-                    is_keyframe=decision.is_keyframe,
-                    protected=decision.protected,
-                    min_free_disk_mb=self.cfg.min_free_disk_mb,
-                )
-                if captured.get("saved"):
-                    self.scheduler.record_capture(ts, state=self.lifecycle.state, progress=event.get("progress"), reason=decision.reason)
-                    self._last_frame_meta = captured
-                    self._active_session["frame_count"] = int(self._active_session.get("frame_count") or 0) + 1
-                    if decision.is_keyframe:
-                        self._active_session["keyframe_count"] = int(self._active_session.get("keyframe_count") or 0) + 1
-                    self.repo.save_session(self._active_session)
-                    if self.cfg.auto_inspect and decision.is_keyframe:
-                        import hashlib
-                        fp = str(captured.get("sha256") or hashlib.sha256(data).hexdigest())
-                        self.inspect_queue.enqueue(
-                            occurrence_id=self._active_session["occurrence_id"],
-                            frame_id=captured["frame_id"],
-                            frame_path=captured.get("path"),
-                            frame_content_fingerprint=fp,
-                            capture_timestamp=ts,
-                            capture_reason=decision.reason,
-                            requested_model=self.cfg.ollama_model,
-                            now=ts,
-                        )
-                    self._last_frame_bytes = data
-                    self._last_frame_occurrence = self._active_session["occurrence_id"]
-            elif err:
-                self._record_error(f"camera_capture:{err}")
+            result = self.perform_capture(
+                occurrence_id=self._active_session["occurrence_id"],
+                reason=decision.reason,
+                is_keyframe=decision.is_keyframe,
+                protected=decision.protected,
+                now=ts,
+                capture_fn=capture_fn,
+                progress=self.lifecycle.last_progress,
+                layer=self._current_layer(event),
+            )
+            captured = result.get("captured")
         return {"lifecycle": res, "capture_decision": decision.reason, "captured": captured}
+
+    def set_resource_mode(self, mode: str) -> str:
+        self.cfg.resource_mode = str(mode or "AUTOMATIC").upper()
+        self.cfg.validated()
+        from studio.observation.configuration import save_config
+        save_config(self.cfg, self.root)
+        return self.cfg.resource_mode
+
+    def _prior_frame(self, occurrence_id: str, *, frame_id: str, epoch: float, digest: str | None) -> bytes | None:
+        rows = self.repo.list_frames(occurrence_id, limit=10000)
+        earlier = [
+            row for row in rows
+            if row.get("frame_id") != frame_id
+            and not row.get("duplicate")
+            and float(row.get("epoch") or 0) < float(epoch)
+            and (not digest or row.get("sha256") != digest)
+        ]
+        if not earlier:
+            return None
+        earlier.sort(key=lambda row: float(row.get("epoch") or 0))
+        chosen = earlier[-1]
+        path = self.root / str(chosen.get("relative_path") or "")
+        if not path.is_file():
+            return None
+        return path.read_bytes()
 
     def process_one_inspection(self, *, inspect_fn=None, now: float | None = None) -> dict[str, Any]:
         ts = time.time() if now is None else now
+        self.cfg = load_config(self.root) if (self.root / "config.json").is_file() else self.cfg.validated()
         pending = self.inspect_queue.pending_count()
         policy = compute_resource_policy(
             self.cfg.resource_mode,
@@ -262,20 +433,44 @@ class ObserverWorker:
             pending_backlog=pending,
         )
         if not policy.allow_multimodal:
-            return {"status": "deferred_policy", "resource_mode": self.cfg.resource_mode, "pending": pending}
+            return {"status": "deferred_policy", "resource_mode": self.cfg.resource_mode, "effective_mode": self.cfg.resource_mode, "model_calls": 0, "pending": pending}
         job = self.inspect_queue.claim_next_job(self.worker_id, lease_s=120.0, now=ts)
         if job is None:
             return {"status": "empty"}
+        policy = compute_resource_policy(
+            self.cfg.resource_mode,
+            hardware=self.hardware,
+            gaming_override=self.gaming_override,
+            pending_backlog=pending,
+        )
+        if not policy.allow_multimodal:
+            self.inspect_queue.defer_job(
+                job["inspection_job_id"],
+                status="DEFERRED_RESOURCE",
+                reason=self.cfg.resource_mode.lower(),
+                attempt_id=job.get("attempt_id"),
+                worker_id=self.worker_id,
+                now=ts,
+            )
+            return {"status": "deferred_policy", "resource_mode": self.cfg.resource_mode, "model_calls": 0, "pending": pending}
         job_id = job["inspection_job_id"]
         attempt_id = job.get("attempt_id")
         frame_path = job.get("frame_path")
         if not frame_path or not Path(frame_path).is_file():
-            self.inspect_queue.fail_job(job_id, error="frame_file_missing", attempt_id=attempt_id, now=ts)
+            self.inspect_queue.fail_job(job_id, error="frame_file_missing", attempt_id=attempt_id, worker_id=self.worker_id, now=ts)
             return {"status": "failed", "reason": "frame_file_missing", "job_id": job_id}
         data = Path(frame_path).read_bytes()
         try:
-            prev_ins = self.repo.list_inspections(job["occurrence_id"], limit=5)
-            prev_frame = self._last_frame_bytes if self._last_frame_occurrence == job["occurrence_id"] else None
+            prev_ins = [
+                row for row in self.repo.list_inspections(job["occurrence_id"], limit=50)
+                if float(row.get("published_at") or row.get("epoch") or 0) < float(job.get("capture_timestamp") or ts)
+            ]
+            prev_frame = self._prior_frame(
+                job["occurrence_id"],
+                frame_id=str(job.get("frame_id") or ""),
+                epoch=float(job.get("capture_timestamp") or ts),
+                digest=job.get("frame_content_fingerprint"),
+            )
             fn = inspect_fn or inspect_image
             result = fn(
                 data,
@@ -290,18 +485,23 @@ class ObserverWorker:
                 retries=self.cfg.ollama_retries,
             )
             store_inspection(self.root, job["occurrence_id"], result)
-            self.inspect_queue.complete_job(
+            published = self.inspect_queue.complete_job(
                 job_id,
                 result_id=str(result.get("inspection_id") or f"ins-{uuid.uuid4().hex[:10]}"),
                 payload=result,
                 attempt_id=attempt_id,
+                worker_id=self.worker_id,
                 now=ts,
             )
+            if published.get("published") is False:
+                return {"status": "stale_attempt", "job_id": job_id, "reason": published.get("reason")}
             self._last_inspection = result
             session = self.repo.get_session(job["occurrence_id"])
             if session:
-                session["inspection_count"] = int(session.get("inspection_count") or 0) + 1
+                self._sync_counts(session)
                 self.repo.save_session(session)
+                if self._active_session and self._active_session.get("occurrence_id") == session["occurrence_id"]:
+                    self._active_session = session
             fusion = result.get("fusion") or {}
             if fusion.get("escalate_alert"):
                 self.scheduler.mark_anomaly(time.time())
@@ -317,10 +517,65 @@ class ObserverWorker:
             return {"status": "completed", "job_id": job_id, "inspection_id": result.get("inspection_id")}
         except Exception as exc:
             next_st = self.inspect_queue.fail_job(
-                job_id, error=f"{exc.__class__.__name__}:{exc}", attempt_id=attempt_id, now=ts
+                job_id, error=f"{exc.__class__.__name__}:{exc}", attempt_id=attempt_id, worker_id=self.worker_id, now=ts
             )
             self._record_error(f"inspection_error:{exc.__class__.__name__}")
             return {"status": next_st, "job_id": job_id, "error": str(exc)}
+
+    def tick(self, *, now: float, capture_fn=None) -> dict[str, Any]:
+        self.inspect_queue.recover_expired_leases(now=now)
+        if self._awaiting_recovery_confirmation:
+            return {"status": "awaiting_recovery_confirmation", "occurrence_id": (self._active_session or {}).get("occurrence_id")}
+        pending = next((row for row in self._obligations if row.get("status") == "pending"), None)
+        if pending:
+            intervening = (
+                self._active_session is not None
+                and self._active_session.get("occurrence_id") != pending.get("occurrence_id")
+                and self.lifecycle.state in ACTIVE_PRINT_STATES
+            )
+            if intervening:
+                pending["status"] = "superseded"
+                self._save_obligations()
+                return {"status": "superseded", "occurrence_id": pending.get("occurrence_id")}
+            if now >= float(pending.get("due_epoch") or 0):
+                fresh = self._last_telemetry_at is not None and (now - float(self._last_telemetry_at)) <= self.cfg.stale_telemetry_s
+                if not fresh:
+                    pending["status"] = "deferred"
+                    pending["detail"] = "freshness_unverified"
+                    self._save_obligations()
+                    return {"status": "deferred", "occurrence_id": pending.get("occurrence_id"), "defects_implied": False}
+                result = self.perform_capture(
+                    occurrence_id=str(pending["occurrence_id"]),
+                    reason="post_completion_followup",
+                    is_keyframe=True,
+                    protected=True,
+                    now=now,
+                    capture_fn=capture_fn,
+                    progress=self.lifecycle.last_progress,
+                    layer=self._current_layer(),
+                )
+                return {"status": "followup", "captured": result.get("captured")}
+        if self._active_session is not None and self.lifecycle.state in ACTIVE_PRINT_STATES:
+            due = self.scheduler.evaluate(
+                state=self.lifecycle.state,
+                previous_state=self.lifecycle.state,
+                progress=self._active_session.get("last_progress"),
+                layer=self._current_layer(),
+                now=now,
+                cfg=self.cfg,
+            )
+            if due.should_capture:
+                return self.perform_capture(
+                    occurrence_id=self._active_session["occurrence_id"],
+                    reason=due.reason,
+                    is_keyframe=due.is_keyframe,
+                    protected=due.protected,
+                    now=now,
+                    capture_fn=capture_fn,
+                    progress=self._active_session.get("last_progress"),
+                    layer=self._current_layer(),
+                )
+        return {"status": "idle"}
 
     def _inspection_loop(self) -> None:
         while not self._should_stop():
@@ -378,41 +633,9 @@ class ObserverWorker:
                     if ev.get("kind") == "disconnect":
                         self.process_event(ev, now=now)
 
-                # Monotonic time-driven housekeeping: recover expired leases & evaluate due captures
                 if not self._should_stop() and now - self._last_tick_at >= 5.0:
                     self._last_tick_at = now
-                    self.inspect_queue.recover_expired_leases(now=now)
-                    if self._active_session is not None and self.lifecycle.state in ACTIVE_PRINT_STATES:
-                        due = self.scheduler.evaluate(
-                            state=self.lifecycle.state,
-                            previous_state=self.lifecycle.state,
-                            progress=self._active_session.get("last_progress"),
-                            layer=int(self._active_session["last_layer"]) if self._active_session.get("last_layer") is not None else None,
-                            now=now,
-                            cfg=self.cfg,
-                        )
-                        if due.should_capture:
-                            data, err = _fetch_h2d_camera_bytes()
-                            if data:
-                                captured = store_frame(
-                                    self.root,
-                                    self._active_session["occurrence_id"],
-                                    data,
-                                    state=self.lifecycle.state,
-                                    progress=self._active_session.get("last_progress"),
-                                    layer=int(self._active_session["last_layer"]) if self._active_session.get("last_layer") is not None else None,
-                                    capture_reason=due.reason,
-                                    is_keyframe=due.is_keyframe,
-                                    protected=due.protected,
-                                    min_free_disk_mb=self.cfg.min_free_disk_mb,
-                                )
-                                if captured.get("saved"):
-                                    self.scheduler.record_capture(now, state=self.lifecycle.state, progress=self._active_session.get("last_progress"), reason=due.reason)
-                                    self._last_frame_meta = captured
-                                    self._last_frame_bytes = data
-                                    self._last_frame_occurrence = self._active_session["occurrence_id"]
-                            elif err:
-                                self._record_error(f"scheduled_camera_capture:{err}")
+                    self.tick(now=now)
 
                 # Retention housekeeping every 30 minutes
                 if not self._should_stop() and now - self._last_retention_at >= 1800.0:

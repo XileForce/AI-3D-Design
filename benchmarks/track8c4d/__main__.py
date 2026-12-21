@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks.track8c4d.discovery import reconstruct_four_setting
-from benchmarks.track8c4d.verify import verify_smoke, write_audit
+from benchmarks.track8c4d.verify import verify_pilot_audit, verify_smoke, write_audit
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / "reports"
@@ -67,6 +67,16 @@ def plan(run_id: str) -> dict[str, Any]:
 
 
 def run_pilot(run_id: str, backend: str) -> dict[str, Any]:
+    plan_path = _run_dir(run_id) / "plan.json"
+    if not plan_path.is_file():
+        payload = {"run_id": run_id, "status": "MISSING_FROZEN_PLAN", "pilot_started": False}
+        write_audit(_run_dir(run_id) / "pilot.json", payload)
+        return payload
+    frozen = json.loads(plan_path.read_text(encoding="utf-8"))
+    if not frozen.get("frozen") or frozen.get("run_id") != run_id:
+        payload = {"run_id": run_id, "status": "PLAN_MISMATCH", "pilot_started": False}
+        write_audit(_run_dir(run_id) / "pilot.json", payload)
+        return payload
     smoke = json.loads((REPORTS / "track8c4b_smoke.json").read_text(encoding="utf-8"))
     smoke_audit = verify_smoke(smoke)
     if not smoke_audit["passed"]:
@@ -86,15 +96,21 @@ def run_pilot(run_id: str, backend: str) -> dict[str, Any]:
 
 def audit_run(run_id: str) -> dict[str, Any]:
     pilot_path = _run_dir(run_id) / "pilot.json"
+    plan_path = _run_dir(run_id) / "plan.json"
     if not pilot_path.is_file():
-        payload = {"run_id": run_id, "status": "MISSING_PILOT", "passed": False}
+        payload = {"run_id": run_id, "status": "MISSING_PILOT", "passed": False, "findings": ["missing_pilot"], "read_only": True}
     else:
         pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
+        plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else {}
+        verdict = verify_pilot_audit(pilot, plan)
         payload = {
             "run_id": run_id,
             "status": pilot.get("status"),
-            "passed": pilot.get("status") == "COMPLETED",
-            "cases": len(pilot.get("cases") or []),
+            "passed": verdict["passed"],
+            "findings": verdict["findings"],
+            "cases": verdict["cases"],
+            "recomputed_gross_seconds_saved": verdict["recomputed_gross_seconds_saved"],
+            "live_credit": False,
             "physical_evidence": False,
             "read_only": True,
         }

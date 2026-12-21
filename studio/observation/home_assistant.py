@@ -19,6 +19,7 @@ _SENSORS = (
     "print_elapsed_time",
     "remaining_time",
     "start_time",
+    "current_layer",
     "total_layer_count",
     "print_weight",
     "print_length",
@@ -117,7 +118,9 @@ def read_job(*, now: float = 0.0) -> dict[str, Any]:
         "task_name": _blank(wanted.get("task_name")),
         "elapsed": _blank(wanted.get("print_elapsed_time")),
         "remaining": _blank(wanted.get("remaining_time")),
-        "layers": _blank(wanted.get("total_layer_count")),
+        "current_layer": _validated_layer(wanted.get("current_layer")),
+        "total_layers": _validated_layer(wanted.get("total_layer_count")),
+        "layers": _validated_layer(wanted.get("current_layer")),
         "bed_type": _blank(wanted.get("print_bed_type")),
         "print_type": _blank(wanted.get("print_type")),
         "nozzle_size": _blank(wanted.get("nozzle_size")),
@@ -130,6 +133,18 @@ def read_job(*, now: float = 0.0) -> dict[str, Any]:
         "printer_reported_complete": event.get("printer_reported_complete", False),
         "confirmed_physical_success": False,
     }
+
+
+def _validated_layer(value: str | int | float | None) -> int | None:
+    if value is None or str(value).strip().lower() in {"", "unknown", "unavailable", "none"}:
+        return None
+    try:
+        layer = int(float(value))
+    except (TypeError, ValueError):
+        return None
+    if layer < 0:
+        return None
+    return layer
 
 
 def _blank(value: str | None) -> str | None:

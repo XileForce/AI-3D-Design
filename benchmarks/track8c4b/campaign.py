@@ -314,11 +314,12 @@ def run_smoke(cache: SliceCache) -> dict[str, Any]:
     return payload
 
 
-def audit_smoke(smoke: dict[str, Any]) -> dict[str, Any]:
+def audit_smoke(smoke: dict[str, Any], *, report_root: Path | None = None) -> dict[str, Any]:
     from benchmarks.track8c4d.verify import verify_smoke
     payload = verify_smoke(smoke)
     payload["jobs"] = len(smoke.get("jobs") or [])
-    _write(REPORTS / "track8c4d_smoke_audit.json", payload)
+    destination = Path(report_root) if report_root is not None else REPORTS
+    _write(destination / "track8c4d_smoke_audit.json", payload)
     return payload
 
 

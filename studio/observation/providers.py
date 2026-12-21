@@ -64,6 +64,8 @@ def live_status() -> dict:
         "elapsed": job.get("elapsed"),
         "remaining": job.get("remaining"),
         "layers": job.get("layers"),
+        "current_layer": job.get("current_layer"),
+        "total_layers": job.get("total_layers"),
         "bed_type": job.get("bed_type"),
         "sd_card_status": job.get("sd_card_status"),
         "timelapse": "unavailable_no_sd_card",

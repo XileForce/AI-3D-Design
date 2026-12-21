@@ -527,13 +527,14 @@ def main(argv: list[str] | None = None) -> int:
     observe = sub.add_parser("observe", help="Read-only printer observation. Does not start or change a print.")
     observe.add_argument(
         "observe_action",
-        choices=("capabilities", "status", "snapshot", "start", "stop", "history", "health", "inspect", "sessions", "diagnostics"),
+        choices=("capabilities", "status", "snapshot", "start", "stop", "history", "health", "inspect", "sessions", "diagnostics", "review"),
     )
     observe.add_argument("--root", default=None, help="Override local observation storage directory.")
     observe.add_argument("--occurrence", default=None, help="Occurrence ID for history/inspect.")
     observe.add_argument("--model", default="qwen3.5:9b", help="Local Ollama model name.")
     observe.add_argument("--resource-mode", default=None, help="Optional resource mode override.")
     observe.add_argument("--limit", type=int, default=20)
+    observe.add_argument("--export", default=None, help="Write a redacted occurrence review JSON.")
     observe.add_argument("--skip-model", action="store_true", help="Run deterministic quality checks only.")
     hardware = sub.add_parser("hardware", help="Report local GPU capability without loading model weights.")
     hardware.add_argument("hardware_action", nargs="?", choices=("capabilities",), default="capabilities")
@@ -738,6 +739,16 @@ def main(argv: list[str] | None = None) -> int:
                 repo = ObservationRepository(obs_root)
                 print(json.dumps(repo.list_sessions(limit=args.limit), indent=2, default=str))
                 return 0
+            if action == "review":
+                from studio.observation.http import build_review
+                if not args.occurrence:
+                    print(json.dumps({"error": "occurrence_id required"}, indent=2))
+                    return 2
+                payload = build_review(obs_root, args.occurrence, redacted=bool(args.export))
+                if args.export:
+                    Path(args.export).write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+                print(json.dumps(payload, indent=2, default=str))
+                return 0 if "error" not in payload else 2
             if action == "history":
                 repo = ObservationRepository(obs_root)
                 if args.occurrence:

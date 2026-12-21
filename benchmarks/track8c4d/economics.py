@@ -19,10 +19,12 @@ def standalone_cold_cost(requests: list[dict[str, Any]]) -> dict[str, Any]:
             seen[key] = float(cost)
             total += float(cost)
     return {
-        "standalone_cold_s": None if unknown and not seen else total,
+        "standalone_cold_s": None if unknown else total,
+        "known_partial_s": total if unknown and seen else None,
+        "unknown_total": unknown,
         "unique_slices": len(seen),
         "unknown": unknown,
-        "classification": "sensitivity_estimate" if unknown else "reference_cost_table",
+        "classification": "partial_known_cost" if unknown else "reference_cost_table",
     }
 
 
