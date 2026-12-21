@@ -72,14 +72,17 @@
     }
     const materialName = document.getElementById("expMaterial").value.trim();
     const occurrenceId = window.selectedOccurrenceId || null;
+    const notes = document.getElementById("expNotes").value;
+    const revision = document.getElementById("expRevision").value;
+    const payloadKey = JSON.stringify({ occurrenceId, rating: rating || null, notes, revision, measurements, materialName });
     const submissionKey = occurrenceId ? `feedback:${occurrenceId}` : "feedback:unassociated";
     let submissionId = sessionStorage.getItem(submissionKey);
-    const previousRating = sessionStorage.getItem(`${submissionKey}:rating`);
-    if (!submissionId || (previousRating && previousRating !== String(rating || ""))) {
+    const previousPayload = sessionStorage.getItem(`${submissionKey}:payload`);
+    if (!submissionId || (previousPayload && previousPayload !== payloadKey)) {
       submissionId = `sub-${Date.now()}-${Math.random().toString(16).slice(2)}`;
       sessionStorage.setItem(submissionKey, submissionId);
     }
-    sessionStorage.setItem(`${submissionKey}:rating`, String(rating || ""));
+    sessionStorage.setItem(`${submissionKey}:payload`, payloadKey);
     const payload = {
       rating: rating || null,
       text: document.getElementById("expNotes").value,
@@ -113,7 +116,8 @@
       }
       const identity = result.identity || {};
       const note = identity.question ? ` ${identity.question}` : "";
-      status.textContent = `Saved.${note}`;
+      status.textContent = result.revised ? `Saved correction.${note}` : `Saved.${note}`;
+      if (typeof window.refreshSelectedReview === "function") await window.refreshSelectedReview();
       diagnosis.textContent = (result.diagnosis && result.diagnosis.presentation && result.diagnosis.presentation.summary) || "";
       await refresh();
     } catch (err) {

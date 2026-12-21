@@ -146,10 +146,23 @@
     await loadReview(window.selectedOccurrenceId);
   }
 
+  let reviewGeneration = 0;
+  function resetDraft() {
+    const notes = document.getElementById("expNotes");
+    const photos = document.getElementById("expPhotos");
+    const revision = document.getElementById("expRevision");
+    if (notes) notes.value = "";
+    if (photos) photos.value = "";
+    if (revision) revision.value = "";
+  }
+
   async function loadReview(occurrenceId) {
     if (!occurrenceId || !timelineEl) return;
+    const generation = ++reviewGeneration;
     window.selectedOccurrenceId = occurrenceId;
+    resetDraft();
     const review = await apiFetch(`/api/observe/review?occurrence_id=${encodeURIComponent(occurrenceId)}`);
+    if (generation !== reviewGeneration || window.selectedOccurrenceId !== occurrenceId) return;
     const frames = Array.isArray(review.frames) ? review.frames : [];
     const physical = review.physical_result === "unknown" ? "unknown" : (review.physical_result.rating || "recorded");
     timelineEl.innerHTML = "";
@@ -173,6 +186,7 @@
 
   if (historyEl) {
     historyEl.addEventListener("change", () => loadReview(historyEl.value));
+    window.refreshSelectedReview = () => loadReview(window.selectedOccurrenceId);
     loadHistory().catch((err) => { if (timelineEl) timelineEl.textContent = err.message; });
   }
   if (modeSelect) {

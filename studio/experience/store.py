@@ -415,6 +415,30 @@ class ExperienceStore:
         intact = observed == row["sha256"]
         return {"intact": intact, "reason": None if intact else "checksum_mismatch", "photo_id": photo_id, "sha256": observed}
 
+    def find_occurrence_print(self, occurrence_id: str | None) -> dict[str, Any] | None:
+        if not occurrence_id:
+            return None
+        rows = self.read(
+            """
+            SELECT p.physical_print_id, a.attempt_id, o.outcome_id, o.quick_rating, o.original_text,
+                   o.submission_id, o.feedback_fingerprint, o.created_at
+            FROM physical_prints p
+            JOIN print_attempts a ON a.physical_print_id = p.physical_print_id
+            LEFT JOIN physical_outcomes o ON o.attempt_id = a.attempt_id
+            WHERE p.occurrence_id = ?
+            ORDER BY o.created_at DESC, o.outcome_id DESC
+            """,
+            (occurrence_id,),
+        )
+        return rows[0] if rows else None
+
+    def occurrence_print_count(self, occurrence_id: str) -> int:
+        row = self.one(
+            "SELECT COUNT(*) AS n FROM physical_prints WHERE occurrence_id = ?",
+            (occurrence_id,),
+        )
+        return int((row or {}).get("n") or 0)
+
     def find_occurrence_feedback(self, occurrence_id: str | None) -> dict[str, Any] | None:
         if not occurrence_id:
             return None

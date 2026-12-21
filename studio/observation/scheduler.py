@@ -50,6 +50,17 @@ class CaptureScheduler:
         now: float,
         cfg: ObservationConfig,
     ) -> CaptureDecision:
+        if state in {"COMPLETED", "CANCELLED", "FAILED", "INTERRUPTED", "OUTCOME_UNKNOWN"}:
+            if state != previous_state:
+                if state == "COMPLETED":
+                    self.completion_followup_due = now + cfg.post_completion_delay_s
+                    return CaptureDecision(True, "confirmed_completion", is_keyframe=True, protected=True)
+                return CaptureDecision(True, f"terminal_{state.lower()}", is_keyframe=True, protected=True)
+            if self.completion_followup_due is not None and now >= self.completion_followup_due:
+                self.completion_followup_due = None
+                return CaptureDecision(True, "post_completion_followup", is_keyframe=True, protected=True)
+            return CaptureDecision(False, "terminal_no_periodic_capture")
+
         if state in {"IDLE", "UNKNOWN", "OFFLINE", "DISCONNECTED"}:
             # Handle scheduled post-completion follow-up even if printer returned to IDLE
             if self.completion_followup_due is not None and now >= self.completion_followup_due:

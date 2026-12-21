@@ -118,6 +118,7 @@ class PrintLifecycle:
     device_status: str = "UNKNOWN"
     start_time: str | None = None
     print_id: str | None = None
+    retired_ids: list[str] = field(default_factory=list)
     last_sequence: int = -1
     last_sequence_by_source: dict[str, int] = field(default_factory=dict)
     printer_reported_complete: bool = False
@@ -138,6 +139,7 @@ class PrintLifecycle:
             "device_status": self.device_status,
             "start_time": self.start_time,
             "print_id": self.print_id,
+            "retired_ids": list(self.retired_ids),
             "last_sequence": self.last_sequence,
             "last_sequence_by_source": dict(self.last_sequence_by_source),
             "printer_reported_complete": self.printer_reported_complete,
@@ -161,6 +163,7 @@ class PrintLifecycle:
             device_status=str(data.get("device_status") or "UNKNOWN"),
             start_time=data.get("start_time"),
             print_id=data.get("print_id"),
+            retired_ids=list(data.get("retired_ids") or []),
             last_sequence=int(data.get("last_sequence") if data.get("last_sequence") is not None else -1),
             last_sequence_by_source={str(k): int(v) for k, v in (data.get("last_sequence_by_source") or {}).items()},
             printer_reported_complete=bool(data.get("printer_reported_complete")),
@@ -275,12 +278,33 @@ class PrintLifecycle:
                 "rejected": True,
             }
         incoming_start = event.get("start_time") or event.get("print_id")
+        current_id = self.start_time or self.print_id
+        if incoming_start and str(incoming_start) in {str(item) for item in self.retired_ids}:
+            return {
+                "changed": False,
+                "state": prev,
+                "connectivity": self.connectivity,
+                "reason": "retired_identity",
+                "new_job": False,
+                "rejected": True,
+            }
         identity_changed = bool(
             incoming_start
-            and (self.start_time or self.print_id)
-            and str(incoming_start) != str(self.start_time or self.print_id)
+            and current_id
+            and str(incoming_start) != str(current_id)
         )
+        if identity_changed and reported not in ACTIVE_PRINT_STATES:
+            return {
+                "changed": False,
+                "state": prev,
+                "connectivity": self.connectivity,
+                "reason": "terminal_identity_mismatch",
+                "new_job": False,
+                "rejected": True,
+            }
         if identity_changed and reported in ACTIVE_PRINT_STATES:
+            if current_id:
+                self.retired_ids.append(str(current_id))
             new_job = True
             self.printer_reported_complete = False
             self.last_progress = None

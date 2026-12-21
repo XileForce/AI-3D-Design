@@ -91,6 +91,14 @@ jobs:
       - name: Run evidence regression tests
         run: python -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py -q
 
+      - name: Install Chromium for the local viewer walkthrough
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+
+      - name: Run isolated viewer feedback walkthrough
+        run: python -m pytest tests/evidence/test_track8c5d_browser.py -q
+
       - name: Run cross-field invariant regression tests
         run: python -m pytest tests/evidence/test_cross_field_invariants.py -q
 

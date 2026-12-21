@@ -79,6 +79,7 @@ class ObserverWorker:
         self.hardware = None if hardware is None else dict(hardware)
         self.gaming_override = gaming_override
         self.worker_id = f"obs-{uuid.uuid4().hex[:12]}"
+        self.build_id = _build_id()
         self.repo = ObservationRepository(self.root)
         self.inspect_queue = DurableInspectionQueue(self.root / "inspection_queue.sqlite3")
         self.logger = configure_logger(self.root, max_bytes=self.cfg.log_max_bytes, backups=self.cfg.log_backups)
@@ -135,7 +136,7 @@ class ObserverWorker:
             self._obligations = []
             return
         self._obligations = list(payload.get("obligations") or [])
-        pending = next((row for row in self._obligations if row.get("status") == "pending"), None)
+        pending = next((row for row in self._obligations if row.get("status") in {"pending", "claimed"}), None)
         if pending and pending.get("due_epoch") is not None:
             self.scheduler.completion_followup_due = float(pending["due_epoch"])
 
@@ -199,7 +200,8 @@ class ObserverWorker:
             self.root,
             {
                 "worker_id": self.worker_id,
-                "build_id": _build_id(),
+                "build_id": self.build_id,
+                "checkout_id": _build_id(),
                 "pid": os.getpid(),
                 "started_at": self._started_at,
                 "last_heartbeat": now,
@@ -329,10 +331,6 @@ class ObserverWorker:
     def process_event(self, event: dict[str, Any], *, now: float | None = None, capture_fn=None) -> dict[str, Any]:
         ts = time.time() if now is None else now
         prev_state = self.lifecycle.state
-        if self._awaiting_recovery_confirmation:
-            same_task = (not event.get("task_name")) or event.get("task_name") == self.lifecycle.last_task_name
-            if same_task:
-                self._awaiting_recovery_confirmation = False
         res = self.lifecycle.apply(event, now=ts)
         if res.get("rejected") or res.get("reason") in {
             "duplicate_or_out_of_order_sequence",
@@ -341,13 +339,19 @@ class ObserverWorker:
             "stale_telemetry_ignored",
             "progress_drop_ambiguous",
             "terminal_identity_mismatch",
+            "retired_identity",
         }:
+
             self._rejected_events.append({"event": {k: event.get(k) for k in ("source", "sequence", "progress", "state", "timestamp")}, "reason": res.get("reason"), "at": ts})
             return {"lifecycle": res, "capture_decision": "rejected", "captured": None, "rejected": True}
 
-        if self._awaiting_recovery_confirmation and not res.get("new_job"):
-            return {"lifecycle": res, "capture_decision": "awaiting_recovery_confirmation", "captured": None}
-        if res.get("new_job"):
+        if self._awaiting_recovery_confirmation:
+            matched = event.get("kind") == "telemetry" and (
+                (event.get("start_time") and event.get("start_time") == self.lifecycle.start_time)
+                or (event.get("task_name") and event.get("task_name") == self.lifecycle.last_task_name)
+            )
+            if not matched and not res.get("new_job"):
+                return {"lifecycle": res, "capture_decision": "awaiting_recovery_confirmation", "captured": None}
             self._awaiting_recovery_confirmation = False
         if event.get("kind") == "telemetry":
             self._last_telemetry_at = ts
@@ -459,7 +463,11 @@ class ObserverWorker:
         path = self.root / str(chosen.get("relative_path") or "")
         if not path.is_file():
             return None
-        return path.read_bytes()
+        data = path.read_bytes()
+        import hashlib
+        if chosen.get("sha256") and hashlib.sha256(data).hexdigest() != chosen.get("sha256"):
+            return None
+        return data
 
     def process_one_inspection(self, *, inspect_fn=None, now: float | None = None) -> dict[str, Any]:
         ts = time.time() if now is None else now
@@ -609,13 +617,20 @@ class ObserverWorker:
         self._save_obligations()
 
     def _claim_followup(self, *, now: float) -> dict[str, Any] | None:
-        pending = next((row for row in self._obligations if row.get("status") == "pending" and row.get("reason") == "post_completion_followup"), None)
+        pending = next((row for row in self._obligations if row.get("status") in {"pending", "claimed"} and row.get("reason") == "post_completion_followup"), None)
+        if pending and pending.get("status") == "claimed":
+            expires = float(pending.get("claim_expires_at") or 0)
+            if expires and now < expires:
+                return None
+            pending["status"] = "pending"
         if pending is None:
             return None
         if now < float(pending.get("due_epoch") or 0):
             return None
         pending["status"] = "claimed"
         pending["claimed_at"] = now
+        pending["claim_owner"] = self.worker_id
+        pending["claim_expires_at"] = now + 30.0
         self.scheduler.completion_followup_due = None
         self._save_obligations()
         return pending
@@ -624,7 +639,7 @@ class ObserverWorker:
         self.inspect_queue.recover_expired_leases(now=now)
         if self._awaiting_recovery_confirmation:
             return {"status": "awaiting_recovery_confirmation", "occurrence_id": (self._active_session or {}).get("occurrence_id")}
-        pending = next((row for row in self._obligations if row.get("status") == "pending"), None)
+        pending = next((row for row in self._obligations if row.get("status") in {"pending", "claimed"}), None)
         if pending:
             intervening = (
                 self._active_session is not None

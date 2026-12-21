@@ -138,20 +138,31 @@ def verify_real_job(job: dict[str, Any], spec: dict[str, Any], *, live: bool = T
             live_findings.append("untyped_execution")
         elif not spec.get("execution_receipt_path") or not Path(str(spec.get("execution_receipt_path"))).is_file():
             live_findings.append("missing_independent_receipt")
-        elif not execution.get("run_id") or not execution.get("configuration_fingerprint") or execution.get("toolpath_verified") is not True:
-            live_findings.append("incomplete_execution_binding")
         else:
-            if digest and execution.get("artifact_sha256") != digest:
-                live_findings.append("execution_artifact_mismatch")
-            profile = str(spec.get("profile") or "")
-            if profile and profile not in str(execution.get("profile") or "") and profile not in filament:
-                live_findings.append("execution_profile_mismatch")
-            if execution.get("filament_g") is None or execution.get("duration_s") is None:
-                live_findings.append("execution_measurement_missing")
-            elif job.get("filament_g") is not None and abs(float(execution["filament_g"]) - float(job["filament_g"])) > 0.05:
-                live_findings.append("execution_grams_mismatch")
-            elif job.get("duration_s") is not None and float(execution["duration_s"]) != float(job["duration_s"]):
-                live_findings.append("execution_duration_mismatch")
+            try:
+                receipt = json.loads(Path(str(spec.get("execution_receipt_path"))).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                receipt = None
+            if not isinstance(receipt, dict) or not receipt:
+                live_findings.append("empty_or_malformed_receipt")
+            elif receipt.get("execution_id") != execution_id or receipt.get("evidence_class") != "REAL_SLICER":
+                live_findings.append("receipt_binding_mismatch")
+            elif receipt.get("artifact_sha256") != digest or receipt.get("run_id") != execution.get("run_id"):
+                live_findings.append("receipt_binding_mismatch")
+            elif not execution.get("run_id") or not execution.get("configuration_fingerprint") or execution.get("toolpath_verified") is not True:
+                live_findings.append("incomplete_execution_binding")
+            else:
+                if digest and execution.get("artifact_sha256") != digest:
+                    live_findings.append("execution_artifact_mismatch")
+                profile = str(spec.get("profile") or "")
+                if profile and profile not in str(execution.get("profile") or "") and profile not in filament:
+                    live_findings.append("execution_profile_mismatch")
+                if execution.get("filament_g") is None or execution.get("duration_s") is None:
+                    live_findings.append("execution_measurement_missing")
+                elif job.get("filament_g") is not None and abs(float(execution["filament_g"]) - float(job["filament_g"])) > 0.05:
+                    live_findings.append("execution_grams_mismatch")
+                elif job.get("duration_s") is not None and float(execution["duration_s"]) != float(job["duration_s"]):
+                    live_findings.append("execution_duration_mismatch")
         findings.extend(live_findings)
     return {
         "passed": not findings,
@@ -217,8 +228,13 @@ def verify_pilot_audit(pilot: dict[str, Any], plan: dict[str, Any] | None, *, ex
         if not selected:
             findings.append(f"missing_selection:{row.get('case_id')}")
             continue
-        if selected.get("pattern") not in patterns:
+        matched = next((item for item in evaluations if item.get("pattern") == selected.get("pattern")), None)
+        if matched is None:
             findings.append(f"selection_not_evaluated:{row.get('case_id')}")
+        elif selected.get("fingerprint") and matched.get("fingerprint") and selected.get("fingerprint") != matched.get("fingerprint"):
+            findings.append(f"selection_fingerprint_mismatch:{row.get('case_id')}")
+        elif selected.get("duration_s") is not None and matched.get("duration_s") is not None and float(selected["duration_s"]) != float(matched["duration_s"]):
+            findings.append(f"selection_time_mismatch:{row.get('case_id')}")
         if selected.get("vetoed") or selected.get("status") != "SUCCEEDED":
             findings.append(f"ineligible_selection:{row.get('case_id')}")
         if not selected.get("fingerprint"):

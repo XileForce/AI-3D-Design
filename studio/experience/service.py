@@ -115,6 +115,12 @@ def record_feedback(
     with _FEEDBACK_LOCK:
         existing = store.find_submission(submission_id) if submission_id else None
         if existing and not synthetic:
+            prior = store.one(
+                "SELECT feedback_fingerprint FROM physical_outcomes WHERE submission_id = ? ORDER BY created_at DESC LIMIT 1",
+                (submission_id,),
+            )
+            if prior and prior.get("feedback_fingerprint") and prior.get("feedback_fingerprint") != fingerprint:
+                raise ExperienceError("submission_id_payload_mismatch")
             bundle = store.bundle(existing["attempt_id"])
             return {
                 "duplicate": True,
@@ -127,6 +133,18 @@ def record_feedback(
                 "automatic_calibration_change": False,
                 "print_commands_issued": PRINT_COMMANDS_ISSUED,
             }
+        occurrence_id = str(query.get("occurrence_id") or "")
+        prior_print = store.find_occurrence_print(occurrence_id) if occurrence_id else None
+        if prior_print and prior_print.get("attempt_id") and not synthetic:
+            return _revise_feedback_unlocked(
+                store,
+                prior=prior_print,
+                rating=rating,
+                text=text,
+                fingerprint=fingerprint,
+                submission_id=submission_id,
+                fit_class=fit_class,
+            )
         return _record_feedback_unlocked(
             store, resolution=resolution, query=query, rating=rating, text=text,
             extracted=extracted, observations=observations, fingerprint=fingerprint,
@@ -134,6 +152,51 @@ def record_feedback(
             environment=environment, measurements=measurements, overrides=overrides,
             fit_class=fit_class, intended_behavior=intended_behavior, synthetic=synthetic,
         )
+
+
+def _revise_feedback_unlocked(
+    store: ExperienceStore,
+    *,
+    prior: dict[str, Any],
+    rating: str | None,
+    text: str,
+    fingerprint: str,
+    submission_id: str | None,
+    fit_class: str | None,
+) -> dict[str, Any]:
+    now = time.time()
+    outcome_id = new_id("oc")
+    evidence_state = "REPORTED" if rating or text.strip() else "UNKNOWN"
+    counts = 1 if rating in {"excellent", "good", "acceptable"} and evidence_state == "REPORTED" else 0
+    completed = None if rating is None else (0 if rating == "failed" else 1)
+    with store.transaction() as conn:
+        store.insert(conn, "physical_outcomes", {
+            "outcome_id": outcome_id,
+            "attempt_id": prior["attempt_id"],
+            "evidence_state": evidence_state,
+            "quick_rating": rating,
+            "user_satisfaction": RATING_SATISFACTION.get(rating) if rating else None,
+            "print_completed": completed,
+            "original_text": text,
+            "notes": text or None,
+            "feedback_fingerprint": fingerprint,
+            "counts_toward_learning": counts,
+            "created_at": now,
+            "submission_id": submission_id,
+        })
+    bundle = store.bundle(prior["attempt_id"])
+    return {
+        "duplicate": False,
+        "revised": True,
+        "physical_print_id": prior["physical_print_id"],
+        "attempt_id": prior["attempt_id"],
+        "outcome_id": outcome_id,
+        "identity": {"level": "UNRESOLVED", "confidence": "UNRESOLVED"},
+        "diagnosis": diagnose(_context_from_bundle(bundle or {}, rating=rating, fit_class=fit_class)),
+        "automatic_manufacturing_change": False,
+        "automatic_calibration_change": False,
+        "print_commands_issued": PRINT_COMMANDS_ISSUED,
+    }
 
 
 def _record_feedback_unlocked(

@@ -6,7 +6,8 @@ Production remains Track 6C. Historical influence stays off. Observation is read
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pytest tests/evidence/test_track8c5c_boundaries.py -q
+& $py -m pytest tests/evidence/test_track8c5c_boundaries.py tests/evidence/test_track8c5d.py -q
+& $py -m pytest tests/evidence/test_track8c5d_browser.py -q
 & $py -m pytest tests/evidence/test_track8c4d.py tests/test_track8c1_queue.py -q
 & $py -m pytest tests/evidence/ tests/test_track8c1_evidence.py tests/test_track8c1_queue.py -q
 & $py -m studio.cli verify evidence --negative --json

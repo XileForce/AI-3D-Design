@@ -106,6 +106,8 @@ class HomeAssistantTelemetryStream:
             event.get("layer"),
             event.get("online"),
             event.get("hms_errors"),
+            event.get("start_time"),
+            event.get("print_id"),
         )
         if sig == self._last_signature and event.get("source") == "ha_ws_event":
             return

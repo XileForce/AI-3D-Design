@@ -107,6 +107,7 @@ def build_health_report(root: Path, *, heartbeat_stale_s: float = 45.0, telemetr
         "worker_healthy": healthy,
         "worker_id": state.get("worker_id"),
         "build_id": state.get("build_id"),
+        "checkout_id": state.get("checkout_id"),
         "pid": pid,
         "uptime_s": round(uptime, 2),
         "last_heartbeat": last_hb or None,

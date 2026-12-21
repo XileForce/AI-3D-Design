@@ -53,9 +53,14 @@ def _committed_assessment(root: Path, occurrence_id: str, inspections: list[dict
     from studio.observation.inspection_queue import DurableInspectionQueue
     queue = DurableInspectionQueue(root / "inspection_queue.sqlite3")
     committed = [row for row in queue.list_results() if row.get("occurrence_id") == occurrence_id]
-    if committed:
-        return committed[-1].get("assessment")
-    return None
+    if not committed:
+        return None
+    frames = {row.get("frame_id"): row for row in ObservationRepository(root).list_frames(occurrence_id, limit=10000)}
+    def sort_key(row: dict[str, Any]) -> tuple[float, str]:
+        frame = frames.get(row.get("frame_id")) or {}
+        return (float(frame.get("epoch") or 0), str(row.get("frame_id") or ""))
+    committed.sort(key=sort_key)
+    return committed[-1].get("assessment")
 
 
 def build_review(root: Path, occurrence_id: str, *, redacted: bool = False) -> dict[str, Any]:
