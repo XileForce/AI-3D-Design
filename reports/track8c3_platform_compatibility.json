@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-21T01:30:55Z",
+  "generated_at_utc": "2026-12-21T06:24:51Z",
   "host_platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.13.5",
   "python_executable": "C:\\Github\\AI-3D-Design\\.venv\\Scripts\\python.exe",
@@ -9,84 +9,84 @@
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.247
+      "duration_s": 0.144
     },
     {
       "module": "studio.optimizer",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.33
+      "duration_s": 0.24
     },
     {
       "module": "studio.optimizer.router",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.346
+      "duration_s": 0.242
     },
     {
       "module": "studio.optimizer.space",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.324
+      "duration_s": 0.252
     },
     {
       "module": "studio.bambu",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.091
+      "duration_s": 0.066
     },
     {
       "module": "studio.slicer",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.187
+      "duration_s": 0.13
     },
     {
       "module": "studio.revisions",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.095
+      "duration_s": 0.069
     },
     {
       "module": "studio.observation.health",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.273
+      "duration_s": 0.198
     },
     {
       "module": "studio.resources",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.089
+      "duration_s": 0.072
     },
     {
       "module": "benchmarks.track7e2",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.044
+      "duration_s": 0.039
     },
     {
       "module": "benchmarks.track8c2",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.046
+      "duration_s": 0.039
     },
     {
       "module": "benchmarks.track8c3",
       "exit_code": 0,
       "imported": true,
       "stderr_tail": "",
-      "duration_s": 0.047
+      "duration_s": 0.035
     }
   ],
   "all_imports_ok_without_winreg": true,
@@ -126,6 +126,6 @@
     "note": "Hosted GitHub Actions was NOT executed locally; this audit verifies workflow file content only."
   },
   "ci_executed_on_hosted_runners": false,
-  "duration_s": 4.849,
+  "duration_s": 4.408,
   "overall_ok": true
 }

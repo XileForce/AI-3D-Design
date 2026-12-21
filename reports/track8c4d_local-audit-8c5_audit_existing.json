@@ -1,0 +1,113 @@
+{
+  "run_id": "local-audit-8c5",
+  "read_only": true,
+  "smoke_audit": {
+    "findings": [],
+    "passed": true,
+    "expected_ids": [
+      "smoke_pla:pla:track6c",
+      "smoke_generic_petg:petg:track6c",
+      "smoke_strict:pla:track6c",
+      "smoke_support:pla:track6c",
+      "smoke_ironing:pla:track6c",
+      "smoke_brim:pla:track6c",
+      "smoke_variant_mismatch:petg:track6c"
+    ],
+    "observed_ids": [
+      "smoke_pla:pla:track6c",
+      "smoke_generic_petg:petg:track6c",
+      "smoke_strict:pla:track6c",
+      "smoke_support:pla:track6c",
+      "smoke_ironing:pla:track6c",
+      "smoke_brim:pla:track6c",
+      "smoke_variant_mismatch:petg:track6c"
+    ],
+    "read_only": true
+  },
+  "discovery": {
+    "usable_cases": 41,
+    "wins_by_archived_index": {
+      "15": 16,
+      "10": 16,
+      "3": 9
+    },
+    "arm_match": {
+      "PAIRWISE@8": 41,
+      "HIERARCHICAL_PAIRWISE@8": 41,
+      "COST_AWARE_HIERARCHICAL_PAIRWISE@8": 41,
+      "GEOMETRY_WEIGHTED_MAXIMIN@8": 41
+    },
+    "three_setting_ties_eight_trial": 25,
+    "fourth_setting_only_improvements": 16,
+    "additional_gross_seconds": 5095.0,
+    "saturn_v_additional_gross_seconds": 2847.0,
+    "findings": [],
+    "fastest_observed_not_native": true,
+    "shared_artifacts_not_independent_replications": true
+  },
+  "historical_zero_evaluation_diagnostics": [
+    {
+      "id": "original_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: variable_width_wall_requires_review",
+      "duration_s": null,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "original_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "status": "REJECTED",
+      "detail": "RuntimeError: strict_support_free geometry review required: f1_engine_cluster: shallow_overhang, f1_engine_cluster: variable_width_wall_requires_review, f1_engine_cluster: unsupported_horizontal",
+      "duration_s": null,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "corrected_f1_engine_cluster:pla:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": "no_verified_historical_evaluation",
+      "duration_s": 628.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    },
+    {
+      "id": "corrected_f1_engine_cluster:petg:hybrid_7d3_reference",
+      "status": "SUCCEEDED",
+      "detail": "no_verified_historical_evaluation",
+      "duration_s": 926.0,
+      "generation": {
+        "source": "historical_7d3_hybrid",
+        "imported": "C:\\Github\\AI-3D-Design\\benchmarks\\track8c4\\work\\8c4b\\historical_7d3\\studio\\optimizer\\router.py",
+        "proposal_count": 5,
+        "eval_count": 0,
+        "historical_eval_count": 0,
+        "reobserved_with_current_slicer": true
+      },
+      "optional": false
+    }
+  ],
+  "prior_reports_preserved": true,
+  "physical_evidence": false,
+  "production_engine": "track6c"
+}
